@@ -21,6 +21,9 @@ private:
     static void draw_icon(int x, int y, uint8_t type, const char* label);
     static void draw_clock();
     static bool point_in_rect(int px, int py, int rx, int ry, int rw, int rh);
+
+    static void draw_files_app(int x, int y, int w, int h);
+    static void draw_wrapped_text(int x, int y, int w, const char* text, uint8_t color);
 };
 
 #endif

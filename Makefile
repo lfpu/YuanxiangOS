@@ -16,7 +16,8 @@ LDFLAGS = -m elf_i386 -T linker.ld -nostdlib
 ASM_BOOT    = boot/boot.asm
 ASM_ENTRY   = kernel/kernel_entry.asm
 CPP_SOURCES = kernel/kernel.cpp kernel/vga.cpp kernel/idt.cpp \
-              kernel/keyboard.cpp kernel/mouse.cpp kernel/gui.cpp
+              kernel/keyboard.cpp kernel/mouse.cpp kernel/gui.cpp \
+              kernel/fs.cpp
 
 # 目标文件
 OBJ_ENTRY   = build/kernel_entry.o

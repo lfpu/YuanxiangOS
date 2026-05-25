@@ -3,17 +3,197 @@
 #include "vga.h"
 #include "mouse.h"
 #include "keyboard.h"
+#include "fs.h"
 
 static char text_buf[128];
 static int text_len = 0;
 static int last_mx = -1, last_my = -1;
 static bool need_redraw = true;
 static bool start_menu_open = false;
+static bool files_app_open = false;
 static bool last_left_btn = false;
 static int tick_counter = 0;
+static const FS::Entry* current_dir = nullptr;
+static const FS::Entry* current_path[8];
+static int current_depth = 0;
+static const FS::Entry* dir_entries[32];
+static int dir_entry_count = 0;
+static int selected_index = -1;
+static const FS::Entry* opened_file = nullptr;
 
 static int str_len(const char* s) {
     int n = 0; while (s[n]) n++; return n;
+}
+
+static void fs_change_directory(const FS::Entry* dir) {
+    if (!dir || !FS::is_directory(dir)) return;
+    if (current_depth < 0) current_depth = 0;
+    if (current_depth >= 8) current_depth = 7;
+    current_path[current_depth++] = dir;
+    current_dir = dir;
+    dir_entry_count = FS::list(current_dir, dir_entries, 32);
+    selected_index = -1;
+    opened_file = nullptr;
+}
+
+static void fs_go_back() {
+    if (current_depth <= 1) return;
+    current_depth--;
+    current_dir = current_path[current_depth - 1];
+    dir_entry_count = FS::list(current_dir, dir_entries, 32);
+    selected_index = -1;
+    opened_file = nullptr;
+}
+
+static const char* fs_build_path(char* out, int max_len) {
+    if (!out || max_len <= 0) return "";
+    int pos = 0;
+    if (current_depth <= 0) {
+        if (pos < max_len - 1) out[pos++] = '/';
+    } else {
+        for (int i = 0; i < current_depth; i++) {
+            const char* name = FS::get_name(current_path[i]);
+            if (i == 0) {
+                if (pos < max_len - 1) out[pos++] = '/';
+                continue;
+            }
+            for (int j = 0; name[j] && pos < max_len - 1; j++) {
+                out[pos++] = name[j];
+            }
+            if (i < current_depth - 1 && pos < max_len - 1) out[pos++] = '/';
+        }
+    }
+    out[pos] = '\0';
+    return out;
+}
+
+static int format_uint(uint32_t value, char* buffer, int max_len) {
+    if (!buffer || max_len <= 0) return 0;
+    int pos = 0;
+    if (value == 0) {
+        if (max_len > 1) {
+            buffer[pos++] = '0';
+        }
+        buffer[pos] = '\0';
+        return pos;
+    }
+    char temp[16];
+    int len = 0;
+    while (value > 0 && len < (int)sizeof(temp)) {
+        temp[len++] = '0' + (value % 10);
+        value /= 10;
+    }
+    for (int i = len - 1; i >= 0 && pos < max_len - 1; i--) {
+        buffer[pos++] = temp[i];
+    }
+    buffer[pos] = '\0';
+    return pos;
+}
+
+void GUI::draw_wrapped_text(int x, int y, int w, const char* text, uint8_t color) {
+    if (!text) return;
+    int max_chars = w / 8;
+    int line = 0;
+    int index = 0;
+    char buffer[64];
+
+    while (text[index]) {
+        int count = 0;
+        while (text[index] && text[index] != '\n' && count < max_chars) {
+            buffer[count++] = text[index++];
+        }
+        buffer[count] = '\0';
+        VGA::draw_string(x, y + line * 12, buffer, color);
+        line++;
+        if (text[index] == '\n') {
+            index++;
+        }
+    }
+}
+
+static void fs_open_root() {
+    current_depth = 0;
+    fs_change_directory(FS::root());
+}
+
+void GUI::draw_files_app(int x, int y, int w, int h) {
+    GUI::draw_window(x, y, w, h, "Files", true);
+
+    int panel_x = x + 16;
+    int panel_y = y + 34;
+    int panel_w = 220;
+    int panel_h = h - 54;
+
+    VGA::fill_rect(panel_x, panel_y, panel_w, panel_h, Color::BTN_FACE);
+    VGA::draw_rect(panel_x, panel_y, panel_w, panel_h, Color::BORDER_DARK);
+
+    char path_text[128];
+    fs_build_path(path_text, sizeof(path_text));
+    VGA::draw_string(panel_x + 8, panel_y + 8, "Path:", Color::BLACK);
+    VGA::draw_string(panel_x + 52, panel_y + 8, path_text, Color::TEXT_GRAY);
+
+    if (current_depth > 1) {
+        int button_x = panel_x + 8;
+        int button_y = panel_y + 28;
+        VGA::fill_rect(button_x, button_y, 80, 18, Color::MACOS_BLUE);
+        VGA::draw_rect(button_x, button_y, 80, 18, Color::BORDER_DARK);
+        VGA::draw_string(button_x + 12, button_y + 4, "Back", Color::WHITE);
+    }
+
+    int list_x = panel_x + 8;
+    int list_y = panel_y + 56;
+    for (int i = 0; i < dir_entry_count; i++) {
+        const FS::Entry* entry = dir_entries[i];
+        int entry_y = list_y + i * 20;
+        bool hover = point_in_rect(last_mx, last_my, list_x - 4, entry_y - 2, panel_w - 16, 18);
+        uint8_t bg = hover ? Color::ACCENT : Color::BTN_FACE;
+        if (i == selected_index) bg = Color::MENU_HI;
+        if (hover || i == selected_index) VGA::fill_rect(list_x - 4, entry_y - 2, panel_w - 16, 18, bg);
+        uint8_t icon_color = entry->is_directory ? Color::ICON_GREEN : Color::ICON_BLUE;
+        VGA::draw_char(list_x, entry_y, entry->is_directory ? 'D' : 'F', icon_color);
+        VGA::draw_string(list_x + 16, entry_y, FS::get_name(entry), Color::BLACK);
+        if (!entry->is_directory) {
+            char size_text[32];
+            uint32_t size = entry->size;
+            if (size >= 1024) {
+                uint32_t kb = (size + 512) / 1024;
+                int len = format_uint(kb, size_text, sizeof(size_text));
+                if (len > 0 && len < (int)sizeof(size_text) - 3) {
+                    size_text[len++] = 'K';
+                    size_text[len++] = 'B';
+                    size_text[len] = '\0';
+                }
+            } else {
+                int len = format_uint(size, size_text, sizeof(size_text));
+                if (len > 0 && len < (int)sizeof(size_text) - 7) {
+                    size_text[len++] = ' ';
+                    size_text[len++] = 'b';
+                    size_text[len++] = 'y';
+                    size_text[len++] = 't';
+                    size_text[len++] = 'e';
+                    size_text[len++] = 's';
+                    size_text[len] = '\0';
+                }
+            }
+            VGA::draw_string(list_x + 8 + str_len(FS::get_name(entry)) * 8 + 8, entry_y, size_text, Color::TEXT_GRAY);
+        }
+    }
+
+    int content_x = panel_x + panel_w + 16;
+    int content_y = panel_y;
+    int content_w = w - (panel_w + 48);
+    int content_h = panel_h;
+
+    VGA::fill_rect(content_x, content_y, content_w, content_h, Color::WIN_BG);
+    VGA::draw_rect(content_x, content_y, content_w, content_h, Color::BORDER_DARK);
+
+    if (opened_file) {
+        VGA::draw_string(content_x + 8, content_y + 8, FS::get_name(opened_file), Color::DARK_BLUE);
+        VGA::draw_hline(content_x + 8, content_y + 20, content_w - 16, Color::BTN_SHADOW);
+        GUI::draw_wrapped_text(content_x + 8, content_y + 32, content_w - 16, (const char*)opened_file->data, Color::BLACK);
+    } else {
+        VGA::draw_string(content_x + 8, content_y + 8, "Select a file to view its contents.", Color::TEXT_GRAY);
+    }
 }
 
 void GUI::init() {
@@ -21,6 +201,8 @@ void GUI::init() {
     text_len = 0;
     need_redraw = true;
     start_menu_open = false;
+    files_app_open = false;
+    fs_open_root();
 }
 
 // ===== 桌面 =====
@@ -46,11 +228,14 @@ void GUI::draw_desktop() {
     draw_desktop_icons();
     draw_taskbar();
 
-    // 主窗口居中
-    int win_w = 420, win_h = 300;
-    int win_x = (W - win_w) / 2;
-    int win_y = (H - taskbar_h - win_h) / 2;
-    draw_window(win_x, win_y, win_w, win_h, "GraphOS Terminal", true);
+    if (files_app_open) {
+        draw_files_app(80, 40, 560, 360);
+    } else {
+        // 主窗口居中
+        int win_w = 420, win_h = 300;
+        int win_x = (W - win_w) / 2;
+        int win_y = (H - taskbar_h - win_h) / 2;
+        draw_window(win_x, win_y, win_w, win_h, "GraphOS Terminal", true);
 
     // 窗口内容
     int cx = win_x + 8;
@@ -99,10 +284,11 @@ void GUI::draw_desktop() {
     VGA::fill_rect(win_x + 2, sb_y, win_w - 4, 16, Color::BTN_FACE);
     VGA::draw_hline(win_x + 2, sb_y, win_w - 4, Color::BTN_SHADOW);
     VGA::draw_string(win_x + 8, sb_y + 4, "Ready | GraphOS v0.2 | 640x480", Color::TEXT_GRAY);
+    }
 
     if (start_menu_open) draw_start_menu();
 
-    VGA::draw_cursor(mx, my);
+    VGA::draw_cursor(Mouse::get_x(), Mouse::get_y());
 }
 
 // ===== 任务栏 =====
@@ -455,6 +641,43 @@ void GUI::update() {
             if (!point_in_rect(mx, my, menu_x, menu_y, 200, 180)) {
                 start_menu_open = false;
                 need_redraw = true;
+            }
+        }
+
+        // 桌面图标：Files
+        if (point_in_rect(mx, my, 13, 68, 52, 56)) {
+            files_app_open = !files_app_open;
+            if (files_app_open) fs_open_root();
+            need_redraw = true;
+        }
+
+        // Files 应用点击处理
+        if (files_app_open) {
+            int app_x = 80;
+            int app_y = 40;
+            int panel_x = app_x + 16;
+            int panel_y = app_y + 34;
+            int panel_w = 220;
+            int list_x = panel_x + 8;
+            int list_y = panel_y + 56;
+
+            if (current_depth > 1 && point_in_rect(mx, my, panel_x + 8, panel_y + 28, 80, 18)) {
+                fs_go_back();
+                need_redraw = true;
+            }
+
+            if (point_in_rect(mx, my, list_x - 4, list_y - 2, panel_w - 16, 20 * dir_entry_count)) {
+                int selected = (my - (list_y - 2)) / 20;
+                if (selected >= 0 && selected < dir_entry_count) {
+                    selected_index = selected;
+                    const FS::Entry* entry = dir_entries[selected_index];
+                    if (entry->is_directory) {
+                        fs_change_directory(entry);
+                    } else {
+                        opened_file = entry;
+                    }
+                    need_redraw = true;
+                }
             }
         }
 
