@@ -77,25 +77,17 @@ if "%ACTION%"=="grubiso" (
     echo ========================================
     echo.
 
-    echo [1/3] 编译内核...
-    wsl -d Ubuntu -e bash -c "cd %WSL_PATH% && make clean && make build/kernel.bin"
-    if errorlevel 1 goto :fail
+    echo [1/3] Compiling kernel...
+    wsl -d Ubuntu -e bash -c "cd '%WSL_PATH%' && make build/kernel.bin && make -C apps/counter all && make -C apps/user_probe all && make -C apps/counter_user all && make -C apps/color_demo all && test -s build/applications/ColorDemo.gapp && test -s build/applications/CounterUser.gapp && test -s build/applications/UserProbe.gapp && test -s build/applications/Counter.gapp && test -s build/kernel.bin && grub-file --is-x86-multiboot build/kernel.bin"
+    if errorlevel 1 exit /b 1
 
-    echo [2/3] 准备 ISO 目录...
-    if exist "%PROJECT_PATH%build\iso" rmdir /s /q "%PROJECT_PATH%build\iso"
-    mkdir "%PROJECT_PATH%build\iso\boot\grub"
-    copy "%PROJECT_PATH%bootloader\grub.cfg" "%PROJECT_PATH%build\iso\boot\grub\grub.cfg" >nul
-    copy "%PROJECT_PATH%build\kernel.bin"     "%PROJECT_PATH%build\iso\boot\kernel.bin"    >nul
+    echo [2/3] Packaging applications and generating GRUB configuration...
+    echo [3/3] Creating and verifying GRUB ISO...
+    wsl -d Ubuntu -e bash -c "cd '%WSL_PATH%' && python3 sdk/build/package_iso.py --kernel build/kernel.bin --grub bootloader/grub.cfg --output build/graphos.iso build/applications/Counter.gapp build/applications/UserProbe.gapp build/applications/CounterUser.gapp build/applications/ColorDemo.gapp"
+    if errorlevel 1 exit /b 1
 
-    echo [3/3] 生成 GRUB ISO...
-    wsl -d Ubuntu -e bash -c "cd '%WSL_PATH%' && grub-mkrescue -o build/graphos.iso build/iso"
-    if errorlevel 1 goto :fail
-
-    echo.
-    echo ========================================
-    echo  完成！ISO 文件: build\graphos.iso
-    echo ========================================
-    goto :eof
+    echo Success: build\graphos.iso
+    exit /b 0
 )
 
 

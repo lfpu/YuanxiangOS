@@ -1,0 +1,40 @@
+#ifndef GRAPHOS_KERNEL_GUI_IPC_H
+#define GRAPHOS_KERNEL_GUI_IPC_H
+
+#include "../idt.h"
+#include "../apps/application.h"
+#include "../apps/app_event.h"
+#include "../apps/app_services.h"
+#include "../memory/virtual_memory.h"
+#include "../../sdk/include/graphos/gui_ipc.h"
+
+namespace GraphOS {
+namespace Process {
+
+class GuiIPC {
+public:
+    // All ownership bindings are established by trusted kernel code.
+    static bool attach(uint32_t pid, const ApplicationContext& context);
+    static bool detach(uint32_t pid);
+    static bool enqueue(uint32_t pid, const AppEvent& event);
+    static bool update_client(uint32_t pid, const WindowInfo& info);
+    static bool request_frame(uint32_t pid);
+
+    // Replay only a fully validated, committed command buffer in GUI context.
+    // Rendering is performed by the existing clipped AppServices interface.
+    static void replay(uint32_t pid, const ApplicationContext& context);
+
+    // Called from INT 0x80 with interrupts disabled.
+    // No GUI callbacks or drawing operations execute in the interrupt handler.
+    static int32_t syscall(uint32_t pid, const Memory::AddressSpace& space,
+                           const Registers& regs);
+
+    // Apply deferred redraw requests in the desktop main context.
+    static void flush_pending();
+    static bool self_test();
+};
+
+}
+}
+
+#endif

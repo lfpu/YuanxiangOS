@@ -1,6 +1,8 @@
 // kernel/idt.cpp
 #include "idt.h"
 #include "port.h"
+#include "process/process.h"
+#include "mouse.h"
 
 IDTEntry IDT::entries[256];
 IDTDescriptor IDT::descriptor;
@@ -65,6 +67,22 @@ void IDT::init() {
     set_gate(13, (uint32_t)isr13, 0x08, 0x8E);
     set_gate(14, (uint32_t)isr14, 0x08, 0x8E);
     set_gate(15, (uint32_t)isr15, 0x08, 0x8E);
+    set_gate(16, (uint32_t)isr16, 0x08, 0x8E);
+    set_gate(17, (uint32_t)isr17, 0x08, 0x8E);
+    set_gate(18, (uint32_t)isr18, 0x08, 0x8E);
+    set_gate(19, (uint32_t)isr19, 0x08, 0x8E);
+    set_gate(20, (uint32_t)isr20, 0x08, 0x8E);
+    set_gate(21, (uint32_t)isr21, 0x08, 0x8E);
+    set_gate(22, (uint32_t)isr22, 0x08, 0x8E);
+    set_gate(23, (uint32_t)isr23, 0x08, 0x8E);
+    set_gate(24, (uint32_t)isr24, 0x08, 0x8E);
+    set_gate(25, (uint32_t)isr25, 0x08, 0x8E);
+    set_gate(26, (uint32_t)isr26, 0x08, 0x8E);
+    set_gate(27, (uint32_t)isr27, 0x08, 0x8E);
+    set_gate(28, (uint32_t)isr28, 0x08, 0x8E);
+    set_gate(29, (uint32_t)isr29, 0x08, 0x8E);
+    set_gate(30, (uint32_t)isr30, 0x08, 0x8E);
+    set_gate(31, (uint32_t)isr31, 0x08, 0x8E);
 
     // 重映射 PIC
     remap_pic();
@@ -87,6 +105,9 @@ void IDT::init() {
     set_gate(46, (uint32_t)irq14, 0x08, 0x8E);
     set_gate(47, (uint32_t)irq15, 0x08, 0x8E);
 
+    // Ring 3 control/syscall interrupt gate.
+    set_gate(128, (uint32_t)isr128, 0x08, 0xEE);
+
     // 加载 IDT
     asm volatile("lidt %0" : : "m"(descriptor));
 }
@@ -100,15 +121,55 @@ void IDT::disable_interrupts() {
 }
 
 // ★ ISR 处理函数
-extern "C" void isr_common_handler(Registers* regs) {
-    // 简单处理：暂时什么都不做，避免崩溃
-    (void)regs;
+extern "C" uint32_t isr_common_handler(Registers* regs) {
+    if (regs->int_no == 128) {
+        return GraphOS::Process::Manager::handle_control_call(regs) ? 1u : 0u;
+    }
+    if ((regs->cs & 3u) == 3u && GraphOS::Process::Manager::handle_user_fault(regs)) return 1u;
+    // Until process isolation is available, CPU exceptions are fatal.
+    // Returning to a faulting instruction can otherwise cause an infinite loop.
+    auto serial = [](const char* text) {
+        while (*text) {
+            for (uint32_t i = 0; i < 100000u; ++i) {
+                if (inb(0x3FD) & 0x20u) {
+                    outb(0x3F8, static_cast<uint8_t>(*text));
+                    break;
+                }
+            }
+            ++text;
+        }
+    };
+    auto hex = [&serial](uint32_t value) {
+        char buffer[11] = {'0', 'x'};
+        const char* digits = "0123456789ABCDEF";
+        for (uint32_t i = 0; i < 8; ++i)
+            buffer[2 + i] = digits[(value >> (28 - i * 4)) & 15u];
+        buffer[10] = 0;
+        serial(buffer);
+    };
+    serial("[CPU] EXCEPTION FAILED vector=");
+    hex(regs->int_no);
+    serial(" error=");
+    hex(regs->err_code);
+    serial(" eip=");
+    hex(regs->eip);
+    serial(" cs=");
+    hex(regs->cs);
+    if (regs->int_no == 14) {
+        uint32_t address;
+        asm volatile("mov %%cr2, %0" : "=r"(address));
+        serial(" cr2=");
+        hex(address);
+    }
+    serial("\r\n");
+    while (true) asm volatile("cli; hlt");
 }
 
 // ★ IRQ 处理函数
-extern "C" void irq_common_handler(Registers* regs) {
+extern "C" uint32_t irq_common_handler(Registers* regs) {
     // 调用注册的处理函数
     uint32_t irq_no = regs->int_no;
+    const uint32_t previous_packet=irq_no==12?Mouse::packet_sequence():0;
     if (irq_no < 16 && irq_handlers[irq_no]) {
         irq_handlers[irq_no]();
     }
@@ -118,4 +179,9 @@ extern "C" void irq_common_handler(Registers* regs) {
         outb(0xA0, 0x20);  // 从PIC EOI
     }
     outb(0x20, 0x20);      // 主PIC EOI
+    if (irq_no == 0 && GraphOS::Process::Manager::handle_timer(regs)) return 1u;
+    // Return to the compositor only after a complete mouse packet and PIC EOI.
+    if ((irq_no==1||(irq_no==12&&Mouse::packet_sequence()!=previous_packet)) &&
+        GraphOS::Process::Manager::handle_input_preemption(regs)) return 1u;
+    return 0u;
 }

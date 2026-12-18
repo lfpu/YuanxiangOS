@@ -8,7 +8,7 @@ OBJCOPY  = objcopy
 
 # 编译标志：32位、无标准库、独立环境
 CXXFLAGS = -m32 -ffreestanding -fno-exceptions -fno-rtti -nostdlib \
-           -fno-pie -no-pie -fno-stack-protector -Wall -Wextra -O2
+           -fno-pie -no-pie -fno-stack-protector -msoft-float -mno-sse -mno-sse2 -mno-mmx -Wall -Wextra -O2
 #LDFLAGS  = -m elf_i386 -T linker.ld --oformat binary -nostdlib   
 LDFLAGS = -m elf_i386 -T linker.ld -nostdlib
 
@@ -17,10 +17,12 @@ ASM_BOOT    = boot/boot.asm
 ASM_ENTRY   = kernel/kernel_entry.asm
 CPP_SOURCES = kernel/kernel.cpp kernel/vga.cpp kernel/idt.cpp \
               kernel/keyboard.cpp kernel/mouse.cpp kernel/gui.cpp \
-              kernel/fs.cpp
+              kernel/fs.cpp kernel/apps/application_manager.cpp kernel/apps/pacific_builtin.cpp \
+ kernel/window/window_manager.cpp kernel/services/system_services.cpp kernel/memory/physical_memory.cpp kernel/memory/kernel_heap.cpp kernel/memory/memory_init.cpp kernel/loader/elf_loader.cpp kernel/loader/module_manager.cpp kernel/loader/loader_test.cpp kernel/loader/boot_modules.cpp kernel/loader/application_discovery.cpp kernel/arch/x86/gdt.cpp kernel/memory/virtual_memory.cpp kernel/process/process.cpp kernel/process/user_memory.cpp kernel/loader/user_elf_loader.cpp kernel/process/user_probe_test.cpp kernel/process/gui_ipc.cpp kernel/process/user_application.cpp kernel/loader/user_manifest.cpp
 
 # 目标文件
 OBJ_ENTRY   = build/kernel_entry.o
+CPP_SOURCES += kernel/graphics/graphics_backend.cpp kernel/graphics/pci.cpp kernel/graphics/virtio_pci.cpp kernel/graphics/virtio_gpu.cpp kernel/graphics/vbe_flip.cpp
 CPP_OBJECTS = $(patsubst kernel/%.cpp, build/%.o, $(CPP_SOURCES))
 ALL_OBJECTS = $(OBJ_ENTRY) $(CPP_OBJECTS)
 
@@ -69,6 +71,7 @@ $(OBJ_ENTRY): $(ASM_ENTRY) build_dir
 
 # ========== 编译 C++ 目标文件 ==========
 build/%.o: kernel/%.cpp build_dir
+	@mkdir -p $(dir $@)
 	@echo "[CXX] 编译 $<..."
 	@$(CXX) $(CXXFLAGS) -c $< -o $@
 	@echo "  ✓ $@"
@@ -88,49 +91,18 @@ $(OS_IMAGE): $(BOOT_BIN) $(KERNEL_BIN)
 	@ls -lh $@
 
 # ========== 生成 ISO 光盘镜像 (VirtualBox 兼容) ==========
-$(ISO_IMAGE): $(OS_IMAGE)
-	@echo "[ISO] 生成可启动 ISO 镜像..."
-	@mkdir -p build/iso-root
-	@cp $(OS_IMAGE) build/iso-root/
-	@echo "  ✓ 准备 ISO 内容"
-	
-	@# 方法：使用 xorriso/mkisofs 创建可启动 ISO
-	@if command -v xorriso >/dev/null 2>&1; then \
-		echo "  [xorriso] 创建 ISO..."; \
-		xorriso -as mkisofs \
-			-R -J \
-			-b $(notdir $(OS_IMAGE)) \
-			-no-emul-boot \
-			-c boot.cat \
-			-o $@ \
-			build/iso-root/ >/dev/null 2>&1; \
-		if [ $$? -eq 0 ]; then \
-			echo "  ✓ $(ISO_IMAGE) 已生成"; \
-		else \
-			echo "  ⚠ xorriso 第一次尝试失败，使用简化模式"; \
-			xorriso -as mkisofs -R -J \
-				-b $(notdir $(OS_IMAGE)) \
-				-no-emul-boot \
-				-o $@ \
-				build/iso-root/ 2>/dev/null; \
-		fi; \
-	elif command -v mkisofs >/dev/null 2>&1; then \
-		echo "  [mkisofs] 创建 ISO..."; \
-		mkisofs -R -J \
-			-b $(notdir $(OS_IMAGE)) \
-			-no-emul-boot \
-			-c boot.cat \
-			-o $@ \
-			build/iso-root/; \
-	else \
-		echo "  ✗ 错误：未找到 xorriso 或 mkisofs"; \
-		echo "  Ubuntu/Debian: sudo apt-get install xorriso"; \
-		echo "  macOS: brew install cdrtools"; \
-		exit 1; \
-	fi
-	@if [ -f $@ ]; then ls -lh $@; fi
+# Canonical GRUB ISO build. Application sources are built independently.
+.PHONY: grub-apps
 
-# ========== 制作 ISO ==========
+grub-apps:
+	$(MAKE) -C apps/counter all
+	$(MAKE) -C apps/user_probe all
+	$(MAKE) -C apps/counter_user all
+	$(MAKE) -C apps/color_demo all
+
+$(ISO_IMAGE): $(KERNEL_BIN) grub-apps sdk/build/package_iso.py bootloader/grub.cfg
+	python3 sdk/build/package_iso.py --kernel $(KERNEL_BIN) --grub bootloader/grub.cfg --output $@ build/applications/Counter.gapp build/applications/UserProbe.gapp build/applications/CounterUser.gapp build/applications/ColorDemo.gapp
+
 iso: $(ISO_IMAGE)
 	@echo ""
 	@echo "✓ ISO 光盘镜像已生成！"

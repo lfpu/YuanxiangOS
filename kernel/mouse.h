@@ -12,11 +12,14 @@ public:
     static int get_y();
     static bool left_button();
     static bool right_button();
+    static uint32_t packet_sequence();
+    static uint32_t overflow_packets();
+    static uint32_t sample_rate();
 
 private:
     static void wait_write();
     static void wait_read();
-    static void send_command(uint8_t cmd);
+    static bool send_command(uint8_t cmd);
     
     static volatile int mouse_x;
     static volatile int mouse_y;

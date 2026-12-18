@@ -25,18 +25,34 @@ void Mouse::wait_read() {
     }
 }
 
-void Mouse::send_command(uint8_t cmd) {
+namespace {
+    volatile uint32_t completed_packets=0;
+    volatile uint32_t overflow_count=0;
+    uint32_t configured_rate=0;
+}
+
+uint32_t Mouse::packet_sequence(){return completed_packets;}
+uint32_t Mouse::overflow_packets(){return overflow_count;}
+uint32_t Mouse::sample_rate(){return configured_rate;}
+
+bool Mouse::send_command(uint8_t cmd) {
     wait_write();
     outb(0x64, 0xD4);
     wait_write();
     outb(0x60, cmd);
-    wait_read();
-    inb(0x60);
+    for(unsigned i=0;i<100000u;++i){
+        const uint8_t status=inb(0x64);
+        if((status&0x21u)==0x21u){
+            const uint8_t reply=inb(0x60);
+            return reply==0xFAu;
+        }
+    }
+    return false;
 }
 
 void Mouse::handler() {
     uint8_t status = inb(0x64);
-    if (!(status & 0x20)) return;
+    if ((status & 0x21u)!=0x21u) return;
 
     int8_t data = (int8_t)inb(0x60);
 
@@ -56,10 +72,15 @@ void Mouse::handler() {
             left_btn  = (mouse_bytes[0] & 0x01) != 0;
             right_btn = (mouse_bytes[0] & 0x02) != 0;
 
-            int dx = mouse_bytes[1];
-            int dy = mouse_bytes[2];
-            if (mouse_bytes[0] & 0x10) dx |= 0xFFFFFF00;
-            if (mouse_bytes[0] & 0x20) dy |= 0xFFFFFF00;
+    int dx = static_cast<uint8_t>(mouse_bytes[1]);
+    int dy = static_cast<uint8_t>(mouse_bytes[2]);
+    if (mouse_bytes[0] & 0x10) dx -= 256;
+    if (mouse_bytes[0] & 0x20) dy -= 256;
+    const uint8_t header=static_cast<uint8_t>(mouse_bytes[0]);
+    if(header&0xC0u)++overflow_count;
+    // Preserve direction and the unaffected axis when an overflow occurs.
+    if(header&0x40u)dx=(header&0x10u)?-256:255;
+    if(header&0x80u)dy=(header&0x20u)?-256:255;
 
             mouse_x += dx;
             mouse_y -= dy;
@@ -71,6 +92,7 @@ void Mouse::handler() {
             if (mouse_x >= max_w) mouse_x = max_w - 1;
             if (mouse_y < 0) mouse_y = 0;
             if (mouse_y >= max_h) mouse_y = max_h - 1;
+            ++completed_packets;
             break;
     }
 }
@@ -99,8 +121,12 @@ void Mouse::init() {
     wait_write();
     outb(0x60, config);
 
-    send_command(0xF6);
-    send_command(0xF4);
+    send_command(0xF5);
+    if(send_command(0xF6))configured_rate=100;
+    // Set PS/2 reporting rate to 200Hz only after acknowledging both bytes.
+    if(send_command(0xF3)&&send_command(200))configured_rate=200;
+    if(!send_command(0xF4))configured_rate=0;
+    mouse_cycle=0;
 
     register_irq_handler(12, Mouse::handler);
 }

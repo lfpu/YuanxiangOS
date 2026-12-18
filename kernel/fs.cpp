@@ -1,5 +1,6 @@
 // kernel/fs.cpp
 #include "fs.h"
+#include "loader/boot_modules.h"
 
 namespace FS {
 
@@ -44,13 +45,16 @@ static const Entry documents_children[] = {
     {"NOTES.TXT", notes_txt, sizeof(notes_txt) - 1, false, nullptr, 0},
 };
 
-static const Entry root_children[] = {
+static Entry application_children[GraphOS::Loader::MaxBootApplications];
+
+static Entry root_children[] = {
     {"README.TXT", readme_txt, sizeof(readme_txt) - 1, false, nullptr, 0},
     {"ABOUT.TXT", about_txt, sizeof(about_txt) - 1, false, nullptr, 0},
     {"Documents", nullptr, 0, true, documents_children, 2},
+    {"Applications", nullptr, 0, true, application_children, 0},
 };
 
-static const Entry root_dir = {"/", nullptr, 0, true, root_children, 3};
+static const Entry root_dir = {"/", nullptr, 0, true, root_children, 4};
 
 static inline char to_upper(char c) {
     if (c >= 'a' && c <= 'z') return c - 32;
@@ -66,7 +70,19 @@ static bool compare_name(const char* a, const char* b) {
 }
 
 void init() {
-    // No runtime initialization required for embedded filesystem.
+    // Publish bootloader-provided applications as read-only binary files.
+    // The PMM owns the reservation of their original payload pages.
+    using GraphOS::Loader::BootModules;
+    if (!BootModules::init()) return;
+    root_children[3].child_count = 0;
+    for (uint32_t i = 0; i < BootModules::count(); ++i) {
+        const auto* app = BootModules::at(i);
+        if (!app || !app->data || !app->size) continue;
+        const uint32_t slot = root_children[3].child_count;
+        if (slot >= GraphOS::Loader::MaxBootApplications) break;
+        application_children[slot] = {app->name, app->data, app->size, false, nullptr, 0};
+        ++root_children[3].child_count;
+    }
 }
 
 const Entry* root() {
@@ -88,6 +104,7 @@ const Entry* find(const char* path) {
         while (*p && *p != '/' && idx < (int)sizeof(segment) - 1) {
             segment[idx++] = *p++;
         }
+        if (*p && *p != '/') return nullptr;
         segment[idx] = '\0';
 
         if (idx == 0) return nullptr;
@@ -129,6 +146,7 @@ bool open(const char* path, Handle* handle) {
 
 uint32_t read(Handle* handle, void* buffer, uint32_t size) {
     if (!handle || !handle->entry || handle->entry->is_directory || !buffer) return 0;
+    if (handle->position >= handle->entry->size || !handle->entry->data || !size) return 0;
     uint32_t available = handle->entry->size - handle->position;
     if (size > available) size = available;
     const uint8_t* source = handle->entry->data + handle->position;

@@ -2,13 +2,34 @@
 #include "vga.h"
 #include "port.h"
 #include "multiboot.h"
+#include "graphics/fonts/ui_font_atlas.h"
+#include "graphics/graphics_backend.h"
+#include "graphics/corner_cache.h"
+#include "memory/physical_memory.h"
+
+namespace {
+    static uint32_t* wallpaper_cache=nullptr;
+    static int clip_left=0,clip_top=0,clip_right=VGA_MAX_WIDTH,clip_bottom=VGA_MAX_HEIGHT;
+    static inline int min_int(int a,int b){return a<b?a:b;}
+    static inline int max_int(int a,int b){return a>b?a:b;}
+    static inline void copy_pixels(uint32_t* dst,const uint32_t* src,uint32_t count){
+        asm volatile("cld; rep movsl" : "+D"(dst), "+S"(src), "+c"(count) : : "memory", "cc");
+    }
+    static inline void fill_pixels(uint32_t* dst,uint32_t rgb,uint32_t count){
+        asm volatile("cld; rep stosl" : "+D"(dst), "+c"(count) : "a"(rgb) : "memory", "cc");
+    }
+}
 // 静态成员
 uint32_t VGA::fb_addr = 0xA0000;
 uint32_t VGA::fb_pitch = 640;
 int VGA::fb_width = 640;
 int VGA::fb_height = 480;
 uint8_t VGA::fb_bpp = 8;
-uint8_t VGA::back_buffer[VGA_MAX_PIXELS];
+uint32_t VGA::back_buffer[VGA_MAX_PIXELS];
+uint32_t VGA::palette_rgb[256];
+uint8_t VGA::red_pos=16,VGA::red_bits=8,VGA::green_pos=8,VGA::green_bits=8,VGA::blue_pos=0,VGA::blue_bits=8;
+bool VGA::direct_color=false;
+bool VGA::framebuffer_ready=false;
 
 int VGA::width() { return fb_width; }
 int VGA::height() { return fb_height; }
@@ -125,21 +146,82 @@ static const uint8_t font8x8[128][8] = {
 // ============================================
 // 初始化：从 Multiboot 获取帧缓冲信息
 // ============================================
+namespace {
+constexpr uint16_t BOOT_COM1 = 0x3F8;
+static void boot_serial_init() {
+    outb(BOOT_COM1+1,0); outb(BOOT_COM1+3,0x80);
+    outb(BOOT_COM1,1); outb(BOOT_COM1+1,0);
+    outb(BOOT_COM1+3,3); outb(BOOT_COM1+2,0xC7);
+    outb(BOOT_COM1+4,3);
+}
+static void boot_char(char c) {
+    for(unsigned i=0;i<10000;++i) {
+        if(inb(BOOT_COM1+5)&0x20) { outb(BOOT_COM1,static_cast<uint8_t>(c)); break; }
+    }
+    outb(0xE9,static_cast<uint8_t>(c));
+}
+static void boot_log(const char* s) {
+    while(*s) { if(*s=='\n') boot_char('\r'); boot_char(*s++); }
+}
+static void boot_hex(uint32_t value) {
+    boot_log("0x");
+    for(int shift=28;shift>=0;shift-=4) boot_char("0123456789ABCDEF"[(value>>shift)&15]);
+}
+static void boot_field(const char* name,uint32_t value) {
+    boot_log(name); boot_hex(value); boot_log("\n");
+}
+static void boot_failure(const char* reason) {
+    boot_log("[FB] ERROR: "); boot_log(reason);
+    boot_log("\n[FB] Safe stop; reboot and select a supported graphics mode.\n");
+}
+}
+
 void VGA::init() {
-    MultibootInfo* mb = (MultibootInfo*)multiboot_info_ptr;
-
-    // 检查 Multiboot 是否提供了 framebuffer 信息（flags bit 12）
-    if (mb && (mb->flags & (1 << 12))) {
-        fb_addr   = (uint32_t)(mb->framebuffer_addr & 0xFFFFFFFF);
-        fb_pitch  = mb->framebuffer_pitch;
-        fb_width  = mb->framebuffer_width;
-        fb_height = mb->framebuffer_height;
-        fb_bpp    = mb->framebuffer_bpp;
-
-        // 安全限制：不超过缓冲区大小
-        if (fb_width > 640) fb_width = 640;
-        if (fb_height > 480) fb_height = 480;
+    framebuffer_ready=false;
+    direct_color=false;
+    boot_serial_init();
+    boot_log("[FB] Initialising framebuffer\n");
+    boot_field("[MB] magic=",multiboot_boot_magic);
+    boot_field("[MB] info=",multiboot_info_ptr);
+    MultibootInfo* mb = multiboot_boot_magic==0x2BADB002u ? reinterpret_cast<MultibootInfo*>(multiboot_info_ptr) : nullptr;
+    if(mb) boot_field("[MB] flags=",mb->flags);
+    if(mb&&(mb->flags&(1u<<12))) {
+        uint32_t w=mb->framebuffer_width,h=mb->framebuffer_height;
+        uint32_t pitch=mb->framebuffer_pitch;
+        uint8_t bpp=mb->framebuffer_bpp,type=mb->framebuffer_type;
+        uint64_t addr=mb->framebuffer_addr;
+        uint32_t bytes=(bpp+7)/8;
+        boot_field("[FB] address_hi=",static_cast<uint32_t>(addr>>32));
+        boot_field("[FB] address_lo=",static_cast<uint32_t>(addr));
+        boot_field("[FB] width=",w);
+        boot_field("[FB] height=",h);
+        boot_field("[FB] pitch=",pitch);
+        boot_field("[FB] bpp=",bpp);
+        boot_field("[FB] type=",type);
+        if(!addr||addr>0xffffffffull) { boot_failure("Invalid or inaccessible framebuffer address"); return; }
+        if(w<320||h<200||w>VGA_MAX_WIDTH||h>VGA_MAX_HEIGHT) { boot_failure("Framebuffer dimensions outside supported range"); return; }
+        if(type==1) {
+            if(bpp!=15&&bpp!=16&&bpp!=24&&bpp!=32) { boot_failure("Unsupported direct colour depth"); return; }
+        } else if(type!=0||bpp!=8) { boot_failure("Unsupported framebuffer type or depth"); return; }
+        if(pitch<w*bytes) { boot_failure("Framebuffer pitch smaller than visible row"); return; }
+        if(addr+uint64_t(pitch)*h>0x100000000ull) { boot_failure("Framebuffer range exceeds 32-bit address space"); return; }
+        if(type==1) {
+            red_pos=mb->color_info.rgb.red_position; red_bits=mb->color_info.rgb.red_mask_size;
+            green_pos=mb->color_info.rgb.green_position; green_bits=mb->color_info.rgb.green_mask_size;
+            blue_pos=mb->color_info.rgb.blue_position; blue_bits=mb->color_info.rgb.blue_mask_size;
+            boot_field("[FB] red_position=",red_pos); boot_field("[FB] red_bits=",red_bits);
+            boot_field("[FB] green_position=",green_pos); boot_field("[FB] green_bits=",green_bits);
+            boot_field("[FB] blue_position=",blue_pos); boot_field("[FB] blue_bits=",blue_bits);
+            if(!red_bits||!green_bits||!blue_bits||red_bits>8||green_bits>8||blue_bits>8||red_pos+red_bits>bpp||green_pos+green_bits>bpp||blue_pos+blue_bits>bpp) { boot_failure("Invalid RGB channel positions or widths"); return; }
+            uint32_t rm=((1u<<red_bits)-1u)<<red_pos,gm=((1u<<green_bits)-1u)<<green_pos,bm=((1u<<blue_bits)-1u)<<blue_pos;
+            if((rm&gm)||(rm&bm)||(gm&bm)) { boot_failure("Overlapping RGB channel masks"); return; }
+            direct_color=true;
+        }
+        fb_addr=static_cast<uint32_t>(addr); fb_pitch=pitch;
+        fb_width=static_cast<int>(w); fb_height=static_cast<int>(h); fb_bpp=bpp;
+        boot_log("[FB] Accepted bootloader framebuffer without changing video mode\n");
     } else {
+        boot_log("[FB] No valid Multiboot framebuffer; using legacy VGA 320x200 fallback\n");
         // 回退到 VGA 模式 13h (320x200)
         fb_addr   = 0xA0000;
         fb_pitch  = 320;
@@ -185,19 +267,25 @@ void VGA::init() {
         outb(0x3C0, 0x20);
     }
 
+    framebuffer_ready=true;
+    reset_clip();
     init_palette();
     clear(Color::BLACK);
     swap_buffers();
+    boot_field("[FB] active_width=",static_cast<uint32_t>(fb_width));
+    boot_field("[FB] active_height=",static_cast<uint32_t>(fb_height));
+    boot_field("[FB] active_bpp=",fb_bpp);
+    boot_log("[FB] READY\n");
 }
 
 // ============================================
 // 调色板
 // ============================================
-void VGA::set_palette(uint8_t index, uint8_t r, uint8_t g, uint8_t b) {
-    outb(0x3C8, index);
-    outb(0x3C9, r >> 2);
-    outb(0x3C9, g >> 2);
-    outb(0x3C9, b >> 2);
+void VGA::set_palette(uint8_t index,uint8_t r,uint8_t g,uint8_t b){
+    palette_rgb[index]=(uint32_t(r)<<16)|(uint32_t(g)<<8)|uint32_t(b);
+    if(framebuffer_ready&&!direct_color){
+        outb(0x3C8,index);outb(0x3C9,r>>2);outb(0x3C9,g>>2);outb(0x3C9,b>>2);
+    }
 }
 
 void VGA::init_palette() {
@@ -267,46 +355,49 @@ void VGA::init_palette() {
 // ============================================
 // 像素操作
 // ============================================
-void VGA::set_pixel(int x, int y, uint8_t color) {
-    if (x >= 0 && x < fb_width && y >= 0 && y < fb_height)
-        back_buffer[y * fb_width + x] = color;
+bool VGA::ready(){return framebuffer_ready;}
+bool VGA::true_color(){return direct_color;}
+int VGA::bits_per_pixel(){return fb_bpp;}
+void VGA::set_rgb(int x,int y,uint32_t rgb){
+    if(x>=clip_left&&x<clip_right&&y>=clip_top&&y<clip_bottom&&x<fb_width&&y<fb_height)back_buffer[y*fb_width+x]=rgb&0xffffffu;
 }
-
-uint8_t VGA::get_pixel(int x, int y) {
-    if (x >= 0 && x < fb_width && y >= 0 && y < fb_height)
-        return back_buffer[y * fb_width + x];
+uint32_t VGA::get_rgb(int x,int y){
+    if(x>=0&&x<fb_width&&y>=0&&y<fb_height)return back_buffer[y*fb_width+x];
     return 0;
 }
-
-void VGA::clear(uint8_t color) {
-    int total = fb_width * fb_height;
-    // 用 uint32_t 加速填充
-    uint32_t fill = color | (color << 8) | (color << 16) | (color << 24);
-    uint32_t* buf = (uint32_t*)back_buffer;
-    for (int i = 0; i < total / 4; i++)
-        buf[i] = fill;
-    // 剩余字节
-    for (int i = (total / 4) * 4; i < total; i++)
-        back_buffer[i] = color;
+void VGA::set_pixel(int x,int y,uint8_t color){set_rgb(x,y,palette_rgb[color]);}
+uint8_t VGA::get_pixel(int x,int y){
+    uint32_t rgb=get_rgb(x,y);
+    for(int i=0;i<256;++i)if(palette_rgb[i]==rgb)return static_cast<uint8_t>(i);
+    return 0;
+}
+void VGA::clear(uint8_t color){fill_rgb(0,0,fb_width,fb_height,palette_rgb[color]);}
+void VGA::fill_rgb(int x,int y,int w,int h,uint32_t rgb){
+    if(w<=0||h<=0)return;
+    const int x1=max_int(clip_left,x),y1=max_int(clip_top,y);
+    const int x2=min_int(clip_right,min_int(fb_width,x+w)),y2=min_int(clip_bottom,min_int(fb_height,y+h));
+    if(x1>=x2||y1>=y2)return;
+    rgb&=0xffffffu;
+    for(int j=y1;j<y2;++j){
+        fill_pixels(back_buffer+j*fb_width+x1,rgb,x2-x1);
+    }
+}
+void VGA::fill_rect(int x,int y,int w,int h,uint8_t color){fill_rgb(x,y,w,h,palette_rgb[color]);}
+void VGA::blend_pixel(int x,int y,uint32_t rgb,uint8_t alpha){
+    if(x<clip_left||y<clip_top||x>=clip_right||y>=clip_bottom||x>=fb_width||y>=fb_height||alpha==0)return;
+    uint32_t& dst=back_buffer[y*fb_width+x];
+    if(alpha==255){dst=rgb&0xffffffu;return;}
+    const uint32_t bg=dst,inv=255u-alpha;
+    // Parallel red/blue integer blending. Exact rounded division by 255.
+    uint32_t rb=(rgb&0x00ff00ffu)*alpha+(bg&0x00ff00ffu)*inv+0x00800080u;
+    rb=(rb+((rb>>8)&0x00ff00ffu))>>8;
+    uint32_t g=((rgb>>8)&255u)*alpha+((bg>>8)&255u)*inv+128u;
+    g=(g+(g>>8))>>8;
+    dst=(rb&0x00ff00ffu)|((g&255u)<<8);
 }
 
-// ============================================
-// 图形基元
-// ============================================
-void VGA::fill_rect(int x, int y, int w, int h, uint8_t color) {
-    // 裁剪
-    int x1 = x, y1 = y, x2 = x + w, y2 = y + h;
-    if (x1 < 0) x1 = 0;
-    if (y1 < 0) y1 = 0;
-    if (x2 > fb_width) x2 = fb_width;
-    if (y2 > fb_height) y2 = fb_height;
-    for (int j = y1; j < y2; j++)
-        for (int i = x1; i < x2; i++)
-            back_buffer[j * fb_width + i] = color;
-}
-
-void VGA::draw_hline(int x, int y, int w, uint8_t color) {
-    for (int i = x; i < x + w; i++) set_pixel(i, y, color);
+void VGA::draw_hline(int x,int y,int w,uint8_t color){
+    fill_rect(x,y,w,1,color);
 }
 
 void VGA::draw_vline(int x, int y, int h, uint8_t color) {
@@ -359,8 +450,52 @@ void VGA::fill_circle(int cx, int cy, int r, uint8_t color) {
 // ============================================
 // 文字绘制
 // ============================================
+int VGA::ui_char_width(char c,bool mono){
+    const unsigned ch=static_cast<unsigned char>(c);
+    if(!direct_color||mono)return 8;
+    return GraphOS::Fonts::SansAdvance[(ch>=32&&ch<=126?ch:63)-32];
+}
+
+int VGA::ui_text_width(const char* text,bool mono){
+    if(!text)return 0;
+    int width=0;
+    for(unsigned i=0;i<1024&&text[i];++i)width+=ui_char_width(text[i],mono);
+    return width;
+}
+
+int VGA::ui_font_height(bool mono){
+    return !direct_color?8:mono?GraphOS::Fonts::MonoHeight:GraphOS::Fonts::SansHeight;
+}
+
+void VGA::draw_ui_char_rgb(int x,int y,char c,uint32_t rgb,bool mono,int max_width,int max_height){
+    unsigned ch=static_cast<unsigned char>(c);
+    if(ch<32||ch>126)ch=63;
+    if(max_width<=0||max_height<=0)return;
+    if(!direct_color){
+        for(int py=0;py<8&&py<max_height;++py){
+            for(int px=0;px<8&&px<max_width;++px){
+                if(font8x8[ch][py]&(0x80u>>px))set_rgb(x+px,y+py,rgb);
+            }
+        }
+        return;
+    }
+    const int width=mono?GraphOS::Fonts::MonoWidth:GraphOS::Fonts::SansWidth;
+    const int height=ui_font_height(mono);
+    const uint8_t* glyph=mono?GraphOS::Fonts::MonoCoverage[ch-32]:GraphOS::Fonts::SansCoverage[ch-32];
+    for(int py=0;py<height&&py<max_height;++py){
+        for(int px=0;px<width&&px<max_width;++px){
+            const uint8_t a=glyph[py*width+px];
+            if(a)blend_pixel(x+px,y+py,rgb,a);
+        }
+    }
+}
+
+void VGA::draw_ui_char(int x,int y,char c,uint8_t color,bool mono,int max_width,int max_height){
+    draw_ui_char_rgb(x,y,c,palette_rgb[color],mono,max_width,max_height);
+}
+
 void VGA::draw_char(int x, int y, char c, uint8_t color) {
-    if (c < 0 || c > 127) return;
+    if(static_cast<uint8_t>(c)>127)return;
     const uint8_t* glyph = font8x8[(int)c];
     for (int row = 0; row < 8; row++) {
         uint8_t bits = glyph[row];
@@ -371,7 +506,7 @@ void VGA::draw_char(int x, int y, char c, uint8_t color) {
 }
 
 void VGA::draw_char_bg(int x, int y, char c, uint8_t fg, uint8_t bg) {
-    if (c < 0 || c > 127) return;
+    if(static_cast<uint8_t>(c)>127)return;
     const uint8_t* glyph = font8x8[(int)c];
     for (int row = 0; row < 8; row++) {
         uint8_t bits = glyph[row];
@@ -401,29 +536,71 @@ void VGA::draw_string_bg(int x, int y, const char* str, uint8_t fg, uint8_t bg) 
 // ============================================
 // 帧缓冲交换
 // ============================================
-void VGA::swap_buffers() {
-    volatile uint8_t* fb = (volatile uint8_t*)fb_addr;
+static uint8_t nearest_index(uint32_t rgb,const uint32_t* palette){
+    int best=0,bestDist=0x7fffffff;
+    for(int i=0;i<256;++i){
+        if(palette[i]==rgb)return static_cast<uint8_t>(i);
+        int dr=int((rgb>>16)&255)-int((palette[i]>>16)&255);
+        int dg=int((rgb>>8)&255)-int((palette[i]>>8)&255);
+        int db=int(rgb&255)-int(palette[i]&255);
+        int d=dr*dr+dg*dg+db*db;
+        if(d<bestDist){bestDist=d;best=i;}
+    }
+    return static_cast<uint8_t>(best);
+}
+static uint32_t channel_value(uint32_t value,uint8_t bits,uint8_t position){
+    return ((value*((1u<<bits)-1u)+127u)/255u)<<position;
+}
+void VGA::swap_buffers(){
+    present_rect(0,0,fb_width,fb_height);
+}
 
-    if ((int)fb_pitch == fb_width) {
-        // pitch == width，整块拷贝
-        const uint32_t* src = (const uint32_t*)back_buffer;
-        volatile uint32_t* dst = (volatile uint32_t*)fb;
-        int count = (fb_width * fb_height) / 4;
-        for (int i = 0; i < count; i++)
-            dst[i] = src[i];
-    } else {
-        // pitch != width，逐行拷贝
-        for (int y = 0; y < fb_height; y++) {
-            const uint8_t* src_row = &back_buffer[y * fb_width];
-            volatile uint8_t* dst_row = &fb[y * fb_pitch];
-            const uint32_t* s32 = (const uint32_t*)src_row;
-            volatile uint32_t* d32 = (volatile uint32_t*)dst_row;
-            int count = fb_width / 4;
-            for (int i = 0; i < count; i++)
-                d32[i] = s32[i];
-            // 剩余字节
-            for (int i = count * 4; i < fb_width; i++)
-                dst_row[i] = src_row[i];
+namespace {
+    uint32_t stats_pixels=0,stats_bytes=0,stats_calls=0;
+}
+uint32_t VGA::presented_pixels(){return stats_pixels;}
+uint32_t VGA::presented_bytes(){return stats_bytes;}
+uint32_t VGA::present_calls(){return stats_calls;}
+void VGA::reset_present_stats(){stats_pixels=0;stats_bytes=0;stats_calls=0;}
+
+void VGA::present_rect(int rx,int ry,int rw,int rh){
+    if(!framebuffer_ready||rw<=0||rh<=0)return;
+    const int x1=rx<0?0:rx,y1=ry<0?0:ry;
+    const int64_t right=int64_t(rx)+rw,bottom=int64_t(ry)+rh;
+    if(right<=x1||bottom<=y1)return;
+    const int x2=right>fb_width?fb_width:static_cast<int>(right);
+    const int y2=bottom>fb_height?fb_height:static_cast<int>(bottom);
+    if(x1>=x2||y1>=y2)return;
+    volatile uint8_t* fb=reinterpret_cast<volatile uint8_t*>(fb_addr);
+    const int bytes=(fb_bpp+7)/8;
+    const int count=x2-x1;
+    const uint32_t pixels=uint32_t(count)*uint32_t(y2-y1);
+    stats_pixels+=pixels;
+    stats_bytes+=pixels*uint32_t(bytes);
+    ++stats_calls;
+    if(GraphOS::Graphics::GraphicsBackend::present(back_buffer,fb_width,x1,y1,count,y2-y1))return;
+    const bool native32=direct_color&&fb_bpp==32&&red_pos==16&&green_pos==8&&blue_pos==0&&red_bits==8&&green_bits==8&&blue_bits==8;
+    for(int y=y1;y<y2;++y){
+        volatile uint8_t* dst=fb+uint32_t(y)*fb_pitch+x1*bytes;
+        const uint32_t* src=back_buffer+y*fb_width+x1;
+        if(!direct_color){
+            uint32_t previous=0xffffffffu;
+            uint8_t index=0;
+            for(int x=0;x<count;++x){
+                if(src[x]!=previous){previous=src[x];index=nearest_index(previous,palette_rgb);}
+                dst[x]=index;
+            }
+        }else if(native32&&(reinterpret_cast<uintptr_t>(dst)&3u)==0){
+            volatile uint32_t* d=reinterpret_cast<volatile uint32_t*>(dst);
+            const uint32_t* s=src;
+            uint32_t n=static_cast<uint32_t>(count);
+            asm volatile("cld; rep movsl" : "+D"(d), "+S"(s), "+c"(n) : : "memory", "cc");
+        }else{
+            for(int x=0;x<count;++x){
+                const uint32_t c=src[x];
+                const uint32_t pixel=native32?c:channel_value((c>>16)&255,red_bits,red_pos)|channel_value((c>>8)&255,green_bits,green_pos)|channel_value(c&255,blue_bits,blue_pos);
+                for(int b=0;b<bytes;++b)dst[x*bytes+b]=static_cast<uint8_t>(pixel>>(8*b));
+            }
         }
     }
 }
@@ -483,36 +660,8 @@ void VGA::draw_cursor(int x, int y) {
 // ============================================
 
 // 填充圆角矩形
-void VGA::fill_rounded_rect(int x, int y, int w, int h, int radius, uint8_t color) {
-    if (radius <= 0) {
-        fill_rect(x, y, w, h, color);
-        return;
-    }
-    if (radius > w / 2) radius = w / 2;
-    if (radius > h / 2) radius = h / 2;
-
-    // 填充中间矩形
-    fill_rect(x + radius, y, w - 2 * radius, h, color);
-    fill_rect(x, y + radius, radius, h - 2 * radius, color);
-    fill_rect(x + w - radius, y + radius, radius, h - 2 * radius, color);
-
-    // 四个圆角
-    for (int dy = 0; dy < radius; dy++) {
-        for (int dx = 0; dx < radius; dx++) {
-            int dist_sq = dx * dx + dy * dy;
-            int r_sq = radius * radius;
-            if (dist_sq <= r_sq) {
-                // 左上
-                set_pixel(x + radius - 1 - dx, y + radius - 1 - dy, color);
-                // 右上
-                set_pixel(x + w - radius + dx, y + radius - 1 - dy, color);
-                // 左下
-                set_pixel(x + radius - 1 - dx, y + h - radius + dy, color);
-                // 右下
-                set_pixel(x + w - radius + dx, y + h - radius + dy, color);
-            }
-        }
-    }
+void VGA::fill_rounded_rect(int x,int y,int w,int h,int radius,uint8_t color){
+    blend_rounded_rect(x,y,w,h,radius,palette_rgb[color],255);
 }
 
 // 绘制圆角矩形边框
@@ -547,32 +696,262 @@ void VGA::draw_rounded_rect(int x, int y, int w, int h, int radius, uint8_t colo
 }
 
 // 绘制投影效果
-void VGA::draw_shadow(int x, int y, int w, int h, int shadow_size, uint8_t shadow_color) {
-    // 右侧投影
-    for (int i = 0; i < shadow_size; i++) {
-        uint8_t alpha = (i * 255) / shadow_size;
-        // 简化：直接绘制，不做真正的 alpha blend（256 色调色板限制）
-        draw_vline(x + w + i, y + shadow_size, h - shadow_size, shadow_color);
+void VGA::draw_shadow(int x,int y,int w,int h,int shadow_size,uint8_t shadow_color,bool opaque){
+    if(w<=0||h<=0||shadow_size<=0)return;
+    if(!direct_color){
+        fill_rect(x+w,y+2,2,h,shadow_color);
+        fill_rect(x+2,y+h,w,2,shadow_color);
+        return;
     }
-    // 下侧投影
-    for (int i = 0; i < shadow_size; i++) {
-        draw_hline(x + shadow_size, y + h + i, w - shadow_size, shadow_color);
+    int spread=shadow_size>12?12:shadow_size;
+    for(int i=spread;i>0;--i){
+        uint8_t alpha=static_cast<uint8_t>(3+(spread-i));
+        // Shadow pixels beneath the opaque window interior are never visible.
+        // Render only the surrounding strips, retaining rounded corner coverage.
+        const int saved_left=clip_left,saved_top=clip_top;
+        const int saved_right=clip_right,saved_bottom=clip_bottom;
+        const int sx=x-i,sy=y-i+4,sw=w+2*i,sh=h+2*i;
+        // Preserve every visible antialiased corner while skipping hidden shadow interior.
+        const int rim=13;
+        const int middle_top=y+rim,middle_bottom=y+h-rim;
+        if(!opaque||middle_top>=middle_bottom||w<=2*rim){
+            blend_rounded_rect(sx,sy,sw,sh,12+i,0x101018,alpha);
+        }else{
+            const int strips[4][4]={
+                {sx,sy,sx+sw,middle_top},
+                {sx,middle_bottom,sx+sw,sy+sh},
+                {sx,middle_top,x+rim,middle_bottom},
+                {x+w-rim,middle_top,sx+sw,middle_bottom}
+            };
+            for(int k=0;k<4;++k){
+                clip_left=max_int(saved_left,strips[k][0]);
+                clip_top=max_int(saved_top,strips[k][1]);
+                clip_right=min_int(saved_right,strips[k][2]);
+                clip_bottom=min_int(saved_bottom,strips[k][3]);
+                blend_rounded_rect(sx,sy,sw,sh,12+i,0x101018,alpha);
+            }
+            clip_left=saved_left;clip_top=saved_top;
+            clip_right=saved_right;clip_bottom=saved_bottom;
+        }
     }
 }
 
-// 水平渐变填充
-void VGA::fill_gradient_h(int x, int y, int w, int h, uint8_t color1, uint8_t color2) {
-    for (int i = 0; i < w; i++) {
-        // 简化版：在调色板中插值两个颜色
-        uint8_t color = (i < w / 2) ? color1 : color2;
-        draw_vline(x + i, y, h, color);
+// Continuous RGB gradients, with indexed-mode fallback handled at presentation.
+static uint32_t mix_rgb(uint32_t a,uint32_t b,int t){
+    uint32_t r=(((a>>16)&255)*(256-t)+((b>>16)&255)*t)>>8;
+    uint32_t g=(((a>>8)&255)*(256-t)+((b>>8)&255)*t)>>8;
+    uint32_t bl=((a&255)*(256-t)+(b&255)*t)>>8;
+    return (r<<16)|(g<<8)|bl;
+}
+void VGA::fill_gradient_h(int x,int y,int w,int h,uint8_t a,uint8_t b){
+    if(w<=0||h<=0)return;
+    for(int i=0;i<w;++i)fill_rgb(x+i,y,1,h,mix_rgb(palette_rgb[a],palette_rgb[b],i*256/(w>1?w-1:1)));
+}
+void VGA::fill_gradient_v(int x,int y,int w,int h,uint8_t a,uint8_t b){
+    if(w<=0||h<=0)return;
+    for(int i=0;i<h;++i)fill_rgb(x,y+i,w,1,mix_rgb(palette_rgb[a],palette_rgb[b],i*256/(h>1?h-1:1)));
+}
+
+// Rounded rectangles with 4x4 subpixel coverage at the corners.
+void VGA::blend_rounded_rect(int x,int y,int w,int h,int radius,uint32_t rgb,uint8_t alpha){
+    if(w<=0||h<=0||!alpha)return;
+    if(radius<0)radius=0;
+    if(radius>w/2)radius=w/2;
+    if(radius>h/2)radius=h/2;
+    if(alpha==255&&radius==0){fill_rgb(x,y,w,h,rgb);return;}
+    int x1=max_int(clip_left,x),y1=max_int(clip_top,y);
+    int x2=min_int(clip_right,x+w),y2=min_int(clip_bottom,y+h);
+    if(x1>=x2||y1>=y2)return;
+    for(int py=y1;py<y2;++py){
+        const int ly=py-y;
+        if(alpha==255&&ly>=radius&&ly<h-radius){
+            fill_pixels(back_buffer+py*fb_width+x1,rgb&0xffffffu,x2-x1);
+            continue;
+        }
+        const bool edgeRow=ly<radius||ly>=h-radius;
+        const int solidLeft=edgeRow?max_int(x1,x+radius):x1;
+        const int solidRight=edgeRow?min_int(x2,x+w-radius):x2;
+        if(solidLeft<solidRight){
+            uint32_t* dst=back_buffer+py*fb_width+solidLeft;
+            if(alpha==255){
+                fill_pixels(dst,rgb&0xffffffu,solidRight-solidLeft);
+            }else{
+                const uint32_t inv=255u-alpha;
+                const uint32_t foregroundRB=(rgb&0x00ff00ffu)*alpha+0x00800080u;
+                const uint32_t foregroundG=((rgb>>8)&255u)*alpha+128u;
+                for(int px=solidLeft;px<solidRight;++px,++dst){
+                    const uint32_t bg=*dst;
+                    uint32_t rb=foregroundRB+(bg&0x00ff00ffu)*inv;
+                    rb=(rb+((rb>>8)&0x00ff00ffu))>>8;
+                    uint32_t g=foregroundG+((bg>>8)&255u)*inv;
+                    g=(g+(g>>8))>>8;
+                    *dst=(rb&0x00ff00ffu)|((g&255u)<<8);
+                }
+            }
+        }
+        if(edgeRow){
+            for(int px=x1;px<min_int(x2,x+radius);++px){
+                const int cy=ly<radius?radius:h-radius;
+                const int covered=GraphOS::Graphics::CornerCache::get(radius,px-x-radius,ly-cy);
+                if(covered)blend_pixel(px,py,rgb,static_cast<uint8_t>((alpha*covered+8)/16));
+            }
+            for(int px=max_int(x1,x+w-radius);px<x2;++px){
+                const int cy=ly<radius?radius:h-radius;
+                const int covered=GraphOS::Graphics::CornerCache::get(radius,px-x-w+radius,ly-cy);
+                if(covered)blend_pixel(px,py,rgb,static_cast<uint8_t>((alpha*covered+8)/16));
+            }
+        }
     }
 }
 
-// 垂直渐变填充
-void VGA::fill_gradient_v(int x, int y, int w, int h, uint8_t color1, uint8_t color2) {
-    for (int j = 0; j < h; j++) {
-        uint8_t color = (j < h / 2) ? color1 : color2;
-        draw_hline(x, y + j, w, color);
+// Original GraphOS G-shaped graph mark. Integer geometry, no image decoder.
+void VGA::draw_logo(int x,int y,int size,uint32_t rgb){
+    if(size<16)return;
+    int cx=x+size/2,cy=y+size/2;
+    int outer=size*3/8,inner=size*9/32;
+    int thickness=outer-inner;
+    for(int py=-outer-1;py<=outer+1;++py){
+        for(int px=-outer-1;px<=outer+1;++px){
+            int coverage=0;
+            for(int sy=1;sy<8;sy+=2)for(int sx=1;sx<8;sx+=2){
+                int dx=px*8+sx,dy=py*8+sy;
+                int d=dx*dx+dy*dy;
+                bool opening=dx>0&&dy<0&&-dy<dx;
+                if(d<=outer*outer*64&&d>=inner*inner*64&&!opening)++coverage;
+            }
+            if(coverage)blend_pixel(cx+px,cy+py,rgb,static_cast<uint8_t>(coverage*255/16));
+        }
+    }
+    blend_rounded_rect(cx,cy-thickness/2,outer,thickness,thickness/2,rgb,255);
+    const int node[][2]={{cx+outer*7/10,cy-outer*7/10},{cx+outer*7/10,cy+outer*7/10},{cx,cy}};
+    int nr=thickness*3/4;
+    for(int i=0;i<3;++i)blend_rounded_rect(node[i][0]-nr,node[i][1]-nr,2*nr,2*nr,nr,rgb,255);
+}
+void VGA::show_boot_logo(){
+    if(!framebuffer_ready)return;
+    fill_rgb(0,0,fb_width,fb_height,0x101116);
+    int size=fb_height/4;
+    if(size>160)size=160;
+    draw_logo((fb_width-size)/2,(fb_height-size)/2-16,size,0xf5f5f7);
+    draw_string((fb_width-56)/2,fb_height/2+size/2+12,"GraphOS",Color::WHITE);
+    swap_buffers();
+}
+
+// Software composition clipping and optional immutable wallpaper cache.
+void VGA::set_clip(int x,int y,int w,int h){
+    clip_left=max_int(0,min_int(x,fb_width));
+    clip_top=max_int(0,min_int(y,fb_height));
+    const int64_t right=int64_t(x)+w,bottom=int64_t(y)+h;
+    clip_right=right>fb_width?fb_width:right<clip_left?clip_left:static_cast<int>(right);
+    clip_bottom=bottom>fb_height?fb_height:bottom<clip_top?clip_top:static_cast<int>(bottom);
+    if(w<=0||h<=0){clip_right=clip_left;clip_bottom=clip_top;}
+}
+
+void VGA::reset_clip(){
+    clip_left=0;clip_top=0;clip_right=fb_width;clip_bottom=fb_height;
+}
+
+bool VGA::cache_wallpaper(){
+    using namespace GraphOS::Memory;
+    if(wallpaper_cache||!framebuffer_ready||!PhysicalMemory::ready())return wallpaper_cache!=nullptr;
+    const uint32_t pixels=uint32_t(fb_width)*fb_height;
+    const uint32_t pages=(pixels*sizeof(uint32_t)+PageSize-1)/PageSize;
+    // Keep at least 8 MiB of free physical memory for applications and paging.
+    if(PhysicalMemory::stats().free_pages<pages+2048u)return false;
+    const uintptr_t address=PhysicalMemory::allocate(pages);
+    if(!address)return false;
+    wallpaper_cache=reinterpret_cast<uint32_t*>(address);
+    copy_pixels(wallpaper_cache,back_buffer,pixels);
+    return true;
+}
+
+bool VGA::restore_wallpaper(){
+    if(!wallpaper_cache)return false;
+    const int x1=max_int(0,clip_left),y1=max_int(0,clip_top);
+    const int x2=min_int(fb_width,clip_right),y2=min_int(fb_height,clip_bottom);
+    if(x1>=x2||y1>=y2)return true;
+    for(int y=y1;y<y2;++y){
+        const uint32_t offset=uint32_t(y)*fb_width+x1;
+        copy_pixels(back_buffer+offset,wallpaper_cache+offset,x2-x1);
+    }
+    return true;
+}
+
+// Software cursor save-under. The compositor must hide the cursor before
+// changing scene pixels. All operations execute in kernel main context.
+namespace {
+    static uint32_t cursor_under[8*16];
+    static int cursor_x=0,cursor_y=0;
+    static bool cursor_visible=false;
+}
+
+void VGA::hide_cursor(){
+    if(!cursor_visible)return;
+    for(int py=0;py<16;++py){
+        for(int px=0;px<8;++px){
+            set_rgb(cursor_x+px,cursor_y+py,cursor_under[py*8+px]);
+        }
+    }
+    cursor_visible=false;
+}
+
+void VGA::show_cursor(int x,int y){
+    if(cursor_visible)hide_cursor();
+    cursor_x=x;cursor_y=y;
+    for(int py=0;py<16;++py){
+        for(int px=0;px<8;++px){
+            cursor_under[py*8+px]=get_rgb(x+px,y+py);
+        }
+    }
+    draw_cursor(x,y);
+    cursor_visible=true;
+}
+
+void VGA::move_cursor(int x,int y){
+    if(cursor_visible&&cursor_x==x&&cursor_y==y)return;
+    const bool had=cursor_visible;
+    const int old_x=cursor_x,old_y=cursor_y;
+    reset_clip();
+    hide_cursor();
+    // Draw the new cursor before presenting either region, so overlapping
+    // old and new rectangles contain the final composed pixels.
+    show_cursor(x,y);
+    if(had&&GraphOS::Graphics::GraphicsBackend::info().kind==GraphOS::Graphics::BackendKind::VBEPageFlip){
+        // One page flip per cursor update: both old and new cursor regions
+        // must become visible together rather than as two separate frames.
+        const int left=min_int(old_x,x),top=min_int(old_y,y);
+        const int right=max_int(old_x,x)+8,bottom=max_int(old_y,y)+16;
+        present_rect(left,top,right-left,bottom-top);
+    }else{
+        if(had)present_rect(old_x,old_y,8,16);
+        present_rect(x,y,8,16);
     }
 }
+
+bool VGA::capture_rgb(int x,int y,int w,int h,uint32_t* output){
+    if(!output||x<0||y<0||w<=0||h<=0||x>=fb_width||y>=fb_height||w>fb_width-x||h>fb_height-y)return false;
+    if(x<clip_left||y<clip_top||x+w>clip_right||y+h>clip_bottom)return false;
+    for(int row=0;row<h;++row){
+        copy_pixels(output+row*w,back_buffer+(y+row)*fb_width+x,w);
+    }
+    return true;
+}
+
+void VGA::blit_rgb(int x,int y,int w,int h,const uint32_t* pixels,int stride){
+    if(!pixels||w<=0||h<=0||stride<w)return;
+    const int x1=max_int(clip_left,x),y1=max_int(clip_top,y);
+    const int x2=min_int(clip_right,x+w),y2=min_int(clip_bottom,y+h);
+    if(x1>=x2||y1>=y2)return;
+    for(int row=y1;row<y2;++row){
+        copy_pixels(back_buffer+row*fb_width+x1,pixels+(row-y)*stride+x1-x,x2-x1);
+    }
+}
+
+void VGA::get_clip(int& x,int& y,int& w,int& h){
+    x=clip_left;y=clip_top;
+    w=clip_right-clip_left;h=clip_bottom-clip_top;
+}
+
+uintptr_t VGA::framebuffer_address(){return fb_addr;}
+int VGA::framebuffer_pitch(){return fb_pitch;}
+bool VGA::native_rgb32(){return direct_color&&fb_bpp==32&&red_pos==16&&green_pos==8&&blue_pos==0&&red_bits==8&&green_bits==8&&blue_bits==8;}

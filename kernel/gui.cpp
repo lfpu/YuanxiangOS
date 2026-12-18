@@ -1,765 +1,976 @@
-// kernel/gui.cpp
+// GraphOS Pacific: indexed-colour desktop and window manager.
 #include "gui.h"
+#include "port.h"
+#include "graphics/graphics_backend.h"
+#include "graphics/pci.h"
+#include "graphics/virtio_gpu.h"
+#include "graphics/vbe_flip.h"
+#include "graphics/window_cache.h"
+#include "process/process.h"
+#include "process/user_application.h"
 #include "vga.h"
 #include "mouse.h"
 #include "keyboard.h"
 #include "fs.h"
+#include "apps/pacific_builtin.h"
+#include "window/window_manager.h"
+#include "services/system_services.h"
 
-static char text_buf[128];
-static int text_len = 0;
-static int last_mx = -1, last_my = -1;
-static bool need_redraw = true;
-static bool start_menu_open = false;
-static bool files_app_open = false;
-static bool last_left_btn = false;
-static int tick_counter = 0;
-static const FS::Entry* current_dir = nullptr;
-static const FS::Entry* current_path[8];
-static int current_depth = 0;
-static const FS::Entry* dir_entries[32];
-static int dir_entry_count = 0;
-static int selected_index = -1;
-static const FS::Entry* opened_file = nullptr;
+namespace {
+static constexpr uint8_t NAVY=56, BLUE_DARK=57, TEAL=58, SURFACE=59, MUTED=60, TEXT=61, SUBTEXT=62, BORDER=63, STRONG=64, ACCENT=65, HOVER=66, PRESSED=67, SOFT=68, SUCCESS=69, WARNING=70, DANGER=71, DISABLED=72, DISABLED_TEXT=73, SHADOW=74, BAR=75, ACTIVE=76, FOCUS=77, SEPARATOR=78, GOLD=79;
+static constexpr uint8_t WHITE=15;
+struct Rect { int x,y,w,h; };
+enum State { Closed, Normal, Minimized, Maximized };
+struct Window { Rect r; State state; const char* title; };
+static Window windows[GraphOS::ApplicationManager::RegistryCapacity];
+// Z order is owned exclusively by WindowManager.
+static int focused=-1, mx=0, my=0;
+static bool left=false, right=false, dirty=true;
+static bool startOpen=false, aboutOpen=false;
+static int context=0, contextApp=-1;
+static Rect contextRect;
+static int drag=-1, dragX=0, dragY=0;
+static char input[128];
+static int inputLen=0;
+static int selectedDesktop=-1;
+static const FS::Entry* path[8];
+static const FS::Entry* entries[32];
+static const FS::Entry* opened=nullptr;
+static int depth=0, count=0, selected=-1, scroll=0;
+static const char* status="Ready";
+static int pressedId=0, pressedApp=-1;
+static Rect pressedRect;
+static int W(){return VGA::width();}
+static int H(){return VGA::height();}
+static int minv(int a,int b){return a<b?a:b;}
+static int maxv(int a,int b){return a>b?a:b;}
+static int clamp(int v,int lo,int hi){return maxv(lo,minv(v,hi));}
+static int len(const char* s){int n=0;while(s[n])++n;return n;}
+static int barHeight(){return H()<300?54:92;}
+static int topHeight(){return H()<300?22:28;}
+static int workH(){return H()-barHeight();}
+static bool compact(){return H()<300 || W()<400;}
+static int titleH(){return compact()?24:44;}
+static bool hit(Rect r){return r.w>0 && r.h>0 && mx>=r.x && my>=r.y && mx<r.x+r.w && my<r.y+r.h;}
+static void fill(Rect r,uint8_t c){if(r.w>0&&r.h>0)VGA::fill_rect(r.x,r.y,r.w,r.h,c);}
+static void border(Rect r,uint8_t c){if(r.w>0&&r.h>0)VGA::draw_rect(r.x,r.y,r.w,r.h,c);}
+static void rounded(Rect r,int radius,uint8_t c){if(r.w>0&&r.h>0)VGA::fill_rounded_rect(r.x,r.y,r.w,r.h,radius,c);}
+static void label(int x,int y,int width,const char* s,uint8_t color,bool mono=false){
+    if(!s||width<=0)return;
+    const int total=VGA::ui_text_width(s,mono);
+    const bool truncated=total>width;
+    const int dots=VGA::ui_text_width("...",mono);
+    const int limit=truncated&&width>=dots?width-dots:width;
+    const int height=VGA::ui_font_height(mono);
+    const int top=y-(height-8)/2;
+    int used=0;
+    for(unsigned i=0;i<1024&&s[i];++i){
+        const int advance=VGA::ui_char_width(s[i],mono);
+        if(used+advance>limit)break;
+        VGA::draw_ui_char(x+used,top,s[i],color,mono,width-used,height);
+        used+=advance;
+    }
+    if(truncated&&width>=dots){
+        for(int i=0;i<3;++i){
+            VGA::draw_ui_char(x+used,top,'.',color,mono,width-used,height);
+            used+=VGA::ui_char_width('.',mono);
+        }
+    }
+}
+static void number(uint32_t v,char* out){char rev[11];int n=0;do{rev[n++]=char('0'+v%10);v/=10;}while(v);int i=0;while(n)out[i++]=rev[--n];out[i]=0;}
+using AM=GraphOS::ApplicationManager;
+using WM=GraphOS::WindowManager;
+static const GraphOS::ApplicationDescriptor* descriptor(int id){return id>=0?AM::descriptor_at(static_cast<uint32_t>(id)):nullptr;}
+static int appCount(){return static_cast<int>(AM::registered_count());}
+static int indexForApp(GraphOS::AppId app){for(int i=0;i<appCount();++i){const auto* d=descriptor(i);if(d&&d->id==app)return i;}return -1;}
+static GraphOS::AppInstanceHandle instanceHandle(int id){const auto* d=descriptor(id);return d?AM::find_instance(d->id):0;}
+static GraphOS::WindowHandle windowHandle(int id){GraphOS::ApplicationContext c={};return AM::query_context(instanceHandle(id),&c)==GraphOS::Result::Ok?c.window:0;}
+static int viewId(GraphOS::WindowHandle h){GraphOS::WindowInfo q={};GraphOS::ApplicationContext c={};if(!h||WM::query(h,&q)!=GraphOS::Result::Ok||AM::query_context(q.owner,&c)!=GraphOS::Result::Ok)return -1;return indexForApp(c.app_id);}
+// Presentation snapshots only; WindowManager owns geometry and state.
+static void syncWindows(){
+    for(int i=0;i<appCount();++i){auto h=windowHandle(i);GraphOS::WindowInfo q={};auto& w=windows[i];
+        if(WM::query(h,&q)!=GraphOS::Result::Ok){w={{0,0,0,0},Closed,descriptor(i)->window_title};continue;}
+        w.r={q.frame.x,q.frame.y,q.frame.width,q.frame.height};w.title=WM::title(h);
+        w.state=q.state==GraphOS::WindowState::Normal?Normal:q.state==GraphOS::WindowState::Maximized?Maximized:q.state==GraphOS::WindowState::Minimized?Minimized:Closed;
+    }
+    focused=viewId(WM::focused());aboutOpen=WM::modal()!=0;dirty=true;
+}
+static bool visible(int id){return WM::visible(windowHandle(id));}
+static int topAt(){return viewId(WM::hit_test(mx,my));}
+static void focus(int id){WM::focus(windowHandle(id));syncWindows();}
+static Rect centered(int w,int h){w=minv(w,W()-16);h=minv(h,workH()-topHeight()-12);return {(W()-w)/2,topHeight()+(workH()-topHeight()-h)/2,w,h};}
+static GraphOS::WindowHandle pointerTarget=0;
+static GraphOS::WindowHandle hoverTarget=0;
+static void sendPointer(GraphOS::WindowHandle h,GraphOS::AppEventType type,uint32_t buttons){if(!h)return;GraphOS::AppEvent e={};e.type=type;e.x=mx;e.y=my;e.buttons=buttons;WM::dispatch(h,e);}
+static void cancelAppInput(GraphOS::WindowHandle h){if(!h)return;if(pointerTarget==h){sendPointer(h,GraphOS::AppEventType::PointerCancel,0);pointerTarget=0;}if(windowHandle(pressedApp)==h||WM::focused()==h)pressedId=0;if(windowHandle(drag)==h)drag=-1;}
+static void sendAction(GraphOS::WindowHandle h,uint32_t action,int arg){GraphOS::AppEvent e={};e.type=GraphOS::AppEventType::ContextAction;e.action_id=action;e.x=arg;WM::dispatch(h,e);}
+static void reload(){count=depth?FS::list(path[depth-1],entries,32):0;selected=-1;scroll=0;opened=nullptr;status="Ready";dirty=true;}
+static void root(){depth=1;path[0]=FS::root();reload();}
+static void enter(const FS::Entry* e){if(!e)return;if(e->is_directory){if(depth>=8){status="Path limit";dirty=true;return;}path[depth++]=e;reload();}else{opened=e;dirty=true;}}
+static void back(){if(opened){opened=nullptr;dirty=true;}else if(depth>1){--depth;reload();}}
+static void openApp(int id){cancelAppInput(pointerTarget);GraphOS::AppInstanceHandle h=0;const auto* d=descriptor(id);if(d)AM::launch(d->id,&h);startOpen=false;context=0;syncWindows();}
+static void closeApp(int id){GraphOS::WindowManager::request_close(windowHandle(id));syncWindows();}
+static void minimize(int id){GraphOS::ApplicationManager::minimize(instanceHandle(id));syncWindows();}
+static void maximize(int id){GraphOS::WindowManager::toggle_maximize(windowHandle(id));syncWindows();}
+static Rect startButton(){return {0,0,120,topHeight()};}
+// Enumerate registered applications by descriptor flags, not fixed application IDs.
+// Normal windows precede modal utilities in both launch surfaces.
+static int eligibleCount(bool dock){
+    int n=0;
+    for(int i=0;i<appCount();++i){const auto* d=descriptor(i);if(d&&(dock?d->show_in_dock:d->show_in_launcher))++n;}
+    return n;
+}
+static int eligibleIndex(int slot,bool dock){
+    if(slot<0)return -1;
+    for(int pass=0;pass<2;++pass){
+        for(int i=0;i<appCount();++i){
+            const auto* d=descriptor(i);
+            if(!d||!(dock?d->show_in_dock:d->show_in_launcher))continue;
+            if((d->kind==GraphOS::AppKind::ModalDialog)!=(pass==1))continue;
+            if(slot--==0)return i;
+        }
+    }
+    return -1;
+}
+static int dockCount(){return minv(eligibleCount(true),maxv(0,(W()-28)/24));}
+static int dockIndex(int slot){return slot>=0&&slot<dockCount()?eligibleIndex(slot,true):-1;}
+static int launcherCount(){return eligibleCount(false);}
+static int launcherIndex(int row){return row>=0&&row<launcherCount()?eligibleIndex(row,false):-1;}
+static int menuRows(){return launcherCount()+2;}
+static Rect startMenu(){
+    const int head=compact()?20:36;
+    const int available=maxv(0,workH()-topHeight()-4);
+    const int h=minv(head+10+menuRows()*32,available);
+    return {8,topHeight()+4,maxv(0,minv(260,W()-16)),h};
+}
+static Rect menuRow(int i){
+    Rect r=startMenu();const int head=compact()?20:36;
+    const int rh=maxv(0,minv(32,(r.h-head-10)/menuRows()));
+    return {r.x+8,r.y+head+i*rh,maxv(0,r.w-16),rh};
+}
+static Rect dockRect(){
+    const int h=barHeight()-12;
+    const int w=maxv(0,minv(W()-16,12+dockCount()*(compact()?54:76)));
+    return {(W()-w)/2,H()-h-8,w,h};
+}
+static Rect taskButton(int slot){
+    Rect d=dockRect();const int n=dockCount();
+    if(n<=0||slot<0||slot>=n)return {0,0,0,0};
+    const int width=(d.w-12)/n;
+    return {d.x+6+width*slot,d.y+2,width,d.h-4};
+}
+static Rect desktopIcon(int){return {-1,-1,0,0};}
+static Rect control(int id,int i){Rect r=windows[id].r;int s=compact()?18:22;int slot=i==2?0:i==0?1:2;return {r.x+6+slot*s,r.y+(titleH()-s)/2,s,s};}
+static Rect terminalInput(){Rect r=windows[indexForApp(GraphOS::TerminalAppId)].r;return {r.x+8,r.y+r.h-(compact()?62:104),r.w-16,28};}
+static Rect terminalButton(int i){Rect r=windows[indexForApp(GraphOS::TerminalAppId)].r;int bw=compact()?64:80;return {r.x+r.w-8-(2-i)*(bw+8)+8,r.y+r.h-(compact()?30:64),bw,26};}
+static Rect fileBack(){Rect r=windows[indexForApp(GraphOS::FilesAppId)].r;return {r.x+12,r.y+titleH()+6,64,28};}
+static Rect fileArea(){Rect r=windows[indexForApp(GraphOS::FilesAppId)].r;int y=r.y+titleH()+(compact()?38:50);return {r.x+12,y,r.w-24,maxv(0,r.y+r.h-26-y)};}
+static int navWidth(){return compact()?72:(windows[indexForApp(GraphOS::FilesAppId)].r.w>=640?160:120);}
+static Rect fileList(){Rect a=fileArea();int n=navWidth()+12;return {a.x+n,a.y,a.w-n,a.h};}
+static int listHeight(){Rect l=fileList();return l.h;}
+static int rowCount(){return maxv(0,(listHeight()-(compact()?36:48))/(compact()?16:24));}
+static Rect fileRow(int row){Rect r=fileList();int rh=compact()?16:24;return {r.x,r.y+(compact()?12:24)+row*rh,r.w,rh};}
+static Rect navRow(int i){Rect a=fileArea();return {a.x,a.y+i*28,navWidth(),28};}
+static Rect scrollButton(int i){Rect r=fileList();return {r.x+i*48,r.y+listHeight()-24,44,20};}
+static Rect dialog(){return centered(320,160);}
+static Rect dialogButton(){Rect r=dialog();return {r.x+r.w-88,r.y+r.h-36,72,28};}
+static void palette(){static const uint32_t rgb[]={0x22234F,0x385FA8,0x89C6D8,0xFFFFFF,0xF5F5F7,0x252529,0x777780,0xD8D8DD,0xA1A1AA,0x007AFF,0x3395FF,0x005EC7,0xE9F3FF,0x28C840,0xFFBD2E,0xFF5F57,0xEFEFF1,0xA0A0A8,0x202026,0xF5F5F7,0xDDEBFC,0x007AFF,0xE4E4E9,0x55B9FA};for(int i=0;i<24;++i)VGA::set_palette(56+i,(rgb[i]>>16)&255,(rgb[i]>>8)&255,rgb[i]&255);}
 
-static int str_len(const char* s) {
-    int n = 0; while (s[n]) n++; return n;
+// Shared visual components.
+enum Action { None, Start, Launch, Task, Close, Minimize, Maximize, Clear, Accept, Desktop, Back, Home, Documents, FileEntry, ScrollUp, ScrollDown, About, Shutdown, Dismiss, Refresh, ContextOpen };
+static void button(Rect r,const char* text,bool primary=false,bool enabled=true,bool selectedState=false){
+    bool hover=enabled&&hit(r);
+    bool down=hover&&left&&pressedId!=None;
+    uint8_t bg=!enabled?DISABLED:down?(primary?PRESSED:ACTIVE):hover?(primary?HOVER:SOFT):selectedState?ACTIVE:primary?ACCENT:MUTED;
+    rounded(r,4,BORDER);
+    rounded({r.x+1,r.y+1,r.w-2,r.h-2},3,bg);
+    int tw=maxv(0,minv(VGA::ui_text_width(text),r.w-8));
+    label(r.x+(r.w-tw)/2,r.y+(r.h-8)/2,tw,text,!enabled?DISABLED_TEXT:primary?WHITE:TEXT);
+}
+static void panel(Rect r,int radius){
+    VGA::draw_shadow(r.x,r.y,r.w,r.h,8,SHADOW,true);
+    rounded(r,radius,BORDER);
+    rounded({r.x+1,r.y+1,r.w-2,r.h-2},maxv(0,radius-1),SURFACE);
+}
+static void icon(int x,int y,int size,int type,bool enabled=true){
+    uint8_t c=enabled?(type==1?GOLD:ACCENT):DISABLED_TEXT;
+    if(type==1){
+        rounded({x,y+size/4,size,size*3/4},2,c);
+        rounded({x+2,y+size/8,size/2,size/3},2,c);
+        VGA::draw_hline(x+2,y+size/2,size-4,WHITE);
+    }else if(type==0){
+        rounded({x,y+1,size,size*3/4},3,c);
+        fill({x+3,y+4,size-6,size/2},NAVY);
+        VGA::draw_line(x+size/4,y+size/4,x+size/2,y+size/3,WHITE);
+        VGA::draw_line(x+size/2,y+size/3,x+size/4,y+size/2,WHITE);
+        VGA::draw_hline(x+size/2,y+size/2,size/4,WHITE);
+        fill({x+size/2-2,y+size*3/4,4,size/8},c);
+        VGA::draw_hline(x+size/4,y+size-1,size/2,c);
+    }else if(type==4){
+        rounded({x+2,y,size-4,size},2,c);
+        for(int i=1;i<=3;++i)VGA::draw_hline(x+5,y+i*size/5,size-10,WHITE);
+    }else{
+        rounded({x,y,size,size},4,c);
+        VGA::draw_char(x+(size-8)/2,y+(size-8)/2,type==2?'?':'*',WHITE);
+    }
 }
 
-static void fs_change_directory(const FS::Entry* dir) {
-    if (!dir || !FS::is_directory(dir)) return;
-    if (current_depth < 0) current_depth = 0;
-    if (current_depth >= 8) current_depth = 7;
-    current_path[current_depth++] = dir;
-    current_dir = dir;
-    dir_entry_count = FS::list(current_dir, dir_entries, 32);
-    selected_index = -1;
-    opened_file = nullptr;
+// Smooth layered wallpaper and floating macOS-inspired Dock.
+static uint32_t wallpaperMix(uint32_t a,uint32_t b,int t){
+    t=clamp(t,0,256);
+    uint32_t r=(((a>>16)&255)*(256-t)+((b>>16)&255)*t)>>8;
+    uint32_t g=(((a>>8)&255)*(256-t)+((b>>8)&255)*t)>>8;
+    uint32_t bl=((a&255)*(256-t)+(b&255)*t)>>8;
+    return (r<<16)|(g<<8)|bl;
+}
+static void drawDesktop(){
+    if(VGA::restore_wallpaper())return;
+    // Low-memory fallback must calculate only the damaged background.
+    int clipX,clipY,clipW,clipH;
+    VGA::get_clip(clipX,clipY,clipW,clipH);
+    if(clipW<=0||clipH<=0)return;
+    for(int y=clipY;y<clipY+clipH;++y){
+        int v=y*256/maxv(1,H()-1);
+        uint32_t a=wallpaperMix(0x22234f,0x755692,v);
+        uint32_t b=wallpaperMix(0x385fa8,0x89c6d8,v);
+        for(int x=clipX;x<clipX+clipW;++x){
+            int u=x*256/(W()>1?W()-1:1);
+            int curve=(u-128)*(u-128)/128;
+            int t=clamp(u+curve/2-v/3,0,256);
+            VGA::set_rgb(x,y,wallpaperMix(a,b,t));
+        }
+    }
+}
+static void drawDockIcon(Rect r,int type){
+    bool hover=hit(r);
+    int s=minv(r.w-10,r.h-14);
+    if(hover)s+=4;
+    int x=r.x+(r.w-s)/2,y=r.y+(r.h-s)/2-3;
+    VGA::draw_shadow(x,y,s,s,3,SHADOW,true);
+    uint32_t color=type==0?0x24262d:type==1?0x168afa:0xf0f0f5;
+    VGA::blend_rounded_rect(x,y,s,s,s/5,color,255);
+    if(type==0){
+        int k=s/5;
+        VGA::draw_line(x+k,y+k,x+2*k,y+2*k,WHITE);
+        VGA::draw_line(x+2*k,y+2*k,x+k,y+3*k,WHITE);
+        VGA::draw_hline(x+2*k,y+3*k,2*k,WHITE);
+    }else if(type==1){
+        VGA::blend_rounded_rect(x+s/6,y+s/4,s*2/3,s/2,4,0xe2f3ff,255);
+        VGA::blend_rounded_rect(x+s/6,y+s/5,s/3,s/5,3,0xe2f3ff,255);
+        VGA::fill_rgb(x+s/6,y+s/2,s*2/3,s/12,0x73bdfc);
+    }else if(type==static_cast<int>(GraphOS::IconId::Generic)){
+        const int k=maxv(8,s/3);
+        VGA::draw_char(x+(s-8)/2,y+(s-8)/2,'+',TEXT);
+        VGA::draw_hline(x+(s-k)/2,y+s/4,k,TEXT);
+        VGA::draw_hline(x+(s-k)/2,y+s*3/4,k,TEXT);
+    }else VGA::draw_logo(x+s/8,y+s/8,s*3/4,0x454553);
+}
+static void drawTaskbar(){
+    VGA::blend_rounded_rect(0,0,W(),topHeight(),0,0xffffff,218);
+    VGA::draw_logo(8,2,topHeight()-4,0x252529);
+    label(36,(topHeight()-8)/2,80,"GraphOS",TEXT);
+    if(!compact()){
+        label(126,(topHeight()-8)/2,180,focused>=0&&descriptor(focused)?descriptor(focused)->name:"Desktop",TEXT);
+        char resolution[32],a[11],b[11];number(W(),a);number(H(),b);int p=0;
+        for(int i=0;a[i];++i)resolution[p++]=a[i];
+        resolution[p++]='x';
+        for(int i=0;b[i];++i)resolution[p++]=b[i];
+        resolution[p]=0;
+        label(W()-248,(topHeight()-8)/2,120,resolution,SUBTEXT);
+        label(W()-112,(topHeight()-8)/2,104,status,SUBTEXT);
+    }
+    Rect d=dockRect();
+    VGA::draw_shadow(d.x,d.y,d.w,d.h,8,SHADOW);
+    VGA::blend_rounded_rect(d.x,d.y,d.w,d.h,20,0xffffff,90);
+    VGA::blend_rounded_rect(d.x+1,d.y+1,d.w-2,d.h-2,19,0xffffff,76);
+    for(int slot=0;slot<dockCount();++slot){
+        const int id=dockIndex(slot);
+        const auto* d=descriptor(id);if(!d)continue;
+        Rect r=taskButton(slot);drawDockIcon(r,static_cast<int>(d->icon));
+        if(d->kind==GraphOS::AppKind::NormalWindow&&instanceHandle(id))VGA::fill_circle(r.x+r.w/2,dockRect().y+dockRect().h-7,2,TEXT);
+    }
+}
+static void drawStartMenu(){
+    Rect r=startMenu();panel(r,6);
+    label(r.x+12,r.y+(compact()?8:18),r.w-24,"GraphOS Pacific",TEXT);
+    for(int i=0;i<menuRows();++i){
+        Rect a=menuRow(i);
+        const auto* d=descriptor(launcherIndex(i));
+        const bool shutdownRow=i==menuRows()-1;
+        if(!d&&!shutdownRow){VGA::draw_hline(a.x,a.y+a.h/2,a.w,SEPARATOR);continue;}
+        const bool hot=hit(a),down=hot&&left;
+        if(hot)rounded(a,4,down?ACCENT:SOFT);
+        const int sz=minv(16,a.h-2);
+        if(sz>=8)icon(a.x+8,a.y+(a.h-sz)/2,sz,d?static_cast<int>(d->icon):4,true);
+        label(a.x+40,a.y+(a.h-8)/2,a.w-44,d?d->name:"Shutdown",down?WHITE:TEXT);
+    }
 }
 
-static void fs_go_back() {
-    if (current_depth <= 1) return;
-    current_depth--;
-    current_dir = current_path[current_depth - 1];
-    dir_entry_count = FS::list(current_dir, dir_entries, 32);
-    selected_index = -1;
-    opened_file = nullptr;
+static void drawFrame(int id){
+    Window& w=windows[id];Rect r=w.r;
+    if(w.state==Maximized)fill(r,SURFACE);else panel(r,12);
+    uint8_t tc=focused==id?MUTED:SURFACE;
+    rounded({r.x+1,r.y+1,r.w-2,titleH()},11,tc);
+    fill({r.x+1,r.y+titleH()/2,r.w-2,titleH()/2},tc);
+    VGA::draw_hline(r.x+1,r.y+titleH(),r.w-2,SEPARATOR);
+    int tw=VGA::ui_text_width(w.title);
+    int tx=maxv(r.x+84,r.x+(r.w-tw)/2);
+    label(tx,r.y+(titleH()-8)/2,r.x+r.w-tx-12,w.title,TEXT);
+    const uint32_t colors[]={0xffbd2e,0x28c840,0xff5f57};
+    for(int i=0;i<3;++i){
+        Rect b=control(id,i);
+        bool hot=hit(b)&&topAt()==id&&!startOpen&&!aboutOpen&&!context;
+        int cx=b.x+b.w/2,cy=b.y+b.h/2;
+        int d=compact()?10:14;
+        uint32_t c=focused==id||hot?colors[i]:0xc8c8cc;
+        VGA::blend_rounded_rect(cx-d/2,cy-d/2,d,d,d/2,c,255);
+        if(hot){
+            if(i==0)VGA::draw_hline(cx-3,cy,7,TEXT);
+            else if(i==1){VGA::draw_line(cx-3,cy+2,cx+2,cy-3,TEXT);VGA::draw_line(cx-2,cy+3,cx+3,cy-2,TEXT);}
+            else{VGA::draw_line(cx-3,cy-3,cx+3,cy+3,TEXT);VGA::draw_line(cx-3,cy+3,cx+3,cy-3,TEXT);}
+        }
+    }
+}
+static void drawTerminal(){
+    Rect r=windows[indexForApp(GraphOS::TerminalAppId)].r;
+    int x=r.x+12,y=r.y+titleH()+12,w=r.w-24;
+    Rect box=terminalInput();
+    label(x,y,w,"Welcome to GraphOS v0.2!",ACCENT);
+    if(!compact()){
+        label(x,y+18,w,"A tiny graphical operating system",SUBTEXT);
+        label(x,y+30,w,"Written in C++ and x86 ASM",SUBTEXT);
+        rounded({x,y+48,w,76},4,MUTED);
+        label(x+8,y+56,w-16,"System information",TEXT);
+        char res[32],a[11],b[11];number(W(),a);number(H(),b);int p=0;
+        for(int i=0;a[i];++i)res[p++]=a[i];
+        res[p++]='x';
+        for(int i=0;b[i];++i)res[p++]=b[i];
+        res[p]=0;
+        label(x+8,y+72,104,"Resolution:",SUBTEXT);
+        label(x+112,y+72,w-120,res,TEXT);
+        label(x+8,y+88,w-16,VGA::true_color()?"Mode: True-color framebuffer":"Mode: Indexed framebuffer",SUBTEXT);
+        label(x+8,y+104,w-16,"Input: PS/2 Keyboard + Mouse",SUBTEXT);
+    }
+    if(box.y>=y+20)label(box.x,box.y-12,box.w,"> Input:",SUBTEXT);
+    rounded(box,4,focused==indexForApp(GraphOS::TerminalAppId)?FOCUS:BORDER);
+    rounded({box.x+2,box.y+2,box.w-4,box.h-4},3,WHITE);
+    int capacity=maxv(1,(box.w-20)/8);
+    int first=maxv(0,inputLen-capacity);
+    label(box.x+8,box.y+10,capacity*8,input+first,TEXT,true);
+    if(focused==indexForApp(GraphOS::TerminalAppId)&&!aboutOpen&&!startOpen&&!context)
+        VGA::draw_vline(box.x+8+(inputLen-first)*8,box.y+5,18,TEXT);
+    button(terminalButton(0),"OK",true);
+    button(terminalButton(1),"Clear");
+    if(!compact()){
+        VGA::draw_hline(r.x+1,r.y+r.h-21,r.w-2,SEPARATOR);
+        label(r.x+12,r.y+r.h-14,r.w-24,"Ready | GraphOS v0.2",SUBTEXT);
+    }
 }
 
-static const char* fs_build_path(char* out, int max_len) {
-    if (!out || max_len <= 0) return "";
-    int pos = 0;
-    if (current_depth <= 0) {
-        if (pos < max_len - 1) out[pos++] = '/';
-    } else {
-        for (int i = 0; i < current_depth; i++) {
-            const char* name = FS::get_name(current_path[i]);
-            if (i == 0) {
-                if (pos < max_len - 1) out[pos++] = '/';
-                continue;
+static void buildPath(char* out,int capacity){
+    int p=0;out[p++]='/';
+    for(int i=1;i<depth&&p<capacity-1;++i){
+        const char* s=FS::get_name(path[i]);
+        if(i>1&&p<capacity-1)out[p++]='/';
+        for(int j=0;s[j]&&p<capacity-1;++j)out[p++]=s[j];
+    }
+    out[p]=0;
+}
+static void drawPreview(Rect r){
+    fill(r,WHITE);border(r,BORDER);
+    if(r.h<24)return;
+    label(r.x+8,r.y+8,r.w-16,FS::get_name(opened),ACCENT);
+    VGA::draw_hline(r.x+8,r.y+20,r.w-16,SEPARATOR);
+    int cols=maxv(1,(r.w-16)/8),rows=maxv(0,(r.h-32)/12),col=0,row=0;
+    for(uint32_t i=0;i<opened->size&&row<rows;++i){
+        unsigned char c=opened->data[i];
+        if(c=='\r')continue;
+        if(c=='\n'){col=0;++row;continue;}
+        if(col>=cols){col=0;++row;if(row>=rows)break;}
+        VGA::draw_ui_char(r.x+8+col*8,r.y+28+row*12,c>=32&&c<127?char(c):'?',TEXT,true,8,12);++col;
+    }
+}
+static void drawFiles(){
+    Rect r=windows[indexForApp(GraphOS::FilesAppId)].r,a=fileArea(),l=fileList();
+    button(fileBack(),"Back",false,depth>1||opened);
+    Rect p={r.x+84,fileBack().y,r.w-96,28};
+    rounded(p,4,BORDER);
+    rounded({p.x+1,p.y+1,p.w-2,p.h-2},3,WHITE);
+    char pathname[128];buildPath(pathname,sizeof(pathname));
+    label(p.x+8,p.y+10,p.w-16,pathname,TEXT);
+    VGA::blend_rounded_rect(a.x,a.y,navWidth(),a.h,8,0xF0F1F4,255);
+    if(a.h>=28)button(navRow(0),"Home",false,true,depth==1);
+    if(a.h>=56)button(navRow(1),compact()?"Docs":"Documents",false,FS::find("/Documents")!=nullptr,depth>1&&path[1]==FS::find("/Documents"));
+    if(opened){drawPreview(l);}else{
+        fill(l,WHITE);border(l,BORDER);
+        fill({l.x+1,l.y+1,l.w-2,minv(compact()?11:23,l.h-2)},MUTED);
+        if(l.h>=24)label(l.x+8,l.y+(compact()?2:8),l.w-16,"Name",TEXT);
+        bool showSize=l.w>=240;
+        if(showSize&&l.h>=24)label(l.x+l.w-80,l.y+8,72,"Size (B)",SUBTEXT);
+        scroll=clamp(scroll,0,maxv(0,count-maxv(1,rowCount())));
+        for(int i=0;i<rowCount()&&i+scroll<count;++i){
+            int k=i+scroll;Rect row=fileRow(i);const FS::Entry* e=entries[k];
+            if(k==selected||hit(row))rounded({row.x+2,row.y+2,row.w-4,row.h-4},5,k==selected?ACTIVE:SOFT);
+            else if(k%2)rounded({row.x+2,row.y+2,row.w-4,row.h-4},5,MUTED);
+            int szIcon=compact()?12:16;
+            icon(row.x+5,row.y+(row.h-szIcon)/2,szIcon,e->is_directory?1:4);
+            label(row.x+28,row.y+(row.h-8)/2,row.w-32-(showSize?84:0),FS::get_name(e),TEXT);
+            if(showSize&&!e->is_directory){
+                char sz[11];number(e->size,sz);
+                label(row.x+row.w-8-len(sz)*8,row.y+8,len(sz)*8,sz,SUBTEXT);
             }
-            for (int j = 0; name[j] && pos < max_len - 1; j++) {
-                out[pos++] = name[j];
+            // Finder-style alternating rows replace heavy grid separators.
+        }
+        if(l.h>=48){
+            button(scrollButton(0),"Up",false,scroll>0);
+            button(scrollButton(1),"Down",false,scroll+rowCount()<count);
+        }
+    }
+    VGA::draw_hline(r.x+1,r.y+r.h-21,r.w-2,SEPARATOR);
+    label(r.x+12,r.y+r.h-14,r.w-24,"Read only",SUBTEXT);
+    char n[11];number(count,n);
+    label(r.x+100,r.y+r.h-14,32,n,TEXT);
+    label(r.x+132,r.y+r.h-14,r.w-144,depth&&path[depth-1]->child_count>32?"items (truncated)":"items",SUBTEXT);
+}
+
+static Rect contextRow(int i){return {contextRect.x+6,contextRect.y+6+i*28,contextRect.w-12,28};}
+static void drawContext(){
+    panel(contextRect,6);
+    const char* desktopItems[]={"Refresh","About"};
+    const char* filesItems[]={"Open","Properties","Refresh"};
+    int n=context==1?2:3;
+    for(int i=0;i<n;++i){
+        Rect r=contextRow(i);
+        bool enabled=context==1||i==2||(i==0&&selected>=0&&selected<count);
+        if(enabled&&hit(r))rounded(r,4,left?ACCENT:SOFT);
+        label(r.x+8,r.y+10,r.w-16,context==1?desktopItems[i]:filesItems[i],!enabled?DISABLED_TEXT:hit(r)&&left?WHITE:TEXT);
+    }
+}
+static void drawAbout(){
+    Rect r=dialog();panel(r,8);
+    rounded({r.x+1,r.y+1,r.w-2,32},7,MUTED);
+    label(r.x+16,r.y+12,r.w-32,"About GraphOS",TEXT);
+    label(r.x+16,r.y+48,r.w-32,"GraphOS v0.2 - Pacific",ACCENT);
+    label(r.x+16,r.y+64,r.w-32,"Read-only embedded filesystem",TEXT);
+    label(r.x+16,r.y+80,r.w-32,"Native framebuffer GUI",SUBTEXT);
+    button(dialogButton(),"OK",true);
+}
+static GraphOS::Graphics::WindowCache dragCache;
+static Rect damageRect={0,0,0,0};
+static bool partialDamage=false;
+
+static bool intersectsDamage(Rect r){
+    if(!partialDamage)return true;
+    return r.w>0&&r.h>0&&r.x<damageRect.x+damageRect.w&&r.x+r.w>damageRect.x&&r.y<damageRect.y+damageRect.h&&r.y+r.h>damageRect.y;
+}
+
+static void drawManaged(GraphOS::WindowHandle h,bool modal){
+    GraphOS::WindowInfo q;if(WM::query(h,&q)!=GraphOS::Result::Ok||!WM::visible(h))return;
+    if(!intersectsDamage({q.frame.x-20,q.frame.y-20,q.frame.width+40,q.frame.height+40}))return;
+    int id=viewId(h);if(!modal&&id>=0)drawFrame(id);
+    int inset=modal?32:titleH();
+    GraphOS::Rect client={q.frame.x+1,q.frame.y+inset+1,q.client_size.width,q.client_size.height};
+    GraphOS::DrawContext dc={h,q.client_size,q.focused,compact()};
+    // Cache only the focused ordinary window while its title bar is dragged.
+    // Window decoration and shadows remain separately composed.
+    const bool cacheable=!modal&&drag>=0&&id==drag&&q.focused;
+    if(cacheable&&dragCache.restore(h,client.x,client.y,client.width,client.height))return;
+    if(GraphOS::SystemServices::begin_draw(h,client)==GraphOS::Result::Ok){
+        AM::draw(h,dc);
+        GraphOS::SystemServices::end_draw();
+        if(cacheable)dragCache.capture(h,client.x,client.y,client.width,client.height);
+    }
+}
+
+
+static void addDamage(Rect r){
+    if(r.w<=0||r.h<=0)return;
+    if(!partialDamage){damageRect=r;partialDamage=true;return;}
+    const int x=minv(damageRect.x,r.x),y=minv(damageRect.y,r.y);
+    const int right=maxv(damageRect.x+damageRect.w,r.x+r.w);
+    const int bottom=maxv(damageRect.y+damageRect.h,r.y+r.h);
+    damageRect={x,y,right-x,bottom-y};
+}
+
+static Rect expanded(Rect r,int pad){
+    return {r.x-pad,r.y-pad,r.w+2*pad,r.h+2*pad};
+}
+
+static uint32_t fullFrames=0,partialFrames=0,cursorFrames=0;
+static uint32_t renderTicks=0,maxRenderTicks=0;
+static uint32_t composeOnlyTicks=0,presentOnlyTicks=0,maxPresentTicks=0;
+static uint32_t statsStart=0;
+
+static void perfText(const char* text){
+    while(*text){
+        unsigned spin=0;
+        while(!(inb(0x3FD)&0x20)&&spin<10000u)++spin;
+        if(spin==10000u)return;
+        outb(0x3F8,static_cast<uint8_t>(*text++));
+    }
+}
+static void perfValue(const char* name,uint32_t value){
+    char text[11];
+    number(value,text);
+    perfText(name);perfText(text);
+}
+static void reportPerformance(){
+    const uint32_t now=GraphOS::Process::Manager::ticks();
+    const uint32_t elapsed=now-statsStart;
+    if(elapsed<100u)return;
+    const uint32_t frames=fullFrames+partialFrames+cursorFrames;
+    if(frames){
+        perfText("\u005bGUI-PERF\u005d backend=");
+        perfText(GraphOS::Graphics::GraphicsBackend::info().name);
+        perfValue(" interval_ms=",elapsed*10u);
+        perfValue(" fps=",frames*100u/elapsed);
+        perfValue(" full=",fullFrames);
+        perfValue(" partial=",partialFrames);
+        perfValue(" cursor=",cursorFrames);
+        perfValue(" mouse_packets_total=",Mouse::packet_sequence());
+        perfValue(" mouse_overflows_total=",Mouse::overflow_packets());
+        perfValue(" present_calls=",VGA::present_calls());
+        perfValue(" pixels=",VGA::presented_pixels());
+        perfValue(" bytes=",VGA::presented_bytes());
+        perfValue(" avg_compose_ms=",(fullFrames+partialFrames)?renderTicks*10u/(fullFrames+partialFrames):0);
+        perfValue(" max_compose_ms=",maxRenderTicks*10u);
+        const uint32_t sceneFrames=fullFrames+partialFrames;
+        perfValue(" avg_cpu_render_ms=",sceneFrames?composeOnlyTicks*10u/sceneFrames:0);
+        perfValue(" avg_present_ms=",sceneFrames?presentOnlyTicks*10u/sceneFrames:0);
+        perfValue(" max_present_ms=",maxPresentTicks*10u);
+        perfValue(" flip_written_pixels=",GraphOS::Graphics::VBEFlip::copied_pixels());
+        perfText("\r\n");
+    }
+    statsStart=now;
+    fullFrames=partialFrames=cursorFrames=0;
+    renderTicks=maxRenderTicks=0;
+    composeOnlyTicks=presentOnlyTicks=maxPresentTicks=0;
+    GraphOS::Graphics::VBEFlip::reset_copy_stats();
+    VGA::reset_present_stats();
+}
+
+static void render(){
+    const uint32_t begin=GraphOS::Process::Manager::ticks();
+    if(partialDamage)++partialFrames;else ++fullFrames;
+    VGA::reset_clip();
+    VGA::hide_cursor();
+    if(partialDamage)VGA::set_clip(damageRect.x,damageRect.y,damageRect.w,damageRect.h);
+    drawDesktop();
+    for(uint32_t i=0;i<WM::count();++i){auto h=WM::at_z(i);if(h!=WM::modal())drawManaged(h,false);}
+    const Rect dock=dockRect();
+    if(intersectsDamage({0,0,W(),topHeight()})||intersectsDamage(expanded(dock,20)))drawTaskbar();
+    if(startOpen)drawStartMenu();
+    if(context)drawContext();
+    if(WM::modal())drawManaged(WM::modal(),true);
+    VGA::reset_clip();
+    VGA::show_cursor(mx,my);
+    const uint32_t presentBegin=GraphOS::Process::Manager::ticks();
+    composeOnlyTicks+=presentBegin-begin;
+    if(partialDamage){
+        VGA::present_rect(damageRect.x,damageRect.y,damageRect.w,damageRect.h);
+    }else VGA::swap_buffers();
+    const uint32_t presentElapsed=GraphOS::Process::Manager::ticks()-presentBegin;
+    presentOnlyTicks+=presentElapsed;
+    if(presentElapsed>maxPresentTicks)maxPresentTicks=presentElapsed;
+    partialDamage=false;
+    dirty=false;
+    const uint32_t elapsed=GraphOS::Process::Manager::ticks()-begin;
+    renderTicks+=elapsed;
+    if(elapsed>maxRenderTicks)maxRenderTicks=elapsed;
+}
+static void shutdown(){
+    VGA::reset_clip();
+    VGA::hide_cursor();
+    VGA::clear(Color::BLACK);
+    int cx=W()/2,cy=H()/2;
+    label(cx-96,cy-8,192,"It is now safe to",Color::LIGHT_GRAY);
+    label(cx-104,cy+8,208,"turn off your computer.",Color::LIGHT_GRAY);
+    VGA::swap_buffers();
+    while(true)asm volatile("hlt");
+}
+static void capture(Action a,Rect r,int arg=-1){pressedId=a;pressedRect=r;pressedApp=arg;}
+static void clearInput(){inputLen=0;input[0]=0;dirty=true;}
+static void showAbout(){openApp(indexForApp(GraphOS::AboutAppId));}
+static void openContext(int kind,int app){
+    context=kind;contextApp=app;startOpen=false;
+    int w=180,h=(kind==1?2:3)*28+12;
+    contextRect={clamp(mx,0,W()-w),clamp(my,topHeight(),maxv(topHeight(),workH()-h)),w,h};
+    dirty=true;
+}
+
+static void mouseDown(){
+    dragCache.invalidate();
+    pressedId=None;dirty=true;
+if(aboutOpen){pointerTarget=WM::modal();sendPointer(pointerTarget,GraphOS::AppEventType::MouseDown,1);return;}
+    if(context){
+        if(hit(contextRect)){
+            if(context==1){
+                if(hit(contextRow(0)))capture(Refresh,contextRow(0),-1);
+                else if(hit(contextRow(1)))capture(About,contextRow(1));
+            }else{
+                if(hit(contextRow(0))&&selected>=0&&selected<count)capture(FileEntry,contextRow(0),selected);
+                else if(hit(contextRow(2)))capture(Refresh,contextRow(2),indexForApp(GraphOS::FilesAppId));
             }
-            if (i < current_depth - 1 && pos < max_len - 1) out[pos++] = '/';
+            return;
         }
+        context=0;return;
     }
-    out[pos] = '\0';
-    return out;
+    if(hit(startButton())){capture(Start,startButton());return;}
+    if(startOpen){
+        if(hit(startMenu())){
+            for(int i=0;i<menuRows();++i){
+                Rect r=menuRow(i);if(!hit(r))continue;
+                const int id=launcherIndex(i);
+                if(id>=0)capture(Launch,r,id);
+                else if(i==menuRows()-1)capture(Shutdown,r);
+                return;
+            }
+        }else startOpen=false;
+        return;
+    }
+    if(my>=workH()){
+        for(int slot=0;slot<dockCount();++slot){int id=dockIndex(slot);if(id>=0&&hit(taskButton(slot))){capture(Task,taskButton(slot),id);return;}}
+        return;
+    }
+    if(my<topHeight())return;
+    int id=topAt();
+    if(id>=0){
+        focus(id);Rect r=windows[id].r;
+        for(int i=0;i<3;++i){Rect b=control(id,i);if(hit(b)){capture(i==0?Minimize:i==1?Maximize:Close,b,id);return;}}
+        if(hit({r.x,r.y,r.w,titleH()})){
+            if(windows[id].state==Normal){drag=id;dragX=mx-r.x;dragY=my-r.y;}
+            return;
+        }
+pointerTarget=windowHandle(id);
+sendPointer(pointerTarget,GraphOS::AppEventType::MouseDown,1);
+        return;
+    }
+    for(int i=0;i<appCount();++i)if(hit(desktopIcon(i))){capture(Desktop,desktopIcon(i),i);return;}
+    selectedDesktop=-1;
+}
+static void mouseUp(){
+    dragCache.invalidate();
+dirty=true;
+if(pointerTarget){auto h=pointerTarget;pointerTarget=0;sendPointer(h,GraphOS::AppEventType::MouseUp,0);return;}
+    if(drag>=0){drag=-1;pressedId=None;return;}
+    Action a=static_cast<Action>(pressedId);int arg=pressedApp;pressedId=None;
+    if(a==None||!hit(pressedRect))return;
+    switch(a){
+        case Start:startOpen=!startOpen;break;
+        case Launch:case Task:openApp(arg);break;
+        case Close:closeApp(arg);break;
+        case Minimize:minimize(arg);break;
+        case Maximize:maximize(arg);break;
+case Desktop:selectedDesktop=arg;openApp(arg);break;
+case FileEntry:sendAction(windowHandle(contextApp),a,arg);context=0;break;
+case About:showAbout();break;
+case Shutdown:shutdown();break;
+case Refresh:if(context==2)sendAction(windowHandle(contextApp),a,arg);context=0;break;
+        default:break;
+    }
+}
+static void rightDown(){
+    if(aboutOpen||my>=workH()||my<topHeight()||left)return;
+    pressedId=None;startOpen=false;context=0;dirty=true;
+    int id=topAt();
+if(id>=0){focus(id);pointerTarget=windowHandle(id);sendPointer(pointerTarget,GraphOS::AppEventType::MouseDown,2);}
+else openContext(1,-1);
 }
 
-static int format_uint(uint32_t value, char* buffer, int max_len) {
-    if (!buffer || max_len <= 0) return 0;
-    int pos = 0;
-    if (value == 0) {
-        if (max_len > 1) {
-            buffer[pos++] = '0';
-        }
-        buffer[pos] = '\0';
-        return pos;
+static void keyEvent(uint8_t c){
+    dirty=true;
+    if(c==27){pressedId=None;drag=-1;cancelAppInput(pointerTarget);if(context){context=0;return;}if(startOpen){startOpen=false;return;}}
+    if(startOpen||context)return;
+    if(!aboutOpen&&(c==9||c==Keyboard::KeyShiftTab)){
+        cancelAppInput(pointerTarget);
+        const int n=appCount();
+        for(int i=1;i<=n;++i){int id=(focused+i)%n;if(visible(id)){focus(id);break;}}
+        return;
     }
-    char temp[16];
-    int len = 0;
-    while (value > 0 && len < (int)sizeof(temp)) {
-        temp[len++] = '0' + (value % 10);
-        value /= 10;
-    }
-    for (int i = len - 1; i >= 0 && pos < max_len - 1; i--) {
-        buffer[pos++] = temp[i];
-    }
-    buffer[pos] = '\0';
-    return pos;
+    GraphOS::AppEvent e={};e.type=GraphOS::AppEventType::KeyDown;e.key=c;
+    WM::dispatch(WM::focused(),e);
 }
 
-void GUI::draw_wrapped_text(int x, int y, int w, const char* text, uint8_t color) {
-    if (!text) return;
-    int max_chars = w / 8;
-    int line = 0;
-    int index = 0;
-    char buffer[64];
-
-    while (text[index]) {
-        int count = 0;
-        while (text[index] && text[index] != '\n' && count < max_chars) {
-            buffer[count++] = text[index++];
-        }
-        buffer[count] = '\0';
-        VGA::draw_string(x, y + line * 12, buffer, color);
-        line++;
-        if (text[index] == '\n') {
-            index++;
-        }
+static void terminalKey(uint8_t c){
+    if(c==8&&inputLen>0)input[--inputLen]=0;
+    else if(c==10)clearInput();
+    else if(c>=32&&c<=126&&inputLen<127){input[inputLen++]=char(c);input[inputLen]=0;}
+}
+static void filesKey(uint8_t c){
+    if(c==27){if(opened)back();return;}
+    if(c==8||c==Keyboard::KeyLeft){back();return;}
+    if(opened||count<=0)return;
+    if(c==10||c==Keyboard::KeyRight){if(selected>=0&&selected<count)enter(entries[selected]);return;}
+    if(c==Keyboard::KeyUp||c==Keyboard::KeyDown){
+        selected=selected<0?0:clamp(selected+(c==Keyboard::KeyUp?-1:1),0,count-1);
+        if(selected<scroll)scroll=selected;
+        if(selected>=scroll+maxv(1,rowCount()))scroll=selected-maxv(1,rowCount())+1;
     }
 }
-
-static void fs_open_root() {
-    current_depth = 0;
-    fs_change_directory(FS::root());
+static GraphOS::Result builtinCreate(GraphOS::Application&,GraphOS::ApplicationContext&){return GraphOS::Result::Ok;}
+static GraphOS::Result filesStart(GraphOS::Application&,GraphOS::ApplicationContext&){root();return GraphOS::Result::Ok;}
+static void builtinDestroy(GraphOS::Application&,GraphOS::ApplicationContext&){}
+static void terminalDraw(GraphOS::Application&,const GraphOS::ApplicationContext&,const GraphOS::DrawContext&){drawTerminal();}
+static void filesDraw(GraphOS::Application&,const GraphOS::ApplicationContext&,const GraphOS::DrawContext&){drawFiles();}
+static void aboutDraw(GraphOS::Application&,const GraphOS::ApplicationContext&,const GraphOS::DrawContext&){drawAbout();}
+// Built-in application input adapters. The shell routes raw pointer events;
+// each application selects and executes its own controls.
+static bool appPressed(const GraphOS::AppEvent& e){return e.type==GraphOS::AppEventType::MouseDown&&(e.buttons&1u);}
+static bool appReleased(const GraphOS::AppEvent& e){return e.type==GraphOS::AppEventType::MouseUp;}
+static Action takeAppAction(){Action a=static_cast<Action>(pressedId);pressedId=None;return hit(pressedRect)?a:None;}
+static void terminalEvent(GraphOS::Application&,GraphOS::ApplicationContext&,const GraphOS::AppEvent& e){
+    if(e.type==GraphOS::AppEventType::KeyDown){terminalKey(e.key);return;}
+    if(e.type==GraphOS::AppEventType::PointerCancel){pressedId=None;return;}
+    if(appPressed(e)){
+        if(hit(terminalButton(0)))capture(Accept,terminalButton(0));
+        else if(hit(terminalButton(1)))capture(Clear,terminalButton(1));
+    }else if(appReleased(e)){
+        Action a=takeAppAction();if(a==Accept||a==Clear)clearInput();
+    }
+}
+static void executeFilesAction(Action a,int arg){
+    switch(a){
+    case Back:back();break;
+    case Home:root();break;
+    case Documents:root();enter(FS::find("/Documents"));break;
+    case FileEntry:if(arg>=0&&arg<count){selected=arg;enter(entries[selected]);}break;
+    case ScrollUp:scroll=maxv(0,scroll-1);break;
+    case ScrollDown:scroll=minv(maxv(0,count-maxv(1,rowCount())),scroll+1);break;
+    case Refresh:reload();break;
+    default:break;
+    }
+}
+static void filesEvent(GraphOS::Application&,GraphOS::ApplicationContext&,const GraphOS::AppEvent& e){
+    if(e.type==GraphOS::AppEventType::KeyDown){filesKey(e.key);return;}
+    if(e.type==GraphOS::AppEventType::PointerCancel){pressedId=None;return;}
+    if(e.type==GraphOS::AppEventType::ContextAction){executeFilesAction(static_cast<Action>(e.action_id),e.x);return;}
+    if(e.type==GraphOS::AppEventType::MouseDown&&(e.buttons&2u)){
+        if(!opened)for(int i=0;i<rowCount()&&i+scroll<count;++i)if(hit(fileRow(i))){selected=i+scroll;break;}
+        if(hit(fileArea()))openContext(2,indexForApp(GraphOS::FilesAppId));
+        return;
+    }
+    if(appPressed(e)){
+        if((depth>1||opened)&&hit(fileBack()))capture(Back,fileBack());
+        else if(fileArea().h>=28&&hit(navRow(0)))capture(Home,navRow(0));
+        else if(fileArea().h>=56&&FS::find("/Documents")&&hit(navRow(1)))capture(Documents,navRow(1));
+        else if(!opened){
+            for(int i=0;i<rowCount()&&i+scroll<count;++i)if(hit(fileRow(i))){capture(FileEntry,fileRow(i),i+scroll);return;}
+            if(listHeight()>=48&&scroll>0&&hit(scrollButton(0)))capture(ScrollUp,scrollButton(0));
+            else if(listHeight()>=48&&scroll+rowCount()<count&&hit(scrollButton(1)))capture(ScrollDown,scrollButton(1));
+        }
+    }else if(appReleased(e)){int arg=pressedApp;executeFilesAction(takeAppAction(),arg);}
+}
+static void aboutEvent(GraphOS::Application&,GraphOS::ApplicationContext& c,const GraphOS::AppEvent& e){
+    if(e.type==GraphOS::AppEventType::PointerCancel){pressedId=None;return;}
+    if(e.type==GraphOS::AppEventType::KeyDown&&(e.key==10||e.key==27)){AM::request_close(c.instance);return;}
+    if(appPressed(e)&&hit(dialogButton()))capture(Dismiss,dialogButton());
+    else if(appReleased(e)&&takeAppAction()==Dismiss)AM::request_close(c.instance);
+}
+static const GraphOS::PacificBuiltinCallbacks terminalCallbacks={builtinCreate,builtinCreate,terminalDraw,terminalEvent,builtinDestroy};
+static const GraphOS::PacificBuiltinCallbacks filesCallbacks={builtinCreate,filesStart,filesDraw,filesEvent,builtinDestroy};
+static const GraphOS::PacificBuiltinCallbacks aboutCallbacks={builtinCreate,builtinCreate,aboutDraw,aboutEvent,builtinDestroy};
 }
 
-void GUI::draw_files_app(int x, int y, int w, int h) {
-    GUI::draw_window(x, y, w, h, "Files", true);
-
-    int panel_x = x + 16;
-    int panel_y = y + 34;
-    int panel_w = 220;
-    int panel_h = h - 54;
-
-    VGA::fill_rect(panel_x, panel_y, panel_w, panel_h, Color::BTN_FACE);
-    VGA::draw_rect(panel_x, panel_y, panel_w, panel_h, Color::BORDER_DARK);
-
-    char path_text[128];
-    fs_build_path(path_text, sizeof(path_text));
-    VGA::draw_string(panel_x + 8, panel_y + 8, "Path:", Color::BLACK);
-    VGA::draw_string(panel_x + 52, panel_y + 8, path_text, Color::TEXT_GRAY);
-
-    if (current_depth > 1) {
-        int button_x = panel_x + 8;
-        int button_y = panel_y + 28;
-        VGA::fill_rect(button_x, button_y, 80, 18, Color::MACOS_BLUE);
-        VGA::draw_rect(button_x, button_y, 80, 18, Color::BORDER_DARK);
-        VGA::draw_string(button_x + 12, button_y + 4, "Back", Color::WHITE);
+void GUI::init(){
+    using namespace GraphOS::Graphics;
+    GraphicsBackend::initialize();
+    PCIDevice displayDevices[16];
+    const uint32_t displayCount=PCI::find_display_devices(displayDevices,16);
+    for(uint32_t i=0;i<displayCount;++i){
+        const auto& dev=displayDevices[i];
+        perfText("\u005bGPU\u005d PCI display detected");
+        perfValue(" vendor=",dev.vendor);
+        perfValue(" device=",dev.device);
+        perfValue(" bus=",dev.bus);
+        perfValue(" slot=",dev.slot);
+        perfValue(" function=",dev.function);
+        perfText("\r\n");
     }
-
-    int list_x = panel_x + 8;
-    int list_y = panel_y + 56;
-    for (int i = 0; i < dir_entry_count; i++) {
-        const FS::Entry* entry = dir_entries[i];
-        int entry_y = list_y + i * 20;
-        bool hover = point_in_rect(last_mx, last_my, list_x - 4, entry_y - 2, panel_w - 16, 18);
-        uint8_t bg = hover ? Color::ACCENT : Color::BTN_FACE;
-        if (i == selected_index) bg = Color::MENU_HI;
-        if (hover || i == selected_index) VGA::fill_rect(list_x - 4, entry_y - 2, panel_w - 16, 18, bg);
-        uint8_t icon_color = entry->is_directory ? Color::ICON_GREEN : Color::ICON_BLUE;
-        VGA::draw_char(list_x, entry_y, entry->is_directory ? 'D' : 'F', icon_color);
-        VGA::draw_string(list_x + 16, entry_y, FS::get_name(entry), Color::BLACK);
-        if (!entry->is_directory) {
-            char size_text[32];
-            uint32_t size = entry->size;
-            if (size >= 1024) {
-                uint32_t kb = (size + 512) / 1024;
-                int len = format_uint(kb, size_text, sizeof(size_text));
-                if (len > 0 && len < (int)sizeof(size_text) - 3) {
-                    size_text[len++] = 'K';
-                    size_text[len++] = 'B';
-                    size_text[len] = '\0';
+    // Activate only a successfully initialized supported virtual GPU.
+    // Other display devices continue using the bootloader framebuffer.
+    for(uint32_t i=0;i<displayCount;++i){
+        const auto& dev=displayDevices[i];
+        if(dev.vendor!=0x1af4||dev.device!=0x1050)continue;
+        perfText("\u005bGPU\u005d Initializing VirtIO GPU 2D\r\n");
+        if(VirtioGPU::initialize(dev,VGA::width(),VGA::height())){
+            const Backend backend={{BackendKind::VirtioGPU2D,"virtio-gpu-2d",true,false,false},VirtioGPU::present};
+            if(GraphicsBackend::activate(backend)){
+                perfText("\u005bGPU\u005d VirtIO GPU 2D scanout ACTIVE\r\n");
+                break;
+            }
+            VirtioGPU::shutdown();
+        }
+        perfText("\u005bGPU\u005d VirtIO initialization unavailable; retaining software framebuffer\r\n");
+    }
+    if(GraphicsBackend::info().kind==BackendKind::SoftwareFramebuffer&&VGA::native_rgb32()){
+        for(uint32_t i=0;i<displayCount;++i){
+            if(displayDevices[i].vendor!=0x80ee||displayDevices[i].device!=0xbeef)continue;
+            const bool flipReady=VBEFlip::initialize(displayDevices[i],VGA::framebuffer_address(),W(),H(),VGA::framebuffer_pitch());
+            perfText("\u005bVBE-DIAG\u005d");
+            perfValue(" stage=",VBEFlip::diagnostic_stage());
+            perfValue(" id=",VBEFlip::diagnostic_register(0));
+            perfValue(" xres=",VBEFlip::diagnostic_register(1));
+            perfValue(" yres=",VBEFlip::diagnostic_register(2));
+            perfValue(" bpp=",VBEFlip::diagnostic_register(3));
+            perfValue(" enable=",VBEFlip::diagnostic_register(4));
+            perfValue(" virtual_width=",VBEFlip::diagnostic_register(6));
+            perfValue(" virtual_height=",VBEFlip::diagnostic_register(7));
+            perfValue(" xoffset=",VBEFlip::diagnostic_register(8));
+            perfValue(" yoffset=",VBEFlip::diagnostic_register(9));
+            perfValue(" memory64k=",VBEFlip::diagnostic_register(10));
+            perfText("\r\n");
+            if(flipReady){
+                const Backend backend={{BackendKind::VBEPageFlip,"vbe-pageflip",false,false,false},VBEFlip::present};
+                if(GraphicsBackend::activate(backend)){
+                    perfText("\u005bGPU\u005d VBE double-page scanout ACTIVE\r\n");
+                    perfText("\u005bVBE\u005d RAM shadow");
+                    perfValue(" bytes=",VBEFlip::shadow_bytes());
+                    perfText("\r\n");
+                    break;
                 }
-            } else {
-                int len = format_uint(size, size_text, sizeof(size_text));
-                if (len > 0 && len < (int)sizeof(size_text) - 7) {
-                    size_text[len++] = ' ';
-                    size_text[len++] = 'b';
-                    size_text[len++] = 'y';
-                    size_text[len++] = 't';
-                    size_text[len++] = 'e';
-                    size_text[len++] = 's';
-                    size_text[len] = '\0';
-                }
-            }
-            VGA::draw_string(list_x + 8 + str_len(FS::get_name(entry)) * 8 + 8, entry_y, size_text, Color::TEXT_GRAY);
-        }
-    }
-
-    int content_x = panel_x + panel_w + 16;
-    int content_y = panel_y;
-    int content_w = w - (panel_w + 48);
-    int content_h = panel_h;
-
-    VGA::fill_rect(content_x, content_y, content_w, content_h, Color::WIN_BG);
-    VGA::draw_rect(content_x, content_y, content_w, content_h, Color::BORDER_DARK);
-
-    if (opened_file) {
-        VGA::draw_string(content_x + 8, content_y + 8, FS::get_name(opened_file), Color::DARK_BLUE);
-        VGA::draw_hline(content_x + 8, content_y + 20, content_w - 16, Color::BTN_SHADOW);
-        GUI::draw_wrapped_text(content_x + 8, content_y + 32, content_w - 16, (const char*)opened_file->data, Color::BLACK);
-    } else {
-        VGA::draw_string(content_x + 8, content_y + 8, "Select a file to view its contents.", Color::TEXT_GRAY);
-    }
-}
-
-void GUI::init() {
-    text_buf[0] = '\0';
-    text_len = 0;
-    need_redraw = true;
-    start_menu_open = false;
-    files_app_open = false;
-    fs_open_root();
-}
-
-// ===== 桌面 =====
-void GUI::draw_desktop() {
-    int W = VGA::width();
-    int H = VGA::height();
-    int taskbar_h = 32;
-
-    // 渐变背景
-    for (int y = 0; y < H - taskbar_h; y++) {
-        uint8_t c;
-        int zone = y * 5 / (H - taskbar_h);
-        switch (zone) {
-            case 0: c = Color::DESKTOP_BG1; break;
-            case 1: c = Color::GRADIENT1; break;
-            case 2: c = Color::GRADIENT2; break;
-            case 3: c = Color::GRADIENT3; break;
-            default: c = Color::GRADIENT4; break;
-        }
-        VGA::draw_hline(0, y, W, c);
-    }
-
-    draw_desktop_icons();
-    draw_taskbar();
-
-    if (files_app_open) {
-        draw_files_app(80, 40, 560, 360);
-    } else {
-        // 主窗口居中
-        int win_w = 420, win_h = 300;
-        int win_x = (W - win_w) / 2;
-        int win_y = (H - taskbar_h - win_h) / 2;
-        draw_window(win_x, win_y, win_w, win_h, "GraphOS Terminal", true);
-
-    // 窗口内容
-    int cx = win_x + 8;
-    int cy = win_y + 28;
-
-    VGA::draw_string(cx, cy, "Welcome to GraphOS v0.2!", Color::DARK_BLUE);
-    cy += 16;
-    VGA::draw_string(cx, cy, "A tiny graphical operating system", Color::TEXT_GRAY);
-    cy += 12;
-    VGA::draw_string(cx, cy, "written entirely in C++ and x86 ASM.", Color::TEXT_GRAY);
-    cy += 24;
-
-    // 信息面板
-    VGA::fill_rect(cx, cy, win_w - 16, 70, Color::BTN_FACE);
-    VGA::draw_rect(cx, cy, win_w - 16, 70, Color::BTN_SHADOW);
-    VGA::draw_string(cx + 8, cy + 6, "System Information:", Color::BLACK);
-    VGA::draw_string(cx + 8, cy + 22, "Resolution: 640 x 480 x 256 colors", Color::TEXT_GRAY);
-    VGA::draw_string(cx + 8, cy + 36, "Mode: VESA VBE (via GRUB Multiboot)", Color::TEXT_GRAY);
-    VGA::draw_string(cx + 8, cy + 50, "Input: PS/2 Keyboard + Mouse", Color::TEXT_GRAY);
-    cy += 80;
-
-    // 分隔线
-    VGA::draw_hline(cx, cy, win_w - 16, Color::BTN_SHADOW);
-    VGA::draw_hline(cx, cy + 1, win_w - 16, Color::BTN_LIGHT);
-    cy += 10;
-
-    // 输入提示
-    VGA::draw_string(cx, cy, "> Input:", Color::DARK_GRAY);
-    cy += 14;
-
-    // 文本框
-    draw_textbox(cx, cy, win_w - 16, 18, text_buf, true);
-    cy += 26;
-
-    // 按钮
-    int mx = Mouse::get_x();
-    int my = Mouse::get_y();
-    int btn_x = cx + win_w - 16 - 136;
-    bool over_ok = point_in_rect(mx, my, btn_x, cy, 64, 22);
-    bool over_clr = point_in_rect(mx, my, btn_x + 70, cy, 64, 22);
-    draw_button_3d(btn_x, cy, 64, 22, "OK", over_ok && Mouse::left_button());
-    draw_button_3d(btn_x + 70, cy, 64, 22, "Clear", over_clr && Mouse::left_button());
-
-    // 状态栏
-    int sb_y = win_y + win_h - 18;
-    VGA::fill_rect(win_x + 2, sb_y, win_w - 4, 16, Color::BTN_FACE);
-    VGA::draw_hline(win_x + 2, sb_y, win_w - 4, Color::BTN_SHADOW);
-    VGA::draw_string(win_x + 8, sb_y + 4, "Ready | GraphOS v0.2 | 640x480", Color::TEXT_GRAY);
-    }
-
-    if (start_menu_open) draw_start_menu();
-
-    VGA::draw_cursor(Mouse::get_x(), Mouse::get_y());
-}
-
-// ===== 任务栏 =====
-void GUI::draw_taskbar() {
-    int W = VGA::width();
-    int H = VGA::height();
-    int ty = H - 32;
-
-    VGA::draw_hline(0, ty, W, Color::BTN_LIGHT);
-    VGA::fill_rect(0, ty + 1, W, 31, Color::BTN_FACE);
-
-    int mx = Mouse::get_x();
-    int my = Mouse::get_y();
-
-    // 开始按钮
-    bool over_start = point_in_rect(mx, my, 3, ty + 3, 60, 26);
-    if (start_menu_open || (over_start && Mouse::left_button())) {
-        VGA::fill_rect(3, ty + 3, 60, 26, Color::BTN_SHADOW);
-        VGA::draw_hline(3, ty + 3, 60, Color::BORDER_DARK);
-        VGA::draw_vline(3, ty + 3, 26, Color::BORDER_DARK);
-        VGA::fill_rect(7, ty + 8, 14, 14, Color::ICON_GREEN);
-        VGA::draw_rect(7, ty + 8, 14, 14, Color::GREEN);
-        VGA::draw_string(8, ty + 10, "G", Color::WHITE);
-        VGA::draw_string(25, ty + 10, "Start", Color::WHITE);
-    } else {
-        VGA::fill_rect(3, ty + 3, 60, 26, Color::BTN_FACE);
-        VGA::draw_hline(3, ty + 3, 60, Color::BTN_LIGHT);
-        VGA::draw_vline(3, ty + 3, 26, Color::BTN_LIGHT);
-        VGA::draw_hline(3, ty + 28, 60, Color::BTN_SHADOW);
-        VGA::draw_vline(62, ty + 3, 26, Color::BTN_SHADOW);
-        VGA::fill_rect(7, ty + 8, 14, 14, Color::ICON_GREEN);
-        VGA::draw_rect(7, ty + 8, 14, 14, Color::GREEN);
-        VGA::draw_string(8, ty + 10, "G", Color::WHITE);
-        VGA::draw_string(25, ty + 10, "Start", Color::BLACK);
-    }
-
-    // 分隔
-    VGA::draw_vline(68, ty + 4, 24, Color::BTN_SHADOW);
-    VGA::draw_vline(69, ty + 4, 24, Color::BTN_LIGHT);
-
-    // 活动窗口按钮
-    VGA::fill_rect(74, ty + 4, 180, 24, Color::BTN_FACE);
-    VGA::draw_hline(74, ty + 4, 180, Color::BTN_SHADOW);
-    VGA::draw_vline(74, ty + 4, 24, Color::BTN_SHADOW);
-    VGA::draw_hline(74, ty + 27, 180, Color::BTN_LIGHT);
-    VGA::draw_vline(253, ty + 4, 24, Color::BTN_LIGHT);
-    VGA::draw_string(80, ty + 11, "GraphOS Terminal", Color::BLACK);
-
-    // 系统托盘
-    VGA::draw_vline(W - 100, ty + 4, 24, Color::BTN_SHADOW);
-    VGA::draw_vline(W - 99, ty + 4, 24, Color::BTN_LIGHT);
-    VGA::fill_rect(W - 98, ty + 3, 98, 26, Color::BTN_FACE);
-
-    draw_clock();
-}
-
-// ===== 开始菜单 =====
-void GUI::draw_start_menu() {
-    int mx = Mouse::get_x();
-    int my = Mouse::get_y();
-    int H = VGA::height();
-    int menu_x = 3;
-    int menu_y = H - 32 - 180;
-    int menu_w = 200;
-    int menu_h = 180;
-
-    // 阴影
-    VGA::fill_rect(menu_x + 3, menu_y + 3, menu_w, menu_h, Color::SHADOW);
-
-    // 背景
-    VGA::fill_rect(menu_x, menu_y, menu_w, menu_h, Color::BTN_FACE);
-    VGA::draw_hline(menu_x, menu_y, menu_w, Color::BTN_LIGHT);
-    VGA::draw_vline(menu_x, menu_y, menu_h, Color::BTN_LIGHT);
-    VGA::draw_hline(menu_x, menu_y + menu_h - 1, menu_w, Color::BTN_SHADOW);
-    VGA::draw_vline(menu_x + menu_w - 1, menu_y, menu_h, Color::BTN_SHADOW);
-
-    // 左侧蓝条
-    VGA::fill_rect(menu_x + 1, menu_y + 1, 24, menu_h - 2, Color::TITLE_BLUE);
-    const char* side = "GraphOS";
-    for (int i = 0; side[i]; i++) {
-        VGA::draw_char(menu_x + 8, menu_y + 12 + i * 14, side[i], Color::WHITE);
-    }
-
-    // 菜单项
-    struct MenuItem { const char* text; uint8_t icon; };
-    MenuItem items[] = {
-        {"Terminal",    Color::ICON_BLUE},
-        {"Notepad",     Color::ICON_YELLOW},
-        {"Calculator",  Color::LIGHT_CYAN},
-        {"About",       Color::ICON_GREEN},
-        {"--------",    Color::BTN_SHADOW},
-        {"Shutdown",    Color::RED},
-    };
-    int count = 6;
-
-    for (int i = 0; i < count; i++) {
-        int iy = menu_y + 8 + i * 26;
-                bool hover = point_in_rect(mx, my, menu_x + 28, iy, menu_w - 32, 24);
-
-        // 分隔线
-        if (items[i].text[0] == '-') {
-            VGA::draw_hline(menu_x + 28, iy + 12, menu_w - 32, Color::BTN_SHADOW);
-            VGA::draw_hline(menu_x + 28, iy + 13, menu_w - 32, Color::BTN_LIGHT);
-            continue;
-        }
-
-        if (hover) {
-            VGA::fill_rect(menu_x + 28, iy, menu_w - 32, 24, Color::ACCENT);
-            VGA::fill_rect(menu_x + 32, iy + 5, 14, 14, items[i].icon);
-            VGA::draw_rect(menu_x + 32, iy + 5, 14, 14, Color::WHITE);
-            VGA::draw_string(menu_x + 52, iy + 8, items[i].text, Color::WHITE);
-        } else {
-            VGA::fill_rect(menu_x + 28, iy, menu_w - 32, 24, Color::BTN_FACE);
-            VGA::fill_rect(menu_x + 32, iy + 5, 14, 14, items[i].icon);
-            VGA::draw_rect(menu_x + 32, iy + 5, 14, 14, Color::BTN_SHADOW);
-            VGA::draw_string(menu_x + 52, iy + 8, items[i].text, Color::BLACK);
-        }
-    }
-
-    // 底部版本信息
-    VGA::draw_hline(menu_x + 28, menu_y + menu_h - 24, menu_w - 32, Color::BTN_SHADOW);
-    VGA::draw_hline(menu_x + 28, menu_y + menu_h - 23, menu_w - 32, Color::BTN_LIGHT);
-    VGA::draw_string(menu_x + 32, menu_y + menu_h - 16, "GraphOS v0.2", Color::TEXT_GRAY);
-}
-
-// ===== 窗口 =====
-void GUI::draw_window(int x, int y, int w, int h, const char* title, bool active) {
-    // 使用 macOS 风格的圆角矩形和阴影
-    VGA::draw_shadow(x, y, w, h, 2, Color::SHADOW);
-    VGA::fill_rounded_rect(x, y, w, h, 6, active ? Color::MACOS_BG_LIGHT : Color::BTN_FACE);
-
-    // 标题栏 - 使用渐变效果
-    if (active) {
-        VGA::fill_gradient_v(x + 2, y + 2, w - 4, 24, Color::MACOS_BLUE, Color::SKY_BLUE);
-    } else {
-        VGA::fill_rect(x + 2, y + 2, w - 4, 24, Color::MACOS_GRAY);
-    }
-
-    // 标题文字
-    VGA::draw_string(x + 26, y + 8, title, active ? Color::WHITE : Color::TEXT_GRAY);
-
-    int mx = Mouse::get_x();
-    int my = Mouse::get_y();
-
-    // 关闭按钮 (macOS 红色)
-    int bx = x + w - 22;
-    int by = y + 6;
-    bool over_close = point_in_rect(mx, my, bx, by, 14, 14);
-    VGA::fill_circle(bx + 7, by + 7, 7, over_close ? Color::MACOS_RED : Color::CLOSE_RED);
-    VGA::draw_circle(bx + 7, by + 7, 7, Color::BORDER_DARK);
-
-    // 最大化按钮 (macOS 绿色)
-    bx -= 18;
-    bool over_max = point_in_rect(mx, my, bx, by, 14, 14);
-    VGA::fill_circle(bx + 7, by + 7, 7, over_max ? Color::MACOS_GREEN : Color::ICON_GREEN);
-    VGA::draw_circle(bx + 7, by + 7, 7, Color::BORDER_DARK);
-
-    // 最小化按钮 (macOS 黄色)
-    bx -= 18;
-    bool over_min = point_in_rect(mx, my, bx, by, 14, 14);
-    VGA::fill_circle(bx + 7, by + 7, 7, over_min ? Color::MACOS_YELLOW : Color::ICON_YELLOW);
-    VGA::draw_circle(bx + 7, by + 7, 7, Color::BORDER_DARK);
-}
-
-// ===== 3D 按钮 =====
-void GUI::draw_button_3d(int x, int y, int w, int h, const char* label, bool pressed) {
-    // macOS 风格按钮 - 使用圆角和渐变
-    if (pressed) {
-        VGA::fill_rounded_rect(x, y, w, h, 4, Color::MACOS_BLUE);
-        VGA::draw_rounded_rect(x, y, w, h, 4, Color::BORDER_DARK);
-        int tx = x + (w - str_len(label) * 8) / 2 + 1;
-        int ty = y + (h - 8) / 2 + 1;
-        VGA::draw_string(tx, ty, label, Color::WHITE);
-    } else {
-        VGA::fill_rounded_rect(x, y, w, h, 4, Color::MACOS_GRAY);
-        VGA::draw_rounded_rect(x, y, w, h, 4, Color::BORDER_DARK);
-        int tx = x + (w - str_len(label) * 8) / 2;
-        int ty = y + (h - 8) / 2;
-        VGA::draw_string(tx, ty, label, Color::BLACK);
-    }
-}
-
-// ===== 文本框 =====
-void GUI::draw_textbox(int x, int y, int w, int h, const char* text, bool focused) {
-    VGA::fill_rect(x, y, w, h, Color::WHITE);
-    VGA::draw_hline(x, y, w, Color::BTN_SHADOW);
-    VGA::draw_vline(x, y, h, Color::BTN_SHADOW);
-    VGA::draw_hline(x + 1, y + 1, w - 2, Color::BORDER_DARK);
-    VGA::draw_vline(x + 1, y + 1, h - 2, Color::BORDER_DARK);
-    VGA::draw_hline(x, y + h - 1, w, Color::BTN_LIGHT);
-    VGA::draw_vline(x + w - 1, y, h, Color::BTN_LIGHT);
-
-    if (text[0]) {
-        VGA::draw_string(x + 4, y + 5, text, Color::BLACK);
-    }
-
-    if (focused) {
-        tick_counter++;
-        if ((tick_counter / 10) % 2 == 0) {
-            int cx = x + 4 + str_len(text) * 8;
-            if (cx < x + w - 6) {
-                VGA::draw_vline(cx, y + 3, h - 6, Color::BLACK);
-                VGA::draw_vline(cx + 1, y + 3, h - 6, Color::BLACK);
             }
         }
     }
+    perfText("\u005bGPU\u005d Active backend: ");
+    perfText(GraphicsBackend::info().name);
+    perfText("\r\n");
+    palette();root();clearInput();
+    // Generate the wallpaper once, before any windows or cursor are drawn.
+    VGA::reset_clip();
+    drawDesktop();
+    perfText(VGA::cache_wallpaper()?"\u005bGUI\u005d Wallpaper cache ACTIVE\r\n":"\u005bGUI\u005d Wallpaper cache unavailable; clipped procedural fallback\r\n");
+    GraphOS::WindowManager::init({0,topHeight(),W(),workH()-topHeight()},titleH());
+    GraphOS::ApplicationManager::init();
+    if(GraphOS::SystemServices::bind_host(cancelAppInput)!=GraphOS::Result::Ok ||
+       GraphOS::register_pacific_builtins(terminalCallbacks,filesCallbacks,aboutCallbacks)!=GraphOS::Result::Ok){status="App init failed";}
+    mx=Mouse::get_x();my=Mouse::get_y();
+    left=Mouse::left_button();right=Mouse::right_button();
+    dirty=true;
 }
-
-// ===== 桌面图标 =====
-void GUI::draw_desktop_icons() {
-    draw_icon(15, 10, 0, "My PC");
-    draw_icon(15, 70, 1, "Files");
-    draw_icon(15, 130, 2, "Help");
-    draw_icon(15, 190, 3, "Settings");
-}
-
-void GUI::draw_icon(int x, int y, uint8_t type, const char* label) {
-    int mx = Mouse::get_x();
-    int my = Mouse::get_y();
-    bool hover = point_in_rect(mx, my, x - 2, y - 2, 52, 56);
-
-    // macOS 风格图标 - 圆形
-    uint8_t icon_color;
-    switch (type) {
-        case 0: icon_color = Color::MACOS_BLUE;   break;
-        case 1: icon_color = Color::MACOS_ORANGE; break;
-        case 2: icon_color = Color::MACOS_GREEN;  break;
-        case 3: icon_color = Color::MACOS_GRAY;   break;
-        default: icon_color = Color::DARK_GRAY;   break;
-    }
-
-    // 圆形图标背景
-    VGA::fill_circle(x + 24, y + 14, 16, icon_color);
-    VGA::draw_circle(x + 24, y + 14, 16, hover ? Color::ACCENT : Color::BORDER_DARK);
-
-    // 图标内部符号
-    switch (type) {
-        case 0: // PC - 电脑
-            VGA::fill_rect(x + 16, y + 6, 16, 10, Color::WHITE);
-            VGA::draw_rect(x + 16, y + 6, 16, 10, Color::BLACK);
-            VGA::draw_hline(x + 20, y + 20, 8, Color::WHITE);
-            break;
-        case 1: // 文件夹 - Finder
-            VGA::fill_rect(x + 14, y + 8, 18, 14, Color::WHITE);
-            VGA::draw_rect(x + 14, y + 8, 18, 14, Color::BLACK);
-            VGA::fill_rect(x + 16, y + 6, 10, 3, Color::WHITE);
-            break;
-        case 2: // 帮助 - 问号
-            VGA::draw_char(x + 20, y + 10, '?', Color::WHITE);
-            break;
-        case 3: // 设置 - 齿轮
-            VGA::fill_circle(x + 24, y + 14, 6, Color::BLACK);
-            // 简单的齿轮图案（十字形）
-            VGA::draw_hline(x + 20, y + 14, 8, Color::WHITE);
-            VGA::draw_vline(x + 24, y + 10, 8, Color::WHITE);
-            break;
-    }
-
-    // 图标文字标签
-    int tw = str_len(label) * 8;
-    int tx = x + (48 - tw) / 2;
-    if (hover) {
-        VGA::draw_string(tx, y + 34, label, Color::WHITE);
-    } else {
-        VGA::draw_string(tx + 1, y + 35, label, Color::SHADOW);
-        VGA::draw_string(tx, y + 34, label, Color::WHITE);
-    }
-}
-
-// ===== 时钟 =====
-void GUI::draw_clock() {
-    int W = VGA::width();
-    int H = VGA::height();
-    int ty = H - 32;
-
-    tick_counter++;
-    int sec = (tick_counter / 30) % 60;
-    int min = (tick_counter / 1800) % 60;
-    int hr  = (tick_counter / 108000) % 24;
-    if (hr == 0) hr = 12;
-    if (hr > 12) hr -= 12;
-
-    char time_str[9];
-    time_str[0] = '0' + (hr / 10);
-    time_str[1] = '0' + (hr % 10);
-    time_str[2] = ':';
-    time_str[3] = '0' + (min / 10);
-    time_str[4] = '0' + (min % 10);
-    time_str[5] = ':';
-    time_str[6] = '0' + (sec / 10);
-    time_str[7] = '0' + (sec % 10);
-    time_str[8] = '\0';
-
-    VGA::draw_string_bg(W - 72, ty + 11, time_str, Color::BLACK, Color::BTN_FACE);
-}
-
-// ===== 碰撞检测 =====
-bool GUI::point_in_rect(int px, int py, int rx, int ry, int rw, int rh) {
-    return (px >= rx && px < rx + rw && py >= ry && py < ry + rh);
-}
-
-// ===== 主更新 =====
-void GUI::update() {
-    int mx = Mouse::get_x();
-    int my = Mouse::get_y();
-    bool left = Mouse::left_button();
-    bool clicked = (left && !last_left_btn);
-
-    // 键盘处理
-    if (Keyboard::has_key()) {
-        char c = Keyboard::get_char();
-        if (c == '\b') {
-            if (text_len > 0) {
-                text_len--;
-                text_buf[text_len] = '\0';
-            }
-        } else if (c == '\n') {
-            text_len = 0;
-            text_buf[0] = '\0';
-        } else if (c >= ' ' && c <= '~' && text_len < 48) {
-            text_buf[text_len] = c;
-            text_len++;
-            text_buf[text_len] = '\0';
+void GUI::update(){
+    // Take a coherent snapshot without holding interrupts during rendering.
+    uint32_t flags;
+    asm volatile("pushfl; popl %0; cli":"=r"(flags)::"memory");
+    int x=Mouse::get_x(),y=Mouse::get_y();
+    bool l=Mouse::left_button(),r=Mouse::right_button();
+    asm volatile("pushl %0; popfl"::"r"(flags):"memory","cc");
+    bool wasLeft=left,wasRight=right;
+    const int oldMx=mx,oldMy=my;
+    const bool pointerMoved=(x!=mx||y!=my);
+    const bool buttonsChanged=(l!=left||r!=right);
+    bool allowPartial=!dirty&&!buttonsChanged;
+    partialDamage=false;
+    if(buttonsChanged)dirty=true;
+    mx=x;my=y;left=l;right=r;
+    // Preserve existing hover visuals. Only pointer movement wholly outside
+    // interactive surfaces may take the cursor-only path.
+    if(pointerMoved){
+        const auto touches = [](Rect r, int px, int py) {
+            return r.w>0&&r.h>0&&px>=r.x&&py>=r.y&&px<r.x+r.w&&py<r.y+r.h;
+        };
+        bool interactive=drag>=0||pointerTarget||startOpen||context||aboutOpen;
+        if(!interactive){
+            Rect d=dockRect();
+            interactive=touches(d,x,y)||touches(d,oldMx,oldMy);
         }
-        need_redraw = true;
-    }
-
-    // 鼠标移动
-    if (mx != last_mx || my != last_my) {
-        last_mx = mx;
-        last_my = my;
-        need_redraw = true;
-    }
-
-    // 鼠标点击
-    if (clicked) {
-        int H = VGA::height();
-        int W = VGA::width();
-        int ty = H - 32;
-
-        // 开始按钮
-        if (point_in_rect(mx, my, 3, ty + 3, 60, 26)) {
-            start_menu_open = !start_menu_open;
-            need_redraw = true;
-        }
-        // 点击菜单外部关闭
-        else if (start_menu_open) {
-            int menu_x = 3;
-            int menu_y = H - 32 - 180;
-            if (!point_in_rect(mx, my, menu_x, menu_y, 200, 180)) {
-                start_menu_open = false;
-                need_redraw = true;
+        if(!interactive){
+            for(int i=0;i<appCount();++i){
+                if(!visible(i))continue;
+                const Rect r=windows[i].r;
+                if(touches(r,x,y)||touches(r,oldMx,oldMy)){interactive=true;break;}
             }
         }
-
-        // 桌面图标：Files
-        if (point_in_rect(mx, my, 13, 68, 52, 56)) {
-            files_app_open = !files_app_open;
-            if (files_app_open) fs_open_root();
-            need_redraw = true;
-        }
-
-        // Files 应用点击处理
-        if (files_app_open) {
-            int app_x = 80;
-            int app_y = 40;
-            int panel_x = app_x + 16;
-            int panel_y = app_y + 34;
-            int panel_w = 220;
-            int list_x = panel_x + 8;
-            int list_y = panel_y + 56;
-
-            if (current_depth > 1 && point_in_rect(mx, my, panel_x + 8, panel_y + 28, 80, 18)) {
-                fs_go_back();
-                need_redraw = true;
-            }
-
-            if (point_in_rect(mx, my, list_x - 4, list_y - 2, panel_w - 16, 20 * dir_entry_count)) {
-                int selected = (my - (list_y - 2)) / 20;
-                if (selected >= 0 && selected < dir_entry_count) {
-                    selected_index = selected;
-                    const FS::Entry* entry = dir_entries[selected_index];
-                    if (entry->is_directory) {
-                        fs_change_directory(entry);
-                    } else {
-                        opened_file = entry;
-                    }
-                    need_redraw = true;
+        if(interactive){
+            dirty=true;
+            if(allowPartial&&!startOpen&&!aboutOpen&&!context){
+                const Rect dock=dockRect();
+                if(touches(dock,x,y)||touches(dock,oldMx,oldMy))addDamage(expanded(dock,20));
+                for(int i=0;i<appCount();++i){
+                    if(!visible(i))continue;
+                    const Rect r=windows[i].r;
+                    if(i==drag||touches(r,x,y)||touches(r,oldMx,oldMy))addDamage(expanded(r,20));
                 }
             }
         }
-
-        // 开始菜单项点击
-        if (start_menu_open) {
-            int menu_x = 3;
-            int menu_y = H - 32 - 180;
-
-            // Shutdown（第6项，index=5，跳过分隔线index=4）
-            int shutdown_y = menu_y + 8 + 5 * 26;
-            if (point_in_rect(mx, my, menu_x + 28, shutdown_y, 168, 24)) {
-                VGA::clear(Color::BLACK);
-
-                // 关机画面
-                int cx = W / 2;
-                int cy = H / 2;
-                VGA::fill_rect(cx - 120, cy - 40, 240, 80, Color::DARK_BLUE);
-                VGA::draw_rect(cx - 120, cy - 40, 240, 80, Color::ACCENT);
-                VGA::draw_string(cx - 80, cy - 15, "Shutting down...", Color::WHITE);
-                VGA::draw_string(cx - 56, cy + 5, "Goodbye!", Color::LIGHT_GRAY);
-
-                // 进度条背景
-                VGA::fill_rect(cx - 80, cy + 22, 160, 8, Color::BORDER_DARK);
-                VGA::draw_rect(cx - 80, cy + 22, 160, 8, Color::BTN_SHADOW);
-
-                VGA::swap_buffers();
-
-                // 模拟进度条
-                for (int i = 0; i < 160; i++) {
-                    VGA::fill_rect(cx - 80, cy + 22, i, 8, Color::ACCENT);
-                    VGA::swap_buffers();
-                    for (volatile int d = 0; d < 500000; d++) {}
-                }
-
-                // 最终黑屏
-                VGA::clear(Color::BLACK);
-                VGA::draw_string(cx - 96, cy, "It is now safe to", Color::LIGHT_GRAY);
-                VGA::draw_string(cx - 104, cy + 14, "turn off your computer.", Color::LIGHT_GRAY);
-                VGA::swap_buffers();
-
-                while (1) asm volatile("hlt");
-            }
-
-            // About（第4项，index=3）
-            int about_y = menu_y + 8 + 3 * 26;
-            if (point_in_rect(mx, my, menu_x + 28, about_y, 168, 24)) {
-                start_menu_open = false;
-                // 显示 About 对话框（下一帧绘制）
-                need_redraw = true;
-            }
-        }
-
-        // 窗口内 Clear 按钮
-        int win_w = 420, win_h = 300;
-        int win_x = (W - win_w) / 2;
-        int win_y = (H - 32 - win_h) / 2;
-        int cx_base = win_x + 8;
-        // 计算 Clear 按钮位置（和 draw_desktop 中一致）
-        int btn_cy = win_y + 28 + 16 + 12 + 24 + 70 + 10 + 14 + 18 + 26;
-        int btn_x = cx_base + win_w - 16 - 136 + 70;
-        if (point_in_rect(mx, my, btn_x, btn_cy, 64, 22)) {
-            text_len = 0;
-            text_buf[0] = '\0';
-            need_redraw = true;
+    }
+    if(left&&!wasLeft&&!right)mouseDown();
+    if(drag>=0&&pointerMoved){WM::move(windowHandle(drag),mx-dragX,my-dragY);}
+    if(!left&&wasLeft){if(right){drag=-1;pressedId=None;cancelAppInput(pointerTarget);}else mouseUp();}
+    if(right&&!wasRight&&!left)rightDown();
+if(left&&right&&pointerTarget)cancelAppInput(pointerTarget);
+    if(!right&&wasRight&&pointerTarget&&!left){auto h=pointerTarget;pointerTarget=0;sendPointer(h,GraphOS::AppEventType::MouseUp,0);}
+    if(pointerMoved&&pointerTarget&&(left||right))sendPointer(pointerTarget,GraphOS::AppEventType::MouseMove,(left?1u:0u)|(right?2u:0u));
+    // Route passive mouse movement to the focused application client area.
+    // Preserve existing pointer capture while a mouse button is held.
+    GraphOS::WindowHandle nextHover=0;
+    if(!left&&!right&&!pointerTarget&&!startOpen&&!aboutOpen&&!context&&drag<0&&my>=topHeight()&&my<workH()){
+        const auto h=WM::hit_test(mx,my);
+        GraphOS::WindowInfo q={};
+        if(h&&h==WM::focused()&&WM::query(h,&q)==GraphOS::Result::Ok){
+            const Rect client={q.frame.x+1,q.frame.y+titleH()+1,q.client_size.width,q.client_size.height};
+            if(hit(client))nextHover=h;
         }
     }
-
-    last_left_btn = left;
-
-    // 时钟持续更新
-    need_redraw = true;
-
-    if (need_redraw) {
-        draw_desktop();
-        VGA::swap_buffers();
-        need_redraw = false;
+    if(hoverTarget&&hoverTarget!=nextHover&&hoverTarget!=pointerTarget)
+        sendPointer(hoverTarget,GraphOS::AppEventType::PointerCancel,0);
+    if(nextHover&&(pointerMoved||nextHover!=hoverTarget))sendPointer(nextHover,GraphOS::AppEventType::MouseMove,0);
+    hoverTarget=nextHover;
+    for(int i=0;i<64&&Keyboard::has_key();++i){
+        dragCache.invalidate();
+        partialDamage=false;
+        allowPartial=false;
+        keyEvent(static_cast<uint8_t>(Keyboard::get_char()));
     }
+    AM::flush_pending();AM::update();AM::flush_pending();
+    GraphOS::Rect movement={};
+    if(WM::take_move_damage(movement)){
+        syncWindows();
+        if(allowPartial&&!startOpen&&!aboutOpen&&!context&&!Keyboard::has_key()){
+            addDamage({movement.x,movement.y,movement.width,movement.height});
+        }
+    }
+    GraphOS::Rect contentDamage={};
+    if(WM::take_content_damage(contentDamage)){
+        dragCache.invalidate();
+        if(allowPartial&&!startOpen&&!aboutOpen&&!context){
+            addDamage({contentDamage.x,contentDamage.y,contentDamage.width,contentDamage.height});
+        }else partialDamage=false;
+        dirty=true;
+    }
+    if(WM::take_dirty()){
+        dragCache.invalidate();
+        // Unknown application or window changes require conservative repaint.
+        partialDamage=false;
+        if(pointerTarget&&(!WM::visible(pointerTarget)||WM::focused()!=pointerTarget))cancelAppInput(pointerTarget);
+        if(context==2&&!WM::visible(windowHandle(contextApp)))context=0;
+        syncWindows();
+    }
+    if(dirty){
+        if(partialDamage){
+            addDamage({oldMx,oldMy,8,16});
+            addDamage({mx,my,8,16});
+        }
+        render();
+    }else if(pointerMoved){
+        VGA::move_cursor(mx,my);
+        ++cursorFrames;
+    }
+    if(drag<0)dragCache.release();
+    reportPerformance();
 }
-
-void GUI::run() {
-    while (1) {
+void GUI::run(){
+    // Boot self-tests retain their original quantum. Interactive GUI uses
+    // a 10ms timer quantum and can resume immediately after complete input.
+    GraphOS::Process::Manager::enable_interactive_scheduling();
+    perfText("\u005bINPUT\u005d Interactive scheduling ACTIVE");
+    perfValue(" mouse_sample_rate=",Mouse::sample_rate());
+    perfText("\r\n");
+    while (true) {
+        GraphOS::Process::UserApplication::flush_pending();
         update();
-        asm volatile("hlt");
+        // Dispatch at most one bounded user quantum per desktop iteration.
+        if (!GraphOS::Process::Manager::dispatch_one()) {
+            asm volatile("hlt");
+        }
     }
 }

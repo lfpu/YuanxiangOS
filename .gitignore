@@ -1,0 +1,22 @@
+# Added by AntCode
+.antcode/
+bin/
+obj/
+.vs/
+.idea/
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+dist/
+build/
+*.user
+*.suo
+Thumbs.db
+.DS_Store
+
+# SDK build directory contains source tools, not generated artifacts.
+!/sdk/build/
+!/sdk/build/user_app.mk
+!/sdk/build/package_iso.py

@@ -10,16 +10,16 @@ extern main
 section .multiboot
 align 4
 mboot_header:
-    dd 0x1BADB002              ; magic
-    dd 0x00000007              ; flags: bit0=align, bit1=meminfo, bit2=video
-    dd -(0x1BADB002 + 0x00000007) ; checksum
-    ; a.out 相关（ELF 不需要，填 0）
-    dd 0, 0, 0, 0, 0
-    ; 显示模式请求
-    dd 0                       ; mode_type: 0=线性图形
-    dd 640                     ; width
-    dd 480                     ; height
-    dd 8                       ; depth (8 = 256色, 32 = 真彩)
+dd 0x1BADB002 ; Multiboot 1 magic
+dd 0x00000007 ; module alignment, memory information, graphics request
+dd -(0x1BADB002 + 0x00000007) ; checksum
+; Reserved address fields for ELF loading.
+dd 0, 0, 0, 0, 0
+; Request linear graphics without imposing resolution or colour depth.
+dd 0 ; mode_type: linear graphics
+dd 0 ; width selected by bootloader
+dd 0 ; height selected by bootloader
+dd 0 ; depth selected by bootloader
 
 ; ============================================
 ; GDT
@@ -45,6 +45,7 @@ section .bss
 align 16
 stack_bottom:
     resb 32768                 ; 32KB 栈（高分辨率需要更多）
+global stack_top
 stack_top:
 
 ; ============================================
@@ -52,7 +53,9 @@ stack_top:
 ; ============================================
 section .data
 global multiboot_info_ptr
+global multiboot_boot_magic
 multiboot_info_ptr: dd 0
+multiboot_boot_magic: dd 0
 
 ; ============================================
 ; Entry
@@ -65,6 +68,7 @@ _start:
 
     ; ★ 保存 Multiboot info 指针（EBX 中）
     mov [multiboot_info_ptr], ebx
+mov [multiboot_boot_magic], eax
 
     lgdt [gdt_descriptor]
     mov ax, 0x10
@@ -120,6 +124,22 @@ ISR_ERR    12
 ISR_ERR    13
 ISR_ERR    14
 ISR_NO_ERR 15
+ISR_NO_ERR 16
+ISR_ERR 17
+ISR_NO_ERR 18
+ISR_NO_ERR 19
+ISR_NO_ERR 20
+ISR_ERR 21
+ISR_NO_ERR 22
+ISR_NO_ERR 23
+ISR_NO_ERR 24
+ISR_NO_ERR 25
+ISR_NO_ERR 26
+ISR_NO_ERR 27
+ISR_NO_ERR 28
+ISR_ERR 29
+ISR_ERR 30
+ISR_NO_ERR 31
 
 isr_common:
     pusha
@@ -134,8 +154,11 @@ isr_common:
     mov gs, ax
     mov eax, esp
     push eax
+    cld
     call isr_common_handler
     add esp, 4
+    test eax, eax
+    jnz process_return_kernel
     pop gs
     pop fs
     pop es
@@ -186,8 +209,11 @@ irq_common:
     mov gs, ax
     mov eax, esp
     push eax
+    cld
     call irq_common_handler
     add esp, 4
+    test eax, eax
+    jnz process_return_kernel
     pop gs
     pop fs
     pop es
@@ -195,3 +221,70 @@ irq_common:
     popa
     add esp, 8
     iret
+
+; ============================================
+; V3 user-mode execution boundary
+; ============================================
+section .bss
+align 4
+process_kernel_esp: resd 1
+
+section .text
+global process_enter_user
+global process_return_kernel
+
+; void process_enter_user(const UserContext* context)
+; Called with interrupts disabled and process CR3 already loaded.
+process_enter_user:
+    push ebp
+    push ebx
+    push esi
+    push edi
+    mov [process_kernel_esp], esp
+    mov eax, [esp + 20]
+
+    ; Construct privilege-changing IRET frame.
+    push dword 0x23
+    push dword [eax + 32]
+    mov edx, [eax + 36]
+    and edx, 0x00000CD5
+    or edx, 0x202
+    push edx
+    push dword 0x1B
+    push dword [eax + 28]
+
+    mov dx, 0x23
+    mov ds, dx
+    mov es, dx
+    mov fs, dx
+    mov gs, dx
+
+    mov edi, [eax + 0]
+    mov esi, [eax + 4]
+    mov ebp, [eax + 8]
+    mov ebx, [eax + 12]
+    mov edx, [eax + 16]
+    mov ecx, [eax + 20]
+    mov eax, [eax + 24]
+    iret
+
+; Abandon the user interrupt frame and restore the kernel continuation.
+; Interrupts remain disabled until the dispatcher restores its flags.
+process_return_kernel:
+    cli
+    cld
+    mov ax, 0x10
+    mov ds, ax
+    mov es, ax
+    mov fs, ax
+    mov gs, ax
+    mov ss, ax
+    mov esp, [process_kernel_esp]
+    pop edi
+    pop esi
+    pop ebx
+    pop ebp
+    ret
+
+; Development control gate: yield / exit.
+ISR_NO_ERR 128

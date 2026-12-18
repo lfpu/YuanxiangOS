@@ -5,27 +5,30 @@
 #include "mouse.h"
 #include "gui.h"
 #include "fs.h"
+#include "memory/memory_init.h"
+#include "process/user_probe_test.h"
 
 extern "C" int main() {
     // 1. 中断
     IDT::init();
 
-    // 2. 设备
+    // Initialize graphics before input to use the actual screen dimensions.
+    VGA::init();
+    if (!VGA::ready()) {
+        // Do not write to an invalid or unsupported physical framebuffer.
+        while (true) asm volatile("cli; hlt");
+    }
+    // COM1 is initialized by VGA::init. Initialize memory before IRQs.
+    // Built-in applications remain usable if dynamic memory is unavailable.
+    GraphOS::Memory::initialize();
+    VGA::show_boot_logo();
     Keyboard::init();
     Mouse::init();
-
-    // 3. 开中断
-    IDT::enable_interrupts();
-
-    // 4. 图形（从 Multiboot 获取 VESA 帧缓冲）
-    VGA::init();
-
-    // 5. 文件系统
     FS::init();
-
-    // 6. 鼠标居中（VGA init 后才知道分辨率）
-    // Mouse::init 中已处理
-
+    if (!GraphOS::Process::run_user_probe_test()) {
+        while (true) asm volatile("cli; hlt");
+    }
+    IDT::enable_interrupts();
     // 7. GUI
     GUI::init();
     GUI::run();
