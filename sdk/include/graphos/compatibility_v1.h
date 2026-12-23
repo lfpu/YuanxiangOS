@@ -34,14 +34,24 @@ inline bool compatible_host(const HostInfo* host) {
            host->descriptor_size == expected.descriptor_size;
 }
 
-static_assert(sizeof(void*) == 4, "GraphOS V2 requires i386");
-static_assert(sizeof(bool) == 1, "Compatibility bool layout");
+#if defined(__x86_64__)
+static_assert(sizeof(void*) == 8, "GraphOS native AMD64 pointer layout");
+static_assert(sizeof(Application) == 8, "Application AMD64 ABI layout");
+static_assert(sizeof(ApplicationContext) == 24, "ApplicationContext AMD64 ABI layout");
+static_assert(sizeof(AppServices) == 112, "AppServices AMD64 ABI layout");
+#else
+static_assert(sizeof(void*) == 4, "GraphOS i386 pointer layout");
 static_assert(sizeof(Application) == 4, "Application ABI layout");
 static_assert(sizeof(ApplicationContext) == 16, "ApplicationContext ABI layout");
 static_assert(sizeof(AppServices) == 56, "AppServices ABI layout");
+#endif
 static_assert(sizeof(AppEvent) == 44, "AppEvent ABI layout");
 static_assert(sizeof(DrawContext) == 16, "DrawContext ABI layout");
+#if defined(__x86_64__)
+static_assert(sizeof(ApplicationDescriptor) == 120, "ApplicationDescriptor AMD64 ABI layout");
+#else
 static_assert(sizeof(ApplicationDescriptor) == 76, "ApplicationDescriptor ABI layout");
+#endif
 
 } // namespace ModuleABI
 } // namespace GraphOS

@@ -4,7 +4,7 @@
 #include "gui_ipc.h"
 #include "user_manifest.h"
 
-#if defined(__i386__)
+#if defined(__i386__) || defined(__x86_64__)
 namespace GraphOS {
 namespace UserGUI {
 namespace U = UserABI;
@@ -125,8 +125,19 @@ struct Callbacks {
                         first_frame = false;
                     }
                 } else if (result != U::WouldBlock) U::exit(105);
+            } else {
+                // A restored or resized client receives a fresh Draw event.
+                dirty = false;
             }
         }
+#if defined(__x86_64__)
+        if (!dirty) {
+            const int32_t result = U::wait_event();
+            if (result == 0) continue;
+            // Keep this SDK usable on older kernels advertising the same ABI.
+            if (result != U::NotImplemented) U::exit(107);
+        }
+#endif
         U::yield();
     }
 }

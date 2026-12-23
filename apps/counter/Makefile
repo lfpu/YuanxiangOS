@@ -16,6 +16,15 @@ LDFLAGS = -m elf_i386 -shared -Bsymbolic --no-undefined \
           -z noexecstack -z separate-code -z max-page-size=4096 \
           --hash-style=sysv --build-id=none -e graphos_module_query
 
+ARCH ?= i386
+ifeq ($(ARCH),x86_64)
+OUT := $(OUT)/x86_64
+CXXFLAGS := $(filter-out -m32 -march=i686 -msoft-float -mno-sse -mno-sse2 -mno-mmx,$(CXXFLAGS)) -m64 -mno-red-zone -mgeneral-regs-only
+LDFLAGS := $(subst elf_i386,elf_x86_64,$(LDFLAGS))
+else ifneq ($(ARCH),i386)
+$(error Unsupported GraphOS architecture: $(ARCH))
+endif
+
 .PHONY: all inspect
 
 all: $(TARGET)

@@ -9,10 +9,8 @@ Result register_builtin(AppId id,const char* name,const char* title,IconId icon,
     return ApplicationManager::register_app(descriptor);
 }
 }
-Result register_pacific_builtins(const PacificBuiltinCallbacks& terminal,const PacificBuiltinCallbacks& files,const PacificBuiltinCallbacks& about){
-    Result r=register_builtin(TerminalAppId,"Terminal","GraphOS Terminal",IconId::Terminal,AppKind::NormalWindow,{760,420},{1920,1080},terminal);
-    if(r!=Result::Ok)return r;
-    r=register_builtin(FilesAppId,"Files","Files",IconId::Files,AppKind::NormalWindow,{960,600},{1920,1080},files);
+Result register_pacific_builtins(const PacificBuiltinCallbacks& files,const PacificBuiltinCallbacks& about){
+    Result r=register_builtin(FilesAppId,"Files","Files",IconId::Files,AppKind::NormalWindow,{960,600},{1920,1080},files);
     if(r!=Result::Ok)return r;
     r=register_builtin(AboutAppId,"About","About GraphOS",IconId::About,AppKind::ModalDialog,{320,160},{320,160},about);
     if(r!=Result::Ok)return r;

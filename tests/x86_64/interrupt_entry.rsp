@@ -1,0 +1,6 @@
+-f elf64
+-Wall
+-Werror
+-w-reloc-rel-dword
+kernel/arch/x86/interrupt_entry64.asm
+-o build/x86_64-probe/interrupt_entry64.o

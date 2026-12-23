@@ -4,6 +4,12 @@
 
 #include <stdint.h>
 
+#if defined(__x86_64__)
+#include "arch/x86/interrupt_frame64.h"
+using IDTEntry = GraphOS::X86::InterruptGate64;
+using IDTDescriptor = GraphOS::X86::InterruptTablePointer64;
+using Registers = GraphOS::X86::InterruptFrame64;
+#else
 // IDT 条目结构
 struct IDTEntry {
     uint16_t offset_low;
@@ -27,10 +33,12 @@ struct Registers {
     uint32_t eip, cs, eflags, useresp, ss;            // CPU 自动压栈
 } __attribute__((packed));
 
+#endif
+
 class IDT {
 public:
     static void init();
-    static void set_gate(uint8_t num, uint32_t handler, uint16_t selector, uint8_t flags);
+    static void set_gate(uint8_t num, uintptr_t handler, uint16_t selector, uint8_t flags);
     static void remap_pic();
     static void enable_interrupts();
     static void disable_interrupts();

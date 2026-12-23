@@ -1,3 +1,6 @@
+#if defined(__x86_64__)
+#include "../loader/elf64.h"
+#endif
 #include "user_probe_test.h"
 #include "process.h"
 #include "../fs.h"
@@ -22,9 +25,9 @@ void serial_text(const char* text) {
     while (*text) serial_char(*text++);
 }
 
-void serial_hex(uint32_t value) {
+void serial_hex(uintptr_t value) {
     const char* digits = "0123456789ABCDEF";
-    for (int shift = 28; shift >= 0; shift -= 4)
+    for (int shift = sizeof(uintptr_t) * 8 - 4; shift >= 0; shift -= 4)
         serial_char(digits[(value >> shift) & 15u]);
 }
 
@@ -60,7 +63,11 @@ bool run_user_probe_test() {
         return true;
     }
     if (!file.entry || !file.entry->data) return false;
+    #if defined(__x86_64__)
+    ELF64::Header header = {};
+#else
     ELF32::Header header = {};
+#endif
     if (FS::read(&file, &header, sizeof(header)) != sizeof(header)) return false;
     if (header.type != 2u || header.entry != UserImageBase) return false;
     Loader::UserLoadPlan plan = {};

@@ -14,8 +14,8 @@ constexpr uint16_t TssSelector = 0x28;
 
 class GDT {
 public:
-    static bool initialize(uint32_t kernel_stack_top);
-    static void set_kernel_stack(uint32_t stack_top);
+    static bool initialize(uintptr_t kernel_stack_top);
+    static void set_kernel_stack(uintptr_t stack_top);
     static bool self_test();
 };
 

@@ -1,4 +1,5 @@
 #include "vbe_flip.h"
+#include "mmio_range.h"
 #include "../memory/virtual_memory.h"
 #include "../vga.h"
 #include "frame_damage.h"
@@ -32,7 +33,7 @@ uint16_t reg(uint16_t index){write16(IndexPort,index);return read16(DataPort);}
 void setreg(uint16_t index,uint16_t value){write16(IndexPort,index);write16(DataPort,value);}
 
 bool mapped(uintptr_t address,uint32_t size){
-    if(address<Memory::UserAddressEnd||!size||uint64_t(address)+size>0x100000000ull)return false;
+    if(!supported_mmio_range(address,size))return false;
     const auto root=Memory::VirtualMemory::kernel_directory();
     const uint32_t first=address>>12,last=(uint64_t(address)+size-1)>>12;
     for(uint32_t page=first;;++page){

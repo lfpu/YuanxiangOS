@@ -89,7 +89,7 @@ bool initialize() {
         return false;
     }
     serial_text("[ELF] SELF TEST PASS\r\n");
-    if (!GraphOS::X86::GDT::initialize(reinterpret_cast<uint32_t>(stack_top))) {
+    if (!GraphOS::X86::GDT::initialize(reinterpret_cast<uintptr_t>(stack_top))) {
         serial_text("[GDT] SELF TEST FAILED\r\n");
         while (true) asm volatile("cli; hlt");
     }

@@ -50,6 +50,16 @@ char Keyboard::get_char(){
 bool Keyboard::has_key(){return queue_head!=queue_tail;}
 void Keyboard::init(){
     queue_head=queue_tail=0;
-    register_irq_handler(1,Keyboard::handler);
-    for(int i=0;i<256&&(inb(0x64)&1);++i)inb(0x60);
+    extended=leftShift=rightShift=caps=false;
+    pauseBytes=0;
+    register_irq_handler(1,nullptr);
+    for(unsigned i=0;i<256u;++i){
+        const uint8_t status=inb(0x64);
+        if(status==0xFFu)return;
+        if(!(status&1u)){
+            register_irq_handler(1,Keyboard::handler);
+            return;
+        }
+        inb(0x60);
+    }
 }

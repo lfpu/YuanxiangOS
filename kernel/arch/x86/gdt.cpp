@@ -56,7 +56,7 @@ void set_descriptor(uint32_t index, uint32_t base, uint32_t limit,
 
 }
 
-bool GDT::initialize(uint32_t kernel_stack_top) {
+bool GDT::initialize(uintptr_t kernel_stack_top) {
     if (initialized) return self_test();
     if (!kernel_stack_top || (kernel_stack_top & 0x0F)) return false;
 
@@ -94,7 +94,7 @@ bool GDT::initialize(uint32_t kernel_stack_top) {
     return self_test();
 }
 
-void GDT::set_kernel_stack(uint32_t stack_top) {
+void GDT::set_kernel_stack(uintptr_t stack_top) {
     tss.esp0 = stack_top;
 }
 

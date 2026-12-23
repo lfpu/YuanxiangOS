@@ -169,7 +169,7 @@ Result UserApplication::register_app(const FS::Entry& executable, AppId* registe
     descriptor.id = manifest.app_id;
     descriptor.name = slot->manifest.name;
     descriptor.window_title = slot->manifest.window_title;
-    descriptor.icon = IconId::Generic;
+    descriptor.icon = manifest.app_id == 6u ? IconId::Terminal : IconId::Generic;
     descriptor.kind = AppKind::NormalWindow;
     descriptor.default_size = {static_cast<int32_t>(manifest.default_width), static_cast<int32_t>(manifest.default_height)};
     descriptor.compact_size = {static_cast<int32_t>(manifest.compact_width), static_cast<int32_t>(manifest.compact_height)};

@@ -256,12 +256,12 @@ void on_event(Application& app, ApplicationContext& c, const AppEvent& e) {
     }
 }
 
-bool on_close_request(Application& app, ApplicationContext&) {
+[[maybe_unused]] bool on_close_request(Application& app, ApplicationContext&) {
     if (app.state) clear_input(*static_cast<CounterState*>(app.state));
     return true;
 }
 
-void on_destroy(Application& app, ApplicationContext&) {
+[[maybe_unused]] void on_destroy(Application& app, ApplicationContext&) {
     if (!app.state) return;
     CounterState& s = *static_cast<CounterState*>(app.state);
     s.value = 0;
@@ -273,6 +273,7 @@ static_assert(alignof(CounterState) <= ModuleABI::MaxStateAlignment, "Counter st
 
 } // namespace
 
+#if !defined(GRAPHOS_COUNTER_USER_BUILD)
 extern "C" __attribute__((visibility("default"))) int32_t graphos_module_query(
     const ModuleABI::HostInfo* host, ModuleABI::ModuleInfo* out) {
     if (!out || !ModuleABI::compatible_host(host)) return -1;
@@ -302,14 +303,15 @@ extern "C" __attribute__((visibility("default"))) int32_t graphos_module_query(
 
     auto& cb = out->callbacks;
     cb.struct_size = sizeof(ModuleABI::Callbacks);
-    cb.on_create = reinterpret_cast<uint32_t>(&on_create);
-    cb.on_start = reinterpret_cast<uint32_t>(&on_start);
-    cb.on_draw = reinterpret_cast<uint32_t>(&on_draw);
-    cb.on_event = reinterpret_cast<uint32_t>(&on_event);
+    cb.on_create = reinterpret_cast<uintptr_t>(&on_create);
+    cb.on_start = reinterpret_cast<uintptr_t>(&on_start);
+    cb.on_draw = reinterpret_cast<uintptr_t>(&on_draw);
+    cb.on_event = reinterpret_cast<uintptr_t>(&on_event);
     cb.on_update = 0;
-    cb.on_close_request = reinterpret_cast<uint32_t>(&on_close_request);
-    cb.on_destroy = reinterpret_cast<uint32_t>(&on_destroy);
+    cb.on_close_request = reinterpret_cast<uintptr_t>(&on_close_request);
+    cb.on_destroy = reinterpret_cast<uintptr_t>(&on_destroy);
     return 0;
 }
+#endif // GRAPHOS_COUNTER_USER_BUILD
 
 } // namespace GraphOS

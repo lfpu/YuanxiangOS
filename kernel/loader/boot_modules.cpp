@@ -77,6 +77,41 @@ bool BootModules::init() {
     return true;
 }
 
+bool BootModules::take_ssh_configuration(void* destination, uint32_t bytes) {
+    static bool consumed = false;
+    if (consumed || !destination || bytes != 104u || !initialized) return false;
+    const auto* info = reinterpret_cast<const MultibootInfo*>(multiboot_info_ptr);
+    if (multiboot_boot_magic != MultibootBootMagic || !info ||
+        !(info->flags & MultibootModulesFlag) || !info->mods_addr ||
+        info->mods_count > 4096u || static_cast<uint64_t>(info->mods_addr) +
+        static_cast<uint64_t>(info->mods_count) * sizeof(MultibootModule) > 0x100000000ULL) return false;
+    const auto* modules = reinterpret_cast<const MultibootModule*>(info->mods_addr);
+    const MultibootModule* selected = nullptr;
+    for (uint32_t i = 0; i < info->mods_count; ++i) {
+        const auto& module = modules[i];
+        constexpr char name[] = "graphos-ssh-config-v1";
+        if (!module.string || module.string > UINT32_MAX - sizeof(name)) continue;
+        const char* source = reinterpret_cast<const char*>(module.string);
+        unsigned n = 0;
+        while (n < sizeof(name) && source[n] == name[n]) ++n;
+        if (n != sizeof(name)) continue;
+        if (selected || !module.start || module.end <= module.start || module.end - module.start != bytes) return false;
+        selected = &module;
+    }
+    if (!selected) return false;
+    // Reject overlap with any other boot module before modifying its payload.
+    for (uint32_t i = 0; i < info->mods_count; ++i) {
+        const auto& other = modules[i];
+        if (&other != selected && selected->start < other.end && other.start < selected->end) return false;
+    }
+    auto* output = static_cast<uint8_t*>(destination);
+    auto* source = reinterpret_cast<volatile uint8_t*>(static_cast<uintptr_t>(selected->start));
+    for (uint32_t i = 0; i < bytes; ++i) output[i] = source[i];
+    for (uint32_t i = 0; i < bytes; ++i) source[i] = 0;
+    consumed = true;
+    return true;
+}
+
 uint32_t BootModules::count() { return application_count; }
 
 const BootApplication* BootModules::at(uint32_t index) {

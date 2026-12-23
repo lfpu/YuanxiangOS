@@ -11,18 +11,22 @@ volatile bool Mouse::right_btn = false;
 volatile uint8_t Mouse::mouse_cycle = 0;
 volatile int8_t Mouse::mouse_bytes[3] = {0, 0, 0};
 
-void Mouse::wait_write() {
-    int timeout = 100000;
-    while (timeout--) {
-        if ((inb(0x64) & 0x02) == 0) return;
+bool Mouse::wait_write() {
+    for (unsigned i = 0; i < 100000u; ++i) {
+        const uint8_t status = inb(0x64);
+        if (status == 0xFFu) return false;
+        if ((status & 0x02u) == 0) return true;
     }
+    return false;
 }
 
-void Mouse::wait_read() {
-    int timeout = 100000;
-    while (timeout--) {
-        if (inb(0x64) & 0x01) return;
+bool Mouse::wait_read() {
+    for (unsigned i = 0; i < 100000u; ++i) {
+        const uint8_t status = inb(0x64);
+        if (status == 0xFFu) return false;
+        if (status & 0x01u) return true;
     }
+    return false;
 }
 
 namespace {
@@ -36,12 +40,13 @@ uint32_t Mouse::overflow_packets(){return overflow_count;}
 uint32_t Mouse::sample_rate(){return configured_rate;}
 
 bool Mouse::send_command(uint8_t cmd) {
-    wait_write();
+    if (!wait_write()) return false;
     outb(0x64, 0xD4);
-    wait_write();
+    if (!wait_write()) return false;
     outb(0x60, cmd);
     for(unsigned i=0;i<100000u;++i){
         const uint8_t status=inb(0x64);
+        if(status==0xFFu)return false;
         if((status&0x21u)==0x21u){
             const uint8_t reply=inb(0x60);
             return reply==0xFAu;
@@ -107,26 +112,32 @@ void Mouse::init() {
     mouse_x = VGA::width() / 2;
     mouse_y = VGA::height() / 2;
 
-    wait_write();
+    configured_rate = 0;
+    mouse_cycle = 0;
+    left_btn = right_btn = false;
+    register_irq_handler(12, nullptr);
+    // An absent or unresponsive i8042 must not block desktop startup.
+    if (!wait_write()) return;
     outb(0x64, 0xA8);
 
-    wait_write();
+    if (!wait_write()) return;
     outb(0x64, 0x20);
-    wait_read();
+    if (!wait_read()) return;
+    const uint8_t status = inb(0x64);
+    if (status == 0xFFu || (status & 0x21u) != 0x01u) return;
     uint8_t config = inb(0x60);
-    config |= 0x02;
-    config &= ~0x20;
-    wait_write();
+    config |= 0x02u;
+    config &= ~0x20u;
+    if (!wait_write()) return;
     outb(0x64, 0x60);
-    wait_write();
+    if (!wait_write()) return;
     outb(0x60, config);
 
-    send_command(0xF5);
-    if(send_command(0xF6))configured_rate=100;
-    // Set PS/2 reporting rate to 200Hz only after acknowledging both bytes.
-    if(send_command(0xF3)&&send_command(200))configured_rate=200;
-    if(!send_command(0xF4))configured_rate=0;
-    mouse_cycle=0;
-
+    if (!send_command(0xF5) || !send_command(0xF6)) return;
+    uint32_t rate = 100;
+    if (send_command(0xF3) && send_command(200)) rate = 200;
+    if (!send_command(0xF4)) return;
+    configured_rate = rate;
+    mouse_cycle = 0;
     register_irq_handler(12, Mouse::handler);
 }

@@ -15,6 +15,7 @@ public:
     static uint16_t read16(const PCIDevice& device,uint8_t offset);
     static uint32_t read32(const PCIDevice& device,uint8_t offset);
     static void write16(const PCIDevice& device,uint8_t offset,uint16_t value);
+    static uint32_t find_class_devices(uint8_t class_code, PCIDevice* output, uint32_t capacity);
     static uint32_t find_display_devices(PCIDevice* output,uint32_t capacity);
 };
 }

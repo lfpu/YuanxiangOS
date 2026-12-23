@@ -29,7 +29,13 @@ static int screen_width=0,screen_height=0;
 static bool active=false,transport_enabled=false,dma_quarantined=false;
 static uint32_t fence=0;
 
-static void barrier(){asm volatile("lock; addl $0, (%%esp)":::"memory","cc");}
+static void barrier(){
+#if defined(__x86_64__)
+    asm volatile("mfence" ::: "memory");
+#else
+    asm volatile("lock; addl $0, (%%esp)" ::: "memory", "cc");
+#endif
+}
 static void clear_memory(uintptr_t address,uint32_t size){
     auto* p=reinterpret_cast<volatile uint8_t*>(address);
     for(uint32_t i=0;i<size;++i)p[i]=0;

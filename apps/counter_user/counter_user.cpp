@@ -1,5 +1,6 @@
 // Reuse Counter's original UI and interaction implementation.
 // All callbacks and service adapters in this translation unit execute in Ring 3.
+#define GRAPHOS_COUNTER_USER_BUILD 1
 #include "../counter/counter.cpp"
 #include <graphos/gui_ipc.h>
 #include <graphos/user_manifest.h>
@@ -138,10 +139,9 @@ void consume_event(const U::Event& wire) {
     event.buttons = wire.buttons;
     event.modifiers = wire.modifiers;
     event.action_id = wire.action_id;
-    // The application callback invokes local_invalidate when its visual
-    // state changes. A passive MouseMove alone must not submit a new frame.
+    // Visual state changes invalidate through the callback. Window snapshot
+    // changes such as focus, resize and restore also generate a Draw event.
     on_event(application, context, event);
-    if(event.type!=AppEventType::MouseMove)needs_draw=true;
 }
 
 void render_frame() {
@@ -189,7 +189,7 @@ void verify_ipc() {
     if (U::invoke(U::Call::SubmitDrawCommands, context.window, 0xFFFFFFFCu, 1, client.generation) != U::BadAddress) U::exit(60);
     if (U::invoke(U::Call::SetWindowTitle, foreign, 0x40000000u, 1) != U::PermissionDenied) U::exit(61);
     if (U::invoke(U::Call::SetWindowTitle, context.window, 0x100000u, 8) != U::BadAddress) U::exit(62);
-    if (U::invoke(U::Call::ReceiveEvent, reinterpret_cast<uint32_t>(&scratch), sizeof(scratch)) != U::InvalidArgument) U::exit(63);
+    if (U::invoke(U::Call::ReceiveEvent, reinterpret_cast<uintptr_t>(&scratch), sizeof(scratch)) != U::InvalidArgument) U::exit(63);
     const char title[] = "Counter";
     if (U::set_window_title(context.window, title, sizeof(title) - 1u) != 0) U::exit(58);
 }
@@ -216,6 +216,13 @@ extern "C" [[noreturn]] __attribute__((section(".text.start"))) void _start() {
             consume_event(event);
         }
         if (needs_draw) render_frame();
+#if defined(__x86_64__)
+        if (!needs_draw) {
+            const int32_t result = U::wait_event();
+            if (result == 0) continue;
+            if (result != U::NotImplemented) U::exit(34);
+        }
+#endif
         U::yield();
     }
 }

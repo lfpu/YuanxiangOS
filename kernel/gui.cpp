@@ -1,3 +1,13 @@
+#if defined(__x86_64__)
+#include "net/ipv4.h"
+#if defined(GRAPHOS_USE_LWIP)
+#include "net/lwip_port/adapter.h"
+#if defined(GRAPHOS_LWIP_USER_PROBE)
+#include "net/lwip_port/probe_runner.h"
+#endif
+#endif
+#endif
+#include "arch/x86/interrupt_state.h"
 // GraphOS Pacific: indexed-colour desktop and window manager.
 #include "gui.h"
 #include "port.h"
@@ -30,8 +40,6 @@ static bool startOpen=false, aboutOpen=false;
 static int context=0, contextApp=-1;
 static Rect contextRect;
 static int drag=-1, dragX=0, dragY=0;
-static char input[128];
-static int inputLen=0;
 static int selectedDesktop=-1;
 static const FS::Entry* path[8];
 static const FS::Entry* entries[32];
@@ -161,8 +169,6 @@ static Rect taskButton(int slot){
 }
 static Rect desktopIcon(int){return {-1,-1,0,0};}
 static Rect control(int id,int i){Rect r=windows[id].r;int s=compact()?18:22;int slot=i==2?0:i==0?1:2;return {r.x+6+slot*s,r.y+(titleH()-s)/2,s,s};}
-static Rect terminalInput(){Rect r=windows[indexForApp(GraphOS::TerminalAppId)].r;return {r.x+8,r.y+r.h-(compact()?62:104),r.w-16,28};}
-static Rect terminalButton(int i){Rect r=windows[indexForApp(GraphOS::TerminalAppId)].r;int bw=compact()?64:80;return {r.x+r.w-8-(2-i)*(bw+8)+8,r.y+r.h-(compact()?30:64),bw,26};}
 static Rect fileBack(){Rect r=windows[indexForApp(GraphOS::FilesAppId)].r;return {r.x+12,r.y+titleH()+6,64,28};}
 static Rect fileArea(){Rect r=windows[indexForApp(GraphOS::FilesAppId)].r;int y=r.y+titleH()+(compact()?38:50);return {r.x+12,y,r.w-24,maxv(0,r.y+r.h-26-y)};}
 static int navWidth(){return compact()?72:(windows[indexForApp(GraphOS::FilesAppId)].r.w>=640?160:120);}
@@ -177,7 +183,7 @@ static Rect dialogButton(){Rect r=dialog();return {r.x+r.w-88,r.y+r.h-36,72,28};
 static void palette(){static const uint32_t rgb[]={0x22234F,0x385FA8,0x89C6D8,0xFFFFFF,0xF5F5F7,0x252529,0x777780,0xD8D8DD,0xA1A1AA,0x007AFF,0x3395FF,0x005EC7,0xE9F3FF,0x28C840,0xFFBD2E,0xFF5F57,0xEFEFF1,0xA0A0A8,0x202026,0xF5F5F7,0xDDEBFC,0x007AFF,0xE4E4E9,0x55B9FA};for(int i=0;i<24;++i)VGA::set_palette(56+i,(rgb[i]>>16)&255,(rgb[i]>>8)&255,rgb[i]&255);}
 
 // Shared visual components.
-enum Action { None, Start, Launch, Task, Close, Minimize, Maximize, Clear, Accept, Desktop, Back, Home, Documents, FileEntry, ScrollUp, ScrollDown, About, Shutdown, Dismiss, Refresh, ContextOpen };
+enum Action { None, Start, Launch, Task, Close, Minimize, Maximize, Desktop, Back, Home, Documents, FileEntry, ScrollUp, ScrollDown, About, Shutdown, Dismiss, Refresh, ContextOpen };
 static void button(Rect r,const char* text,bool primary=false,bool enabled=true,bool selectedState=false){
     bool hover=enabled&&hit(r);
     bool down=hover&&left&&pressedId!=None;
@@ -329,41 +335,6 @@ static void drawFrame(int id){
             else if(i==1){VGA::draw_line(cx-3,cy+2,cx+2,cy-3,TEXT);VGA::draw_line(cx-2,cy+3,cx+3,cy-2,TEXT);}
             else{VGA::draw_line(cx-3,cy-3,cx+3,cy+3,TEXT);VGA::draw_line(cx-3,cy+3,cx+3,cy-3,TEXT);}
         }
-    }
-}
-static void drawTerminal(){
-    Rect r=windows[indexForApp(GraphOS::TerminalAppId)].r;
-    int x=r.x+12,y=r.y+titleH()+12,w=r.w-24;
-    Rect box=terminalInput();
-    label(x,y,w,"Welcome to GraphOS v0.2!",ACCENT);
-    if(!compact()){
-        label(x,y+18,w,"A tiny graphical operating system",SUBTEXT);
-        label(x,y+30,w,"Written in C++ and x86 ASM",SUBTEXT);
-        rounded({x,y+48,w,76},4,MUTED);
-        label(x+8,y+56,w-16,"System information",TEXT);
-        char res[32],a[11],b[11];number(W(),a);number(H(),b);int p=0;
-        for(int i=0;a[i];++i)res[p++]=a[i];
-        res[p++]='x';
-        for(int i=0;b[i];++i)res[p++]=b[i];
-        res[p]=0;
-        label(x+8,y+72,104,"Resolution:",SUBTEXT);
-        label(x+112,y+72,w-120,res,TEXT);
-        label(x+8,y+88,w-16,VGA::true_color()?"Mode: True-color framebuffer":"Mode: Indexed framebuffer",SUBTEXT);
-        label(x+8,y+104,w-16,"Input: PS/2 Keyboard + Mouse",SUBTEXT);
-    }
-    if(box.y>=y+20)label(box.x,box.y-12,box.w,"> Input:",SUBTEXT);
-    rounded(box,4,focused==indexForApp(GraphOS::TerminalAppId)?FOCUS:BORDER);
-    rounded({box.x+2,box.y+2,box.w-4,box.h-4},3,WHITE);
-    int capacity=maxv(1,(box.w-20)/8);
-    int first=maxv(0,inputLen-capacity);
-    label(box.x+8,box.y+10,capacity*8,input+first,TEXT,true);
-    if(focused==indexForApp(GraphOS::TerminalAppId)&&!aboutOpen&&!startOpen&&!context)
-        VGA::draw_vline(box.x+8+(inputLen-first)*8,box.y+5,18,TEXT);
-    button(terminalButton(0),"OK",true);
-    button(terminalButton(1),"Clear");
-    if(!compact()){
-        VGA::draw_hline(r.x+1,r.y+r.h-21,r.w-2,SEPARATOR);
-        label(r.x+12,r.y+r.h-14,r.w-24,"Ready | GraphOS v0.2",SUBTEXT);
     }
 }
 
@@ -589,7 +560,6 @@ static void shutdown(){
     while(true)asm volatile("hlt");
 }
 static void capture(Action a,Rect r,int arg=-1){pressedId=a;pressedRect=r;pressedApp=arg;}
-static void clearInput(){inputLen=0;input[0]=0;dirty=true;}
 static void showAbout(){openApp(indexForApp(GraphOS::AboutAppId));}
 static void openContext(int kind,int app){
     context=kind;contextApp=app;startOpen=false;
@@ -681,7 +651,7 @@ static void keyEvent(uint8_t c){
     dirty=true;
     if(c==27){pressedId=None;drag=-1;cancelAppInput(pointerTarget);if(context){context=0;return;}if(startOpen){startOpen=false;return;}}
     if(startOpen||context)return;
-    if(!aboutOpen&&(c==9||c==Keyboard::KeyShiftTab)){
+    if(!aboutOpen&&(c==Keyboard::KeyShiftTab||(c==9&&focused!=indexForApp(6)))){
         cancelAppInput(pointerTarget);
         const int n=appCount();
         for(int i=1;i<=n;++i){int id=(focused+i)%n;if(visible(id)){focus(id);break;}}
@@ -691,11 +661,6 @@ static void keyEvent(uint8_t c){
     WM::dispatch(WM::focused(),e);
 }
 
-static void terminalKey(uint8_t c){
-    if(c==8&&inputLen>0)input[--inputLen]=0;
-    else if(c==10)clearInput();
-    else if(c>=32&&c<=126&&inputLen<127){input[inputLen++]=char(c);input[inputLen]=0;}
-}
 static void filesKey(uint8_t c){
     if(c==27){if(opened)back();return;}
     if(c==8||c==Keyboard::KeyLeft){back();return;}
@@ -710,7 +675,6 @@ static void filesKey(uint8_t c){
 static GraphOS::Result builtinCreate(GraphOS::Application&,GraphOS::ApplicationContext&){return GraphOS::Result::Ok;}
 static GraphOS::Result filesStart(GraphOS::Application&,GraphOS::ApplicationContext&){root();return GraphOS::Result::Ok;}
 static void builtinDestroy(GraphOS::Application&,GraphOS::ApplicationContext&){}
-static void terminalDraw(GraphOS::Application&,const GraphOS::ApplicationContext&,const GraphOS::DrawContext&){drawTerminal();}
 static void filesDraw(GraphOS::Application&,const GraphOS::ApplicationContext&,const GraphOS::DrawContext&){drawFiles();}
 static void aboutDraw(GraphOS::Application&,const GraphOS::ApplicationContext&,const GraphOS::DrawContext&){drawAbout();}
 // Built-in application input adapters. The shell routes raw pointer events;
@@ -718,16 +682,6 @@ static void aboutDraw(GraphOS::Application&,const GraphOS::ApplicationContext&,c
 static bool appPressed(const GraphOS::AppEvent& e){return e.type==GraphOS::AppEventType::MouseDown&&(e.buttons&1u);}
 static bool appReleased(const GraphOS::AppEvent& e){return e.type==GraphOS::AppEventType::MouseUp;}
 static Action takeAppAction(){Action a=static_cast<Action>(pressedId);pressedId=None;return hit(pressedRect)?a:None;}
-static void terminalEvent(GraphOS::Application&,GraphOS::ApplicationContext&,const GraphOS::AppEvent& e){
-    if(e.type==GraphOS::AppEventType::KeyDown){terminalKey(e.key);return;}
-    if(e.type==GraphOS::AppEventType::PointerCancel){pressedId=None;return;}
-    if(appPressed(e)){
-        if(hit(terminalButton(0)))capture(Accept,terminalButton(0));
-        else if(hit(terminalButton(1)))capture(Clear,terminalButton(1));
-    }else if(appReleased(e)){
-        Action a=takeAppAction();if(a==Accept||a==Clear)clearInput();
-    }
-}
 static void executeFilesAction(Action a,int arg){
     switch(a){
     case Back:back();break;
@@ -766,7 +720,6 @@ static void aboutEvent(GraphOS::Application&,GraphOS::ApplicationContext& c,cons
     if(appPressed(e)&&hit(dialogButton()))capture(Dismiss,dialogButton());
     else if(appReleased(e)&&takeAppAction()==Dismiss)AM::request_close(c.instance);
 }
-static const GraphOS::PacificBuiltinCallbacks terminalCallbacks={builtinCreate,builtinCreate,terminalDraw,terminalEvent,builtinDestroy};
 static const GraphOS::PacificBuiltinCallbacks filesCallbacks={builtinCreate,filesStart,filesDraw,filesEvent,builtinDestroy};
 static const GraphOS::PacificBuiltinCallbacks aboutCallbacks={builtinCreate,builtinCreate,aboutDraw,aboutEvent,builtinDestroy};
 }
@@ -834,7 +787,7 @@ void GUI::init(){
     perfText("\u005bGPU\u005d Active backend: ");
     perfText(GraphicsBackend::info().name);
     perfText("\r\n");
-    palette();root();clearInput();
+    palette();root();
     // Generate the wallpaper once, before any windows or cursor are drawn.
     VGA::reset_clip();
     drawDesktop();
@@ -842,18 +795,17 @@ void GUI::init(){
     GraphOS::WindowManager::init({0,topHeight(),W(),workH()-topHeight()},titleH());
     GraphOS::ApplicationManager::init();
     if(GraphOS::SystemServices::bind_host(cancelAppInput)!=GraphOS::Result::Ok ||
-       GraphOS::register_pacific_builtins(terminalCallbacks,filesCallbacks,aboutCallbacks)!=GraphOS::Result::Ok){status="App init failed";}
+       GraphOS::register_pacific_builtins(filesCallbacks,aboutCallbacks)!=GraphOS::Result::Ok){status="App init failed";}
     mx=Mouse::get_x();my=Mouse::get_y();
     left=Mouse::left_button();right=Mouse::right_button();
     dirty=true;
 }
 void GUI::update(){
     // Take a coherent snapshot without holding interrupts during rendering.
-    uint32_t flags;
-    asm volatile("pushfl; popl %0; cli":"=r"(flags)::"memory");
+    const auto flags = GraphOS::X86::save_and_disable_interrupts();
     int x=Mouse::get_x(),y=Mouse::get_y();
     bool l=Mouse::left_button(),r=Mouse::right_button();
-    asm volatile("pushl %0; popfl"::"r"(flags):"memory","cc");
+    GraphOS::X86::restore_interrupts(flags);
     bool wasLeft=left,wasRight=right;
     const int oldMx=mx,oldMy=my;
     const bool pointerMoved=(x!=mx||y!=my);
@@ -966,6 +918,17 @@ void GUI::run(){
     perfValue(" mouse_sample_rate=",Mouse::sample_rate());
     perfText("\r\n");
     while (true) {
+#if defined(__x86_64__)
+#if defined(GRAPHOS_USE_LWIP)
+        GraphOS::Net::Lwip::poll();
+        GraphOS::Process::Manager::service_network_waiters();
+#if defined(GRAPHOS_LWIP_USER_PROBE)
+        GraphOS::Net::Lwip::poll_network_probe();
+#endif
+#else
+        GraphOS::Net::IPv4::poll();
+#endif
+#endif
         GraphOS::Process::UserApplication::flush_pending();
         update();
         // Dispatch at most one bounded user quantum per desktop iteration.

@@ -16,9 +16,8 @@ struct PacificBuiltinCallbacks {
     void (*destroy)(Application&, ApplicationContext&);
 };
 
-Result register_pacific_builtins(const PacificBuiltinCallbacks& terminal,
-                                const PacificBuiltinCallbacks& files,
-                                const PacificBuiltinCallbacks& about);
+Result register_pacific_builtins(const PacificBuiltinCallbacks& files,
+                                 const PacificBuiltinCallbacks& about);
 
 } // namespace GraphOS
 

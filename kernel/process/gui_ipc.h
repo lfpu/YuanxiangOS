@@ -16,6 +16,8 @@ public:
     // All ownership bindings are established by trusted kernel code.
     static bool attach(uint32_t pid, const ApplicationContext& context);
     static bool detach(uint32_t pid);
+    // Verify the kernel-established application identity of a local GUI process.
+    static bool owns_application(uint32_t pid, AppId app_id);
     static bool enqueue(uint32_t pid, const AppEvent& event);
     static bool update_client(uint32_t pid, const WindowInfo& info);
     static bool request_frame(uint32_t pid);

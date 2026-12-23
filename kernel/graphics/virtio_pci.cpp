@@ -1,4 +1,5 @@
 #include "virtio_pci.h"
+#include "mmio_range.h"
 #include "../memory/virtual_memory.h"
 
 namespace GraphOS {
@@ -19,7 +20,7 @@ bool map_capability(const PCIDevice& d,uint8_t cap,uintptr_t& address,uint32_t& 
     if(!length)return false;
     const uint64_t start=base+offset,end=start+length;
     // Restrict device mappings to the existing supervisor-only MMIO range.
-    if(start<Memory::UserAddressEnd||end>0x100000000ull||end<=start)return false;
+    if(!supported_mmio_range(start,length))return false;
     const auto root=Memory::VirtualMemory::kernel_directory();
     if(!root)return false;
     const uint32_t first=static_cast<uint32_t>(start>>12);

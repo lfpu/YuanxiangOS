@@ -1,4 +1,5 @@
 #include <graphos/syscall.h>
+#include "system_query_test.h"
 
 using namespace GraphOS::UserABI;
 
@@ -35,6 +36,30 @@ extern "C" [[noreturn]] __attribute__((section(".text.start"))) void _start() {
     if (invoke(Call::WriteLog, 0x40000000u, 0) != InvalidArgument) exit(24);
     if (invoke(static_cast<Call>(0xFFFFFFFFu)) != NotImplemented) exit(25);
 
+#if defined(__x86_64__)
+    static_assert(sizeof(void*) == 8, "Native ELF64 application required");
+    if (reinterpret_cast<uintptr_t>(&initialized_data) <= UINT32_MAX) exit(27);
+    if (reinterpret_cast<uintptr_t>(&zero_data[0]) <= UINT32_MAX) exit(28);
+    if (invoke(Call::WriteLog, 0x0000800000000000ULL, 8) != BadAddress) exit(29);
+    if (invoke(Call::WriteLog, UINT64_MAX - 3u, 8) != BadAddress) exit(30);
+    if (invoke(Call::WriteLog, reinterpret_cast<uintptr_t>(&initialized_data), 0x100000001ULL) != InvalidArgument) exit(31);
+    if (invoke(Call::Exit, 0x100000000ULL) != InvalidArgument) exit(32);
+    if (invoke(Call::WriteLog, reinterpret_cast<uintptr_t>(&initialized_data) & UINT32_MAX, 4) != BadAddress) exit(33);
+#endif
+#if defined(__x86_64__)
+    test_system_queries();
+    // Non-GUI processes must never acquire SSH management privileges.
+    const int32_t ssh_status = invoke(Call::SSHServiceStatus, 0, 28);
+    if (ssh_status != NotImplemented && ssh_status != PermissionDenied) exit(70);
+    const int32_t ssh_start = invoke(Call::SSHServiceControl, 1);
+    if (ssh_start != ssh_status) exit(71);
+    const int32_t ssh_stop = invoke(Call::SSHServiceControl, 0);
+    if (ssh_stop != ssh_status) exit(72);
+    const int32_t ssh_config = invoke(Call::SSHGetConfiguration, 0, 104);
+    if (ssh_config != ssh_status) exit(73);
+    const char ssh_marker[] = "[SSH-ACCESS] UNAUTHORIZED PROCESS REJECTED";
+    if (write_log(ssh_marker, sizeof(ssh_marker) - 1) < 0) exit(74);
+#endif
     const char marker[] = "[USER-PROBE] CPL3 ABI DATA BSS SYSCALL PASS";
     uint32_t sent = 0;
     while (sent < sizeof(marker) - 1u) {

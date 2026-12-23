@@ -14,7 +14,7 @@ void register_irq_handler(uint8_t irq, IRQHandler handler) {
     }
 }
 
-void IDT::set_gate(uint8_t num, uint32_t handler, uint16_t selector, uint8_t flags) {
+void IDT::set_gate(uint8_t num, uintptr_t handler, uint16_t selector, uint8_t flags) {
     entries[num].offset_low  = handler & 0xFFFF;
     entries[num].selector    = selector;
     entries[num].zero        = 0;

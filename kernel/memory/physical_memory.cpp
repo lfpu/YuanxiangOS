@@ -160,7 +160,7 @@ uintptr_t PhysicalMemory::allocate(uint32_t pages, uint32_t alignment_pages) {
                 for (uint32_t i = 1; i < pages; ++i) set_state(first + i, RunBody);
                 search_hint = first + pages;
                 if (search_hint >= managed_pages) search_hint = 256;
-                return static_cast<uintptr_t>(first << 12);
+                return static_cast<uintptr_t>(first) << 12;
             }
             first = (first + count + 1u + alignment_pages - 1u) & ~(alignment_pages - 1u);
         }
@@ -169,7 +169,7 @@ uintptr_t PhysicalMemory::allocate(uint32_t pages, uint32_t alignment_pages) {
 }
 
 bool PhysicalMemory::release(uintptr_t address, uint32_t pages) {
-    if (!initialized || !address || (address & (PageSize - 1u)) || !pages) return false;
+    if (!initialized || !address || static_cast<uint64_t>(address) >= AddressLimit || (address & (PageSize - 1u)) || !pages) return false;
     const uint32_t first = static_cast<uint32_t>(address >> 12);
     if (first >= managed_pages || pages > managed_pages - first) return false;
     if (state(first) != RunStart) return false;
@@ -228,6 +228,10 @@ bool PhysicalMemory::self_test() {
     }
     if (allocate(0) || allocate(PageCount + 1u) || allocate(1, 3)) ok = false;
     if (release(0, 1) || release(0x1000u, 1)) ok = false;
+#if defined(__x86_64__)
+    // An address above the managed physical limit must never alias a low page.
+    if (a && release(a + 0x100000000ULL, 1)) ok = false;
+#endif
     if (a && !release(a, 1)) ok = false;
     if (b && !release(b, 4)) ok = false;
     if (c && !release(c, 2)) ok = false;

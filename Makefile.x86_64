@@ -1,0 +1,114 @@
+# GraphOS production AMD64 kernel build.
+# The legacy i386 Makefile remains independent during migration.
+.DEFAULT_GOAL := all
+
+ASM = nasm
+CXX = g++
+LD = ld
+OUT = build/x86_64
+
+# Networking is a standard AMD64 feature. Explicitly set 0 for legacy network tests.
+LWIP_EXPERIMENTAL ?= 1
+KERNEL = $(OUT)/kernel.bin
+
+CXXFLAGS = -m64 -std=c++17 -O2 -Wall -Wextra -ffreestanding -fno-pie -fno-pic -fno-exceptions -fno-rtti -fno-stack-protector -fno-unwind-tables -fno-asynchronous-unwind-tables -fno-threadsafe-statics -fno-use-cxa-atexit -mno-red-zone -mgeneral-regs-only
+LDFLAGS = -m elf_x86_64 -nostdlib -z max-page-size=4096 --build-id=none -T linker64.ld
+
+SOURCES = kernel/kernel.cpp kernel/vga.cpp kernel/idt64.cpp \
+ kernel/keyboard.cpp kernel/mouse.cpp kernel/gui.cpp kernel/fs.cpp \
+ kernel/apps/application_manager.cpp kernel/apps/pacific_builtin.cpp \
+ kernel/window/window_manager.cpp kernel/services/system_services.cpp \
+ kernel/memory/physical_memory.cpp kernel/memory/kernel_heap.cpp \
+ kernel/memory/memory_init.cpp kernel/memory/virtual_memory64.cpp \
+ kernel/loader/elf_loader64.cpp kernel/loader/module_manager.cpp \
+ kernel/loader/loader_test64.cpp kernel/loader/boot_modules.cpp \
+ kernel/loader/application_discovery.cpp kernel/loader/user_elf_loader64.cpp \
+ kernel/loader/user_manifest64.cpp kernel/arch/x86/gdt64.cpp \
+ kernel/process/process64.cpp kernel/process/user_memory.cpp \
+ kernel/process/user_probe_test.cpp kernel/process/gui_ipc64.cpp \
+ kernel/process/user_application.cpp kernel/boot/boot_info.cpp kernel/boot/acpi_tables.cpp kernel/boot/acpi_tables_test.cpp kernel/boot/acpi_memory.cpp kernel/boot/acpi_resources.cpp kernel/boot/acpi_resources_test.cpp kernel/boot/acpi_memory_test.cpp kernel/boot/kernel_entry64.cpp \
+ kernel/graphics/graphics_backend.cpp kernel/graphics/pci.cpp \
+ kernel/graphics/virtio_pci.cpp kernel/graphics/virtio_gpu.cpp \
+ kernel/graphics/vbe_flip.cpp kernel/boot/hardware_diagnostics.cpp kernel/net/e1000.cpp kernel/net/link.cpp kernel/net/ipv4.cpp kernel/net/tcp.cpp kernel/net/sdhci.cpp kernel/net/sdio.cpp kernel/net/sdhci_command.cpp kernel/net/sdhci_init.cpp kernel/net/sdhci_mmio.cpp kernel/net/sdhci_init_test.cpp kernel/net/sdhci_command_test.cpp kernel/net/sdhci_pio_test.cpp kernel/net/sdio_bus.cpp kernel/net/ssh_config.cpp kernel/net/sdio_cis.cpp kernel/net/sdio_cis_test.cpp kernel/net/sdio_bus_test.cpp
+
+.DEFAULT_GOAL := all
+ifeq ($(LWIP_EXPERIMENTAL),1)
+include kernel/net/lwip_port/lwip.mk
+endif
+CPP_OBJECTS = $(patsubst kernel/%.cpp,$(OUT)/%.o,$(SOURCES))
+ASM_OBJECTS = $(OUT)/bootstrap64.o $(OUT)/interrupt_entry64.o
+OBJECTS = $(ASM_OBJECTS) $(CPP_OBJECTS)
+ifeq ($(LWIP_EXPERIMENTAL),1)
+CXXFLAGS += -DGRAPHOS_USE_LWIP=1
+OBJECTS += $(LWIP_OBJECTS) $(LWIP_ADAPTER_OBJECTS)
+endif
+
+# Track effective compiler configuration to prevent stale objects when switching network modes or test fixtures.
+CONFIG_STAMP := $(OUT)/.build-config
+.PHONY: FORCE_CONFIG
+FORCE_CONFIG:
+
+$(CONFIG_STAMP): FORCE_CONFIG
+	@mkdir -p $(OUT)
+	@printf '%s\n' '$(CXXFLAGS)' '$(LDFLAGS)' '$(LWIP_FLAGS)' '$(OBJECTS)' > $@.tmp
+	@if ! cmp -s $@.tmp $@; then mv $@.tmp $@; else rm -f $@.tmp; fi
+
+$(OBJECTS): $(CONFIG_STAMP)
+
+.PHONY: all objects apps inspect
+all: $(KERNEL)
+objects: $(OBJECTS)
+
+$(OUT)/%.o: kernel/%.cpp Makefile.x86_64
+	mkdir -p $(dir $@)
+	$(CXX) $(CXXFLAGS) -MMD -MP -c $< -o $@
+
+$(OUT)/bootstrap64.o: kernel/arch/x86/bootstrap64.asm Makefile.x86_64
+	mkdir -p $(dir $@)
+	$(ASM) -f elf64 -Wall -Werror -w-reloc-abs-dword -w-reloc-rel-dword $< -o $@
+
+$(OUT)/interrupt_entry64.o: kernel/arch/x86/interrupt_entry64.asm Makefile.x86_64
+	mkdir -p $(dir $@)
+	$(ASM) -f elf64 -Wall -Werror -w-reloc-rel-dword $< -o $@
+
+$(KERNEL): $(OBJECTS) linker64.ld
+	$(LD) $(LDFLAGS) -o $@ $(OBJECTS)
+	grub-file --is-x86-multiboot2 $@
+
+apps:
+	$(MAKE) -C apps/counter ARCH=x86_64
+	$(MAKE) -C apps/user_probe ARCH=x86_64
+	$(MAKE) -C apps/counter_user ARCH=x86_64
+	$(MAKE) -C apps/color_demo ARCH=x86_64
+	$(MAKE) -C apps/terminal ARCH=x86_64
+	python3 apps/ssh_service/crypto/prepare_sources.py
+	$(MAKE) -C apps/ssh_service/crypto ssh-service
+
+inspect: $(KERNEL)
+	readelf -h -l -W $(KERNEL)
+	nm -u $(KERNEL)
+
+-include $(CPP_OBJECTS:.o=.d)
+
+.PHONY: iso
+iso: $(KERNEL) apps
+	python3 sdk/build/package_iso.py --arch x86_64 --kernel $(KERNEL) --grub bootloader/grub64.cfg --output $(OUT)/graphos.iso build/applications/x86_64/Counter.gapp build/applications/x86_64/UserProbe.gapp build/applications/x86_64/CounterUser.gapp build/applications/x86_64/ColorDemo.gapp build/applications/x86_64/Terminal.gapp build/applications/x86_64/SSHService.gapp
+
+EFI_IMAGE = build/toolchain/efi.img
+
+.PHONY: efi-image hybrid-iso
+
+efi-image:
+	python3 sdk/build/build_efi_image.py --output $(EFI_IMAGE)
+
+hybrid-iso: $(KERNEL) apps efi-image
+	python3 sdk/build/package_iso.py --arch x86_64 --kernel $(KERNEL) --grub bootloader/grub64.cfg --efi-image $(EFI_IMAGE) --output $(OUT)/graphos-hybrid.iso build/applications/x86_64/Counter.gapp build/applications/x86_64/UserProbe.gapp build/applications/x86_64/CounterUser.gapp build/applications/x86_64/ColorDemo.gapp build/applications/x86_64/Terminal.gapp build/applications/x86_64/SSHService.gapp
+
+# Experimental lwIP compilation target. The verified native IPv4 path
+# remains active until the new network interface passes its regression tests.
+# lwIP build rules are declared before kernel prerequisites.
+
+# Explicit opt-in for the known 512 MiB SeaBIOS ACPI test fixture.
+ifeq ($(ACPI_QEMU_FIXTURE),1)
+CXXFLAGS += -DGRAPHOS_ACPI_QEMU_FIXTURE=1
+endif

@@ -11,23 +11,24 @@ constexpr uint32_t MaxUserSegments = 16;
 constexpr uint32_t MaxUserImagePages = 252;
 
 struct UserLoadSegment {
-    uint32_t address;
+    uintptr_t address;
     uint32_t file_offset;
     uint32_t file_bytes;
     uint32_t memory_bytes;
-    uint32_t first_page;
+    uintptr_t first_page;
     uint32_t page_count;
     uint32_t flags;
 };
 
 struct UserLoadPlan {
-    uint32_t entry;
+    uintptr_t entry;
     uint32_t segment_count;
     uint32_t total_pages;
     UserLoadSegment segments[MaxUserSegments];
 };
 
-// Restricted ELF32 ET_EXEC validation for CPL3 applications.
+// Restricted native ELF ET_EXEC validation for CPL3 applications.
+// i386 accepts ELF32; x86-64 accepts ELF64.
 // This loader does not allocate memory or invoke executable code.
 class UserElfLoader {
 public:

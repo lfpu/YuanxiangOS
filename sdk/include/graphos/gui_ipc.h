@@ -66,18 +66,22 @@ static_assert(sizeof(Event) == 56, "Event wire ABI");
 static_assert(sizeof(ClientInfo) == 24, "ClientInfo wire ABI");
 static_assert(sizeof(DrawCommand) == 92, "DrawCommand wire ABI");
 
-#if defined(__i386__)
+#if defined(__i386__) || defined(__x86_64__)
 inline int32_t receive_event(Event& event) {
-    return invoke(Call::ReceiveEvent, reinterpret_cast<uint32_t>(&event), sizeof(Event));
+    return invoke(Call::ReceiveEvent, reinterpret_cast<uintptr_t>(&event), sizeof(Event));
 }
 
+#if defined(__x86_64__)
+// Wait until receive_event can make progress. Does not consume an event.
+inline int32_t wait_event() { return invoke(Call::WaitEvent); }
+#endif
 inline int32_t client_info(ClientInfo& info) {
-    return invoke(Call::GetClientInfo, reinterpret_cast<uint32_t>(&info), sizeof(ClientInfo));
+    return invoke(Call::GetClientInfo, reinterpret_cast<uintptr_t>(&info), sizeof(ClientInfo));
 }
 
 inline int32_t submit_draw_commands(uint32_t window, uint32_t generation,
                                     const DrawCommand* commands, uint32_t count) {
-    return invoke(Call::SubmitDrawCommands, window, reinterpret_cast<uint32_t>(commands), count, generation);
+    return invoke(Call::SubmitDrawCommands, window, reinterpret_cast<uintptr_t>(commands), count, generation);
 }
 
 inline int32_t request_redraw(uint32_t window) {
@@ -85,7 +89,7 @@ inline int32_t request_redraw(uint32_t window) {
 }
 
 inline int32_t set_window_title(uint32_t window, const char* title, uint32_t bytes) {
-    return invoke(Call::SetWindowTitle, window, reinterpret_cast<uint32_t>(title), bytes);
+    return invoke(Call::SetWindowTitle, window, reinterpret_cast<uintptr_t>(title), bytes);
 }
 #endif
 

@@ -12,8 +12,8 @@ constexpr uint32_t MaxProcesses = 16;
 constexpr uint32_t MaxOwnedPages = 256;
 constexpr uint32_t KernelStackPages = 4;
 constexpr uint32_t UserStackPages = 4;
-constexpr uintptr_t UserImageBase = 0x40000000u;
-constexpr uintptr_t UserStackTop = 0xBFFFF000u;
+constexpr uintptr_t UserImageBase = Memory::UserAddressStart;
+constexpr uintptr_t UserStackTop = Memory::UserAddressEnd - 4096u;
 // Preserve the validated scheduler quantum during kernel initialization.
 constexpr uint32_t DefaultQuantumTicks = 5;
 
@@ -32,13 +32,18 @@ enum class StopReason : uint32_t {
     QuantumExpired,
     Exit,
     Fault,
-    Blocked
+    Blocked,
+    NetworkWait
 };
 
+#if defined(__x86_64__)
+using UserContext = GraphOS::X86::UserContext64;
+#else
 struct UserContext {
     uint32_t edi, esi, ebp, ebx, edx, ecx, eax;
     uint32_t eip, esp, eflags;
 };
+#endif
 
 struct ProcessInfo {
     uint32_t pid;
@@ -61,12 +66,18 @@ public:
     // This is a CPU execution test interface, not the final ELF loader.
     static uint32_t create_test_process(const uint8_t* code, uint32_t bytes);
 
-    // Load static ELF32 ET_EXEC into a private address space.
+    // Load a native static ELF ET_EXEC into a private address space.
     static uint32_t create_elf_process(const void* image, uint32_t bytes);
 
     // Terminate an inactive process from kernel main context.
     static bool terminate(uint32_t pid, uint32_t status);
 
+#if defined(__x86_64__)
+    // Resume only a GUI event waiter. The result is returned by its saved syscall.
+    static void wake_gui_waiter(uint32_t pid, int32_t result);
+    // Evaluate network waiters in kernel main context, never in a device IRQ.
+    static void service_network_waiters();
+#endif
     // Run one ready process for a bounded time slice from kernel main context.
     static bool dispatch_one();
     static void enable_interactive_scheduling();

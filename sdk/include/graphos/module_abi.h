@@ -3,13 +3,17 @@
 
 #include <stdint.h>
 
-// Trusted native module ABI for GraphOS V2, i386 only.
-// This is not the future Ring 3 syscall ABI.
+// Architecture-specific trusted native module ABI.
+// This ABI is separate from the Ring 3 syscall ABI.
 namespace GraphOS {
 namespace ModuleABI {
 
 constexpr uint32_t Magic = 0x50415047u;
+#if defined(__x86_64__)
+constexpr uint32_t Version = 0x00050000u;
+#else
 constexpr uint32_t Version = 0x00020000u;
+#endif
 constexpr uint32_t CompatibilityVersion = 1u;
 constexpr uint32_t MaxImageBytes = 4u * 1024u * 1024u;
 constexpr uint32_t MaxStateBytes = 4096u;
@@ -62,13 +66,13 @@ struct Manifest {
 // PT_LOAD ranges before conversion into kernel ApplicationDescriptor callbacks.
 struct Callbacks {
     uint32_t struct_size;
-    uint32_t on_create;
-    uint32_t on_start;
-    uint32_t on_draw;
-    uint32_t on_event;
-    uint32_t on_update;
-    uint32_t on_close_request;
-    uint32_t on_destroy;
+    uintptr_t on_create;
+    uintptr_t on_start;
+    uintptr_t on_draw;
+    uintptr_t on_event;
+    uintptr_t on_update;
+    uintptr_t on_close_request;
+    uintptr_t on_destroy;
 };
 
 struct ModuleInfo {
@@ -82,8 +86,15 @@ using QueryEntry = int32_t (*)(const HostInfo*, ModuleInfo*);
 
 static_assert(sizeof(HostInfo) == 40, "HostInfo ABI layout");
 static_assert(sizeof(Manifest) == 148, "Manifest ABI layout");
+#if defined(__x86_64__)
+static_assert(sizeof(Callbacks) == 64, "AMD64 callbacks ABI layout");
+static_assert(sizeof(ModuleInfo) == 216, "AMD64 module ABI layout");
+static_assert(__builtin_offsetof(Callbacks, on_create) == 8, "AMD64 callback alignment");
+static_assert(__builtin_offsetof(ModuleInfo, callbacks) == 152, "AMD64 module callback offset");
+#else
 static_assert(sizeof(Callbacks) == 32, "Callbacks ABI layout");
 static_assert(sizeof(ModuleInfo) == 180, "ModuleInfo ABI layout");
+#endif
 
 } // namespace ModuleABI
 } // namespace GraphOS

@@ -17,8 +17,8 @@ public:
     static uint32_t sample_rate();
 
 private:
-    static void wait_write();
-    static void wait_read();
+    static bool wait_write();
+    static bool wait_read();
     static bool send_command(uint8_t cmd);
     
     static volatile int mouse_x;

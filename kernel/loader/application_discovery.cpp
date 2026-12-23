@@ -148,6 +148,16 @@ DiscoveryResult discover_applications() {
                 : "[USERELF] REJECTED /Applications/UserProbe.gapp\r\n");
             continue;
         }
+        // SSHService is a background service, not a desktop application.
+        // Only the trusted service manager may provision its configuration
+        // and authorize its listening socket.
+        if (&file == FS::find("/Applications/SSHService.gapp")) {
+            UserLoadPlan plan = {};
+            serial_text(UserElfLoader::validate(file.data, file.size, plan)
+                ? "[SERVICE] VALIDATED /Applications/SSHService.gapp\r\n"
+                : "[SERVICE] REJECTED /Applications/SSHService.gapp\r\n");
+            continue;
+        }
         ++result.discovered;
         AppId id = 0;
         if (!read_header(file) || Process::UserApplication::register_app(file, &id) != Result::Ok) {

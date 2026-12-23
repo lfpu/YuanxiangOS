@@ -1,0 +1,17 @@
+#ifndef GRAPHOS_LWIP_ADAPTER_H
+#define GRAPHOS_LWIP_ADAPTER_H
+#include <stdint.h>
+
+namespace GraphOS::Net::Lwip {
+
+// Main-context only. A zero address requests DHCP.
+bool initialize(uint32_t address, uint32_t mask, uint32_t gateway);
+void poll();
+bool ready();
+uint32_t address();
+uint32_t netmask();
+uint32_t gateway();
+bool connected();
+
+}
+#endif

@@ -216,307 +216,204 @@
     <div class="container">
         <header>
             <h1>🚀 GraphOS 文档中心</h1>
-            <p>简单的图形化操作系统 | 已完全修复 VirtualBox 启动</p>
+            <p>原生 AMD64 操作系统 | Pacific 图形桌面 | TCP/IP 网络 | SSH 远程终端</p>
         </header>
         
         <div class="content">
             <!-- 快速开始 -->
             <div class="quick-start">
                 <h3>⚡ 快速开始</h3>
-                <p><strong>Windows (推荐 - 最可靠):</strong></p>
-                <div class="command">build.bat vbox-floppy</div>
-                <p><strong>Linux/macOS:</strong></p>
-                <div class="command">make all && make run</div>
-                <p style="margin-top: 15px; color: #666;"><em>更多命令见下文档。</em></p>
+                <p><strong>Windows + WSL2（推荐开发环境）</strong></p>
+                <p>生成通用 AMD64 混合启动镜像，支持 BIOS、UEFI x64 和 UEFI IA32：</p>
+                <div class="command">.\build.bat grubiso</div>
+                <p>输出：<code>build/x86_64/graphos-hybrid.iso</code></p>
+                <p style="margin-top: 15px;"><strong>VirtualBox BIOS 模式 + SSH 远程开发（已完成密钥配置）</strong></p>
+                <div class="command">.\build.bat sshiso</div>
+                <p>输出：<code>build/ssh-deployment/test/graphos-private.iso</code></p>
+                <p style="margin-top: 15px;"><strong>Linux / WSL2：普通 AMD64 BIOS 镜像</strong></p>
+                <div class="command">python3 sdk/build/ensure_lwip.py<br>make -f Makefile.x86_64 -j4 iso</div>
+                <p>输出：<code>build/x86_64/graphos.iso</code></p>
+                <p style="margin-top: 15px; color: #666;">构建前请关闭正在使用目标 ISO 的虚拟机。首次使用 SSH 请先阅读 <a href="docs/GRAPHOS_SSH_DEPLOYMENT.md">SSH 部署指南</a>。通用镜像默认启用网络，但未经授权不会启动 SSH 服务。</p>
             </div>
             
             <!-- 核心文档 -->
             <div class="section">
                 <h2>📚 核心文档</h2>
-                <p>开始使用 GraphOS 需要的文档</p>
+                <p>从项目介绍、系统构建到远程开发，快速了解 GraphOS。</p>
                 <div class="doc-grid">
-                    <div class="doc-card">
+                    <a class="doc-card" href="README.md">
+                        <span class="tag recommend">入门</span>
+                        <h3>项目概览</h3>
+                        <p>GraphOS 项目介绍、功能及目录结构。</p>
+                        <div class="doc-meta"><span>README.md</span></div>
+                    </a>
+                    <a class="doc-card" href="BUILD.md">
                         <span class="tag recommend">推荐</span>
-                        <h3>🚀 快速开始</h3>
-                        <p>最快速的启动方式和命令参考。包含故障排查树。</p>
-                        <div class="doc-meta">
-                            <span>QUICK_START.md</span>
-                            <span>6 KB</span>
-                        </div>
-                    </div>
-                    
-                    <div class="doc-card">
-                        <h3>📖 项目概览</h3>
-                        <p>GraphOS 项目的整体介绍、功能说明和结构。</p>
-                        <div class="doc-meta">
-                            <span>README.md</span>
-                            <span>5 KB</span>
-                        </div>
-                    </div>
-                    
-                    <div class="doc-card">
+                        <h3>构建指南</h3>
+                        <p>构建环境、编译工具链及镜像生成参考。</p>
+                        <div class="doc-meta"><span>BUILD.md</span></div>
+                    </a>
+                    <a class="doc-card" href="docs/GRAPHOS_SSH_DEPLOYMENT.md">
                         <span class="tag new">新增</span>
-                        <h3>🖥️ VirtualBox 指南</h3>
-                        <p>在 VirtualBox 中运行 GraphOS 的完整指南和配置。</p>
-                        <div class="doc-meta">
-                            <span>BOOT_VBOX_README.md</span>
-                            <span>4 KB</span>
-                        </div>
-                    </div>
+                        <h3>SSH 部署指南</h3>
+                        <p>Ed25519 密钥、私有部署镜像、VirtualBox NAT 转发及远程终端连接。</p>
+                        <div class="doc-meta"><span>GRAPHOS_SSH_DEPLOYMENT.md</span></div>
+                    </a>
+                    <a class="doc-card" href="docs/GRAPHOS_TERMINAL.md">
+                        <h3>Terminal 使用指南</h3>
+                        <p>本地终端、Shell 命令、网络状态、命令编辑及 SSH 服务管理。</p>
+                        <div class="doc-meta"><span>GRAPHOS_TERMINAL.md</span></div>
+                    </a>
+                    <a class="doc-card" href="docs/GRAPHOS_SDK.md">
+                        <h3>GraphOS SDK</h3>
+                        <p>用户态应用开发、GUI IPC、系统调用及网络服务接口。</p>
+                        <div class="doc-meta"><span>GRAPHOS_SDK.md</span></div>
+                    </a>
+                    <a class="doc-card" href="docs/LATTEPANDA_BOOT_GUIDE.md">
+                        <h3>LattePanda 启动指南</h3>
+                        <p>实体设备启动、UEFI 配置及硬件兼容性参考。</p>
+                        <div class="doc-meta"><span>LATTEPANDA_BOOT_GUIDE.md</span></div>
+                    </a>
                 </div>
             </div>
-            
-            <!-- 详细文档 -->
+
+            <!-- 系统架构 -->
             <div class="section">
-                <h2>🔍 详细文档</h2>
-                <p>深入了解修复内容和技术细节</p>
+                <h2>🔍 系统架构与技术文档</h2>
+                <p>深入了解原生 AMD64 内核、Pacific 桌面和用户态运行机制。</p>
                 <div class="doc-grid">
-                    <div class="doc-card">
-                        <span class="tag new">新增</span>
-                        <h3>🔧 故障排查</h3>
-                        <p>Disk read error 的完整诊断和多种解决方案。</p>
-                        <div class="doc-meta">
-                            <span>VIRTUALBOX_FIX.md</span>
-                            <span>6 KB</span>
-                        </div>
-                    </div>
-                    
-                    <div class="doc-card">
-                        <span class="tag new">新增</span>
-                        <h3>✅ 修复总结</h3>
-                        <p>VirtualBox 修复的技术细节、改进和验证。</p>
-                        <div class="doc-meta">
-                            <span>FIXES_SUMMARY.md</span>
-                            <span>6 KB</span>
-                        </div>
-                    </div>
-                    
-                    <div class="doc-card">
-                        <span class="tag new">新增</span>
-                        <h3>📊 项目完成</h3>
-                        <p>项目状态、修复历史和学习价值说明。</p>
-                        <div class="doc-meta">
-                            <span>PROJECT_COMPLETION.md</span>
-                            <span>5 KB</span>
-                        </div>
-                    </div>
+                    <a class="doc-card" href="docs/X86_64_MIGRATION.md"><h3>AMD64 架构迁移</h3><p>原生 64 位内核迁移、启动及回归验证。</p></a>
+                    <a class="doc-card" href="docs/MEMORY_ARCHITECTURE.md"><h3>内存管理</h3><p>物理内存、内核堆、虚拟内存及地址空间管理。</p></a>
+                    <a class="doc-card" href="docs/USER_MODE_ARCHITECTURE.md"><h3>用户态架构</h3><p>Ring 3 进程、调度、权限隔离和生命周期管理。</p></a>
+                    <a class="doc-card" href="docs/USER_SYSCALL_ABI.md"><h3>系统调用 ABI</h3><p>原生系统调用接口、参数验证和用户内存安全。</p></a>
+                    <a class="doc-card" href="docs/APPLICATION_ARCHITECTURE.md"><h3>应用程序架构</h3><p>应用注册、窗口管理、事件分发及用户态应用运行机制。</p></a>
+                    <a class="doc-card" href="docs/ELF_APPLICATION_FORMAT.md"><h3>ELF64 应用格式</h3><p>.gapp 应用格式、Manifest 和可执行文件加载机制。</p></a>
+                    <a class="doc-card" href="docs/GRAPHICS_ARCHITECTURE_AND_PERFORMANCE.md"><h3>图形渲染与性能</h3><p>图形后端、帧缓冲区、局部刷新和性能分析。</p></a>
+                    <a class="doc-card" href="docs/MACOS_UI_V2.md"><h3>Pacific 桌面设计</h3><p>桌面布局、窗口、Dock 与交互设计参考。</p></a>
+                    <a class="doc-card" href="docs/NETWORK_SSH_ARCHITECTURE.md"><span class="tag new">网络与 SSH</span><h3>网络与远程服务架构</h3><p>E1000、lwIP、DHCP、Socket API、SSH 身份认证及服务生命周期。</p></a>
                 </div>
             </div>
-            
+
             <!-- 参考资源 -->
             <div class="section">
-                <h2>📋 参考资源</h2>
-                <p>验证和导航文档</p>
+                <h2>📋 测试与参考资源</h2>
                 <div class="doc-grid">
-                    <div class="doc-card">
-                        <span class="tag new">新增</span>
-                        <h3>✓ 验证检查表</h3>
-                        <p>代码、编译、功能和文档的完整验证清单。</p>
-                        <div class="doc-meta">
-                            <span>VERIFICATION_CHECKLIST.md</span>
-                            <span>6 KB</span>
-                        </div>
-                    </div>
-                    
-                    <div class="doc-card">
-                        <span class="tag new">新增</span>
-                        <h3>🗺️ 文档导航</h3>
-                        <p>所有文档的导航索引和快速查找工具。</p>
-                        <div class="doc-meta">
-                            <span>DOCUMENTATION_INDEX.md</span>
-                            <span>6 KB</span>
-                        </div>
-                    </div>
-                    
-                    <div class="doc-card">
-                        <span class="tag new">新增</span>
-                        <h3>📝 最终报告</h3>
-                        <p>修复的完整报告、统计数据和质量指标。</p>
-                        <div class="doc-meta">
-                            <span>FINAL_REPORT.md</span>
-                            <span>7 KB</span>
-                        </div>
-                    </div>
+                    <a class="doc-card" href="COMPILE_GUIDE.md"><h3>编译参考</h3><p>编译环境及命令参考，旧版命令请结合当前 AMD64 构建入口使用。</p></a>
+                    <a class="doc-card" href="BUILD_FIX_NOTES.md"><h3>构建故障记录</h3><p>历史构建问题、故障诊断和修复记录。</p></a>
+                    <a class="doc-card" href="docs/COUNTER_TEST_REPORT.md"><h3>Counter 测试报告</h3><p>示例应用功能验证及测试记录。</p></a>
+                    <a class="doc-card" href="docs/COUNTER_UI_SPEC.md"><h3>Counter UI 规范</h3><p>示例应用界面设计及交互规范。</p></a>
                 </div>
+                <p style="margin-top: 20px;">第三方许可证：<a href="docs/LWIP_LICENSE.txt">lwIP</a> | <a href="docs/DROPBEAR_LICENSE.txt">Dropbear</a> | <a href="docs/LIBTOMCRYPT_LICENSE.txt">LibTomCrypt</a></p>
             </div>
-            
-            <!-- 修复状态 -->
+            <!-- 当前系统功能与验收状态 -->
             <div class="section">
-                <h2>✅ 修复状态</h2>
+                <h2>✅ 当前系统功能与验收状态</h2>
+                <p>GraphOS 已从早期 i386 图形系统发展为原生 AMD64 操作系统，具备独立用户态应用、图形桌面及网络服务。</p>
                 <table class="status-table">
                     <thead>
-                        <tr>
-                            <th>组件</th>
-                            <th>问题</th>
-                            <th>状态</th>
-                            <th>说明</th>
-                        </tr>
+                        <tr><th>模块</th><th>功能</th><th>状态</th></tr>
                     </thead>
                     <tbody>
-                        <tr>
-                            <td>Boot 程序</td>
-                            <td>磁盘读取失败</td>
-                            <td><span class="status-ok">✓ 已修复</span></td>
-                            <td>ES:BX 设置正确，添加重试机制</td>
-                        </tr>
-                        <tr>
-                            <td>ISO 生成</td>
-                            <td>参数不完整</td>
-                            <td><span class="status-ok">✓ 已修复</span></td>
-                            <td>添加启动目录 (boot.cat) 参数</td>
-                        </tr>
-                        <tr>
-                            <td>VirtualBox</td>
-                            <td>无启动脚本</td>
-                            <td><span class="status-ok">✓ 已修复</span></td>
-                            <td>创建自动化启动脚本</td>
-                        </tr>
-                        <tr>
-                            <td>文档</td>
-                            <td>不完整</td>
-                            <td><span class="status-ok">✓ 已完善</span></td>
-                            <td>新增 7 个文档 (39+ KB)</td>
-                        </tr>
-                        <tr>
-                            <td>测试</td>
-                            <td>多平台支持</td>
-                            <td><span class="status-ok">✓ 完全支持</span></td>
-                            <td>Windows, Linux, macOS</td>
-                        </tr>
+                        <tr><td>AMD64 内核</td><td>原生 x86-64、ELF64、Multiboot2</td><td class="status-ok">已通过运行验证</td></tr>
+                        <tr><td>启动系统</td><td>Legacy BIOS、UEFI x64、UEFI IA32 混合镜像</td><td class="status-ok">已支持</td></tr>
+                        <tr><td>内存管理</td><td>物理页分配、虚拟内存、内核堆及地址空间隔离</td><td class="status-ok">自检通过</td></tr>
+                        <tr><td>进程管理</td><td>Ring 3、时间片调度、抢占、异常隔离及资源回收</td><td class="status-ok">自检通过</td></tr>
+                        <tr><td>Pacific 桌面</td><td>窗口管理、Dock、Launcher、文件管理器及图形渲染</td><td class="status-ok">已实现</td></tr>
+                        <tr><td>图形后端</td><td>软件渲染、VBE 双页切换及 VirtIO GPU 后端</td><td class="status-ok">已实现</td></tr>
+                        <tr><td>应用程序 SDK</td><td>原生 ELF64 .gapp、GUI IPC 及系统调用接口</td><td class="status-ok">已实现</td></tr>
+                        <tr><td>Terminal</td><td>Ring 3 本地终端、命令历史、Tab 补全及系统查询；Legacy Console 已移除</td><td class="status-ok">交互测试通过</td></tr>
+                        <tr><td>以太网</td><td>Intel E1000 / 82540EM 网卡驱动</td><td class="status-ok">QEMU / VirtualBox 验证通过</td></tr>
+                        <tr><td>网络协议栈</td><td>lwIP 2.2.1、DHCP、IPv4、网关和 DNS 配置、TCP Socket API</td><td class="status-ok">默认启用，通信测试通过</td></tr>
+                        <tr><td>SSH 服务</td><td>Ed25519 公钥认证、主机身份验证、PTY 交互终端</td><td class="status-ok">QEMU / VirtualBox 独立部署测试通过</td></tr>
+                        <tr><td>SSH 管理</td><td>DHCP 就绪后自动启动，支持本地 sshd start、stop、status</td><td class="status-ok">启停及权限验证通过</td></tr>
+                        <tr><td>构建系统</td><td>固定版本依赖检查、ISO 占用检查、镜像内容及 SHA256 验证</td><td class="status-ok">实际构建通过</td></tr>
+                        <tr><td>原生 Wi-Fi</td><td>已有 SDHCI / SDIO 基础模块，完整无线联网尚未实现</td><td class="status-warn">开发中</td></tr>
+                        <tr><td>SSH 安全存储</td><td>私有部署镜像包含未加密的主机密钥，尚无加密持久化密钥存储</td><td class="status-warn">仅限受控本地开发</td></tr>
                     </tbody>
                 </table>
+                <p style="color: #666; font-size: 0.95em;">验收范围：默认 DHCP、独立 TCP 通信、SSH 公钥认证、PTY 交互及服务启停已通过实际测试。个人 test 部署已完成配置，但实际登录尚待确认；公网连通性、私有混合镜像及全部实体硬件兼容性尚未独立验收。</p>
             </div>
-            
-            <!-- 可用命令 -->
+            <!-- 构建命令与镜像选择 -->
             <div class="section">
-                <h2>⚙️ 可用命令</h2>
-                
-                <h3 style="margin-top: 20px; color: #333;">Windows (WSL2)</h3>
+                <h2>⚙️ 构建命令与镜像选择</h2>
+                <h3>Windows / WSL2（AMD64）</h3>
                 <table class="status-table">
-                    <tr>
-                        <td><code>build.bat all</code></td>
-                        <td>编译所有文件</td>
-                    </tr>
-                    <tr>
-                        <td><code>build.bat iso</code></td>
-                        <td>生成 ISO 镜像</td>
-                    </tr>
-                    <tr>
-                        <td><code>build.bat vbox</code></td>
-                        <td>VirtualBox 启动 (ISO)</td>
-                    </tr>
-                    <tr>
-                        <td><code>build.bat vbox-floppy</code></td>
-                        <td>VirtualBox 启动 (软盘 - 推荐)</td>
-                    </tr>
-                    <tr>
-                        <td><code>build.bat run</code></td>
-                        <td>QEMU 启动 (软盘)</td>
-                    </tr>
-                    <tr>
-                        <td><code>build.bat clean</code></td>
-                        <td>清理编译产物</td>
-                    </tr>
-                </table>
-                
-                <h3 style="margin-top: 20px; color: #333;">Linux/macOS</h3>
-                <table class="status-table">
-                    <tr>
-                        <td><code>make all</code></td>
-                        <td>编译所有文件</td>
-                    </tr>
-                    <tr>
-                        <td><code>make iso</code></td>
-                        <td>生成 ISO 镜像</td>
-                    </tr>
-                    <tr>
-                        <td><code>make run</code></td>
-                        <td>QEMU 启动 (软盘)</td>
-                    </tr>
-                    <tr>
-                        <td><code>make run-iso</code></td>
-                        <td>QEMU 启动 (ISO)</td>
-                    </tr>
-                    <tr>
-                        <td><code>make clean</code></td>
-                        <td>清理编译产物</td>
-                    </tr>
-                </table>
-            </div>
-            
-            <!-- 新增内容 -->
-            <div class="section">
-                <h2>🆕 新增内容</h2>
-                <table class="status-table">
-                    <thead>
-                        <tr>
-                            <th>文件</th>
-                            <th>类型</th>
-                            <th>用途</th>
-                        </tr>
-                    </thead>
+                    <thead><tr><th>命令</th><th>输出与用途</th></tr></thead>
                     <tbody>
-                        <tr>
-                            <td>run-vbox.bat</td>
-                            <td>脚本</td>
-                            <td>VirtualBox ISO 启动脚本</td>
-                        </tr>
-                        <tr>
-                            <td>run-vbox-floppy.bat</td>
-                            <td>脚本</td>
-                            <td>VirtualBox 软盘启动脚本 (推荐)</td>
-                        </tr>
-                        <tr>
-                            <td>VIRTUALBOX_FIX.md</td>
-                            <td>文档</td>
-                            <td>VirtualBox 故障排查指南</td>
-                        </tr>
-                        <tr>
-                            <td>BOOT_VBOX_README.md</td>
-                            <td>文档</td>
-                            <td>VirtualBox 快速启动指南</td>
-                        </tr>
-                        <tr>
-                            <td>QUICK_START.md</td>
-                            <td>文档</td>
-                            <td>快速参考卡</td>
-                        </tr>
-                        <tr>
-                            <td>FIXES_SUMMARY.md</td>
-                            <td>文档</td>
-                            <td>修复总结</td>
-                        </tr>
-                        <tr>
-                            <td>PROJECT_COMPLETION.md</td>
-                            <td>文档</td>
-                            <td>项目完成报告</td>
-                        </tr>
-                        <tr>
-                            <td>VERIFICATION_CHECKLIST.md</td>
-                            <td>文档</td>
-                            <td>验证检查表</td>
-                        </tr>
-                        <tr>
-                            <td>DOCUMENTATION_INDEX.md</td>
-                            <td>文档</td>
-                            <td>文档导航</td>
-                        </tr>
-                        <tr>
-                            <td>FINAL_REPORT.md</td>
-                            <td>文档</td>
-                            <td>最终报告</td>
-                        </tr>
+                        <tr><td><code>.\build.bat grubiso</code></td><td><code>build/x86_64/graphos-hybrid.iso</code><br>通用 BIOS / UEFI 混合镜像，SSH 默认关闭。</td></tr>
+                        <tr><td><code>.\build.bat sshiso</code></td><td><code>build/ssh-deployment/test/graphos-private.iso</code><br>已授权的 BIOS 私有镜像，推荐用于 VirtualBox SSH 开发。</td></tr>
+                        <tr><td><code>.\build.bat sshhybridiso</code></td><td><code>build/ssh-deployment/test/graphos-hybrid-private.iso</code><br>已授权的 BIOS / UEFI 私有镜像，尚未独立运行验收。</td></tr>
+                        <tr><td><code>.\build.bat all64</code></td><td>仅编译 AMD64 内核与应用程序。</td></tr>
+                        <tr><td><code>.\build.bat vbox64</code></td><td>构建通用混合镜像并启动 VirtualBox。</td></tr>
+                        <tr><td><code>.\build.bat prepare</code></td><td>检查及恢复 EFI 构建依赖。</td></tr>
+                        <tr><td><code>.\build.bat help</code></td><td>显示全部构建命令。</td></tr>
                     </tbody>
                 </table>
+                <h3>Linux / WSL2（AMD64）</h3>
+                <div class="command">python3 sdk/build/ensure_lwip.py<br>make -f Makefile.x86_64 -j4 all apps</div>
+                <table class="status-table">
+                    <tr><td><code>make -f Makefile.x86_64 -j4 iso</code></td><td>普通 BIOS 镜像：build/x86_64/graphos.iso</td></tr>
+                    <tr><td><code>make -f Makefile.x86_64 -j4 hybrid-iso</code></td><td>混合启动镜像：build/x86_64/graphos-hybrid.iso，需要完整 EFI 工具链。</td></tr>
+                </table>
+                <div class="quick-start">
+                    <h3>镜像选择与构建注意事项</h3>
+                    <p>普通 AMD64 镜像与混合镜像是独立打包目标。grubiso 不会同步更新 graphos.iso。SSH 私有镜像需要预先完成密钥授权配置，重复构建时无需重新生成密钥。</p>
+                    <p>构建前请关闭正在使用目标镜像的虚拟机。若出现 PermissionError，请检查 VirtualBox 或 QEMU 是否仍占用 ISO。</p>
+                    <p>清理构建产物前，请妥善保存私有部署凭据，避免丢失服务器主机身份。</p>
+                </div>
+                <h3>旧版 i386 兼容命令</h3>
+                <p>以下命令保留用于旧版系统，不推荐作为当前 AMD64 开发入口。</p>
+                <table class="status-table">
+                    <tr><td><code>build.bat all</code></td><td>编译旧版 32 位系统。</td></tr>
+                    <tr><td><code>build.bat iso</code></td><td>生成旧版 32 位 ISO。</td></tr>
+                    <tr><td><code>build.bat grubiso32</code></td><td>生成旧版 32 位 GRUB ISO。</td></tr>
+                    <tr><td><code>build.bat vbox / vbox-floppy</code></td><td>旧版 VirtualBox 启动方式。</td></tr>
+                </table>
+            </div>
+            <!-- SSH 远程连接 -->
+            <div class="section">
+                <h2>🔐 SSH 远程连接</h2>
+                <p>GraphOS 支持基于 Ed25519 公钥认证的远程交互式 Terminal。通用镜像包含 SSHService.gapp，但默认不监听端口。</p>
+                <h3>1. 首次生成客户端密钥</h3>
+                <div class="command">ssh-keygen -t ed25519 -f "$env:USERPROFILE\.ssh\graphos_ed25519"</div>
+                <p>请在 Windows PowerShell 中执行并设置私钥保护密码，已有密钥无需重新生成。</p>
+                <h3>2. 创建独立 SSH 部署配置</h3>
+                <div class="command">python sdk/build/provision_ssh.py --authorized-key "$env:USERPROFILE\.ssh\graphos_ed25519.pub" --name test --port 2222</div>
+                <h3>3. 构建私有镜像</h3>
+                <div class="command">.\build.bat sshiso</div>
+                <p>将 <code>build/ssh-deployment/test/graphos-private.iso</code> 挂载到 BIOS 模式的 VirtualBox 虚拟机。</p>
+                <h3>4. VirtualBox 网络配置</h3>
+                <table class="status-table">
+                    <tr><th>配置项</th><th>推荐设置</th></tr>
+                    <tr><td>网络模式</td><td>NAT</td></tr>
+                    <tr><td>网卡型号</td><td>Intel PRO/1000 MT Desktop (82540EM)</td></tr>
+                    <tr><td>虚拟网线</td><td>已连接</td></tr>
+                    <tr><td>TCP 端口转发</td><td>127.0.0.1:2222 → Guest:2222</td></tr>
+                </table>
+                <h3>5. 检查网络与服务状态</h3>
+                <div class="command">netstat<br>sshd status</div>
+                <p>系统启动不阻塞等待 DHCP。若显示 waiting for DHCP，请等待地址分配完成。已授权的 SSH 服务将在网络就绪后自动启动。</p>
+                <h3>6. 配置可信主机身份并连接</h3>
+                <div class="command">$pub = (Get-Content build/ssh-deployment/test/host_key.pub -Raw).Trim()<br>Set-Content build/ssh-deployment/test/known_hosts -Value ('[127.0.0.1]:2222 ' + $pub) -Encoding ascii</div>
+                <div class="command">ssh -tt -p 2222 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=build/ssh-deployment/test/known_hosts -o IdentitiesOnly=yes -i "$env:USERPROFILE\.ssh\graphos_ed25519" graphos@127.0.0.1</div>
+                <h3>7. 本地服务管理</h3>
+                <div class="command">sshd status<br>sshd stop<br>sshd start</div>
+                <p>服务管理命令仅允许本地 Terminal 使用，远程 SSH 会话无权启停服务。运行时启停状态不会跨重启保存。</p>
+                <div class="quick-start" style="margin-top: 20px; border-left-color: #e74c3c;">
+                    <h3>安全注意事项</h3>
+                    <p>私有 ISO 和 ssh-config.bin 包含未加密的服务器主机私钥，仅供受控本地开发使用。请限制 NTFS 访问权限，不要上传、公开分享或提交至 Git 仓库。客户端私钥始终保留在宿主机，不要打包进镜像。不要关闭 SSH 主机身份验证。</p>
+                    <p>详细说明：<a href="docs/GRAPHOS_SSH_DEPLOYMENT.md">GraphOS SSH 部署指南</a>。</p>
+                </div>
             </div>
         </div>
         
         <footer>
-            <p>GraphOS - 简单的图形化操作系统 | 最后更新: 2024</p>
+            <p>GraphOS | 原生 AMD64 操作系统与 Pacific 桌面 | 最后更新：2026-12-21</p>
             <p style="margin-top: 10px; font-size: 0.9em;">
-                文档: <a href="README.md">README</a> | 
-                <a href="QUICK_START.md">快速开始</a> | 
-                <a href="DOCUMENTATION_INDEX.md">文档导航</a>
+                <a href="README.md">项目简介</a> |
+                <a href="BUILD.md">构建指南</a> |
+                <a href="docs/GRAPHOS_SDK.md">SDK</a> |
+                <a href="docs/GRAPHOS_SSH_DEPLOYMENT.md">SSH 部署指南</a>
             </p>
         </footer>
     </div>

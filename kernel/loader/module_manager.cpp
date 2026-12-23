@@ -80,7 +80,7 @@ Result validate_manifest(const ABI::Manifest& m) {
     return Result::Ok;
 }
 
-bool valid_callback(const LoadedImage& image, uint32_t address, bool required) {
+bool valid_callback(const LoadedImage& image, uintptr_t address, bool required) {
     if (!address) return !required;
     return ElfLoader::contains(image, address, 1, ELF32::FlagExecute);
 }
