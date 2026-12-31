@@ -21,3 +21,6 @@ Thumbs.db
 !/sdk/build/
 !/sdk/build/user_app.mk
 !/sdk/build/package_iso.py
+
+# Generated developer SDK extension packages
+/sdk/developer/vscode/*.vsix

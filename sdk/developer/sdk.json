@@ -1,0 +1,15 @@
+{
+  "name": "GraphOS Developer SDK",
+  "version": "1.0.0-dev",
+  "architecture": "x86_64",
+  "targetTriple": "x86_64-unknown-none-elf",
+  "abiVersion": 262144,
+  "manifestVersion": 2,
+  "manifestSize": 320,
+  "startupContextVersion": 1,
+  "language": "c++17",
+  "binaryFormat": "ELF64-ET_EXEC",
+  "integerOnly": true,
+  "applicationExtension": ".gapp",
+  "applicationTypes": ["gui", "cli", "dual-mode", "service"]
+}

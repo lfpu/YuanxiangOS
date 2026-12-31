@@ -1,0 +1,30 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "GraphOS: Build Release",
+      "type": "process",
+      "command": "${env:GRAPHOS_SDK_ROOT}/bin/graphos.exe",
+      "args": ["build", "--release"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "GraphOS: Build Debug",
+      "type": "process",
+      "command": "${env:GRAPHOS_SDK_ROOT}/bin/graphos.exe",
+      "args": ["build", "--debug"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "GraphOS: Clean",
+      "type": "process",
+      "command": "${env:GRAPHOS_SDK_ROOT}/bin/graphos.exe",
+      "args": ["clean"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    }
+  ]
+}

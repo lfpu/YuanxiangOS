@@ -117,7 +117,7 @@ def run_case(qemu, mode, policy, firmware=None, virtio_net=False, release_iso=No
             health(port)
             check(exchange(port, [b'GET /hea', b'lth HTTP/1.1\r', b'\nHost: graphos\r\n', b'\r\n']), 200, b'ok\n')
             check(exchange(port, [b'HEAD /health HTTP/1.1\r\nHost: graphos\r\n\r\n']), 200, b'ok\n', head=True)
-            check(exchange(port, [b'GET / HTTP/1.0\r\n\r\n']), 200, b'GraphOS HTTP service\n')
+            check(exchange(port, [b'GET / HTTP/1.0\r\n\r\n']), 200, b'Yuanxiang OS HTTP service\n')
             for request in (b'/admin', b'/api/status', b'/api/services', b'/unknown'):
                 check(exchange(port, [b'GET ' + request + b' HTTP/1.0\r\n\r\n']), 404)
             check(exchange(port, [b'POST / HTTP/1.0\r\n\r\n']), 405)

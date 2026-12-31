@@ -1,3 +1,4 @@
+#include "../graphics/boot_presentation_checkpoint.h"
 #include "../services/web_configuration.h"
 #if defined(GRAPHOS_WEB_MANAGEMENT_FIXTURE)
 #include "../services/web_time_fixture.h"
@@ -2336,6 +2337,7 @@ bool Manager::self_test() {
     if (!dispatch_one() || !inspect(p2, i2) || i2.state != State::Exited || i2.exit_code != 99) return test_failure(286);
     if (i1.dispatches != 2 || i2.dispatches != 2) return test_failure(287);
     if (!reap(p1) || !reap(p2)) return test_failure(288);
+    GraphOS::BootPresentation::checkpoint();
 
     // Deliberately non-cooperative user code: JMP $.
     // Only a hardware timer interrupt can return control to the kernel.
@@ -2347,10 +2349,12 @@ bool Manager::self_test() {
     if (!dispatch_one() || !inspect(busy, info)) return test_failure(296);
     if (info.state != State::Ready || info.reason != StopReason::QuantumExpired ||
         info.cpu_ticks != DefaultQuantumTicks) return test_failure(298);
+    GraphOS::BootPresentation::checkpoint();
     if (!dispatch_one() || !inspect(cooperative, info) || info.reason != StopReason::Yield) return test_failure(299);
     if (!dispatch_one() || !inspect(busy, info)) return test_failure(300);
     if (info.reason != StopReason::QuantumExpired || info.dispatches != 2 ||
         info.cpu_ticks != 2 * DefaultQuantumTicks) return test_failure(302);
+    GraphOS::BootPresentation::checkpoint();
     if (!dispatch_one() || !inspect(cooperative, info) || info.state != State::Exited || info.exit_code != 42) return test_failure(303);
     if (!reap(cooperative)) return test_failure(304);
     // Test-only cancellation after returning to supervisor context.
@@ -2358,6 +2362,7 @@ bool Manager::self_test() {
     if (!busy_slot || busy_slot->info.state != State::Ready) return test_failure(307);
     if (!terminate(busy, 0)) return test_failure(309);
     if (!reap(busy)) return test_failure(310);
+    GraphOS::BootPresentation::checkpoint();
 
     // Attempt to read the supervisor-only kernel at 1 MiB.
     static const uint8_t kernel_read[] = {0xA1,0x00,0x00,0x10,0x00,0x00,0x00,0x00,0x00,0xEB,0xFE};
@@ -2376,6 +2381,7 @@ bool Manager::self_test() {
     if (has_capabilities(c, Capability::ServiceControl) || find_quiescent_test_slot(c)->capabilities != Capability::None)
         return test_failure(__LINE__);
     if (!reap(c)) return test_failure(324);
+    GraphOS::BootPresentation::checkpoint();
 
     // Write into the read-only user image page.
     // MOV RAX, imm64; MOV byte [RAX], 0x90; JMP $.
@@ -2422,6 +2428,7 @@ bool Manager::self_test() {
     const uint32_t fpu = create_test_process(forbidden_fpu, sizeof(forbidden_fpu));
     if (!fpu || !dispatch_one() || !inspect(fpu, info)) return test_failure(354);
     if (info.state != State::Faulted || info.fault_vector != 7 || !reap(fpu)) return test_failure(355);
+    GraphOS::BootPresentation::checkpoint();
 
     // Exercise the actual BSP dispatcher with two independently authorized
     // Legacy contexts. The programs preserve XMM0 and x87 ST0 across yields.
@@ -2485,8 +2492,10 @@ bool Manager::self_test() {
                 PF::read_cr0()!=original0 || PF::read_cr4()!=original4)
                 return test_failure(__LINE__);
             progress=find_quiescent_test_slot(fp_busy)->context.rax;
+            GraphOS::BootPresentation::checkpoint();
         }
         if (!terminate(fp_busy,0) || !reap(fp_busy)) return test_failure(__LINE__);
+        GraphOS::BootPresentation::checkpoint();
         // An authorized task that faults must still restore the CPU environment.
         static const uint8_t fault_sse[]={0x66,0x0f,0xef,0xc0,0x0f,0x0b};
         const uint32_t fp_fault=create_test_process(fault_sse,sizeof(fault_sse));
@@ -2524,6 +2533,7 @@ bool Manager::self_test() {
     const uint32_t reused = create_test_process(yield_exit, sizeof(yield_exit));
     if (!reused || find_quiescent_test_slot(reused)->capabilities != Capability::None) return test_failure(__LINE__);
     if (!terminate(reused, 0) || !reap(reused)) return test_failure(__LINE__);
+    GraphOS::BootPresentation::checkpoint();
 
     // Exercise the full production process capacity and FIFO ordering.
     // No direct writes to scheduler internals or process states.
@@ -2538,6 +2548,7 @@ bool Manager::self_test() {
             snapshot.state != Smp::TaskState::Ready || snapshot.cpu != 0 ||
             snapshot.affinity != 1u) return test_failure(__LINE__);
         capacity_handles[i] = slot->scheduler_task;
+        GraphOS::BootPresentation::checkpoint();
         if (process_scheduler.queued(0) != i+1) return test_failure(__LINE__);
     }
     if (create_test_process(yield_exit, sizeof(yield_exit)) ||
@@ -2559,6 +2570,7 @@ bool Manager::self_test() {
                 process_returns[0].active() ||
                 VirtualMemory::active_directory() != VirtualMemory::kernel_directory()) return test_failure(__LINE__);
             if (round && info.exit_code != 42) return test_failure(__LINE__);
+            GraphOS::BootPresentation::checkpoint();
         }
     }
     if (process_scheduler.queued(0) || dispatch_one()) return test_failure(__LINE__);
@@ -2569,6 +2581,7 @@ bool Manager::self_test() {
         Smp::TaskSnapshot snapshot{};
         if (process_scheduler.inspect(capacity_handles[i], snapshot) ||
             process_scheduler.terminate(capacity_handles[i])) return test_failure(__LINE__);
+        GraphOS::BootPresentation::checkpoint();
     }
     const uint32_t recycled = create_test_process(yield_exit, sizeof(yield_exit));
     const auto* recycled_slot = find_quiescent_test_slot(recycled);

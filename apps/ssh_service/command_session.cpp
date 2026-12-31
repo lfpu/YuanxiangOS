@@ -1,3 +1,4 @@
+#include <graphos/system_brand.h>
 #include <graphos/shell_pipeline.h>
 #include "shell_input.h"
 #include "command_session.h"
@@ -138,7 +139,7 @@ bool command_session(SocketStream& stream, Transport& transport, uint32_t deadli
                         if (!status_packet.byte(98) || !status_packet.uint32(remote) || !status_packet.text("exit-status") || !status_packet.boolean(false) || !status_packet.uint32(shell_status) || !stream.send_packet(transport, status_packet.result(), deadline)) return false;
                         return send_control(stream, transport, 96, remote, deadline) && send_control(stream, transport, 97, remote, deadline);
                     }
-                    if (pty_active && !output.write("graphos> ")) return false;
+                    if (pty_active && !output.write(GRAPHOS_PRODUCT_SHELL_PROMPT)) return false;
                     continue;
                 }
             }
@@ -267,12 +268,12 @@ bool command_session(SocketStream& stream, Transport& transport, uint32_t deadli
                                 command_eof = false;
                             }
                             editor.clear();
-                            if (!foreground.active()) output.write("graphos> ");
+                            if (!foreground.active()) output.write(GRAPHOS_PRODUCT_SHELL_PROMPT);
                         } else if (action == TerminalAction::Cancel) {
-                            output.write("^C\r\ngraphos> ");
+                            output.write("^C\r\n" GRAPHOS_PRODUCT_SHELL_PROMPT);
                         } else if (action == TerminalAction::Clear || action == TerminalAction::Redraw) {
                             if (action == TerminalAction::Clear) output.write("\x1b[2J\x1b[H");
-                            output.write("\r\x1b[2Kgraphos> ");
+                            output.write("\r\x1b[2K" GRAPHOS_PRODUCT_SHELL_PROMPT);
                             const unsigned width = terminal_columns - 10;
                             const unsigned begin = editor.cursor() >= width ? editor.cursor() - width + 1 : 0;
                             char visible[129] = {};
@@ -415,7 +416,7 @@ bool command_session(SocketStream& stream, Transport& transport, uint32_t deadli
             shell_active = true;
             if (pty_active) {
                 TerminalOutput output(stream, transport, remote, window, max_packet, deadline, pending_output);
-                if (!output.write("Welcome to GraphOS Pacific\r\nGraphOS Terminal (gsh)\r\nType help to list available commands.\r\ngraphos> ")) return false;
+                if (!output.write("Welcome to " GRAPHOS_PRODUCT_RELEASE "\r\n" GRAPHOS_PRODUCT_NAME " Terminal (gsh)\r\nType help to list available commands.\r\n" GRAPHOS_PRODUCT_SHELL_PROMPT)) return false;
             }
             continue;
         }

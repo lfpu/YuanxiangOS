@@ -1,0 +1,30 @@
+GraphOS Developer SDK License
+Proposed release terms, version 1.0
+Copyright (c) 2026 GraphOS contributors
+
+1. Scope
+These terms apply to first-party GraphOS developer tools explicitly designated in the distribution license map. They do not apply to components separately licensed under MIT or other third-party licenses.
+
+2. Free development license
+Subject to these terms, the authorized rights holders grant recipients a non-exclusive, worldwide, royalty-free permission to install, use and copy the designated SDK tools for creating, testing, debugging and packaging applications for GraphOS, including commercial applications.
+
+3. SDK redistribution
+Recipients may redistribute the designated SDK tools in unmodified, authorized public distributions without charge or as part of a commercial offering, provided that applicable notices, license texts and component attribution are preserved. This permission does not authorize redistribution of proprietary GraphOS OS source code or separately licensed proprietary OS binaries.
+
+4. Application independence
+Applications independently developed using the public SDK interfaces remain subject to the licenses chosen by their respective rights holders. GraphOS claims no ownership of such applications merely because they use the SDK. No application royalties, mandatory marketplace or revenue-sharing requirement arises under these terms.
+
+5. Reserved rights
+Except as expressly granted, rights in proprietary first-party SDK tools and their source code are reserved. These terms do not restrict rights provided by applicable law or separate open-source licenses.
+
+6. Third-party components
+Third-party software is governed by its respective licenses. If these terms conflict with an applicable third-party license, the separate license governs that component.
+
+7. Security and branding
+The SDK does not grant privileged operating system access, permission to bypass application authorization, trademark ownership or a right to represent an application as officially endorsed.
+
+8. Warranty and liability
+To the maximum extent permitted by applicable law, the SDK is provided AS IS without express or implied warranties, including merchantability, fitness for a particular purpose and noninfringement. To the maximum extent permitted by applicable law, the rights holders are not liable for damages arising from use or distribution of the SDK. Nothing in these terms excludes liability or rights that cannot lawfully be excluded.
+
+9. Release authorization
+These proposed terms become applicable to a public distribution only upon authorization by the relevant rights holders. A development-only package is not evidence of such authorization.

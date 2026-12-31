@@ -40,6 +40,7 @@
 #include "platform/msi_probe.h"
 #include "platform/hpet_probe.h"
 #include "platform/clock_source.h"
+#include "graphics/boot_presentation.h"
 #include "platform/apic_timer.h"
 #include "boot/acpi_hpet.h"
 #include "port.h"
@@ -69,13 +70,34 @@ extern "C" int main() {
             while (true) asm volatile("cli; hlt");
         }
     }
+#if defined(__x86_64__)
+    // Start the presentation lifecycle after validated framebuffer setup.
+    // VGA::init already established a usable software composition buffer.
+    GraphOS::BootPresentation::Presenter boot_presentation;
+    boot_presentation.begin(graphical);
+    if (graphical) {
+        GraphOS::BootPresentation::attach_checkpoint(
+            [](void* context, const char* status) {
+                static_cast<GraphOS::BootPresentation::Presenter*>(context)->step(status);
+            }, &boot_presentation);
+    }
+    boot_presentation.step("Initializing memory management");
+#endif
     // Core initialization must succeed regardless of presentation mode.
     if (!GraphOS::Memory::initialize(graphical)) {
+#if defined(__x86_64__)
+        boot_presentation.failure("Memory initialization failed");
+#endif
         while (true) asm volatile("cli; hlt");
     }
+#if defined(__x86_64__)
+    boot_presentation.step("Memory initialized");
+#else
     if (graphical) VGA::show_boot_logo();
+#endif
 #if defined(__x86_64__)
     GraphOS::Platform::CpuTopology::initialize();
+    boot_presentation.step("CPU topology initialized");
     // Prepare and reclaim private AP resources without publishing startup
     // addresses, activating AP descriptors or issuing INIT/SIPI.
     const bool cpu_resources_ok = GraphOS::Platform::CpuRuntime::PrivateResourceProbe::run();
@@ -110,6 +132,7 @@ extern "C" int main() {
         outb(0x3f8, static_cast<uint8_t>(*trampoline_message++));
     }
     GraphOS::Platform::ApicProbe::initialize();
+    boot_presentation.step("Platform interrupt controller inspected");
 #if defined(GRAPHOS_AP_STARTUP_FIXTURE)
     // Isolated prerequisite and unpublished trampoline preparation tests.
     // No INIT/SIPI delivery is permitted at this implementation stage.
@@ -243,6 +266,7 @@ extern "C" int main() {
     }
     if (hpet_parser_ok) GraphOS::Platform::HpetProbe::initialize();
     GraphOS::Platform::PCI::initialize_inventory();
+    boot_presentation.step("PCI inventory initialized");
     GraphOS::Boot::report_hardware();
 #endif
     if (graphical) {
@@ -255,19 +279,29 @@ extern "C" int main() {
     FS::init();
 #if defined(__x86_64__)
     if (!GraphOS::Vfs::EmbeddedFs::initialize()) {
+        boot_presentation.failure("Embedded filesystem initialization failed");
         while (true) asm volatile("cli; hlt");
     }
+    boot_presentation.step("Embedded filesystem initialized");
     // Discover executable identities independently of desktop presentation.
     // Rejected applications remain unavailable through the shared registry.
     GraphOS::Loader::discover_executables();
+    boot_presentation.step("Application discovery completed");
 #endif
     if (!GraphOS::Process::run_user_probe_test()) {
+#if defined(__x86_64__)
+        boot_presentation.failure("User-mode runtime probe failed");
+#endif
         while (true) asm volatile("cli; hlt");
     }
+#if defined(__x86_64__)
+    boot_presentation.step("User-mode runtime probe passed");
+#endif
 #if defined(__x86_64__)
     // Storage is optional and independent of the presentation mode.
     // The initial block backend never writes to attached media.
     GraphOS::Storage::VirtioBlk::initialize();
+    boot_presentation.step("Storage initialization attempted");
     // No supported Ethernet device is a valid configuration.
     bool network_registered = false;
     if (GraphOS::Net::E1000::initialize()
@@ -319,6 +353,7 @@ extern "C" int main() {
     }
 #endif
 #if defined(__x86_64__)
+    boot_presentation.step(network_registered ? "Network device registered" : "No network device registered");
     // Trusted init seals the service registry before entering core runtime.
     // Optional services may be unconfigured, but registry failure is fatal.
     const bool services_ready = GraphOS::Services::Manager::initialize();
@@ -330,8 +365,10 @@ extern "C" int main() {
         outb(0x3f8, static_cast<uint8_t>(*services_message++));
     }
     if (!services_ready) {
+        boot_presentation.failure("Service registry initialization failed");
         while (true) asm volatile("cli; hlt");
     }
+    boot_presentation.step("Service registry sealed");
 #endif
 #if defined(__x86_64__)
     GraphOS::Platform::ApicIrq::configure_from_boot();
@@ -339,11 +376,14 @@ extern "C" int main() {
 #endif
     IDT::enable_interrupts();
 #if defined(__x86_64__)
+    boot_presentation.runtime_clock_ready();
+    boot_presentation.step("Interrupt delivery enabled");
     GraphOS::Platform::ApicIrq::verify_timer();
 #if defined(GRAPHOS_MSI_PROBE_FIXTURE)
  GraphOS::Platform::MsiProbe::run();
 #endif
-    GraphOS::Platform::ClockSource::verify();
+    const bool boot_clock_verified = GraphOS::Platform::ClockSource::verify();
+    boot_presentation.step(boot_clock_verified ? "System clock verified" : "System clock verification reported a fallback");
 #if defined(GRAPHOS_AP_STARTUP_FIXTURE)
     namespace ApExecution = GraphOS::Platform::ApStartup::Execution;
     const auto ap_execution = ApExecution::run((ap_execute_authorized || ap_timeout_authorized) &&
@@ -557,6 +597,10 @@ extern "C" int main() {
     GraphOS::Platform::CpuTopology::report_ap_startup_state();
 #endif
     GraphOS::Platform::ApicTimer::initialize();
+    // Handoff is controlled exclusively by the existing boot sequence.
+    // Never wait for the decorative timeline to complete.
+    GraphOS::BootPresentation::detach_checkpoint();
+    boot_presentation.finish();
     if (graphical) GUI::init();
     GraphOS::Net::E1000::configure_interrupts_from_boot();
     GraphOS::Net::VirtioNet::configure_interrupts_from_boot();

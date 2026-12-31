@@ -212,7 +212,7 @@ def main():
         config = work / (name + '.cfg')
         text = template.replace('set default=0', 'set default=' + str(entry), 1)
         text = text.replace('set timeout=3', 'set timeout=0', 1)
-        assert 'menuentry "GraphOS x86-64 - Headless"' in text
+        assert 'menuentry "Yuanxiang OS Taichu x86-64 - Headless"' in text
         if args.runtime_probe:
             text = text.replace('multiboot2 /boot/kernel.bin graphos.mode=headless;', 'multiboot2 /boot/kernel.bin graphos.mode=headless graphos.runtime_probe=1;')
             text = text.replace('multiboot2 /boot/kernel.bin;', 'multiboot2 /boot/kernel.bin graphos.runtime_probe=1;')

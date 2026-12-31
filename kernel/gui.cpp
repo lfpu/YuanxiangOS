@@ -1,5 +1,11 @@
+#include "../sdk/include/graphos/system_brand.h"
+#include "graphics/yuanxiang_theme.h"
+#include "graphics/yuanxiang_wallpapers.h"
+#include "graphics/wallpaper_sampling.h"
+#include "graphics/wallpaper_frame_cache.h"
 #if defined(__x86_64__)
 #include "runtime/system_runtime.h"
+#include "platform/clock_source.h"
 #endif
 #if defined(__x86_64__)
 #include "net/ipv4.h"
@@ -34,6 +40,10 @@
 
 namespace {
 static constexpr uint8_t NAVY=56, BLUE_DARK=57, TEAL=58, SURFACE=59, MUTED=60, TEXT=61, SUBTEXT=62, BORDER=63, STRONG=64, ACCENT=65, HOVER=66, PRESSED=67, SOFT=68, SUCCESS=69, WARNING=70, DANGER=71, DISABLED=72, DISABLED_TEXT=73, SHADOW=74, BAR=75, ACTIVE=76, FOCUS=77, SEPARATOR=78, GOLD=79;
+static bool inkNight=false;
+static const GraphOS::BrandAssets::Theme& theme(){
+    return inkNight?GraphOS::BrandAssets::InkNightTheme:GraphOS::BrandAssets::RicePaperTheme;
+}
 static constexpr uint8_t WHITE=15;
 struct Rect { int x,y,w,h; };
 enum State { Closed, Normal, Minimized, Maximized };
@@ -150,7 +160,7 @@ static void openApp(int id){cancelAppInput(pointerTarget);GraphOS::AppInstanceHa
 static void closeApp(int id){GraphOS::WindowManager::request_close(windowHandle(id));syncWindows();}
 static void minimize(int id){GraphOS::ApplicationManager::minimize(instanceHandle(id));syncWindows();}
 static void maximize(int id){GraphOS::WindowManager::toggle_maximize(windowHandle(id));syncWindows();}
-static Rect startButton(){return {0,0,120,topHeight()};}
+static Rect startButton(){return {0,0,152,topHeight()};}
 // Enumerate registered applications by descriptor flags, not fixed application IDs.
 // Normal windows precede modal utilities in both launch surfaces.
 static int eligibleCount(bool dock){
@@ -210,10 +220,13 @@ static Rect navRow(int i){Rect a=fileArea();return {a.x,a.y+i*28,navWidth(),28};
 static Rect scrollButton(int i){Rect r=fileList();return {r.x+i*48,r.y+listHeight()-24,44,20};}
 static Rect dialog(){return centered(320,160);}
 static Rect dialogButton(){Rect r=dialog();return {r.x+r.w-88,r.y+r.h-36,72,28};}
-static void palette(){static const uint32_t rgb[]={0x22234F,0x385FA8,0x89C6D8,0xFFFFFF,0xF5F5F7,0x252529,0x777780,0xD8D8DD,0xA1A1AA,0x007AFF,0x3395FF,0x005EC7,0xE9F3FF,0x28C840,0xFFBD2E,0xFF5F57,0xEFEFF1,0xA0A0A8,0x202026,0xF5F5F7,0xDDEBFC,0x007AFF,0xE4E4E9,0x55B9FA};for(int i=0;i<24;++i)VGA::set_palette(56+i,(rgb[i]>>16)&255,(rgb[i]>>8)&255,rgb[i]&255);}
+static void palette(){
+    const auto& colors=theme().palette;
+    for(int i=0;i<24;++i)VGA::set_palette(56+i,(colors[i]>>16)&255,(colors[i]>>8)&255,colors[i]&255);
+}
 
 // Shared visual components.
-enum Action { None, Start, Launch, Task, Close, Minimize, Maximize, Desktop, Back, Home, Documents, FileEntry, ScrollUp, ScrollDown, About, Shutdown, Dismiss, Refresh, ContextOpen };
+enum Action { None, Start, Launch, Task, Close, Minimize, Maximize, Desktop, Back, Home, Documents, FileEntry, ScrollUp, ScrollDown, About, Shutdown, Dismiss, Refresh, ContextOpen, ToggleTheme, ToggleWallpaperMotion, ToggleWallpaperPower };
 static void button(Rect r,const char* text,bool primary=false,bool enabled=true,bool selectedState=false){
     bool hover=enabled&&hit(r);
     bool down=hover&&left&&pressedId!=None;
@@ -221,7 +234,7 @@ static void button(Rect r,const char* text,bool primary=false,bool enabled=true,
     rounded(r,4,BORDER);
     rounded({r.x+1,r.y+1,r.w-2,r.h-2},3,bg);
     int tw=maxv(0,minv(VGA::ui_text_width(text),r.w-8));
-    label(r.x+(r.w-tw)/2,r.y+(r.h-8)/2,tw,text,!enabled?DISABLED_TEXT:primary?WHITE:TEXT);
+    label(r.x+(r.w-tw)/2,r.y+(r.h-8)/2,tw,text,!enabled?DISABLED_TEXT:primary?(inkNight?NAVY:WHITE):TEXT);
 }
 static void panel(Rect r,int radius){
     VGA::draw_shadow(r.x,r.y,r.w,r.h,8,SHADOW,true);
@@ -305,29 +318,34 @@ static void fileIcon(int x,int y,int s,GraphOS::FileDisplayPolicy::Kind kind){
     }
 }
 
-// Smooth layered wallpaper and floating macOS-inspired Dock.
-static uint32_t wallpaperMix(uint32_t a,uint32_t b,int t){
-    t=clamp(t,0,256);
-    uint32_t r=(((a>>16)&255)*(256-t)+((b>>16)&255)*t)>>8;
-    uint32_t g=(((a>>8)&255)*(256-t)+((b>>8)&255)*t)>>8;
-    uint32_t bl=((a&255)*(256-t)+(b&255)*t)>>8;
-    return (r<<16)|(g<<8)|bl;
-}
+// Yuanxiang v0.4 high-resolution Song-inspired wallpapers.
+static bool wallpaperThemeValid=false;
+static bool wallpaperThemeInk=false;
+namespace Wallpaper=GraphOS::Graphics::Wallpaper;
+static Wallpaper::MotionPolicy wallpaperPolicy;
+static Wallpaper::FrameCache wallpaperFrames;
+static bool wallpaperAllocationFailed=false;
+static bool wallpaperAnimated=false;
+static uint32_t wallpaperBudgetUntil=0;
 static void drawDesktop(){
-    if(VGA::restore_wallpaper())return;
-    // Low-memory fallback must calculate only the damaged background.
+    if(wallpaperAnimated&&wallpaperFrames.ready()){
+        VGA::blit_rgb(0,0,W(),H(),wallpaperFrames.pixels(),wallpaperFrames.width());
+        return;
+    }
+    if(wallpaperThemeValid&&wallpaperThemeInk==inkNight&&VGA::restore_wallpaper())return;
+    using namespace GraphOS::BrandAssets;
+    namespace Sampling=GraphOS::Graphics::Wallpaper;
+    const uint32_t* image=inkNight?WallpaperInkNight:WallpaperRicePaper;
     int clipX,clipY,clipW,clipH;
     VGA::get_clip(clipX,clipY,clipW,clipH);
     if(clipW<=0||clipH<=0)return;
-    for(int y=clipY;y<clipY+clipH;++y){
-        int v=y*256/maxv(1,H()-1);
-        uint32_t a=wallpaperMix(0x22234f,0x755692,v);
-        uint32_t b=wallpaperMix(0x385fa8,0x89c6d8,v);
-        for(int x=clipX;x<clipX+clipW;++x){
-            int u=x*256/(W()>1?W()-1:1);
-            int curve=(u-128)*(u-128)/128;
-            int t=clamp(u+curve/2-v/3,0,256);
-            VGA::set_rgb(x,y,wallpaperMix(a,b,t));
+    const auto mapping=Sampling::cover(WallpaperWidth,WallpaperHeight,W(),H());
+    uint32_t sourceY=mapping.offset_y+uint32_t(clipY)*mapping.step;
+    for(int y=clipY;y<clipY+clipH;++y,sourceY+=mapping.step){
+        uint32_t sourceX=mapping.offset_x+uint32_t(clipX)*mapping.step;
+        for(int x=clipX;x<clipX+clipW;++x,sourceX+=mapping.step){
+            const uint32_t rgb=Sampling::sample(image,WallpaperWidth,WallpaperHeight,sourceX>>8,sourceY>>8);
+            VGA::set_rgb(x,y,rgb);
         }
     }
 }
@@ -337,7 +355,7 @@ static void drawDockIcon(Rect r,int type){
     if(hover)s+=4;
     int x=r.x+(r.w-s)/2,y=r.y+(r.h-s)/2-3;
     VGA::draw_shadow(x,y,s,s,3,SHADOW,true);
-    uint32_t color=type==0?0x24262d:type==1?0x168afa:0xf0f0f5;
+    uint32_t color=type==0?0x30493du:type==1?0x496f5cu:theme().raised;
     VGA::blend_rounded_rect(x,y,s,s,s/5,color,255);
     if(type==0){
         int k=s/5;
@@ -345,30 +363,30 @@ static void drawDockIcon(Rect r,int type){
         VGA::draw_line(x+2*k,y+2*k,x+k,y+3*k,WHITE);
         VGA::draw_hline(x+2*k,y+3*k,2*k,WHITE);
     }else if(type==1){
-        VGA::blend_rounded_rect(x+s/6,y+s/4,s*2/3,s/2,4,0xe2f3ff,255);
-        VGA::blend_rounded_rect(x+s/6,y+s/5,s/3,s/5,3,0xe2f3ff,255);
-        VGA::fill_rgb(x+s/6,y+s/2,s*2/3,s/12,0x73bdfc);
+        VGA::blend_rounded_rect(x+s/6,y+s/4,s*2/3,s/2,4,0xe7e2d4,255);
+        VGA::blend_rounded_rect(x+s/6,y+s/5,s/3,s/5,3,0xe7e2d4,255);
+        VGA::fill_rgb(x+s/6,y+s/2,s*2/3,s/12,0x97b19f);
     }else if(type==static_cast<int>(GraphOS::IconId::LogViewer)){
         const int left=x+s/4;
         const int width=maxv(6,s/2);
-        VGA::draw_hline(left,y+s/4,width,0x397BD9);
+        VGA::draw_hline(left,y+s/4,width,ACCENT);
         VGA::draw_hline(left,y+s*3/8,width,TEXT);
-        VGA::draw_hline(left,y+s/2,width,0x369C70);
+        VGA::draw_hline(left,y+s/2,width,SUCCESS);
         VGA::draw_hline(left,y+s*5/8,width,TEXT);
-        VGA::draw_hline(left,y+s*3/4,width,0xE05252);
+        VGA::draw_hline(left,y+s*3/4,width,DANGER);
     }else if(type==static_cast<int>(GraphOS::IconId::Generic)){
         const int k=maxv(8,s/3);
         VGA::draw_char(x+(s-8)/2,y+(s-8)/2,'+',TEXT);
         VGA::draw_hline(x+(s-k)/2,y+s/4,k,TEXT);
         VGA::draw_hline(x+(s-k)/2,y+s*3/4,k,TEXT);
-    }else VGA::draw_logo(x+s/8,y+s/8,s*3/4,0x454553);
+    }else VGA::draw_logo(x+s/8,y+s/8,s*3/4,inkNight?0x97b19fu:0x30493du);
 }
 static void drawTaskbar(){
-    VGA::blend_rounded_rect(0,0,W(),topHeight(),0,0xffffff,218);
-    VGA::draw_logo(8,2,topHeight()-4,0x252529);
-    label(36,(topHeight()-8)/2,80,"GraphOS",TEXT);
+    VGA::blend_rounded_rect(0,0,W(),topHeight(),0,theme().panel,245);
+    VGA::draw_logo(8,2,topHeight()-4,inkNight?0x97b19fu:0x30493du);
+    label(36,(topHeight()-8)/2,112,GRAPHOS_PRODUCT_NAME,TEXT);
     if(!compact()){
-        label(126,(topHeight()-8)/2,180,focused>=0&&descriptor(focused)?descriptor(focused)->name:"Desktop",TEXT);
+        label(160,(topHeight()-8)/2,146,focused>=0&&descriptor(focused)?descriptor(focused)->name:"Desktop",TEXT);
         char resolution[32],a[11],b[11];number(W(),a);number(H(),b);int p=0;
         for(int i=0;a[i];++i)resolution[p++]=a[i];
         resolution[p++]='x';
@@ -379,8 +397,8 @@ static void drawTaskbar(){
     }
     Rect d=dockRect();
     VGA::draw_shadow(d.x,d.y,d.w,d.h,8,SHADOW);
-    VGA::blend_rounded_rect(d.x,d.y,d.w,d.h,20,0xffffff,90);
-    VGA::blend_rounded_rect(d.x+1,d.y+1,d.w-2,d.h-2,19,0xffffff,76);
+    VGA::blend_rounded_rect(d.x,d.y,d.w,d.h,14,theme().line,220);
+    VGA::blend_rounded_rect(d.x+1,d.y+1,d.w-2,d.h-2,13,theme().panel,235);
     for(int slot=0;slot<dockCount();++slot){
         const int id=dockIndex(slot);
         const auto* d=descriptor(id);if(!d)continue;
@@ -390,7 +408,7 @@ static void drawTaskbar(){
 }
 static void drawStartMenu(){
     Rect r=startMenu();panel(r,6);
-    label(r.x+12,r.y+(compact()?8:18),r.w-24,"GraphOS Pacific",TEXT);
+    label(r.x+12,r.y+(compact()?8:18),r.w-24,GRAPHOS_PRODUCT_NAME,TEXT);
     for(int i=0;i<menuRows();++i){
         Rect a=menuRow(i);
         const auto* d=descriptor(launcherIndex(i));
@@ -406,7 +424,7 @@ static void drawStartMenu(){
 
 static void drawFrame(int id){
     Window& w=windows[id];Rect r=w.r;
-    if(w.state==Maximized)fill(r,SURFACE);else panel(r,12);
+    if(w.state==Maximized)fill(r,SURFACE);else panel(r,14);
     uint8_t tc=focused==id?MUTED:SURFACE;
     rounded({r.x+1,r.y+1,r.w-2,titleH()},11,tc);
     fill({r.x+1,r.y+titleH()/2,r.w-2,titleH()/2},tc);
@@ -414,13 +432,13 @@ static void drawFrame(int id){
     int tw=VGA::ui_text_width(w.title);
     int tx=maxv(r.x+84,r.x+(r.w-tw)/2);
     label(tx,r.y+(titleH()-8)/2,r.x+r.w-tx-12,w.title,TEXT);
-    const uint32_t colors[]={0xffbd2e,0x28c840,0xff5f57};
+    const uint32_t colors[]={0xae864c,theme().celadon,theme().seal};
     for(int i=0;i<3;++i){
         Rect b=control(id,i);
         bool hot=hit(b)&&topAt()==id&&!startOpen&&!aboutOpen&&!context;
         int cx=b.x+b.w/2,cy=b.y+b.h/2;
         int d=compact()?10:14;
-        uint32_t c=focused==id||hot?colors[i]:0xc8c8cc;
+        uint32_t c=focused==id||hot?colors[i]:theme().line;
         VGA::blend_rounded_rect(cx-d/2,cy-d/2,d,d,d/2,c,255);
         if(hot){
             if(i==0)VGA::draw_hline(cx-3,cy,7,TEXT);
@@ -440,7 +458,7 @@ static void buildPath(char* out,int capacity){
     out[p]=0;
 }
 static void drawPreview(Rect r){
-    fill(r,WHITE);border(r,BORDER);
+    fill(r,SURFACE);border(r,BORDER);
     if(r.h<24)return;
     label(r.x+8,r.y+8,r.w-16,FS::get_name(opened),ACCENT);
     VGA::draw_hline(r.x+8,r.y+20,r.w-16,SEPARATOR);
@@ -458,14 +476,14 @@ static void drawFiles(){
     button(fileBack(),"Back",false,depth>1||opened);
     Rect p={r.x+84,fileBack().y,r.w-96,28};
     rounded(p,4,BORDER);
-    rounded({p.x+1,p.y+1,p.w-2,p.h-2},3,WHITE);
+    rounded({p.x+1,p.y+1,p.w-2,p.h-2},3,SURFACE);
     char pathname[128];buildPath(pathname,sizeof(pathname));
     label(p.x+8,p.y+10,p.w-16,pathname,TEXT);
-    VGA::blend_rounded_rect(a.x,a.y,navWidth(),a.h,8,0xF0F1F4,255);
+    VGA::blend_rounded_rect(a.x,a.y,navWidth(),a.h,8,theme().raised,255);
     if(a.h>=28)button(navRow(0),"Home",false,true,depth==1);
     if(a.h>=56)button(navRow(1),compact()?"Docs":"Documents",false,FS::find("/Documents")!=nullptr,depth>1&&path[1]==FS::find("/Documents"));
     if(opened){drawPreview(l);}else{
-        fill(l,WHITE);border(l,BORDER);
+        fill(l,SURFACE);border(l,BORDER);
         fill({l.x+1,l.y+1,l.w-2,minv(compact()?11:23,l.h-2)},MUTED);
         const bool showType=l.w>=280;
         const bool showSize=l.w>=420;
@@ -514,9 +532,11 @@ static void drawFiles(){
 static Rect contextRow(int i){return {contextRect.x+6,contextRect.y+6+i*28,contextRect.w-12,28};}
 static void drawContext(){
     panel(contextRect,6);
-    const char* desktopItems[]={"Refresh","About"};
+    const char* desktopItems[]={"Refresh","About",inkNight?"Rice Paper":"Ink Night",
+        wallpaperPolicy.mode==Wallpaper::Mode::Automatic?"Motion: On":"Motion: Off",
+        wallpaperPolicy.mode==Wallpaper::Mode::LowPower?"Low Power: On":"Low Power: Off"};
     const char* filesItems[]={"Open","Properties","Refresh"};
-    int n=context==1?2:3;
+    int n=context==1?5:3;
     for(int i=0;i<n;++i){
         Rect r=contextRow(i);
         bool enabled=context==1||i==2||(i==0&&selected>=0&&selected<count);
@@ -527,8 +547,8 @@ static void drawContext(){
 static void drawAbout(){
     Rect r=dialog();panel(r,8);
     rounded({r.x+1,r.y+1,r.w-2,32},7,MUTED);
-    label(r.x+16,r.y+12,r.w-32,"About GraphOS",TEXT);
-    label(r.x+16,r.y+48,r.w-32,"GraphOS v0.2 - Pacific",ACCENT);
+    label(r.x+16,r.y+12,r.w-32,"About " GRAPHOS_PRODUCT_NAME,TEXT);
+    label(r.x+16,r.y+48,r.w-32,GRAPHOS_PRODUCT_RELEASE,ACCENT);
     label(r.x+16,r.y+64,r.w-32,"Read-only embedded filesystem",TEXT);
     label(r.x+16,r.y+80,r.w-32,"Native framebuffer GUI",SUBTEXT);
     button(dialogButton(),"OK",true);
@@ -632,8 +652,20 @@ static void render(){
     if(partialDamage)++partialFrames;else ++fullFrames;
     VGA::reset_clip();
     VGA::hide_cursor();
-    if(partialDamage)VGA::set_clip(damageRect.x,damageRect.y,damageRect.w,damageRect.h);
-    drawDesktop();
+    // Rebuild the pure wallpaper cache only after a theme change.
+    // Never cache windows, menus or the software cursor.
+    if(wallpaperThemeInk!=inkNight){
+        wallpaperThemeValid=false;
+        partialDamage=false;
+        wallpaperFrames.invalidate();
+        wallpaperAnimated=false;
+        drawDesktop();
+        wallpaperThemeValid=VGA::cache_wallpaper();
+        wallpaperThemeInk=inkNight;
+    }else{
+        if(partialDamage)VGA::set_clip(damageRect.x,damageRect.y,damageRect.w,damageRect.h);
+        drawDesktop();
+    }
     for(uint32_t i=0;i<WM::count();++i){auto h=WM::at_z(i);if(h!=WM::modal())drawManaged(h,false);}
     const Rect dock=dockRect();
     if(intersectsDamage({0,0,W(),topHeight()})||intersectsDamage(expanded(dock,20)))drawTaskbar();
@@ -655,6 +687,10 @@ static void render(){
     const uint32_t elapsed=GraphOS::Platform::Clock::ticks()-begin;
     renderTicks+=elapsed;
     if(elapsed>maxRenderTicks)maxRenderTicks=elapsed;
+    // Decoration must yield when rendering exceeds its 30 ms budget.
+    if(wallpaperAnimated&&elapsed>=3u){
+        wallpaperBudgetUntil=GraphOS::Platform::Clock::ticks()+500u;
+    }
 }
 static void shutdown(){
     VGA::reset_clip();
@@ -670,7 +706,7 @@ static void capture(Action a,Rect r,int arg=-1){pressedId=a;pressedRect=r;presse
 static void showAbout(){openApp(indexForApp(GraphOS::AboutAppId));}
 static void openContext(int kind,int app){
     context=kind;contextApp=app;startOpen=false;
-    int w=180,h=(kind==1?2:3)*28+12;
+    int w=180,h=(kind==1?5:3)*28+12;
     contextRect={clamp(mx,0,W()-w),clamp(my,topHeight(),maxv(topHeight(),workH()-h)),w,h};
     dirty=true;
 }
@@ -684,6 +720,9 @@ if(aboutOpen){pointerTarget=WM::modal();sendPointer(pointerTarget,GraphOS::AppEv
             if(context==1){
                 if(hit(contextRow(0)))capture(Refresh,contextRow(0),-1);
                 else if(hit(contextRow(1)))capture(About,contextRow(1));
+                else if(hit(contextRow(2)))capture(ToggleTheme,contextRow(2));
+            else if(hit(contextRow(3)))capture(ToggleWallpaperMotion,contextRow(3));
+            else if(hit(contextRow(4)))capture(ToggleWallpaperPower,contextRow(4));
             }else{
                 if(hit(contextRow(0))&&selected>=0&&selected<count)capture(FileEntry,contextRow(0),selected);
                 else if(hit(contextRow(2)))capture(Refresh,contextRow(2),indexForApp(GraphOS::FilesAppId));
@@ -741,6 +780,25 @@ if(pointerTarget){auto h=pointerTarget;pointerTarget=0;sendPointer(h,GraphOS::Ap
 case Desktop:selectedDesktop=arg;openApp(arg);break;
 case FileEntry:sendAction(windowHandle(contextApp),a,arg);context=0;break;
 case About:showAbout();break;
+        case ToggleWallpaperMotion:
+        wallpaperPolicy.mode=wallpaperPolicy.mode==Wallpaper::Mode::Automatic?Wallpaper::Mode::Static:Wallpaper::Mode::Automatic;
+        context=0;
+        partialDamage=false;
+        dirty=true;
+        break;
+    case ToggleWallpaperPower:
+        wallpaperPolicy.mode=wallpaperPolicy.mode==Wallpaper::Mode::LowPower?Wallpaper::Mode::Automatic:Wallpaper::Mode::LowPower;
+        context=0;
+        partialDamage=false;
+        dirty=true;
+        break;
+    case ToggleTheme:
+            inkNight=!inkNight;
+            palette();
+            context=0;
+            partialDamage=false;
+            dirty=true;
+            break;
 case Shutdown:shutdown();break;
 case Refresh:if(context==2)sendAction(windowHandle(contextApp),a,arg);context=0;break;
         default:break;
@@ -904,7 +962,9 @@ void GUI::init(){
     // Generate the wallpaper once, before any windows or cursor are drawn.
     VGA::reset_clip();
     drawDesktop();
-    perfText(VGA::cache_wallpaper()?"\u005bGUI\u005d Wallpaper cache ACTIVE\r\n":"\u005bGUI\u005d Wallpaper cache unavailable; clipped procedural fallback\r\n");
+    wallpaperThemeValid=VGA::cache_wallpaper();
+    wallpaperThemeInk=inkNight;
+    perfText(wallpaperThemeValid?"[GUI] Wallpaper cache ACTIVE\r\n":"[GUI] Wallpaper cache unavailable; clipped image fallback\r\n");
     GraphOS::WindowManager::init({0,topHeight(),W(),workH()-topHeight()},titleH());
     GraphOS::ApplicationManager::init();
     if(GraphOS::SystemServices::bind_host(cancelAppInput)!=GraphOS::Result::Ok ||
@@ -1019,6 +1079,46 @@ if(left&&right&&pointerTarget)cancelAppInput(pointerTarget);
         if(context==2&&!WM::visible(windowHandle(contextApp)))context=0;
         syncWindows();
     }
+#if defined(__x86_64__)
+    const uint32_t wallpaperNow=GraphOS::Platform::Clock::ticks();
+    const auto load=GraphOS::Runtime::presentation_load();
+    if(load.valid)wallpaperPolicy.sample_load(load.elapsed_ns,load.idle_ns,load.invalid_samples);
+    else wallpaperPolicy.invalidate_load();
+    bool wallpaperBlocked=drag>=0||pointerTarget||startOpen||context||aboutOpen||left||right||pointerMoved||dirty;
+    for(int i=0;i<appCount();++i){
+        if(visible(i)&&windows[i].state==Maximized){wallpaperBlocked=true;break;}
+    }
+    const bool budgetBlocked=int32_t(wallpaperBudgetUntil-wallpaperNow)>0;
+    const bool cacheAvailable=wallpaperThemeValid&&VGA::true_color()&&!wallpaperAllocationFailed;
+    const bool staticRequested=wallpaperPolicy.mode!=Wallpaper::Mode::Automatic||wallpaperPolicy.overloaded()||budgetBlocked||!cacheAvailable;
+    const bool wallpaperDue=wallpaperPolicy.advance(GraphOS::Platform::ClockSource::milliseconds(),wallpaperBlocked||wallpaperFrames.building(),cacheAvailable,budgetBlocked);
+    if(staticRequested){
+        wallpaperFrames.release();
+        if(wallpaperAnimated){
+            wallpaperAnimated=false;
+            dragCache.invalidate();
+            partialDamage=false;
+            dirty=true;
+        }
+    }else if(!wallpaperBlocked){
+        if(wallpaperDue&&!wallpaperFrames.building()){
+            if(!wallpaperFrames.begin(inkNight,W(),H(),Wallpaper::motion_frame(wallpaperPolicy.phase())))wallpaperAllocationFailed=true;
+        }
+        if(wallpaperFrames.building()){
+            const uint32_t sliceStart=GraphOS::Platform::Clock::ticks();
+            const bool complete=wallpaperFrames.step(24);
+            if(GraphOS::Platform::Clock::ticks()-sliceStart>=3u){
+                wallpaperBudgetUntil=GraphOS::Platform::Clock::ticks()+500u;
+                wallpaperFrames.cancel();
+            }else if(complete){
+                wallpaperAnimated=true;
+                dragCache.invalidate();
+                partialDamage=false;
+                dirty=true;
+            }
+        }
+    }
+#endif
     if(dirty){
         if(partialDamage){
             addDamage({oldMx,oldMy,8,16});

@@ -1,4 +1,5 @@
 #include "memory_init.h"
+#include "../graphics/boot_presentation_checkpoint.h"
 #include "physical_memory.h"
 #include "virtual_memory.h"
 #include "../platform/dma_test.h"
@@ -162,6 +163,7 @@ bool initialize(bool graphical) {
     } else {
         serial_text("[GUIIPC] SELF TEST SKIPPED HEADLESS\r\n");
     }
+    BootPresentation::checkpoint("Checking user-mode execution");
     if (!GraphOS::Process::Manager::self_test()) {
         serial_text("[PROC] SELF TEST FAILED\r\n");
         while (true) asm volatile("cli; hlt");
@@ -172,6 +174,7 @@ bool initialize(bool graphical) {
     serial_text("[PROC] PROTECTION FAULTS PASS\r\n");
     serial_text("[PROC] RESOURCE RECLAIM PASS\r\n");
     serial_text("[PROC] SELF TEST PASS\r\n");
+    BootPresentation::checkpoint("Process self-tests passed");
 #if defined(__x86_64__)
     const auto clock_flags = X86::save_and_disable_interrupts();
     const uint64_t clock_after_process_test = Platform::Clock::ticks64();

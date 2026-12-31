@@ -1,3 +1,4 @@
+#include "../../sdk/include/graphos/system_brand.h"
 #include "pacific_builtin.h"
 #include "../loader/application_discovery.h"
 
@@ -12,7 +13,7 @@ Result register_builtin(AppId id,const char* name,const char* title,IconId icon,
 Result register_pacific_builtins(const PacificBuiltinCallbacks& files,const PacificBuiltinCallbacks& about){
     Result r=register_builtin(FilesAppId,"Files","Files",IconId::Files,AppKind::NormalWindow,{960,600},{1920,1080},files);
     if(r!=Result::Ok)return r;
-    r=register_builtin(AboutAppId,"About","About GraphOS",IconId::About,AppKind::ModalDialog,{320,160},{320,160},about);
+    r=register_builtin(AboutAppId,"About","About " GRAPHOS_PRODUCT_NAME,IconId::About,AppKind::ModalDialog,{320,160},{320,160},about);
     if(r!=Result::Ok)return r;
     // Discover independent applications before the desktop starts routing input.
     if (!Loader::module_self_test()) return Result::Failed;

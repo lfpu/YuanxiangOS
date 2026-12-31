@@ -1,3 +1,4 @@
+#include <graphos/system_brand.h>
 #include <graphos/user_gui.h>
 
 namespace U = GraphOS::UserABI;
@@ -49,7 +50,7 @@ bool event(const U::Event& e) {
 
 void draw(G::Canvas& c, const U::ClientInfo& client) {
     c.fill_rect(0, 0, client.width, client.height, 0xF5F5F7u);
-    c.text(24, 18, "GraphOS SDK Color Demo", 0x202124u);
+    c.text(24, 18, GRAPHOS_PRODUCT_NAME " SDK Color Demo", 0x202124u);
     c.rounded_rect(24, 46, client.width - 48, 76, 10, colors[selected]);
     c.rounded_rect(24, 140, 160, 38, 8, pressed ? 0x204B90u : 0x397BD9u);
     c.text(40, 151, "Change color", 0xFFFFFFu);

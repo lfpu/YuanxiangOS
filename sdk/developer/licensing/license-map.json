@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "policy": "closed-source-os-free-sdk-open-application-ecosystem",
+  "firstPartyApprovalRequired": true,
+  "rules": [
+    {"pattern": "sysroot/include/graphos/*.h", "license": "MIT", "licenseFile": "licenses/graphos/LICENSE-MIT.txt"},
+    {"pattern": "templates/**", "license": "MIT", "licenseFile": "licenses/graphos/LICENSE-MIT.txt"},
+    {"pattern": "runtime/**", "license": "MIT", "licenseFile": "licenses/graphos/LICENSE-MIT.txt"},
+    {"pattern": "cmake/**", "license": "MIT", "licenseFile": "licenses/graphos/LICENSE-MIT.txt"},
+    {"pattern": "linker/user_x86_64.ld", "license": "MIT", "licenseFile": "licenses/graphos/LICENSE-MIT.txt"},
+    {"pattern": "bin/graphos.exe", "license": "LicenseRef-GraphOS-SDK", "licenseFile": "licenses/graphos/LICENSE-SDK.txt", "includesThirdPartyRuntime": true},
+    {"pattern": "extensions/graphos-developer-1.0.0.vsix", "license": "LicenseRef-GraphOS-SDK", "licenseFile": "licenses/graphos/LICENSE-SDK.txt"},
+    {"pattern": "*.ps1", "license": "LicenseRef-GraphOS-SDK", "licenseFile": "licenses/graphos/LICENSE-SDK.txt"},
+    {"pattern": "docs/**", "license": "MIT", "licenseFile": "licenses/graphos/LICENSE-MIT.txt"},
+    {"pattern": "toolchain/**", "license": "Upstream component licenses", "noticeDirectory": "licenses/LLVM"},
+    {"pattern": "tools/cmake/**", "license": "Upstream component licenses", "noticeDirectory": "licenses/CMake"},
+    {"pattern": "tools/ninja/**", "license": "Upstream component licenses", "noticeDirectory": "licenses/Ninja"}
+  ],
+  "excluded": ["kernel/**", "bootloader/**", "apps/**", "private operating system artifacts", "credentials", "internal interfaces"]
+}

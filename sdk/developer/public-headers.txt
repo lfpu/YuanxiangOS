@@ -1,0 +1,17 @@
+# Public native application SDK headers
+# Canonical source: sdk/include/graphos
+syscall.h
+user_manifest.h
+startup.h
+startup_view.h
+stdio.h
+stdio_stream.h
+tty.h
+gui_ipc.h
+user_gui.h
+network.h
+random.h
+file_descriptor.h
+system_query.h
+log_query.h
+log_client.h

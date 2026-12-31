@@ -79,7 +79,7 @@ def request(context, port, method, path, expected, body=b'', token=None, before_
                     assert "connect-src 'self'" in csp
                     assert "form-action 'none'" in csp
                     assert 'unsafe-inline' not in csp and 'unsafe-eval' not in csp
-                    assert b'GraphOS Server Manager' in payload
+                    assert b'Yuanxiang OS Server Manager' in payload
                     assert b'localStorage' not in payload and b'sessionStorage' not in payload
                 else:
                     assert csp == "default-src 'none'; frame-ancestors 'none'"

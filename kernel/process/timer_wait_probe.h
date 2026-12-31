@@ -1,3 +1,4 @@
+#include "../graphics/boot_presentation_checkpoint.h"
 #ifndef GRAPHOS_PROCESS_TIMER_WAIT_PROBE_H
 #define GRAPHOS_PROCESS_TIMER_WAIT_PROBE_H
 
@@ -103,6 +104,8 @@ inline bool run() {
                                     "[TIMER-WAIT] DEADLINE FAILED\r\n");
             return false;
         }
+        // Observe completed boot-test work without changing timer semantics.
+        GraphOS::BootPresentation::checkpoint();
     }
     return true;
 }

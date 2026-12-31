@@ -434,6 +434,7 @@
                 <p>系统启动不阻塞等待 DHCP。若显示 waiting for DHCP，请等待地址分配完成。已授权的 SSH 服务将在网络就绪后自动启动。</p>
                 <h3>6. 配置可信主机身份并连接</h3>
                 <div class="command">$pub = (Get-Content build/ssh-deployment/test/host_key.pub -Raw).Trim()<br>Set-Content build/ssh-deployment/test/known_hosts -Value ('[127.0.0.1]:2222 ' + $pub) -Encoding ascii</div>
+                <h3>6.1 在项目根目录下使用power shell执行</h3>
                 <div class="command">ssh -tt -p 2222 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=build/ssh-deployment/test/known_hosts -o IdentitiesOnly=yes -i "$env:USERPROFILE\.ssh\graphos_ed25519" graphos@127.0.0.1</div>
                 <h3>7. 本地服务管理</h3>
                 <div class="command">sshd status<br>sshd stop<br>sshd start</div>

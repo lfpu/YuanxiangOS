@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "candidateManifestSha256": null,
+  "sdkVersion": null,
+  "reviewer": null,
+  "reviewedAtUtc": null,
+  "approved": false,
+  "checks": {
+    "firstPartyOwnershipAndLicenseAuthority": false,
+    "closedSourceOsBoundaryReviewed": false,
+    "freeSdkTermsApproved": false,
+    "thirdPartyApplicationLicenseFreedomApproved": false,
+    "thirdPartyComponentProvenanceVerified": false,
+    "thirdPartyLicenseAndNoticeObligationsSatisfied": false,
+    "SourceAndAttributionObligationsSatisfied": false,
+    "privateContentAndCredentialReviewPassed": false,
+    "exactCandidateFunctionalAcceptancePassed": false
+  },
+  "evidence": {
+    "firstPartyLicensing": "",
+    "thirdPartyLicensing": "",
+    "contentReview": "",
+    "functionalAcceptance": ""
+  },
+  "unresolvedIssues": ["Pending authorized project-owner and component licensing review"]
+}

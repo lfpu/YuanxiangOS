@@ -1,4 +1,6 @@
 // kernel/vga.cpp
+#include "graphics/jade_bi_assets.h"
+#include "../sdk/include/graphos/system_brand.h"
 #include "vga.h"
 #include "port.h"
 #include "multiboot.h"
@@ -804,36 +806,36 @@ void VGA::blend_rounded_rect(int x,int y,int w,int h,int radius,uint32_t rgb,uin
     }
 }
 
-// Original GraphOS G-shaped graph mark. Integer geometry, no image decoder.
+// Yuanxiang v0.4 Jade Bi presentation. Existing framebuffer API is unchanged.
 void VGA::draw_logo(int x,int y,int size,uint32_t rgb){
-    if(size<16)return;
-    int cx=x+size/2,cy=y+size/2;
-    int outer=size*3/8,inner=size*9/32;
-    int thickness=outer-inner;
-    for(int py=-outer-1;py<=outer+1;++py){
-        for(int px=-outer-1;px<=outer+1;++px){
-            int coverage=0;
-            for(int sy=1;sy<8;sy+=2)for(int sx=1;sx<8;sx+=2){
-                int dx=px*8+sx,dy=py*8+sy;
-                int d=dx*dx+dy*dy;
-                bool opening=dx>0&&dy<0&&-dy<dx;
-                if(d<=outer*outer*64&&d>=inner*inner*64&&!opening)++coverage;
-            }
-            if(coverage)blend_pixel(cx+px,cy+py,rgb,static_cast<uint8_t>(coverage*255/16));
+    if(!framebuffer_ready||size<8)return;
+    using namespace GraphOS::BrandAssets;
+    const uint32_t* asset=JadeBiJade;
+    if(rgb==0x97b19fu)asset=JadeBiJade;
+    else if((((rgb>>16)&255u)+((rgb>>8)&255u)+(rgb&255u))<384u)asset=JadeBiInk;
+    else asset=JadeBiIvory;
+    for(int py=max_int(0,clip_top-y);py<min_int(size,clip_bottom-y);++py){
+        const int sy=py*JadeBiSize/size;
+        for(int px=max_int(0,clip_left-x);px<min_int(size,clip_right-x);++px){
+            const int sx=px*JadeBiSize/size;
+            const uint32_t p=asset[sy*JadeBiSize+sx];
+            if(p>>24)blend_pixel(x+px,y+py,p&0xffffffu,static_cast<uint8_t>(p>>24));
         }
     }
-    blend_rounded_rect(cx,cy-thickness/2,outer,thickness,thickness/2,rgb,255);
-    const int node[][2]={{cx+outer*7/10,cy-outer*7/10},{cx+outer*7/10,cy+outer*7/10},{cx,cy}};
-    int nr=thickness*3/4;
-    for(int i=0;i<3;++i)blend_rounded_rect(node[i][0]-nr,node[i][1]-nr,2*nr,2*nr,nr,rgb,255);
 }
 void VGA::show_boot_logo(){
     if(!framebuffer_ready)return;
-    fill_rgb(0,0,fb_width,fb_height,0x101116);
-    int size=fb_height/4;
-    if(size>160)size=160;
-    draw_logo((fb_width-size)/2,(fb_height-size)/2-16,size,0xf5f5f7);
-    draw_string((fb_width-56)/2,fb_height/2+size/2+12,"GraphOS",Color::WHITE);
+    fill_rgb(0,0,fb_width,fb_height,0x171e1b);
+    const int size=min_int(256,min_int(fb_width/3,fb_height/3));
+    const int logo_y=(fb_height-size)/2;
+    draw_logo((fb_width-size)/2,logo_y,size,0x97b19f);
+    const char* slogan=GRAPHOS_PRODUCT_SLOGAN;
+    int x=(fb_width-ui_text_width(slogan))/2;
+    const int y=logo_y+size+12;
+    for(unsigned i=0;slogan[i];++i){
+        draw_ui_char_rgb(x,y,slogan[i],0xe7e2d4u,false,16,ui_font_height());
+        x+=ui_char_width(slogan[i]);
+    }
     swap_buffers();
 }
 
@@ -853,7 +855,11 @@ void VGA::reset_clip(){
 
 bool VGA::cache_wallpaper(){
     using namespace GraphOS::Memory;
-    if(wallpaper_cache||!framebuffer_ready||!PhysicalMemory::ready())return wallpaper_cache!=nullptr;
+    if(!framebuffer_ready||!PhysicalMemory::ready())return false;
+    if(wallpaper_cache){
+        copy_pixels(wallpaper_cache,back_buffer,uint32_t(fb_width)*fb_height);
+        return true;
+    }
     const uint32_t pixels=uint32_t(fb_width)*fb_height;
     const uint32_t pages=(pixels*sizeof(uint32_t)+PageSize-1)/PageSize;
     // Keep at least 8 MiB of free physical memory for applications and paging.

@@ -1,5 +1,6 @@
 #include "../loader/elf64.h"
 #include "user_probe_test.h"
+#include "../graphics/boot_presentation_checkpoint.h"
 #if defined(GRAPHOS_SERVICE_MANAGER) && defined(__x86_64__)
 #include "startup_probe.h"
 #include "stdio_probe.h"
@@ -103,6 +104,7 @@ bool run_user_probe_test() {
     Loader::UserLoadPlan plan = {};
     if (!Loader::UserElfLoader::validate(file.entry->data, file.entry->size, plan)) return false;
     serial_text("[USERELF] FILE OPEN /Applications/UserProbe.gapp\r\n");
+    BootPresentation::checkpoint("Checking native application execution");
 
     const auto baseline = Memory::PhysicalMemory::stats();
 #if defined(GRAPHOS_SERVICE_MANAGER)
@@ -128,6 +130,7 @@ bool run_user_probe_test() {
                 ok = false;
                 break;
             }
+            BootPresentation::checkpoint();
         }
         if (!Manager::inspect(a, ai) || !Manager::inspect(b, bi)) ok = false;
         report(ai);
@@ -155,28 +158,35 @@ bool run_user_probe_test() {
 
 #if defined(__x86_64__)
     if (ok) {
+        BootPresentation::checkpoint("Checking application file isolation");
         const bool restricted = FileViewProbe::run(true);
+        BootPresentation::checkpoint();
         const bool unrestricted = FileViewProbe::run(false);
+        BootPresentation::checkpoint();
         ok = restricted && unrestricted && equal_pages(baseline, Memory::PhysicalMemory::stats());
         serial_text(ok ? "[FILE-VIEW] RING3 PATH ISOLATION AND REAP PASS\r\n" :
                          "[FILE-VIEW] TEST FAILED\r\n");
     }
     if (ok) {
+        BootPresentation::checkpoint("Checking terminal interfaces");
         ok = TtyProbe::run() && equal_pages(baseline, Memory::PhysicalMemory::stats());
         serial_text(ok ? "[TTY] RING3 ABI AND LIFECYCLE PASS\r\n" :
                          "[TTY] INTEGRATION TEST FAILED\r\n");
     }
     if (ok) {
+        BootPresentation::checkpoint("Checking application event delivery");
         ok=GuiWaitProbe::run() && equal_pages(baseline,Memory::PhysicalMemory::stats());
         serial_text(ok ? "[GUIIPC] RING3 EVENT WAIT AND GENERATION RECLAIM PASS\r\n" :
                          "[GUIIPC] EVENT WAIT TEST FAILED\r\n");
     }
     if (ok) {
+        BootPresentation::checkpoint("Checking application timer waits");
         ok=TimerWaitProbe::run() && equal_pages(baseline,Memory::PhysicalMemory::stats());
         serial_text(ok ? "[TIMER-WAIT] RING3 DEADLINE CANCELLATION AND RECLAIM PASS\r\n" :
                          "[TIMER-WAIT] INTEGRATION TEST FAILED\r\n");
     }
     if (ok && FS::find("/Applications/ShellWorker.gapp")) {
+        BootPresentation::checkpoint("Checking command execution identity");
         ok = ShellWorkerIdentityProbe::run() && equal_pages(baseline, Memory::PhysicalMemory::stats());
         const auto* worker = FS::find("/Applications/ShellWorker.gapp");
         const bool trusted = worker && ShellWorker::verify_image(worker->data, worker->size);
@@ -184,6 +194,7 @@ bool run_user_probe_test() {
             trusted ? "[TTY] SHELL WORKER IDENTITY SELF TEST PASS\r\n" :
                       "[TTY] UNTRUSTED SHELL WORKER LAUNCH REJECTED PASS\r\n");
         if (ok && trusted) {
+            BootPresentation::checkpoint("Checking command execution lifecycle");
             ok=ShellWorkerWaitProbe::run() && equal_pages(baseline,Memory::PhysicalMemory::stats());
             serial_text(ok ? "[WORKER] RING3 WAIT COMPLETION CANCELLATION AND RECLAIM PASS\r\n" :
                              "[WORKER] WAIT LIFECYCLE TEST FAILED\r\n");

@@ -1,3 +1,4 @@
+#include "system_brand.h"
 #ifndef GRAPHOS_SHELL_H
 #define GRAPHOS_SHELL_H
 #include "network.h"
@@ -43,9 +44,9 @@ inline void ipv4(char* output, uint32_t& offset, uint32_t value) {
 inline Result execute(const char* input, uint32_t size, char (&output)[128], bool extended = false) {
     if (equals(input, size, "version")) {
 #if defined(__x86_64__)
-        return message("GraphOS AMD64 0.1\n");
+        return message(GRAPHOS_PRODUCT_RELEASE " (AMD64)\n");
 #else
-        return message("GraphOS i386 0.1\n");
+        return message(GRAPHOS_PRODUCT_RELEASE " (i386)\n");
 #endif
     }
     if (equals(input, size, "help")) {

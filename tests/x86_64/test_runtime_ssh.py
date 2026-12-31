@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 WORK = ROOT / 'build/runtime-acceptance'
 MANIFEST_BUILD = 'build/unified-runtime/manifest-v2'
 ZERO_WINDOW_STRESS = False
+EXPECTED_VERSION = 'GraphOS AMD64 0.1'
 
 
 def exercise_zero_window(session_command, block, serial):
@@ -253,10 +254,10 @@ def run_case(qemu, directory, mode, client, denied, host_public, firmware=None, 
             deadline = time.monotonic() + 25
             while True:
                 result = ssh(client, 'graphos', 'version')
-                if result.returncode == 0 and 'GraphOS' in result.stdout:
+                if result.returncode == 0 and EXPECTED_VERSION in result.stdout:
                     break
                 if time.monotonic() >= deadline:
-                    raise RuntimeError('Authorized SSH failed: ' + result.stderr)
+                    raise RuntimeError(f'Authorized SSH version check failed: exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}, expected={EXPECTED_VERSION!r}')
                 time.sleep(1)
             if http_coexistence:
                 from http_coexistence_fixture import exercise_http_coexistence
@@ -291,7 +292,7 @@ def run_case(qemu, directory, mode, client, denied, host_public, firmware=None, 
                 # Require new authenticated requests after confirmed fallback.
                 for _ in range(3):
                     result = ssh(client, 'graphos', 'version')
-                    assert result.returncode == 0 and 'GraphOS' in result.stdout, result.stderr
+                    assert result.returncode == 0 and EXPECTED_VERSION in result.stdout, result.stderr
                 print('[PASS] ' + mode + '/' + netirq_fault + ': post-fallback authenticated SSH requests', flush=True)
             # Shared command parsing must not grant remote management authority.
             for management_command in ('server status', 'service list', 'service status ssh', 'service stop ssh', 'service start ssh'):
@@ -299,7 +300,7 @@ def run_case(qemu, directory, mode, client, denied, host_public, firmware=None, 
                 assert result.returncode != 0, (management_command, result.stdout, result.stderr)
                 assert 'Service management permission denied.' in result.stdout, (management_command, result.stdout, result.stderr)
             result = ssh(client, 'graphos', 'version')
-            assert result.returncode == 0 and 'GraphOS' in result.stdout
+            assert result.returncode == 0 and EXPECTED_VERSION in result.stdout
             print('[PASS] ' + mode + ': remote service enumeration, inspection and control denied', flush=True)
             for shell_command in ('netstat', 'ps', 'free', 'ls'):
                 result = ssh(client, 'graphos', shell_command)
@@ -312,12 +313,12 @@ def run_case(qemu, directory, mode, client, denied, host_public, firmware=None, 
                 assert 'UNPROTECTED PRIVATE KEY FILE' not in result.stderr, 'Client identity was ignored'
                 assert 'Permission denied (publickey)' in result.stderr, 'Expected authentication rejection: ' + result.stderr
             result = ssh(client, 'graphos', 'version')
-            assert result.returncode == 0 and 'GraphOS' in result.stdout
+            assert result.returncode == 0 and EXPECTED_VERSION in result.stdout
             # Exercise the interactive PTY path independently of exec requests.
             interactive = subprocess.run(['ssh.exe', '-F', 'NUL', '-tt', '-p', str(port), '-i', str(client), '-o', 'BatchMode=yes', '-o', 'IdentitiesOnly=yes', '-o', 'IdentityAgent=none', '-o', 'StrictHostKeyChecking=yes', '-o', 'UserKnownHostsFile=' + str(known_hosts), '-o', 'GlobalKnownHostsFile=NUL', '-o', 'ConnectTimeout=4', 'graphos@127.0.0.1'], input='version\r\nps\r\nfree\r\nexit\r\n', capture_output=True, text=True, timeout=30)
             assert interactive.returncode == 0, (interactive.returncode, interactive.stdout, interactive.stderr)
             normalized_output = ' '.join(interactive.stdout.split())
-            for marker in ('GraphOS AMD64', 'PID STATE CPU TICKS', 'Total KiB:'):
+            for marker in (EXPECTED_VERSION, 'PID STATE CPU TICKS', 'Total KiB:'):
                 assert marker in normalized_output, ('Missing PTY output', marker, repr(interactive.stdout))
             print('[PASS] ' + mode + ': interactive PTY and shared ShellSession', flush=True)
             if MANIFEST_BUILD in ('build/unified-runtime/ssh', 'build/unified-runtime/jobs', 'build/unified-runtime/sdk', 'build/unified-runtime/security'):
@@ -334,7 +335,7 @@ def run_case(qemu, directory, mode, client, denied, host_public, firmware=None, 
                 result = ssh(client, 'graphos', 'pwd')
                 assert result.returncode == 0 and result.stdout.strip() == '/', result.stdout
                 result = ssh(client, 'graphos', 'version')
-                assert result.returncode == 0 and 'GraphOS' in result.stdout
+                assert result.returncode == 0 and EXPECTED_VERSION in result.stdout
                 result = ssh(client, 'graphos', 'help')
                 assert result.returncode == 0, result.stderr
                 assert 'Registered CLI applications:' in result.stdout
@@ -488,19 +489,19 @@ def run_case(qemu, directory, mode, client, denied, host_public, firmware=None, 
                         child.stdin.write(data)
                         child.stdin.flush()
                     try:
-                        expect_pty(b'graphos> ')
+                        expect_pty(b'yuanxiang> ')
                         if MANIFEST_BUILD in ('build/unified-runtime/jobs', 'build/unified-runtime/sdk', 'build/unified-runtime/security'):
                             import re
                             # Establish a known-good command round trip before testing jobs.
                             send_pty(b'pwd\r')
                             expect_pty(b'\r\n/\r\n')
-                            expect_pty(b'graphos> ')
+                            expect_pty(b'yuanxiang> ')
                             assert child.poll() is None, child.returncode
 
                             def redirect_command(command):
                                 send_pty(command + b'\r')
                                 expect_pty(command + b'\r\n')
-                                return expect_pty(b'graphos> ')[:-len(b'graphos> ')]
+                                return expect_pty(b'yuanxiang> ')[:-len(b'yuanxiang> ')]
 
                             response = redirect_command(b'stdio-probe r < /README.TXT > /tmp/result')
                             assert response == b'LIVE', response
@@ -552,8 +553,8 @@ def run_case(qemu, directory, mode, client, denied, host_public, firmware=None, 
                             # Wait for actual payload before accepting a completion prompt.
                             # Consume command redraws through the actual submitted line ending.
                             expect_pty(b'stdio-probe P | stdio-probe R\r\n')
-                            response = expect_pty(b'graphos> ')
-                            payload = response[:-len(b'graphos> ')]
+                            response = expect_pty(b'yuanxiang> ')
+                            payload = response[:-len(b'yuanxiang> ')]
                             # PTY combines stdout and stderr. Both stage markers
                             # must be present, and every stdout byte must survive.
                             assert payload.count(b'LIVE') == 2, (len(payload), payload[:128])
@@ -611,7 +612,7 @@ def run_case(qemu, directory, mode, client, denied, host_public, firmware=None, 
                             assert collected.count(b'status 130') == 2 and b'No active background jobs.' in collected, collected
                             print('PASS: two-job session quota, distinct handles and cancellation of both jobs', flush=True)
                         if MANIFEST_BUILD in ('build/unified-runtime/jobs', 'build/unified-runtime/sdk', 'build/unified-runtime/security'):
-                            expect_pty(b'graphos> ')
+                            expect_pty(b'yuanxiang> ')
                             for stages in (2, 3):
                                 command = b'stdio-probe K' + b' | stdio-probe r' * (stages - 1)
                                 send_pty(command + b'\r')
@@ -619,7 +620,7 @@ def run_case(qemu, directory, mode, client, denied, host_public, firmware=None, 
                                 for _ in range(stages):
                                     expect_pty(b'LIVE')
                                 send_pty(b'\x03')
-                                expect_pty(b'graphos> ')
+                                expect_pty(b'yuanxiang> ')
                                 assert child.poll() is None
                                 assert redirect_command(b'dual-probe') == b'DUALMODE CLI PASS\n'
                             print('PASS: Ctrl+C cancellation of blocked two/three-stage pipelines and subsequent CLI recovery', flush=True)
@@ -633,7 +634,7 @@ def run_case(qemu, directory, mode, client, denied, host_public, firmware=None, 
                             send_pty(b'CANCELLED PAYLOAD\r')
                             time.sleep(1)
                             send_pty(b'\x03')
-                            expect_pty(b'graphos> ')
+                            expect_pty(b'yuanxiang> ')
                             response = redirect_command(b'stdio-probe r < /tmp/result')
                             assert response.replace(b'LIVE', b'', 1).replace(b'\r\n', b'\n') == expected_file, response
                             print('PASS: cancelled pipeline output transaction preserves committed file', flush=True)
@@ -641,7 +642,7 @@ def run_case(qemu, directory, mode, client, denied, host_public, firmware=None, 
                         expect_pty(b'INPUT READY')
                         send_pty(b'abc\r\x04')
                         expect_pty(b'INPUT EOF PASS')
-                        expect_pty(b'graphos> ')
+                        expect_pty(b'yuanxiang> ')
                         cancel_command = b'stdio-probe K'
                         if MANIFEST_BUILD in ('build/unified-runtime/jobs', 'build/unified-runtime/sdk', 'build/unified-runtime/security'):
                             cancel_command += b' | stdio-probe r | stdio-probe r'
@@ -650,7 +651,7 @@ def run_case(qemu, directory, mode, client, denied, host_public, firmware=None, 
                         for _ in range(3 if MANIFEST_BUILD in ('build/unified-runtime/jobs', 'build/unified-runtime/sdk', 'build/unified-runtime/security') else 1):
                             expect_pty(b'LIVE')
                         send_pty(b'\x03')
-                        expect_pty(b'graphos> ')
+                        expect_pty(b'yuanxiang> ')
                         # Close the SSH input channel, rather than invoking exit,
                         # so the actual foreground cancellation status is returned.
                         child.stdin.close()
@@ -732,7 +733,7 @@ def run_case(qemu, directory, mode, client, denied, host_public, firmware=None, 
                             child.wait(timeout=5)
                 time.sleep(2)
                 result = ssh(client, 'graphos', 'version')
-                assert result.returncode == 0 and 'GraphOS' in result.stdout, (result.stdout, result.stderr)
+                assert result.returncode == 0 and EXPECTED_VERSION in result.stdout, (result.stdout, result.stderr)
                 after_disconnect = resource_snapshot()
                 assert before_disconnect == after_disconnect, (before_disconnect, after_disconnect)
                 print('PASS: disconnected blocked CLI session permits subsequent authenticated execution with exact resource reclamation', flush=True)
@@ -791,7 +792,7 @@ def run_case(qemu, directory, mode, client, denied, host_public, firmware=None, 
                     result = ssh(client, 'graphos', 'netstat')
                     assert result.returncode == 0 and 'Status: ready' in result.stdout
                     result = ssh(client, 'graphos', 'version')
-                    assert result.returncode == 0 and 'GraphOS' in result.stdout
+                    assert result.returncode == 0 and EXPECTED_VERSION in result.stdout
                     current = snapshot()
                     assert current == initial, ('Memory or process inventory changed', initial, current)
                     assert process.poll() is None, 'Guest stopped during soak'
@@ -939,7 +940,7 @@ def run_case(qemu, directory, mode, client, denied, host_public, firmware=None, 
 
 
 def main():
-    global WORK, MANIFEST_BUILD, ZERO_WINDOW_STRESS
+    global WORK, MANIFEST_BUILD, ZERO_WINDOW_STRESS, EXPECTED_VERSION
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--qemu', required=True)
     parser.add_argument('--scheduler-regression', action='store_true',
@@ -966,7 +967,9 @@ def main():
     parser.add_argument('--sdk', action='store_true', help='Use isolated milestone 10 SDK and reference application build')
     parser.add_argument('--security', action='store_true', help='Use isolated milestone 11 security acceptance build')
     parser.add_argument('--final-production', action='store_true', help='Use final production kernel and nine production applications without acceptance probes')
+    parser.add_argument('--expected-version', default=EXPECTED_VERSION, help='Expected product version for the selected kernel and application payloads')
     args = parser.parse_args()
+    EXPECTED_VERSION = args.expected_version
     if args.final_production:
         if args.security or args.sdk or args.jobs or args.unified_cli or args.registry or args.manifest_v2:
             parser.error('--final-production requires its own production payload selection')

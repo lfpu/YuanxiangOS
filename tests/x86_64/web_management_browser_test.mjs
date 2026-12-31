@@ -100,7 +100,7 @@ try{
  await cdp('Network.enable');
  const navigation=await cdp('Page.navigate',{url:origin+'/'});
  assert(!navigation.errorText,'Browser navigation failed');
- await wait("location.origin==="+JSON.stringify(origin)+" && document.title==='GraphOS Server Manager'",30000);
+ await wait("location.origin==="+JSON.stringify(origin)+" && document.title==='Yuanxiang OS Server Manager'",30000);
  assert(await evaluate("document.getElementById('panel').hidden"));
  console.log('[PASS] Real Chromium management page loaded');
  await evaluate("document.getElementById('password').value='';document.getElementById('password').value="+JSON.stringify(password)+";document.getElementById('login').requestSubmit();true");

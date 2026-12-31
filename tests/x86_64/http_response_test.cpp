@@ -32,7 +32,7 @@ int main() {
     assert(route(request).status == 404);
     std::strcpy(request.target, "/");
     output = render(route(request));
-    assert(output.find("GraphOS HTTP service\n") != std::string::npos);
+    assert(output.find("Yuanxiang OS HTTP service\n") != std::string::npos);
     output = render(error_response(Result::MethodNotAllowed));
     assert(output.find("HTTP/1.1 405") == 0);
     assert(output.find("Allow: GET, HEAD\r\n") != std::string::npos);

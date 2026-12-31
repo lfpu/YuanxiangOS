@@ -231,6 +231,15 @@ void report_idle_snapshot() {
 #endif
 }
 
+#if defined(__x86_64__)
+PresentationLoad presentation_load() {
+    const uint64_t now=Platform::ClockSource::nanoseconds();
+    const auto snapshot=idle_accounting.snapshot(now);
+    return {snapshot.elapsed_ns,snapshot.idle_ns,snapshot.invalid_samples,
+        now!=UINT64_MAX && !snapshot.active && snapshot.idle_ns<=snapshot.elapsed_ns};
+}
+#endif
+
 [[noreturn]] void run(PresentationStep presentation) {
     if (presentation) {
         Process::Manager::enable_interactive_scheduling();

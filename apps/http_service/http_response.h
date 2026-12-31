@@ -1,3 +1,4 @@
+#include <graphos/system_brand.h>
 #ifndef GRAPHOS_HTTP_RESPONSE_H
 #define GRAPHOS_HTTP_RESPONSE_H
 
@@ -20,7 +21,7 @@ inline Response route(const Request& request) {
     if (equal(request.target, length, "/health"))
         return {200, "OK", "ok\n", head};
     if (equal(request.target, length, "/"))
-        return {200, "OK", "GraphOS HTTP service\n", head};
+        return {200, "OK", GRAPHOS_PRODUCT_NAME " HTTP service\n", head};
     return {404, "Not Found", "Not found\n", head};
 }
 

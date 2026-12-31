@@ -33,7 +33,7 @@ int main() {
     const auto page = verify_wire(wire, "200 OK");
     const std::string page_wire(wire.data(), wire.size());
     assert(page.find("<!doctype html>") == 0);
-    assert(page.find("GraphOS Server Manager") != std::string::npos);
+    assert(page.find("Yuanxiang OS Server Manager") != std::string::npos);
     assert(page.find("type=\"password\"") != std::string::npos);
     assert(page.find("/api/login") != std::string::npos);
     assert(page.find("/api/status") != std::string::npos);

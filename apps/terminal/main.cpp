@@ -1,3 +1,4 @@
+#include <graphos/system_brand.h>
 #include <graphos/user_gui.h>
 #include <graphos/shell_session.h>
 #include <graphos/shell_editor.h>
@@ -16,7 +17,7 @@ namespace S = GraphOS::Shell;
 GRAPHOS_USER_MANIFEST static const U::Manifest manifest = {
     U::ManifestMagic, U::ManifestVersion, sizeof(U::Manifest), U::Version,
     6, U::ShowInDock | U::ShowInLauncher | U::Minimizable | U::Maximizable,
-    760, 420, 320, 240, "Terminal", "GraphOS Terminal",
+    760, 420, 320, 240, "Terminal", GRAPHOS_PRODUCT_NAME " Terminal",
     U::ApplicationType::Gui, U::GuiMode, U::LaunchPolicy::SingleInstance,
     0, 1, 0, "terminal", {"term"}
 };
@@ -39,7 +40,7 @@ using namespace GraphOSTerminal;
 Scrollback<Rows, StorageColumns> history;
 unsigned visibleRows = 1;
 Scrollbar currentBar = {};
-const char prompt[] = "graphos> ";
+const char prompt[] = GRAPHOS_PRODUCT_SHELL_PROMPT;
 const char* commands[] = {"help", "version", "netstat", "uptime", "clear", "exit", "ls", "cd", "pwd", "cat", "ps", "free", "sshd", "service", "server", "logs", "jobs", "cancel-job"};
 
 bool draggingScrollbar = false;
@@ -53,7 +54,7 @@ void clear_screen() {
     draggingScrollbar = false;
 }
 bool start(const U::ClientInfo& client) {
-    append("Welcome to GraphOS Pacific\nGraphOS Terminal (gsh)\nType help to list available commands.\n");
+    append("Welcome to " GRAPHOS_PRODUCT_RELEASE "\n" GRAPHOS_PRODUCT_NAME " Terminal (gsh)\nType help to list available commands.\n");
     const char marker[] = "[TERMINAL] CPL3 START PASS\r\n";
     return client.window && G::log(marker, sizeof(marker) - 1);
 }

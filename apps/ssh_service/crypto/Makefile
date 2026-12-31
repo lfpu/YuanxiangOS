@@ -254,3 +254,6 @@ $(OUT)/shell_input.o: ../shell_input.cpp ../shell_input.h Makefile
 
 # Track the shared CLI protocol and asynchronous execution SDK dependencies.
 $(OUT)/command_session.o: $(wildcard $(SDK)/include/graphos/shell_worker*.h) $(SDK)/include/graphos/tty_stream.h $(SDK)/include/graphos/process.h $(SDK)/include/graphos/shell_arguments.h
+
+# Product presentation metadata is independent of the SSH wire protocol.
+$(OUT)/command_session.o: $(SDK)/include/graphos/system_brand.h

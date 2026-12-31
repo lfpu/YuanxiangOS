@@ -1,0 +1,106 @@
+{
+  "version": "0.4",
+  "status": "design proposal",
+  "language": {
+    "ui": "en-US",
+    "currentLocales": [
+      "en-US"
+    ],
+    "languageSelector": false,
+    "futureLocalization": "Reserve nonvisible stable message keys; do not add translation screens, runtimes, language packs, or locale switching now."
+  },
+  "brand": {
+    "product": "Yuanxiang OS",
+    "nameOriginal": "元象 OS (documentation only)",
+    "sloganUI": "One Origin, All Things in Motion.",
+    "sloganOriginal": "一元为基，万象运行 (documentation only)",
+    "logo": "ancient Chinese bi disc, one annular jade shape, asymmetrical incisions; not multiple rings"
+  },
+  "themes": {
+    "inkNight": {
+      "bg": "#171E1B",
+      "panel": "#242D28",
+      "raised": "#2C3630",
+      "line": "#48564B",
+      "text": "#EDE8DB",
+      "muted": "#B0B9A9",
+      "celadon": "#9CB7A5",
+      "seal": "#A55847",
+      "mist": "#718C78"
+    },
+    "ricePaper": {
+      "bg": "#EFE9DC",
+      "panel": "#F8F4E9",
+      "raised": "#FCF9F1",
+      "line": "#C8C9BA",
+      "text": "#28372F",
+      "muted": "#65766A",
+      "celadon": "#496F5C",
+      "seal": "#A34E3D",
+      "mist": "#819684"
+    }
+  },
+  "type": {
+    "ui": "Georgia (display), system-ui (body), ui-monospace (console)",
+    "englishOnly": true
+  },
+  "geometry": {
+    "grid": 8,
+    "topBar": 44,
+    "dockWidth": 76,
+    "windowRadius": 14,
+    "windowTitlebar": 46
+  },
+  "motion": {
+    "bootName": "Jade Awakening",
+    "bootStartBlack": "#000000",
+    "bootAwakeBg": "#171E1B",
+    "silenceMs": [
+      0,
+      500
+    ],
+    "backgroundAwakenMs": [
+      500,
+      1500
+    ],
+    "jadeRiseMs": [
+      1000,
+      2800
+    ],
+    "jadeTranslateYPx": 70,
+    "jadeEase": "ease-out",
+    "stillnessMs": [
+      2800,
+      3200
+    ],
+    "sloganRevealMs": [
+      3200,
+      4000
+    ],
+    "rotationStartsAtMs": 4000,
+    "rotationSecondsPerTurn": 30,
+    "rotationDirection": "clockwise",
+    "rotationTiming": "linear",
+    "statusRegion": "bottom center; event-driven; no synthetic percentage or time-based production status",
+    "statusSource": "existing authorized boot/service lifecycle events (adapter required; unverified)",
+    "completion": "actual system-ready event; no minimum animation duration",
+    "desktopHandoff": "crossfade only after real ready and Desktop surface available; independently running services",
+    "headless": "English serial/TTY real status only; no graphics requirement",
+    "failure": "stop decorative motion and show source diagnostics; fallback to TTY/serial",
+    "skip": "immediate static final composition or immediate handoff if already ready",
+    "reduceMotion": "static bi and slogan; no rotation or translation; no wallpaper motion",
+    "wallpaperCadenceSeconds": 48,
+    "wallpaperMaxFpsConcept": 12,
+    "wallpaperOnIdleOnly": true
+  },
+  "compatibility": {
+    "invariants": [
+      "L0 hardware",
+      "L1 kernel/syscalls/ABI",
+      "L2 service manager/network/storage",
+      "L3 Ring3 isolation/runtime",
+      "L4 application and .gapp compatibility"
+    ],
+    "edition": "Server-first; Desktop optional"
+  }
+}
