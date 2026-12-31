@@ -27,6 +27,12 @@
 #define LWIP_HAVE_LOOPIF 0
 #define LWIP_ALTCP 0
 
+/* Permit supervisor-authorized listeners to restart while previous TCP
+ * connections complete their protocol-owned closing/TIME_WAIT lifecycle.
+ * Only the trusted socket listener path sets SOF_REUSEADDR. */
+#define SO_REUSE 1
+#define SO_REUSE_RXTOALL 0
+
 #define MEM_ALIGNMENT 8
 #define MEM_SIZE (128 * 1024)
 #define MEM_LIBC_MALLOC 0

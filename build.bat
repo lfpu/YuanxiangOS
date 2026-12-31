@@ -47,16 +47,12 @@ REM ========================================
 if "%ACTION%"=="sshiso" goto :build_sshiso64
 if "%ACTION%"=="sshhybridiso" goto :build_sshhybridiso64
 if "%ACTION%"=="grubiso" goto :build_grubiso64
-if "%ACTION%"=="grubiso32" goto :build_grubiso32
+if "%ACTION%"=="iso" goto :build_grubiso64
 if "%ACTION%"=="all64" goto :build_all64
+if "%ACTION%"=="all" goto :build_all64
 if "%ACTION%"=="vbox64" goto :run_vbox64
-if "%ACTION%"=="all" goto :build_all
-if "%ACTION%"=="run" goto :run_legacy
-if "%ACTION%"=="iso" goto :build_iso
-if "%ACTION%"=="run-iso" goto :run_iso
+if "%ACTION%"=="vbox" goto :run_vbox64
 if "%ACTION%"=="clean" goto :clean
-if "%ACTION%"=="vbox" goto :run_vbox
-if "%ACTION%"=="vbox-floppy" goto :run_vbox_floppy
 if "%ACTION%"=="prepare" goto :prepare_toolchain
 
 echo [ERROR] 未知命令: %ACTION%
@@ -392,7 +388,7 @@ REM ========================================
 
 echo [CHECK] 验证内核及应用文件...
 
-wsl -d %WSL_DISTRO% -e bash -c "cd '%WSL_PATH%' && test -s build/x86_64/kernel.bin && test -s build/applications/x86_64/Counter.gapp && test -s build/applications/x86_64/UserProbe.gapp && test -s build/applications/x86_64/CounterUser.gapp && test -s build/applications/x86_64/ColorDemo.gapp && test -s build/toolchain/efi.img && test -s build/x86_64/graphos-hybrid.iso"
+wsl -d %WSL_DISTRO% -e bash -c "cd '%WSL_PATH%' && test -s build/x86_64/kernel.bin && test -s build/applications/x86_64/Counter.gapp && test -s build/applications/x86_64/UserProbe.gapp && test -s build/applications/x86_64/CounterUser.gapp && test -s build/applications/x86_64/ColorDemo.gapp && test -s build/applications/x86_64/Terminal.gapp && test -s build/applications/x86_64/LogViewer.gapp && test -s build/applications/x86_64/SSHService.gapp && test -s build/applications/x86_64/ShellWorker.gapp && test -s build/applications/x86_64/HTTPService.gapp && test -s build/toolchain/efi.img && test -s build/x86_64/graphos-hybrid.iso"
 
 if errorlevel 1 (
     echo [ERROR] 缺少构建产物或文件为空
@@ -502,166 +498,14 @@ exit /b 0
 
 
 REM ========================================
-REM 旧版32位 GRUB ISO
-REM ========================================
-
-:build_grubiso32
-
-echo ========================================
-echo GraphOS Legacy i386 GRUB ISO
-echo ========================================
-echo.
-
-echo [1/3] 编译32位内核及应用...
-
-wsl -d %WSL_DISTRO% -e bash -c "cd '%WSL_PATH%' && make build/kernel.bin && make -C apps/counter ARCH=i386 && make -C apps/user_probe ARCH=i386 && make -C apps/counter_user ARCH=i386 && make -C apps/color_demo ARCH=i386 && test -s build/applications/ColorDemo.gapp && test -s build/applications/CounterUser.gapp && test -s build/applications/UserProbe.gapp && test -s build/applications/Counter.gapp && test -s build/kernel.bin && grub-file --is-x86-multiboot build/kernel.bin"
-
-if errorlevel 1 (
-    echo [ERROR] 32位内核或应用编译失败
-    exit /b 1
-)
-
-echo [2/3] 打包独立应用程序...
-echo [3/3] 生成并验证32位 GRUB ISO...
-
-wsl -d %WSL_DISTRO% -e bash -c "cd '%WSL_PATH%' && python3 sdk/build/package_iso.py --kernel build/kernel.bin --grub bootloader/grub.cfg --output build/graphos.iso build/applications/Counter.gapp build/applications/UserProbe.gapp build/applications/CounterUser.gapp build/applications/ColorDemo.gapp"
-
-if errorlevel 1 (
-    echo [ERROR] 32位 ISO 打包失败
-    exit /b 1
-)
-
-echo.
-echo [PASS] Success: build\graphos.iso
-
-exit /b 0
-
-
-REM ========================================
-REM 旧版构建命令
-REM ========================================
-
-:build_all
-
-echo [1/1] 编译所有32位文件...
-
-wsl -d %WSL_DISTRO% -e bash -c "cd '%WSL_PATH%' && make all"
-
-if errorlevel 1 exit /b 1
-
-exit /b 0
-
-
-:run_legacy
-
-echo [1/2] 编译旧版系统...
-
-wsl -d %WSL_DISTRO% -e bash -c "cd '%WSL_PATH%' && make all"
-
-if errorlevel 1 exit /b 1
-
-echo [2/2] QEMU 启动提示
-echo WSL2 中运行 QEMU 可能需要 X11 显示配置
-echo 建议使用 build.bat vbox64
-
-exit /b 0
-
-
-:build_iso
-
-echo [1/1] 生成旧版32位 ISO...
-
-wsl -d %WSL_DISTRO% -e bash -c "cd '%WSL_PATH%' && make iso"
-
-if errorlevel 1 exit /b 1
-
-echo [PASS] ISO 文件: build\graphos.iso
-
-exit /b 0
-
-
-:run_iso
-
-echo [1/2] 生成旧版32位 ISO...
-
-wsl -d %WSL_DISTRO% -e bash -c "cd '%WSL_PATH%' && make iso"
-
-if errorlevel 1 exit /b 1
-
-echo [2/2] 启动 QEMU...
-
-wsl -d %WSL_DISTRO% -e bash -c "cd '%WSL_PATH%' && make run-iso"
-
-if errorlevel 1 exit /b 1
-
-exit /b 0
-
-
-REM ========================================
 REM 清理构建产物
 REM ========================================
 
 :clean
 
-echo ========================================
-echo Cleaning GraphOS Build Artifacts
-echo ========================================
-echo.
-echo [INFO] 清除编译产物
-echo [INFO] 下次 grubiso 将自动恢复缺失的 EFI 依赖
-
-wsl -d %WSL_DISTRO% -e bash -c "cd '%WSL_PATH%' && make clean"
-
-if errorlevel 1 (
-    echo [ERROR] 清理失败
-    exit /b 1
-)
-
-echo [PASS] 清理完成
-
-exit /b 0
-
-
-REM ========================================
-REM 旧版 VirtualBox ISO 启动
-REM ========================================
-
-:run_vbox
-
-echo [1/2] 生成旧版32位 ISO...
-
-wsl -d %WSL_DISTRO% -e bash -c "cd '%WSL_PATH%' && make iso"
-
-if errorlevel 1 exit /b 1
-
-echo [2/2] 启动 VirtualBox...
-
-call "%~dp0run-vbox.bat"
-
-if errorlevel 1 exit /b 1
-
-exit /b 0
-
-
-REM ========================================
-REM 旧版 VirtualBox 软盘启动
-REM ========================================
-
-:run_vbox_floppy
-
-echo [1/2] 编译旧版32位系统...
-
-wsl -d %WSL_DISTRO% -e bash -c "cd '%WSL_PATH%' && make all"
-
-if errorlevel 1 exit /b 1
-
-echo [2/2] 启动 VirtualBox 软盘模式...
-
-call "%~dp0run-vbox-floppy.bat"
-
-if errorlevel 1 exit /b 1
-
-exit /b 0
+echo [ERROR] Global cleanup is disabled to protect existing deployment artifacts.
+echo Remove only explicitly selected disposable build directories.
+exit /b 1
 
 
 REM ========================================
@@ -695,33 +539,10 @@ echo.
 echo   build.bat prepare
 echo     单独检查及恢复EFI构建依赖
 echo.
-echo 32位兼容命令:
-echo.
-echo   build.bat grubiso32
-echo     生成旧版32位GRUB ISO
-echo.
-echo   build.bat all
-echo     编译旧版32位系统
-echo.
-echo   build.bat iso
-echo     生成旧版32位ISO
-echo.
-echo   build.bat run
-echo     编译旧版系统并显示运行提示
-echo.
-echo   build.bat run-iso
-echo     使用QEMU启动旧版ISO
-echo.
-echo   build.bat vbox
-echo     使用VirtualBox启动旧版ISO
-echo.
-echo   build.bat vbox-floppy
-echo     使用VirtualBox软盘模式启动旧版系统
-echo.
 echo 其他命令:
 echo.
 echo   build.bat clean
-echo     清除构建产物
+echo     全局清理已禁用，以保护现有部署镜像及私有SSH配置
 echo.
 echo   build.bat help
 echo     显示此帮助信息
@@ -729,7 +550,6 @@ echo.
 echo 输出文件:
 echo.
 echo   64位: build\x86_64\graphos-hybrid.iso
-echo   32位: build\graphos.iso
 echo.
 echo ========================================
 

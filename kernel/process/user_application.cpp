@@ -1,8 +1,20 @@
 #include "user_application.h"
 #include "process.h"
+#include "execution_manager.h"
+#include "startup_context.h"
+#if defined(__x86_64__)
+#if defined(GRAPHOS_SERVICE_MANAGER)
+#include "../services/identity_service.h"
+#else
+#include "../security/trusted_application.h"
+#include "trusted_app_digest.h"
+#endif
+#endif
 #include "gui_ipc.h"
 #include "../loader/user_elf_loader.h"
 #include "../loader/user_manifest.h"
+#include "../loader/application_registry.h"
+#include "../loader/application_execution_policy.h"
 #include "../apps/application_manager.h"
 #include "../apps/app_services.h"
 #include "../apps/app_event.h"
@@ -19,18 +31,10 @@ struct BridgeState {
     Memory::PhysicalMemoryStats memory_loaded;
 };
 
-struct RegisteredUserApp {
-    const FS::Entry* executable;
-    UserABI::Manifest manifest;
-};
-
-RegisteredUserApp registry[ApplicationManager::RegistryCapacity] = {};
-
-const RegisteredUserApp* lookup(AppId id) {
-    for (const auto& entry : registry) {
-        if (entry.executable && entry.manifest.app_id == id) return &entry;
-    }
-    return nullptr;
+const Loader::ApplicationRegistry::Entry* lookup(AppId id) {
+    const auto* entry = Loader::application_registry().find(id);
+    if (!entry || !(entry->manifest.execution_modes & UserABI::GuiMode)) return nullptr;
+    return entry;
 }
 
 void serial_text(const char* text) {
@@ -76,12 +80,57 @@ Result on_start(Application& app, ApplicationContext& context) {
     const auto* entry = lookup(context.app_id);
     if (!state || !entry || state->pid) return Result::InvalidArgument;
     state->memory_before = Memory::PhysicalMemory::stats();
-    state->pid = Manager::create_elf_process(entry->executable->data, entry->executable->size);
-    if (!state->pid) return Result::Failed;
+    Result prepared;
+    if (entry->manifest.application_type == UserABI::ApplicationType::DualMode) {
+        const char* argv[] = {entry->manifest.command};
+        const char* envp[] = {"PATH=/Applications"};
+        const StartupRequest startup{context.app_id, UserABI::GuiMode, 1, argv, 1, envp, "/", 0, 0, 0, 0};
+        prepared = ExecutionManager::prepare(startup, state->pid);
+    } else {
+        prepared = ExecutionManager::prepare(context.app_id, UserABI::GuiMode, 0, state->pid);
+    }
+    if (prepared != Result::Ok) return prepared;
     if (!GuiIPC::attach(state->pid, context)) {
-        Manager::terminate(state->pid, 1);
-        Manager::reap(state->pid);
-        state->pid = 0;
+        if (ExecutionManager::cancel(state->pid, 1))
+            state->pid = 0;
+        return Result::Failed;
+    }
+#if defined(__x86_64__)
+    // Verify the actual immutable executable, never its name or manifest ID.
+#if defined(GRAPHOS_SERVICE_MANAGER)
+    const auto capabilities = Services::Identity::authorize_terminal(
+        entry->executable->data, entry->executable->size);
+#else
+    auto capabilities = Security::executable_capabilities(
+        entry->executable->data, entry->executable->size,
+        Security::TrustedApp::TerminalBytes, Security::TrustedApp::TerminalDigest,
+        Capability::ServiceInspect | Capability::ServiceControl | Capability::LogInspect | Capability::ApplicationLaunch);
+    if (capabilities == Capability::None) {
+        capabilities = Security::executable_capabilities(
+            entry->executable->data, entry->executable->size,
+            Security::TrustedApp::LogViewerBytes, Security::TrustedApp::LogViewerDigest,
+            Capability::LogInspect);
+    }
+#endif
+    if (capabilities != Capability::None) {
+        if (!Manager::grant_capabilities(state->pid, capabilities)) {
+            GuiIPC::detach(state->pid);
+            if (ExecutionManager::cancel(state->pid, 1))
+                state->pid = 0;
+            return Result::Failed;
+        }
+        if (Capability::permits(capabilities, Capability::ServiceControl))
+            serial_text("[CAPABILITY] TRUSTED TERMINAL SERVICE MANAGEMENT GRANTED\r\n");
+        else if (Capability::permits(capabilities, Capability::LogInspect))
+            serial_text("[CAPABILITY] TRUSTED LOG VIEWER READ ONLY GRANTED\r\n");
+    }
+#endif
+    // Publish execution only after GUI attachment and trusted capability
+    // provisioning have both succeeded.
+    if (!ExecutionManager::commit(state->pid)) {
+        GuiIPC::detach(state->pid);
+        if (ExecutionManager::cancel(state->pid, 1))
+            state->pid = 0;
         return Result::Failed;
     }
     state->memory_loaded = Memory::PhysicalMemory::stats();
@@ -132,7 +181,9 @@ void on_destroy(Application& app, ApplicationContext& context) {
     const uint32_t pid = state->pid;
     GuiIPC::detach(pid);
     const auto before_reap = Memory::PhysicalMemory::stats();
-    const bool ok = Manager::terminate(pid, 0) && Manager::reap(pid);
+    // Execution ownership survives destruction of the presentation object.
+    // Failed cancellation remains tracked for retry in the runtime loop.
+    const bool ok = ExecutionManager::cancel(pid, 0);
     const auto after_reap = Memory::PhysicalMemory::stats();
     const uint32_t expected_pages = state->memory_loaded.allocated_pages - state->memory_before.allocated_pages;
     ProcessInfo stale = {};
@@ -156,20 +207,20 @@ void on_destroy(Application& app, ApplicationContext& context) {
 Result UserApplication::register_app(const FS::Entry& executable, AppId* registered_id) {
     if (registered_id) *registered_id = 0;
     if (executable.is_directory || !executable.data) return Result::InvalidArgument;
-    UserABI::Manifest manifest = {};
-    if (!Loader::UserManifest::read(executable.data, executable.size, manifest)) return Result::InvalidArgument;
-    if (lookup(manifest.app_id) || ApplicationManager::find_descriptor(manifest.app_id)) return Result::Duplicate;
-    RegisteredUserApp* slot = nullptr;
-    for (auto& entry : registry) {
-        if (!entry.executable) { slot = &entry; break; }
-    }
-    if (!slot) return Result::CapacityExceeded;
-    slot->manifest = manifest;
+    const auto& registry = Loader::application_registry();
+    const auto* slot = registry.find_executable(&executable);
+    if (!slot || !registry.verify_identity(*slot)) return Result::InvalidArgument;
+    const auto& manifest = slot->manifest;
+    if ((manifest.application_type != UserABI::ApplicationType::Gui &&
+         manifest.application_type != UserABI::ApplicationType::DualMode) ||
+        !(manifest.execution_modes & UserABI::GuiMode)) return Result::InvalidArgument;
+    if (ApplicationManager::find_descriptor(manifest.app_id)) return Result::Duplicate;
     ApplicationDescriptor descriptor = {};
     descriptor.id = manifest.app_id;
     descriptor.name = slot->manifest.name;
     descriptor.window_title = slot->manifest.window_title;
-    descriptor.icon = manifest.app_id == 6u ? IconId::Terminal : IconId::Generic;
+    descriptor.icon = manifest.app_id == 6u ? IconId::Terminal :
+        manifest.app_id == 20u ? IconId::LogViewer : IconId::Generic;
     descriptor.kind = AppKind::NormalWindow;
     descriptor.default_size = {static_cast<int32_t>(manifest.default_width), static_cast<int32_t>(manifest.default_height)};
     descriptor.compact_size = {static_cast<int32_t>(manifest.compact_width), static_cast<int32_t>(manifest.compact_height)};
@@ -188,13 +239,21 @@ Result UserApplication::register_app(const FS::Entry& executable, AppId* registe
     descriptor.on_close_request = on_close_request;
     descriptor.on_destroy = on_destroy;
     const Result result = ApplicationManager::register_app(descriptor);
-    if (result == Result::Ok) {
-        slot->executable = &executable;
-        if (registered_id) *registered_id = manifest.app_id;
-    } else {
-        slot->manifest = {};
-    }
+    if (result == Result::Ok && registered_id) *registered_id = manifest.app_id;
     return result;
+}
+
+AppId UserApplication::registered_id_for(const FS::Entry* executable) {
+    if (!executable || executable->is_directory || !executable->data) return 0;
+    const auto& registry = Loader::application_registry();
+    const auto* entry = registry.find_executable(executable);
+    if (!entry || !registry.verify_identity(*entry)) return 0;
+    const auto* descriptor = ApplicationManager::find_descriptor(entry->manifest.app_id);
+    // Reject stale presentation registrations or descriptors from another owner.
+    if (!descriptor || descriptor->on_start != on_start ||
+        descriptor->name != entry->manifest.name ||
+        !descriptor->show_in_launcher) return 0;
+    return descriptor->id;
 }
 
 void UserApplication::flush_pending() { GuiIPC::flush_pending(); }

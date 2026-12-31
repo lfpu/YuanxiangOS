@@ -36,21 +36,86 @@ bool valid_string(const char* text, uint32_t capacity) {
 bool valid_size(uint32_t width, uint32_t height) {
     return width >= 152 && width <= 1920 && height >= 112 && height <= 1080;
 }
+bool zero_string(const char* text, uint32_t capacity) {
+    for (uint32_t i = 0; i < capacity; ++i)
+        if (text[i]) return false;
+    return true;
+}
+
+bool command_character(char ch) {
+    return (ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || ch == '-' || ch == '_';
+}
+
+bool valid_command(const char* text, uint32_t capacity) {
+    if (!capacity || text[0] < 'a' || text[0] > 'z') return false;
+    for (uint32_t i = 0; i < capacity; ++i) {
+        if (!text[i]) return zero_string(text + i, capacity - i);
+        if (!command_character(text[i])) return false;
+    }
+    return false;
+}
+
+bool same_command(const char* a, const char* b) {
+    for (uint32_t i = 0; i < UserABI::ManifestCommandCapacity; ++i) {
+        if (a[i] != b[i]) return false;
+        if (!a[i]) return true;
+    }
+    return true;
+}
 
 }
 
 bool UserManifest::validate(const UserABI::Manifest& m) {
-    return m.magic == UserABI::ManifestMagic &&
-           m.manifest_version == UserABI::ManifestVersion &&
-           m.struct_size == sizeof(UserABI::Manifest) &&
-           m.abi_version == UserABI::Version &&
-           m.app_id >= 4u && m.app_id <= 0x7FFFFFFFu &&
-           !(m.flags & ~UserABI::KnownManifestFlags) &&
-           (m.flags & (UserABI::ShowInDock | UserABI::ShowInLauncher)) &&
-           valid_size(m.default_width, m.default_height) &&
-           valid_size(m.compact_width, m.compact_height) &&
-           valid_string(m.name, sizeof(m.name)) &&
-           valid_string(m.window_title, sizeof(m.window_title));
+    using namespace UserABI;
+    if (m.magic != ManifestMagic || m.manifest_version != ManifestVersion ||
+        m.struct_size != sizeof(Manifest) || m.abi_version != Version ||
+        m.app_id < 4u || m.app_id > 0x7FFFFFFFu || m.reserved ||
+        (m.flags & ~KnownManifestFlags) || m.max_arguments > ManifestMaxArguments ||
+        m.alias_count > ManifestAliasCapacity || !valid_string(m.name, sizeof(m.name))) return false;
+
+    bool gui = false;
+    bool supervisor = false;
+    uint32_t modes = 0;
+    switch (m.application_type) {
+        case ApplicationType::Gui: modes = GuiMode; gui = true; break;
+        case ApplicationType::Cli: modes = CliMode; break;
+        case ApplicationType::DualMode: modes = GuiMode | CliMode; gui = true; break;
+        case ApplicationType::Service: modes = ServiceMode; supervisor = true; break;
+        case ApplicationType::Internal: modes = InternalMode; supervisor = true; break;
+        case ApplicationType::Diagnostic: modes = DiagnosticMode; supervisor = true; break;
+        default: return false;
+    }
+    if (m.execution_modes != modes) return false;
+    if (supervisor) {
+        if (m.launch_policy != LaunchPolicy::SupervisorOnly || m.alias_count ||
+            m.max_arguments || !zero_string(m.command, sizeof(m.command))) return false;
+    } else {
+        if (m.launch_policy != LaunchPolicy::SingleInstance &&
+            m.launch_policy != LaunchPolicy::MultipleInstances) return false;
+        if (!valid_command(m.command, sizeof(m.command))) return false;
+    }
+    if (gui) {
+        if (m.launch_policy != LaunchPolicy::SingleInstance ||
+            !(m.flags & (ShowInDock | ShowInLauncher)) ||
+            !valid_size(m.default_width, m.default_height) ||
+            !valid_size(m.compact_width, m.compact_height) ||
+            m.compact_width > m.default_width || m.compact_height > m.default_height ||
+            !valid_string(m.window_title, sizeof(m.window_title))) return false;
+    } else if (m.flags || m.default_width || m.default_height ||
+               m.compact_width || m.compact_height ||
+               !zero_string(m.window_title, sizeof(m.window_title))) return false;
+
+    for (uint32_t i = 0; i < ManifestAliasCapacity; ++i) {
+        const auto& alias = m.aliases[i];
+        if (i >= m.alias_count) {
+            if (!zero_string(alias, sizeof(alias))) return false;
+            continue;
+        }
+        if (!valid_command(alias, sizeof(alias)) || same_command(alias, m.command)) return false;
+        for (uint32_t j = 0; j < i; ++j)
+            if (same_command(alias, m.aliases[j])) return false;
+    }
+    return true;
 }
 
 bool UserManifest::read(const void* image, uint32_t bytes, UserABI::Manifest& manifest) {
@@ -89,7 +154,9 @@ bool UserManifest::self_test() {
     UserABI::Manifest manifest = {
         UserABI::ManifestMagic, UserABI::ManifestVersion, sizeof(UserABI::Manifest), UserABI::Version,
         4, UserABI::ShowInDock | UserABI::ShowInLauncher,
-        400, 320, 320, 260, "Counter", "Counter"
+        400, 320, 320, 260, "Counter", "Counter",
+        UserABI::ApplicationType::Gui, UserABI::GuiMode,
+        UserABI::LaunchPolicy::SingleInstance, 0, 0, 0, "counter", {}
     };
     if (!validate(manifest)) return false;
     manifest.app_id = 3;
@@ -108,6 +175,82 @@ bool UserManifest::self_test() {
     if (validate(manifest)) return false;
     manifest.name[sizeof(manifest.name) - 1] = 0;
     if (!validate(manifest)) return false;
+
+    using namespace UserABI;
+    const Manifest gui = manifest;
+    manifest.manifest_version = 1;
+    if (validate(manifest)) return false;
+    manifest = gui;
+    manifest.struct_size = 136;
+    if (validate(manifest)) return false;
+    manifest = gui;
+    manifest.reserved = 1;
+    if (validate(manifest)) return false;
+    manifest = gui;
+    manifest.application_type = static_cast<ApplicationType>(99);
+    if (validate(manifest)) return false;
+    manifest = gui;
+    manifest.execution_modes |= ServiceMode;
+    if (validate(manifest)) return false;
+    manifest = gui;
+    manifest.launch_policy = LaunchPolicy::SupervisorOnly;
+    if (validate(manifest)) return false;
+    manifest = gui;
+    manifest.command[0] = '/';
+    if (validate(manifest)) return false;
+    manifest = gui;
+    manifest.alias_count = 1;
+    for (uint32_t i = 0; i < ManifestCommandCapacity; ++i)
+        manifest.aliases[0][i] = manifest.command[i];
+    if (validate(manifest)) return false;
+    manifest = gui;
+    manifest.alias_count = ManifestAliasCapacity + 1;
+    if (validate(manifest)) return false;
+    manifest = gui;
+    manifest.max_arguments = ManifestMaxArguments + 1;
+    if (validate(manifest)) return false;
+
+    manifest = gui;
+    manifest.application_type = ApplicationType::DualMode;
+    manifest.execution_modes = GuiMode | CliMode;
+    manifest.max_arguments = 8;
+    if (!validate(manifest)) return false;
+
+    Manifest cli = {};
+    cli.magic = ManifestMagic;
+    cli.manifest_version = ManifestVersion;
+    cli.struct_size = sizeof(Manifest);
+    cli.abi_version = Version;
+    cli.app_id = 100;
+    cli.application_type = ApplicationType::Cli;
+    cli.execution_modes = CliMode;
+    cli.launch_policy = LaunchPolicy::MultipleInstances;
+    cli.max_arguments = ManifestMaxArguments;
+    cli.name[0] = 'C';
+    cli.command[0] = 'c';
+    if (!validate(cli)) return false;
+    manifest = cli;
+    manifest.flags = ShowInLauncher;
+    if (validate(manifest)) return false;
+    manifest = cli;
+    manifest.default_width = 400;
+    if (validate(manifest)) return false;
+    manifest = cli;
+    manifest.application_type = ApplicationType::Service;
+    manifest.execution_modes = ServiceMode;
+    manifest.launch_policy = LaunchPolicy::SupervisorOnly;
+    manifest.max_arguments = 0;
+    if (validate(manifest)) return false;
+    manifest.command[0] = 0;
+    if (!validate(manifest)) return false;
+    manifest.application_type = ApplicationType::Internal;
+    manifest.execution_modes = InternalMode;
+    if (!validate(manifest)) return false;
+    manifest.application_type = ApplicationType::Diagnostic;
+    manifest.execution_modes = DiagnosticMode;
+    if (!validate(manifest)) return false;
+    manifest.launch_policy = LaunchPolicy::MultipleInstances;
+    if (validate(manifest)) return false;
     return true;
 }
 

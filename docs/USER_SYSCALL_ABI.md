@@ -1,6 +1,6 @@
 # GraphOS V3 User Application and System Call ABI
 
-Status: design baseline. Production implementation and acceptance tests are pending.
+Status: historical V3 i386 design and acceptance record. The current native AMD64 ABI is 0x00040000; the obsolete i386 ABI is not supported. See the current AMD64 ABI section at the end of this document and GRAPHOS_SDK.md for application development. Historical statements below do not describe current production support.
 
 ## 1. Execution boundary
 
@@ -151,3 +151,29 @@ Reproducible tests: test_memory_qemu.py, test_counter_qemu.py and validate_count
 The remaining V4 work is to generalize the Counter-specific registration bridge, provide a reusable SDK runtime, define a pointer-free application manifest, add independent application packaging and verify a second GUI application without kernel-side application-specific code.
 
 Additional hardening is still required for general applications, including comprehensive CPU exception coverage and isolation of extended processor state. The current passing tests do not constitute a complete security audit.
+
+## Current native AMD64 syscall ABI
+
+The normative public declarations are in sdk/include/graphos/syscall.h. ABI version is 0x00040000. INT 0x80 uses RAX for the call number and signed result, with RBX, RCX, RDX, RSI and RDI supplying up to five full-width arguments. Pointer accessibility, scalar bounds, capability checks and resource ownership are enforced at the kernel boundary.
+
+### Unified runtime syscall additions
+
+| Number | Name | Contract |
+|---|---|---|
+| 71 | StandardRead | Read from a process-local standard descriptor |
+| 72 | StandardWrite | Write to a process-local standard descriptor |
+| 73 | StandardWait | Wait for descriptor readiness with a bounded timeout |
+| 74 | StandardClose | Close a process-local descriptor |
+| 75 | ApplicationSubmit | Copy and submit a bounded execution request |
+| 76 | ApplicationInspect | Inspect a caller-owned execution relationship |
+| 77 | ApplicationCancel | Request cancellation of a caller-owned relationship |
+| 78 | ApplicationRelease | Request release and reclamation |
+| 79 | ApplicationCommandAt | Enumerate capability-filtered command metadata |
+
+Standard descriptors 0, 1 and 2 identify stdin, stdout and stderr. Transfers are nonblocking and limited to 512 bytes per call. Positive results represent actual transferred bytes. A positive-capacity read returning zero represents EOF. WouldBlock is -11, InvalidArgument is -22, BadAddress is -14 and InvalidDescriptor is -9. StandardWait accepts Readable, Writable and Hangup masks, with a maximum timeout of 30000 ticks.
+
+Application management calls require a kernel-granted ApplicationLaunch or CliApplicationLaunch capability. LaunchRequest is 268 bytes, LaunchInfo is 32 bytes and CommandInfo is 176 bytes. Execution handles are owner-scoped, monotonically allocated positive identifiers, not PIDs. Ordinary child applications do not inherit shell launch authority. Foreign handles are rejected even when the caller independently possesses launch authority.
+
+Execution requests are copied before returning; kernel resource mutations are performed in trusted main context. Cancellation and release are requests rather than synchronous destruction. Output redirection uses bounded session-owned transactions and rolls back on faults, cancellation or failed publication. Existing syscall numbers and ABI version remain unchanged.
+
+See GRAPHOS_SDK.md and UNIFIED_APPLICATION_RUNTIME_MIGRATION.md for implementation and acceptance evidence. These bounded QEMU and host tests do not constitute comprehensive production security certification.

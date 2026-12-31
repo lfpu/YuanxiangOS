@@ -148,3 +148,86 @@ Service control is asynchronous and restricted to the kernel-authorized local Te
 Standard ISO images now include SSHService.gapp but do not start an SSH listener without explicit provisioning. This supersedes the previous exclusion of the SSH service application from standard images. Private deployment images can be built using `build.bat sshiso` or `build.bat sshhybridiso` after provisioning an authorized client public key and independent server identity.
 
 See `docs/GRAPHOS_SSH_DEPLOYMENT.md` for Windows client key generation, private deployment configuration, VirtualBox NAT forwarding and strict host identity verification.
+
+
+## 11. Pacific Terminal scrollback and cursor alignment
+
+The local Ring 3 Terminal retains up to 1024 output rows in a bounded circular history buffer, with 60 characters per stored row. Older rows are overwritten when capacity is reached. History is local to the Terminal process and is not persisted across application restarts.
+
+### Navigation
+
+- Mouse wheel: scroll three displayed rows per detent.
+- PageUp / PageDown: navigate one viewport at a time.
+- Shift+PageUp / Shift+PageDown: equivalent historical navigation.
+- Right-hand scrollbar: drag the thumb or click the track to navigate history.
+- Typing or editing a command returns the viewport to the latest output.
+- Up / Down arrows retain their original command-history behavior.
+- The clear command resets the display and retained output history.
+- Narrow windows wrap retained text rather than discarding the right-hand portion of stored rows.
+
+### Implementation
+
+- apps/terminal/scrollback.h: bounded history, viewport offsets, wrapping and scrollbar geometry.
+- apps/terminal/main.cpp: scrollback rendering, scrollbar interaction and cursor placement.
+- kernel/mouse.cpp: bounded IntelliMouse negotiation, four-byte wheel packets and three-byte fallback.
+- kernel/keyboard.cpp: extended PageUp/PageDown scan codes.
+- GUI event routing: MouseWheel event ID 15, preserving existing event IDs and the 56-byte event wire ABI.
+
+The cursor previously advanced by nine pixels per character, while SystemServices::draw_text rendered each character with an eight-pixel advance. The resulting error accumulated by one pixel per character, including the prompt. Terminal now uses a consistent eight-pixel cell width for text layout and cursor placement.
+
+The visible output is limited to 56 rows per frame to remain within the existing 64-command GUI drawing capacity. No changes were made to SSH service authorization or the remote PTY protocol.
+
+### Validation completed
+
+- New host scrollback tests: four groups PASS (bounded history, wrapping and resize, scrollbar geometry, cursor advance and draw budget).
+- Existing Shell Editor, SSH Terminal Input, Terminal Output, Terminal Queue and ShellWorker Protocol tests: PASS.
+- Independent AMD64 Terminal and complete kernel compilation: PASS.
+- BIOS/UEFI hybrid validation ISO packaging with seven applications: PASS.
+- QEMU UEFI, 54.0 seconds: cursor movement, Shift+PageUp/PageDown, real PS/2 wheel input, typing follow, trusted management, PTY commands and resource reclamation PASS.
+- QEMU BIOS, 62.3 seconds: all above interactions plus real scrollbar thumb dragging PASS.
+- Original production ISO, private SSH ISO, Terminal.gapp and ShellWorker.gapp SHA256 protection: four of four unchanged.
+
+Validation image: build/terminal-scrollback-validation/desktop.iso
+
+Evidence directories:
+- build/terminal-scrollback-validation/files-input-99eibi_5 (UEFI)
+- build/terminal-scrollback-validation/files-input-s7d832af (BIOS)
+
+Reproduce the host tests with:
+
+```sh
+make -C tests/x86_64 OUT=../../build/terminal-scrollback-validation/host terminal-scrollback-test
+```
+
+The independent validation image does not contain private SSH credentials. To deploy the changes in the user's private SSH image, close the running virtual machine and rebuild with build.bat sshhybridiso. The kernel and Terminal must be rebuilt together so that the trusted Terminal digest matches. VirtualBox-specific testing of this change remains to be performed.
+
+## System log inspection (AMD64)
+
+The trusted local Terminal supports `logs GRAPHOS_LOG_VIEWER.md for the shared journal architecture, GUI features, security boundaries and acceptance results.
+
+## Dynamic terminal text reflow
+
+Terminal no longer imposes a fixed 60-column display width. The existing 1024 bounded storage chunks retain 60 characters each, but continuation metadata distinguishes internal storage boundaries from explicit newlines. Adjacent chunks belonging to the same logical line are reconstructed before viewport wrapping.
+
+The display width is calculated from the current client width, using an eight-pixel character advance and a 36-pixel horizontal allowance, with a supported maximum of 504 columns. Resizing and maximizing reflow retained text without requiring commands to be executed again.
+
+Long visual rows and command input are rendered using adjacent text segments of at most 63 characters, preserving the existing GUI IPC ABI. The renderer budgets actual text segments against the 64-command frame limit, reserving commands for the background, scrollbar, prompt and cursor.
+
+### Acceptance results
+
+- Host scrollback tests: 6/6 PASS, including 12 viewport widths, 240-character continuous lines, storage boundaries, explicit newlines, ring eviction and scrolling.
+- Independent AMD64 application and kernel builds: PASS.
+- QEMU BIOS and UEFI: retained log text beyond 60 columns after window maximization, Terminal log filtering and Log Viewer regression: PASS.
+- Existing BIOS graphical Terminal regression: 5/5 PASS, including eight-pixel cursor positioning, PageUp/PageDown, mouse wheel, scrollbar dragging, typing follow, trusted management, PTY commands and resource reclamation.
+- Normal and maximized screenshots confirm complete runtime log messages on individual visual rows at 1280x720 desktop resolution.
+- SHA-256 verification of existing production kernel, application binaries, hybrid ISO and private deployment ISO: unchanged.
+
+Independent test image: `build/terminal-reflow/desktop.iso`.
+
+Evidence directories:
+
+- BIOS reflow: `build/terminal-reflow/files-input-slcuz0y8/`
+- UEFI reflow: `build/terminal-reflow/files-input-c692lf56/`
+- BIOS scrollback regression: `build/terminal-reflow/files-input-rors1wpe/`
+
+The 1920-pixel and wider viewport capacities are supported by the layout calculation and host tests; physical GUI acceptance in this run used a 1280x720 desktop.

@@ -1,3 +1,5 @@
+#include "../../kernel/fs.h"
+#include "../../kernel/multiboot.h"
 #include <stdint.h>
 #include <stddef.h>
 #include "../../kernel/boot/boot_info.h"
@@ -136,6 +138,15 @@ extern "C" void probe_main(uint32_t magic, uintptr_t boot_info) {
         return;
     }
     print("[VMM64] PASS: isolation, permissions, high virtual addresses and reclamation\r\n");
+    multiboot_info_ptr = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(normalized));
+    multiboot_boot_magic = MultibootBootMagic;
+    FS::init();
+    if (!FS::find("/README.TXT")) {
+        print("[FS64] FAIL: production filesystem initialization\r\n");
+        out(0xF4, 0x11);
+        return;
+    }
+    print("[FS64] PASS: production read-only filesystem initialized\r\n");
     IDT::init();
     print("[IDT64] Native interrupt table loaded\r\n");
     if (!GraphOS::Process::UserMemory::self_test()) {

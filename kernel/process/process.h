@@ -4,6 +4,7 @@
 #include <stdint.h>
 #include "../memory/virtual_memory.h"
 #include "../idt.h"
+#include "../vfs/vfs.h"
 
 namespace GraphOS {
 namespace Process {
@@ -33,17 +34,17 @@ enum class StopReason : uint32_t {
     Exit,
     Fault,
     Blocked,
-    NetworkWait
+    NetworkWait,
+    TtyWait,
+    ShellWorkerStart,
+    ServiceProxy,
+    TimerWait,
+    StorageWait
 };
 
-#if defined(__x86_64__)
 using UserContext = GraphOS::X86::UserContext64;
-#else
-struct UserContext {
-    uint32_t edi, esi, ebp, ebx, edx, ecx, eax;
-    uint32_t eip, esp, eflags;
-};
-#endif
+
+struct StartupRequest;
 
 struct ProcessInfo {
     uint32_t pid;
@@ -69,14 +70,66 @@ public:
     // Load a native static ELF ET_EXEC into a private address space.
     static uint32_t create_elf_process(const void* image, uint32_t bytes);
 
+#if defined(__x86_64__)
+    // Trusted kernel launch policy: register an ELF process without enqueueing it.
+    // ProcessInfo reports Ready during preparation; scheduler Prepared is the execution gate.
+    static uint32_t create_elf_process(const void* image, uint32_t bytes, bool deferred);
+    // Release the initial execution gate exactly once, after trusted provisioning.
+    static bool start_prepared(uint32_t pid);
+    // Install a private startup image only while the initial execution gate is held.
+    static bool configure_startup(uint32_t pid, const StartupRequest& request);
+    // Trusted Prepared-only binding; every endpoint must already belong to pid.
+    static bool configure_standard_streams(uint32_t pid, uint32_t input,
+                                           uint32_t output, uint32_t error,
+                                           bool allow_pipe_master = false);
+#endif
+
     // Terminate an inactive process from kernel main context.
     static bool terminate(uint32_t pid, uint32_t status);
 
 #if defined(__x86_64__)
-    // Resume only a GUI event waiter. The result is returned by its saved syscall.
-    static void wake_gui_waiter(uint32_t pid, int32_t result);
+    // Trusted kernel launch policy only. No user syscall exposes this API.
+    static bool grant_capabilities(uint32_t pid, uint32_t capabilities);
+
+    // Explicit trusted launch authorization for the Legacy x87/SSE profile.
+    // No user syscall grants this authority; ordinary processes remain integer-only.
+    static bool authorize_legacy_fpu(uint32_t pid);
+
+    // Trusted launch policy: configure only before the first user dispatch.
+    // No userspace syscall can change or expand the assigned file view.
+    static bool configure_file_view(uint32_t pid, const char* root);
+    // Trusted main-context read access using the actual caller's file view.
+    static Vfs::Result open_redirect_input(uint32_t pid, const char* path, Vfs::FileHandle& handle);
+
+    // Trusted launch policy: supply an already-owned terminal endpoint as
+    // the first AMD64 entry argument. Only before the first dispatch.
+    static bool configure_tty_endpoint(uint32_t pid, uint32_t endpoint);
+    static bool has_capabilities(uint32_t pid, uint32_t required);
+
+    // Publish a generation-bound GUI readiness hint without touching payloads.
+    static void notify_gui_waiter(uint32_t pid,uint64_t generation);
     // Evaluate network waiters in kernel main context, never in a device IRQ.
     static void service_network_waiters();
+
+    // BSP-only advisory wake metadata. No process payload access or wake commit.
+    struct WakeInfo {
+        uint32_t blocked=0;
+        uint32_t notified=0;
+        uint32_t transitional=0;
+        bool has_deadline=false;
+        uint32_t remaining_ticks=0;
+    };
+    static bool inspect_wake_info(WakeInfo& output);
+
+    // Bounded read-only snapshot for trusted BSP kernel main-context transports.
+    // Each process payload is protected by its existing management lease.
+    static uint32_t snapshot_processes(ProcessInfo* output, uint32_t capacity);
+#if defined(GRAPHOS_SERVICE_MANAGER) && defined(GRAPHOS_STORAGE_WAIT_FIXTURE)
+    // Trusted diagnostic authorization for one fixed sector of a disposable
+    // read-only fixture. No userspace operation can grant this permission.
+    static bool configure_storage_probe(uint32_t pid, uint32_t device,
+                                        uint64_t media, uint64_t lba);
+#endif
 #endif
     // Run one ready process for a bounded time slice from kernel main context.
     static bool dispatch_one();

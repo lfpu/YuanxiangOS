@@ -14,7 +14,11 @@ GRAPHOS_USER_MANIFEST static const GraphOS::UserABI::Manifest counter_manifest =
     GraphOS::UserABI::ShowInDock | GraphOS::UserABI::ShowInLauncher |
     GraphOS::UserABI::Minimizable | GraphOS::UserABI::Maximizable,
     400, 320, 320, 260,
-    "Counter", "Counter"
+    "Counter", "Counter",
+    GraphOS::UserABI::ApplicationType::Gui,
+    GraphOS::UserABI::GuiMode,
+    GraphOS::UserABI::LaunchPolicy::SingleInstance,
+    0, 0, 0, "counter", {}
 };
 
 namespace GraphOS {

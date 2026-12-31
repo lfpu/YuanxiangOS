@@ -10,7 +10,19 @@ VM = 'GraphOS-Terminal-Fixture'
 
 
 def main():
-    serial = WORK / 'terminal-serial.log'
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--vm', required=True)
+    parser.add_argument('--work', required=True, type=Path)
+    parser.add_argument('--serial', type=Path, required=True)
+    parser.add_argument('--width', type=int, default=1024)
+    parser.add_argument('--height', type=int, default=768)
+    args = parser.parse_args()
+    global VM, WORK
+    VM = args.vm
+    WORK = args.work.resolve()
+    WORK.mkdir(parents=True, exist_ok=True)
+    serial = args.serial.resolve()
     vbox = win32com.client.Dispatch('VirtualBox.VirtualBox')
     session = win32com.client.Dispatch('VirtualBox.Session')
     machine = vbox.FindMachine(VM)
@@ -20,7 +32,7 @@ def main():
         mouse = console.Mouse
         keyboard = console.Keyboard
         display = console.Display
-        width, height = 1024, 768
+        width, height = args.width, args.height
         baseline = serial.read_text(errors='replace')
         def wait(marker, timeout=15):
             deadline = time.monotonic() + timeout
@@ -56,8 +68,12 @@ def main():
         for _ in range(24):
             mouse.PutMouseEvent(-100, -100, 0, 0, 0)
             time.sleep(0.04)
-        dock_left = (width - (12 + 6 * 76)) // 2
-        move(dock_left + 6 + 4 * 76 + 38, height - 48)
+        # Current Pacific dock contains five icons, with Terminal at index 3.
+        # Match the current non-compact dock geometry rather than the old fixture.
+        dock_left = (width - (12 + 5 * 76)) // 2
+        move(dock_left + 6 + 3 * 76 + 38, height - 48)
+        time.sleep(0.3)
+        capture('terminal-before-click')
         mouse.PutMouseEvent(0, 0, 0, 0, 1)
         time.sleep(0.15)
         mouse.PutMouseEvent(0, 0, 0, 0, 0)

@@ -536,3 +536,18 @@ make iso
 ```
 
 祝编译顺利！🎉
+
+
+## AMD64 Desktop and Headless startup
+
+The AMD64 GRUB images now include both Desktop and Headless entries. Existing build commands remain unchanged:
+
+- `build.bat grubiso`: general-purpose BIOS/UEFI hybrid ISO.
+- `build.bat sshiso`: explicitly provisioned private BIOS SSH ISO.
+- `build.bat sshhybridiso`: explicitly provisioned private BIOS/UEFI SSH ISO.
+
+Desktop remains the default. Select `GraphOS x86-64 - Headless` in GRUB to disable Pacific presentation and graphical input initialization. Kernel diagnostics are available through COM1 at 115200 baud, 8N1. SSH remains disabled without explicit private deployment configuration.
+
+The optional `graphos.runtime_probe=1` parameter is intended exclusively for runtime diagnostics. Do not enable it in ordinary deployment configurations.
+
+See docs/GRAPHOS_PHASE1_ACCEPTANCE.md for test coverage and remaining limitations.

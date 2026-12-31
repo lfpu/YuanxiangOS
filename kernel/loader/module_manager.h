@@ -20,7 +20,7 @@ class ModuleManager {
 public:
     static constexpr uint32_t Capacity = 16;
 
-    // Load an independent ELF32 binary and register its application descriptor.
+    // Load a trusted native AMD64 ELF64 module and register its application descriptor.
     // On failure, release loader-owned pages and leave the registry unchanged.
     static Result load_and_register(const void* data, uint32_t size, AppId* out_id);
 

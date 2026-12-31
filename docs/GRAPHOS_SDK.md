@@ -2,7 +2,7 @@
 
 ## 1. Overview
 
-GraphOS supports independently compiled 32-bit x86 GUI applications. Applications are static ELF32 ET_EXEC binaries with the .gapp extension, loaded into private Ring 3 address spaces. The current syscall ABI is 0x00030000 and application manifest version is 1.
+GraphOS supports independently compiled native AMD64 GUI, CLI and DualMode applications, as well as supervisor-managed services and reserved internal application categories. Applications are static ELF64 ET_EXEC binaries with the .gapp extension, loaded into private Ring 3 address spaces. The syscall ABI is 0x00040000, the application manifest is V2 (320 bytes), and the unified startup context is V1. BIOS, x64 UEFI and IA32 UEFI are boot firmware choices, not different application architectures.
 
 New user applications do not require kernel-side callbacks, application-specific registration code, or recompilation of the kernel. GRUB supplies binary files to the read-only /Applications directory at boot. Application discovery validates each executable and its manifest before registering its metadata. The process itself is created when the user launches the application.
 
@@ -12,7 +12,13 @@ New user applications do not require kernel-side callbacks, application-specific
 - sdk/include/graphos/gui_ipc.h: pointer-free GUI events, client information and draw commands.
 - sdk/include/graphos/user_manifest.h: application metadata and declaration macro.
 - sdk/include/graphos/user_gui.h: reusable Canvas, event loop, hit testing and log helpers.
-- sdk/linker/user_i386.ld: standalone ELF32 executable linker script.
+- sdk/linker/user_x86_64.ld: standalone AMD64 ELF64 executable linker script.
+- sdk/include/graphos/startup.h: fixed-width StartupContext V1 ABI.
+- sdk/include/graphos/startup_view.h: bounded read-only access to startup arguments, environment and working directory.
+- sdk/include/graphos/stdio.h: process-local standard descriptors and nonblocking stream operations.
+- sdk/include/graphos/stdio_stream.h: bounded partial-transfer, EOF and timeout helpers.
+- apps/stdio_probe: CLI reference and standard-stream acceptance application.
+- apps/dual_mode_probe: shared executable with explicit GUI and CLI mode selection.
 - sdk/build/user_app.mk: common application build rules.
 - sdk/build/package_iso.py: independent application and kernel ISO packaging.
 - apps/color_demo: standalone user GUI example using only SDK headers.
@@ -22,7 +28,7 @@ The legacy application.h, app_services.h, compatibility_v1.h and module_abi.h de
 
 ## 3. Toolchain
 
-Use Linux or WSL Ubuntu with g++, 32-bit compiler headers, binutils, make, Python 3, grub-pc-bin, grub-common and xorriso. Windows QEMU is used for automated integration testing in this repository.
+Use Linux or WSL Ubuntu with native AMD64 g++, binutils, make, Python 3, grub-pc-bin, grub-efi-amd64-bin, grub-efi-ia32-bin, grub-common and xorriso. The public SDK requires AMD64 C++17 and explicitly rejects ARCH=i386. Windows QEMU is used for automated integration testing in this repository.
 
 Build an SDK example:
 
@@ -30,7 +36,7 @@ Build an SDK example:
 make -C apps/color_demo all inspect
 ```
 
-The resulting file is build/applications/ColorDemo.gapp. The inspect target prints ELF headers, section headers, segment permissions, manifest bytes and undefined symbols. A valid standalone binary has no unresolved symbols.
+The resulting file is build/applications/x86_64/ColorDemo.gapp. An explicit command-line OUT overrides the default output directory, allowing isolated application builds. The inspect target prints ELF headers, section headers, segment permissions, manifest bytes and undefined symbols. A valid standalone binary has no unresolved symbols.
 
 ## 4. Creating an application
 
@@ -53,8 +59,10 @@ namespace G = GraphOS::UserGUI;
 
 GRAPHOS_USER_MANIFEST static const U::Manifest manifest = {
     U::ManifestMagic, U::ManifestVersion, sizeof(U::Manifest), U::Version,
-    100, U::ShowInDock | U::ShowInLauncher | U::Minimizable,
-    320, 240, 280, 200, "Hello", "Hello GraphOS"
+    1001, U::ShowInDock | U::ShowInLauncher | U::Minimizable,
+    320, 240, 280, 200, "Hello", "Hello GraphOS",
+    U::ApplicationType::Gui, U::GuiMode,
+    U::LaunchPolicy::SingleInstance, 0, 0, 0, "hello", {}
 };
 
 static G::Canvas canvas;
@@ -74,7 +82,7 @@ Compile with make. Choose an application ID not used by another packaged applica
 
 ## 5. Manifest format
 
-The fixed 136-byte manifest is stored in the .graphos.manifest ELF section. It contains the magic GAPP, manifest version, structure size, syscall ABI version, AppId, flags, default and compact window sizes, a 32-byte name and 64-byte title. Strings must be nonempty, NUL-terminated printable ASCII.
+The fixed 320-byte Manifest V2 is stored in the .graphos.manifest ELF section. It contains the magic GAPP, manifest version, structure size, syscall ABI version, AppId, GUI flags and dimensions, name, title, application type, execution modes, launch policy, maximum argument count, canonical command and up to four aliases. Manifest V1 is rejected. Required names must be NUL-terminated printable ASCII. Non-GUI categories must not advertise window metadata. Service, Internal and Diagnostic metadata does not grant supervisor authority or capabilities.
 
 Window dimensions must be within 152–1920 pixels wide and 112–1080 pixels high. The window manager can further clamp dimensions to the available screen work area.
 
@@ -100,7 +108,7 @@ Use `GraphOS::UserGUI::run()` by default for ordinary windows. The `start`, `eve
 
 **Periodic updates need a wakeup source.** `wait_event()` currently has no timeout. Polling `ticks()` around it does not make a clock, animation, or periodic refresh advance while the queue is empty. Use a real timer event or deadline-based wait once the SDK provides one; neither is added by this change. Do not rely on an idle spin loop for periodic updates.
 
-**Compatibility.** `WaitEvent` is an additive x86-64 syscall; the existing syscall numbers and x86-64 ABI version (`0x00040000`) are unchanged. The updated shared loop falls back to `yield()` on an older kernel with the same ABI if it returns `NotImplemented`; the idle CPU improvement requires a kernel that implements `WaitEvent`. Existing binaries retain their original behavior until rebuilt. The i386 path does not gain blocking event waits from this change; its ABI remains `0x00030000`.
+**Compatibility.** `WaitEvent` is an additive x86-64 syscall; the existing syscall numbers and x86-64 ABI version (`0x00040000`) are unchanged. The updated shared loop falls back to `yield()` on an older kernel with the same ABI if it returns `NotImplemented`; the idle CPU improvement requires a kernel that implements `WaitEvent`. Existing binaries retain their original behavior until rebuilt. The obsolete i386 application runtime is no longer supported.
 
 ## 7. Independent packaging
 
@@ -108,13 +116,16 @@ The SDK packager accepts an existing kernel and an explicit list of application 
 
 ```sh
 python3 sdk/build/package_iso.py \
-  --kernel build/kernel.bin \
-  --grub bootloader/grub.cfg \
+  --arch x86_64 \
+  --kernel build/x86_64/kernel.bin \
+  --grub bootloader/grub64.cfg \
   --output build/custom.iso \
-  build/applications/Counter.gapp \
-  build/applications/UserProbe.gapp \
-  build/applications/CounterUser.gapp \
-  build/applications/ColorDemo.gapp
+  build/applications/x86_64/Counter.gapp \
+  build/applications/x86_64/UserProbe.gapp \
+  build/applications/x86_64/CounterUser.gapp \
+  build/applications/x86_64/ColorDemo.gapp \
+  build/applications/x86_64/Terminal.gapp \
+  build/applications/x86_64/LogViewer.gapp
 ```
 
 Append your independently compiled Hello.gapp to this argument list. There is no need to modify kernel source code or manually add module statements to grub.cfg.
@@ -127,24 +138,26 @@ Counter.gapp and UserProbe.gapp are trusted regression fixtures, not normal thir
 
 - Private user address spaces with process-owned physical pages.
 - Read-only executable pages and a guarded user stack.
-- User image base 0x40000000; stack top 0xBFFFF000; 16 KiB user stack.
+- Native AMD64 user executable link base 0x0000008000000000. Four 4 KiB stack pages are allocated; unified startup applications also reserve space for their startup image.
 - Up to 16 process slots; each process owns at most 256 image/stack pages.
 - Round-robin scheduling with a nominal 100 Hz PIT and five-tick maximum quantum.
 - User pointers and window ownership are checked at syscall boundaries.
 - Faulted or exited processes are reaped in supervisor context.
 - The current ABI is integer-only. CR0.TS prevents ordinary user floating-point/SIMD state access; floating-point context switching is not implemented.
-- No POSIX libc, C++ exceptions, RTTI, general user heap allocator, dynamic linking, persistent filesystem writes, networking or arbitrary window creation is provided by this SDK version.
-- Non-PAE paging does not provide hardware NX enforcement. The ELF loader rejects writable/executable segment combinations, but this is not equivalent to hardware execute protection.
+- No POSIX libc, C++ exceptions, RTTI, general user heap allocator, dynamic linking or arbitrary window creation is provided. Networking and standard streams use explicit GraphOS syscall interfaces and kernel authorization. Shell redirection provides bounded, session-owned temporary storage, not unrestricted persistent filesystem writes.
+- The AMD64 ELF loader rejects writable/executable segment combinations. Hardware NX availability and enforcement depend on CPU support and the active paging policy; ELF validation alone must not be treated as a complete execution-protection guarantee.
 
 This SDK is an educational operating-system development baseline, not a production security sandbox.
 
 ## 9. Repository build
 
-Windows: run build.bat grubiso. Linux/WSL: run make iso. The production image is build/graphos.iso.
+Windows: run build.bat all64 and build.bat grubiso for the native AMD64 build and hybrid ISO. The production hybrid image is build/x86_64/graphos-hybrid.iso. Use Makefile.x86_64 for native Linux/WSL kernel builds. Private SSH deployment images contain host key material and must never be distributed or committed.
 
 See USER_SYSCALL_ABI.md, USER_MODE_ARCHITECTURE.md and ELF_APPLICATION_FORMAT.md for lower-level implementation details.
 
-## 10. Final acceptance results
+## 10. Historical SDK acceptance results (2026-12-18)
+
+The following results, artifact hashes, build paths and reproduction commands describe the earlier SDK baseline. They are retained as historical evidence, not as current AMD64 build instructions.
 
 All planned V1–V4 application architecture milestones passed the automated QEMU acceptance tests on 2026-12-18.
 
@@ -256,3 +269,96 @@ Both management calls require the kernel-established local Terminal application 
 SSHGetConfiguration retains its existing one-shot, PID-bound authorization mechanism. Private deployment configuration is excluded from the public guest filesystem. Standard ISO builds include SSHService.gapp but do not enable the listener without explicit provisioning.
 
 See docs/GRAPHOS_SSH_DEPLOYMENT.md for deployment configuration, private image builds, authentication and operational restrictions.
+
+
+## Core Runtime and non-graphical applications
+
+AMD64 process scheduling and networking now run independently of Pacific presentation. Native background ELF64 applications may execute without creating windows or registering GUI IPC clients, as demonstrated by the explicit runtime UserProbe diagnostic and the SSH service.
+
+Existing ABI and .gapp formats remain unchanged. Use the base syscall, network and system query interfaces for non-graphical applications. Do not rely on UserGUI or GUI events in Headless mode. General-purpose event waiting, service discovery, arbitrary background application launch policies and persistent file APIs are future extensions.
+
+Local Terminal, SSH Exec and SSH PTY now share ShellSession command processing. Headless startup does not grant additional management privileges.
+
+## AMD64 Server Manager SDK
+
+`sdk/include/graphos/server_snapshot.h` 提供固定容量ServerSnapshot及可注入SnapshotOperations，`collect_snapshot()` 返回0表示成功，负值表示必要查询失败。网络查询是可选项，调用方必须检查network_result。快照为顺序观察而非原子系统事务，不应以跨字段瞬时一致性作为安全决策依据。
+
+`sdk/include/graphos/server_client.h` 提供统一ServerClient及输出回调，支持`server status`、`service list`、`service status NAME`、`service start NAME`和`service stop NAME`。服务控制成功仅代表请求已接受，必须另行查询最终服务状态。
+
+实际用户态传输仍通过已存在的Service ABI和SystemQuery/Network接口。ServiceInspect与ServiceControl由可信内核启动策略授予，SDK和命令解析均不能自行授予权限。可信Pacific Terminal及显式启用的Headless本地串口可以管理服务；普通SSH ShellWorker不具备此权限。
+
+宿主回归入口：`make -C tests/x86_64 server-snapshot-test server-client-test service-client-test`。
+
+## Phase 7.2 HTTP后台应用与Socket完成语义
+
+- HTTPService.gapp是独立Ring3后台应用，不获得管理能力。正式应用集合已包含HTTPService，但默认不监听，只有明确且唯一的graphos.http=on启动授权允许使用8080端口。
+- SDK网络接口支持SocketFinish（AMD64 syscall 66）。该操作用于发送完成后的正常连接结束，仍需遵守接口返回状态及等待语义；原SocketClose保留强制关闭及资源取消语义。
+- SocketAccept对未授权所有者继续返回PermissionDenied，不因端点状态而提前返回InvalidArgument。可信监听端口授权由内核管理，普通应用不能自行取得监听权限。
+- HTTP应用当前仅支持公开静态GET/HEAD路径/及/health，不提供远程管理或身份认证接口。本阶段不引入TLS或Web管理凭据传输。
+- HTTP服务实现约束和验收结果见GRAPHOS_PHASE72_ACCEPTANCE.md。
+
+## Unified application startup and standard streams
+
+### Application categories
+
+- GUI: event-driven window application. Existing GUI-only applications may retain the parameterless `_start()` entry and `UserGUI::run()`.
+- CLI: command-line application receiving `const UserABI::StartupContext*` at `_start`. Use standard descriptors 0, 1 and 2 for input, output and errors.
+- DualMode: one executable supporting explicit GuiMode and CliMode. Desktop launch selects GUI; shell execution selects CLI. SingleInstance applies across both modes.
+- Service, Internal and Diagnostic: supervisor-controlled categories. Manifest declarations cannot grant permissions or enable automatic startup.
+
+### StartupContext V1
+
+`startup_view.h` provides `StartupView::bind(context, mapped_bytes, app_id, modes)`. Pass the kernel-provided startup mapping and StartupMaxBytes for the normal unified entry. Check the return value before accessing arguments. The view validates image bounds, alignment, version, application identity, execution mode, vector termination and bounded strings. It is not an arbitrary pointer accessibility checker or a kernel authorization mechanism.
+
+`argc()` includes argv[0]. `argument(i)` and `environment(i)` return bounded NUL-terminated strings or nullptr for invalid indexes. `cwd()` returns the startup working directory. The image supports at most 33 argv entries, 16 environment entries and 4096 aggregate bytes. Individual argument/environment strings allow up to 255 characters plus terminator. The cwd allows up to 127 characters plus terminator. Keep the startup image unchanged while using its view.
+
+### Minimal CLI application
+
+```cpp
+#include <graphos/startup_view.h>
+#include <graphos/stdio_stream.h>
+namespace U = GraphOS::UserABI;
+namespace S = U::Stdio;
+
+GRAPHOS_USER_MANIFEST static const U::Manifest manifest = {
+    U::ManifestMagic, U::ManifestVersion, sizeof(U::Manifest), U::Version,
+    1000, 0, 0, 0, 0, 0, "Hello CLI", "",
+    U::ApplicationType::Cli, U::CliMode,
+    U::LaunchPolicy::MultipleInstances, 0, 0, 0, "hello-cli", {}
+};
+
+extern "C" [[noreturn]] __attribute__((section(".text.start")))
+void _start(const U::StartupContext* context) {
+    U::StartupView startup;
+    if (U::abi_version() != U::Version ||
+        !startup.bind(context, U::StartupMaxBytes, manifest.app_id, U::CliMode) ||
+        startup.argc() != 1) U::exit(1);
+    const char message[] = "Hello from GraphOS CLI\n";
+    const auto result = S::write_all(S::Stdout, message, sizeof(message) - 1, 3000);
+    U::exit(result.status == 0 && result.transferred == sizeof(message) - 1 ? 0 : 1);
+}
+```
+
+Choose a globally unique application ID and command before packaging. Compile using the common user_app.mk rules. Exit status zero indicates successful execution; nonzero indicates failure. Shell output transactions commit only when their execution and publication conditions succeed.
+
+### Standard stream semantics
+
+Raw `Stdio::read` and `Stdio::write` are nonblocking and may transfer fewer bytes than requested. A positive-capacity read returning zero means EOF. WouldBlock requires readiness waiting, not a busy polling loop. Standard descriptors are local to the process and must not be confused with TTY endpoint tokens or VFS handles.
+
+`stdio_stream.h` provides `write_all` and `read_exact`, returning `TransferResult { transferred, status, eof }`. Both use a single relative timeout for the entire operation, measured in kernel ticks, with each syscall transfer capped at 512 bytes. A timeout of 3000 ticks is approximately 30 seconds with the nominal 100 Hz scheduler clock. Read EOF may produce a successful but short transfer; always inspect transferred and eof. Negative status preserves the number of bytes already transferred. Do not retransmit completed bytes. Readable buffered data can coexist with Hangup and must be drained before EOF.
+
+### Reference applications and verified builds
+
+- `apps/color_demo`: GUI-only Canvas and event-driven window example.
+- `apps/stdio_probe`: CLI startup validation, standard streams, EOF and backpressure examples, including diagnostic test scenarios.
+- `apps/dual_mode_probe`: explicit GUI/CLI dispatch using StartupView and shared bounded output helpers.
+
+From the repository root under Linux/WSL:
+
+```sh
+make -C apps/color_demo ARCH=x86_64 OUT=../../build/sdk-examples all inspect
+make -C apps/stdio_probe ARCH=x86_64 OUT=../../build/sdk-examples all inspect
+make -C apps/dual_mode_probe ARCH=x86_64 OUT=../../build/sdk-examples all inspect
+```
+
+The unified runtime supports bounded two/three-stage pipelines, background jobs, transactional output redirection and session-owned temporary files. These are shell/runtime facilities rather than independent application authorization mechanisms. Stage 10 acceptance exercises the reference applications in real QEMU Ring 3 GUI, local Terminal and SSH execution. Physical hardware and production security certification are separate acceptance concerns.

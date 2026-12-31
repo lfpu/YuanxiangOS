@@ -1,5 +1,5 @@
 #include "module_manager.h"
-#include "elf32.h"
+#include "elf64.h"
 #include "../apps/application_manager.h"
 #include "../apps/app_services.h"
 #include "../memory/memory_init.h"
@@ -82,7 +82,7 @@ Result validate_manifest(const ABI::Manifest& m) {
 
 bool valid_callback(const LoadedImage& image, uintptr_t address, bool required) {
     if (!address) return !required;
-    return ElfLoader::contains(image, address, 1, ELF32::FlagExecute);
+    return ElfLoader::contains(image, address, 1, ELF64::FlagExecute);
 }
 
 bool valid_callbacks(const LoadedImage& image, const ABI::Callbacks& cb) {

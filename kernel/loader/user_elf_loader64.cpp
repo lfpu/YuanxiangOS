@@ -138,10 +138,10 @@ bool UserElfLoader::self_test() {
     if (validate(image, 271, plan)) return false;
 
     // Reject legacy ELF32 and incompatible machine identifiers.
-    h->ident[4] = ELF32::Class32;
+    h->ident[4] = 1u; // ELFCLASS32: deliberately rejected.
     if (validate(image, sizeof(image), plan)) return false;
     h->ident[4] = ELF64::Class64;
-    h->machine = ELF32::Machine386;
+    h->machine = 3u; // EM_386: deliberately rejected.
     if (validate(image, sizeof(image), plan)) return false;
     h->machine = ELF64::MachineX86_64;
 

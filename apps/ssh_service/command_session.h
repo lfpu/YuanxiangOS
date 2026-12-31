@@ -5,8 +5,9 @@
 namespace GraphOS::SSH {
 
 // Requires successful public-key authentication by the caller.
-// A single session channel, restricted exec or line-oriented shell, no PTY,
-// forwarding, subprocess execution, environment changes or file access.
+// A single authenticated session channel supporting restricted exec and shell,
+// including PTY interaction and read-only system queries through the shared SDK.
+// No forwarding, arbitrary subprocess execution or environment changes.
 bool command_session(SocketStream& stream, Transport& transport, uint32_t deadline);
 
 }

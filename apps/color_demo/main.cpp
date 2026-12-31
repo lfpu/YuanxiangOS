@@ -6,7 +6,9 @@ namespace G = GraphOS::UserGUI;
 GRAPHOS_USER_MANIFEST static const U::Manifest manifest = {
     U::ManifestMagic, U::ManifestVersion, sizeof(U::Manifest), U::Version,
     5, U::ShowInDock | U::ShowInLauncher | U::Minimizable | U::Maximizable,
-    360, 260, 280, 220, "Colors", "Color Demo"
+    360, 260, 280, 220, "Colors", "Color Demo",
+    U::ApplicationType::Gui, U::GuiMode, U::LaunchPolicy::SingleInstance,
+    0, 1, 0, "colors", {"color-demo"}
 };
 
 namespace {

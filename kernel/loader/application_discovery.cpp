@@ -1,4 +1,5 @@
 #include "application_discovery.h"
+#include "application_registry.h"
 #include "module_manager.h"
 #include "user_elf_loader.h"
 #include "user_manifest.h"
@@ -126,6 +127,39 @@ bool module_self_test() {
     return tested;
 }
 
+DiscoveryResult discover_executables() {
+    DiscoveryResult result{};
+    if (!Memory::ready()) return result;
+    const auto* dir = application_directory();
+    if (!dir) return result;
+    auto& registry = application_registry();
+    for (uint32_t i = 0; i < dir->child_count; ++i) {
+        const auto& file = dir->children[i];
+        if (file.is_directory) continue;
+        // The trusted native Counter fixture is not a Ring3 executable.
+        if (&file == FS::find("/Applications/Counter.gapp")) continue;
+        ++result.discovered;
+        const auto* existing = registry.find_executable(&file);
+        if (existing && registry.verify_identity(*existing)) {
+            ++result.registered;
+            continue;
+        }
+        const auto status = registry.register_executable(file);
+        if (status == Result::Ok) {
+            ++result.registered;
+        } else {
+            ++result.rejected;
+            serial_text("[REGISTRY] REJECTED /Applications/");
+            serial_text(file.name ? file.name : "UNKNOWN");
+            serial_text("\r\n");
+        }
+    }
+    metric("[REGISTRY] discovered=", result.discovered);
+    metric("[REGISTRY] registered=", result.registered);
+    metric("[REGISTRY] rejected=", result.rejected);
+    return result;
+}
+
 DiscoveryResult discover_applications() {
     DiscoveryResult result = {};
     if (!Memory::ready()) return result;
@@ -148,6 +182,18 @@ DiscoveryResult discover_applications() {
                 : "[USERELF] REJECTED /Applications/UserProbe.gapp\r\n");
             continue;
         }
+        // ShellWorker is an internal executable, never a desktop application.
+        if (&file == FS::find("/Applications/ShellWorker.gapp")) {
+            UserLoadPlan plan = {};
+            serial_text(UserElfLoader::validate(file.data, file.size, plan)
+                ? "[TTY] SHELL WORKER ELF VALIDATED\r\n"
+                : "[TTY] SHELL WORKER ELF REJECTED\r\n");
+            continue;
+        }
+        // HTTPService is an independent background executable, never a GUI application.
+        if (&file == FS::find("/Applications/HTTPService.gapp")) continue;
+        // WebManagement is a supervisor-launched background service only.
+        if (&file == FS::find("/Applications/WebManagement.gapp")) continue;
         // SSHService is a background service, not a desktop application.
         // Only the trusted service manager may provision its configuration
         // and authorize its listening socket.

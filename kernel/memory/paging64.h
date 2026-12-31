@@ -24,6 +24,10 @@ constexpr uint32_t ShiftL3 = 30;
 constexpr uint32_t ShiftL2 = 21;
 constexpr uint32_t ShiftL1 = 12;
 constexpr uint32_t UserSlot = (UserStart >> ShiftL4) & 511u;
+constexpr uintptr_t DeviceWindowStart = 0x0000010000000000ULL;
+constexpr uintptr_t DeviceWindowBytes = 16ULL * 1024 * 1024;
+constexpr uintptr_t DeviceWindowEnd = DeviceWindowStart + DeviceWindowBytes;
+constexpr uint32_t DeviceSlot = (DeviceWindowStart >> ShiftL4) & 511u;
 
 constexpr uint32_t index(uintptr_t address, uint32_t shift) {
     return static_cast<uint32_t>((address >> shift) & 511u);
@@ -44,6 +48,10 @@ constexpr bool aligned(uintptr_t address) {
 static_assert(sizeof(uintptr_t) == 8, "Native x86-64 paging requires 64-bit addresses");
 static_assert(Entries * sizeof(uint64_t) == 4096, "Page-table size");
 static_assert(UserSlot == 1, "Private user PML4 slot");
+static_assert(DeviceSlot == 2, "Independent supervisor device PML4 slot");
+static_assert(index(DeviceWindowEnd - 1, ShiftL4) == DeviceSlot, "Device window must fit one PML4 slot");
+static_assert(canonical(DeviceWindowStart) && canonical(DeviceWindowEnd - 1), "Canonical device window");
+static_assert(DeviceWindowStart >= UserEnd, "Device window must not overlap userspace");
 static_assert(index(UserEnd - 1, ShiftL4) == UserSlot, "User window must fit one PML4 slot");
 static_assert(UserStart >= PhysicalLimit, "User virtual addresses must not overlap low physical mappings");
 static_assert(canonical(UserStart) && canonical(UserEnd - 1), "Canonical user window");

@@ -1,3 +1,5 @@
+#include <graphos/user_manifest.h>
+GRAPHOS_SUPERVISED_MANIFEST(203, "Crypto Probe", Diagnostic, DiagnosticMode);
 #include <graphos/syscall.h>
 #include <graphos/random.h>
 

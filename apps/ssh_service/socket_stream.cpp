@@ -97,6 +97,35 @@ bool SocketStream::receive_packet(Transport& transport, View& payload, uint32_t 
     return false;
 }
 
+SocketStream::ReceiveResult SocketStream::poll_packet(Transport& transport, View& payload) {
+    payload = {};
+    for (unsigned attempt = 0; attempt <= 4; ++attempt) {
+        uint32_t consumed = 0;
+        const auto result = transport.decode({input_ + begin_, end_ - begin_}, plaintext_, sizeof(plaintext_), payload, consumed);
+        if (result == PacketResult::Complete) {
+            begin_ += consumed;
+            return ReceiveResult::Complete;
+        }
+        if (result == PacketResult::Invalid) break;
+        if (attempt == 4) return ReceiveResult::Pending;
+        if (begin_) {
+            const uint32_t count = end_ - begin_;
+            for (uint32_t i = 0; i < count; ++i) input_[i] = input_[begin_ + i];
+            begin_ = 0;
+            end_ = count;
+        }
+        if (end_ == sizeof(input_)) break;
+        uint32_t count = sizeof(input_) - end_;
+        if (count > N::MaxTransfer) count = N::MaxTransfer;
+        const int32_t n = N::read(handle_, input_ + end_, count);
+        if (n == U::WouldBlock) return ReceiveResult::Pending;
+        if (n <= 0 || static_cast<uint32_t>(n) > count) break;
+        end_ += static_cast<uint32_t>(n);
+    }
+    transport.fail();
+    payload = {};
+    return ReceiveResult::Failed;
+}
 bool SocketStream::send_packet(Transport& transport, View payload, uint32_t deadline) {
     uint32_t written = 0;
     if (!transport.encode(payload, output_, sizeof(output_), hardware_random_fill, written) ||

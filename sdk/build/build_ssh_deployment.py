@@ -25,7 +25,7 @@ def main():
     command = ['python3', 'sdk/build/package_iso.py', '--arch', 'x86_64', '--kernel', 'build/x86_64/kernel.bin', '--grub', 'bootloader/grub64.cfg', '--ssh-config', str(config), '--output', str(output)]
     if args.hybrid:
         command.extend(['--efi-image', 'build/toolchain/efi.img'])
-    command.extend('build/applications/x86_64/' + name + '.gapp' for name in ('Counter', 'UserProbe', 'CounterUser', 'ColorDemo', 'Terminal', 'SSHService'))
+    command.extend('build/applications/x86_64/' + name + '.gapp' for name in ('Counter', 'UserProbe', 'CounterUser', 'ColorDemo', 'Terminal', 'LogViewer', 'SSHService', 'ShellWorker', 'HTTPService'))
     subprocess.run(command, cwd=ROOT, check=True)
     print('[PASS] Private deployment ISO:', output)
     print('[WARNING] Contains private host key material. Restrict filesystem access and never distribute this image.')

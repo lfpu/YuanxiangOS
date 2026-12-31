@@ -1,4 +1,6 @@
-# GraphOS V2 Independent Application Format
+# GraphOS Independent Application Format
+
+The V2 ELF32/i386 material below is retained as historical architecture documentation. Current applications use native AMD64 ELF64 and Manifest V2. See the current executable format section at the end of this document. Trusted Ring 0 modules remain a separate compatibility contract.
 
 ## 1. Objective
 
@@ -157,8 +159,18 @@ V2 baseline acceptance is complete. Application distribution is independent of k
 
 ## Current production application format
 
-The preferred production application format is static ELF32 ET_EXEC for i386, using syscall ABI 0x00030000 and a pointer-free 136-byte .graphos.manifest section. The application is loaded into a private Ring 3 address space at launch time. The older ET_DYN native module format remains a trusted compatibility mechanism and is not the normal user application execution format.
+The current production application format is static little-endian ELF64 ET_EXEC for native AMD64 (EM_X86_64), using syscall ABI 0x00040000 and a pointer-free 320-byte Manifest V2 in the .graphos.manifest section. The SDK linker places executable images at 0x0000008000000000 with separate RX and RW load segments. Applications execute in private Ring 3 address spaces. The obsolete ELF32/i386 runtime is unsupported. The trusted AMD64 native module ABI 0x00050000 remains a separate compatibility contract and does not authorize arbitrary Ring 0 application execution.
 
 SDK packaging no longer depends on runtime GRUB wildcard expansion. sdk/build/package_iso.py generates explicit module statements from the supplied binary list, stages files in a fresh directory, validates the generated configuration and compares all extracted ISO payloads byte-for-byte before publishing the image.
 
 Application registration no longer requires Counter-specific kernel code. A second independent GUI application and an independently modified version of that application have both passed real QEMU GUI pixel assertions without recompilation of the kernel. See GRAPHOS_SDK.md for the current format, toolchain and packaging contract.
+
+### Unified registration and execution policy
+
+Manifest V2 describes six application categories (Gui, Cli, Service, DualMode, Internal and Diagnostic), explicit execution modes, launch policy, argument limits, canonical command and up to four aliases. Registration validates executable identity, metadata and command uniqueness without executing application code.
+
+Ordinary launch supports only GUI and CLI modes of Gui, Cli and DualMode applications. SupervisorOnly metadata cannot grant capabilities or establish executable trust. Services and reserved categories require independent trusted supervisor authorization and provisioning.
+
+CLI and DualMode unified entry points receive StartupContext V1, containing an 80-byte fixed header and bounded argument, environment and working-directory data within a maximum 4096-byte image. GUI-only applications may retain their existing parameterless entry point. See GRAPHOS_SDK.md for public examples.
+
+Production packaging retains an explicit nine-application payload list. StartupProbe, StdioProbe and DualModeProbe are independent acceptance/reference applications and are not automatically included in public or private production images. Private SSH provisioning material is restricted to explicitly authorized deployment images.

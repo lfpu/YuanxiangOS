@@ -1,9 +1,11 @@
+#include "../../loader/supervised_manifest.h"
 #include "ssh_service_manager.h"
 #include "adapter.h"
 #include "socket_service.h"
 #include "../../fs.h"
 #include "../../loader/boot_modules.h"
 #include "../../process/process.h"
+#include "../../process/execution_manager.h"
 
 namespace GraphOS::Net::SSHService {
 namespace {
@@ -14,7 +16,7 @@ constexpr uint32_t StartupTimeout = 1000;
 
 bool reclaim() {
     if (!current.pid) return true;
-    if (!Manager::reap(current.pid)) return false;
+    if (!Process::ExecutionManager::reap(current.pid)) return false;
     current.pid = 0;
     current.port = 0;
     return true;
@@ -74,16 +76,20 @@ bool start(const SSHConfig::Configuration& configuration) {
     if (!Lwip::ready() || !Lwip::connected() || !Lwip::address()) return false;
     FS::Handle file = {};
     if (!FS::open("/Applications/SSHService.gapp", &file) || !file.entry || !file.entry->data || !file.entry->size) return false;
+    if (!Loader::validate_supervised_manifest(file.entry->data, file.entry->size,
+            101u, UserABI::ApplicationType::Service)) return false;
     if (!SSHConfig::provision(configuration)) return false;
     current = {State::Starting, 0, static_cast<uint16_t>(configuration.port), 0};
     startup_tick = Manager::ticks();
-    current.pid = Manager::create_elf_process(file.entry->data, file.entry->size);
-    if (!current.pid) {
+    if (Process::ExecutionManager::prepare_supervised(*file.entry, 101u,
+            UserABI::ApplicationType::Service, current.pid) != Result::Ok) {
         SSHConfig::clear();
         current = {State::Failed, 0, 0, 1};
         return false;
     }
-    if (!SSHConfig::bind_owner(current.pid) || !Sockets::authorize_listener(current.pid, current.port)) {
+    if (!SSHConfig::bind_owner(current.pid) ||
+        !Sockets::authorize_listener(current.pid, current.port) ||
+        !Process::ExecutionManager::commit(current.pid)) {
         SSHConfig::clear();
         Sockets::release_owner(current.pid);
         current.state = State::Stopping;

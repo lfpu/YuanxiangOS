@@ -13,6 +13,7 @@ using Memory::AddressSpace;
 
 struct Channel {
     uint32_t pid;
+    uint64_t wait_generation;
     ApplicationContext context;
     ClientInfo client;
     Event events[EventQueueCapacity];
@@ -27,6 +28,9 @@ struct Channel {
 };
 
 Channel channels[MaxProcesses] = {};
+// Never reuse an attachment identity, even if the same PID is detached
+// and later attached to another window.
+uint64_t next_wait_generation=0;
 DrawCommand staging[DrawCommandCapacity];
 
 void clear_bytes(void* pointer, uint32_t bytes) {
@@ -84,12 +88,12 @@ Event make_event(const Channel& c, EventType type) {
 
 void mark_draw_pending(Channel& c) {
     c.draw_pending = true;
-    if (c.pid) Manager::wake_gui_waiter(c.pid, 0);
+    if (c.pid) Manager::notify_gui_waiter(c.pid,c.wait_generation);
 }
 void push_event(Channel& c, const Event& event) {
     c.events[(c.head + c.count) % EventQueueCapacity] = event;
     ++c.count;
-    if (c.pid) Manager::wake_gui_waiter(c.pid, 0);
+    if (c.pid) Manager::notify_gui_waiter(c.pid,c.wait_generation);
 }
 
 void recover_overflow(Channel& c) {
@@ -142,6 +146,17 @@ bool update_snapshot(Channel& c, const WindowInfo& info) {
 
 }
 
+uint64_t GuiIPC::wait_generation(uint32_t pid) {
+    const auto* c=find_channel(pid);
+    return c ? c->wait_generation : 0;
+}
+
+int32_t GuiIPC::wait_ready(uint32_t pid,uint64_t generation) {
+    const auto* c=find_channel(pid);
+    if (!c || !generation || c->wait_generation!=generation) return PermissionDenied;
+    return (c->count || c->draw_pending) ? 1 : 0;
+}
+
 bool GuiIPC::attach(uint32_t pid, const ApplicationContext& context) {
     if (!pid || !context.window || !context.instance || !context.services || find_channel(pid)) return false;
     ProcessInfo process = {};
@@ -154,8 +169,10 @@ bool GuiIPC::attach(uint32_t pid, const ApplicationContext& context) {
     for (uint32_t i = 0; i < MaxProcesses; ++i) {
         auto& c = channels[i];
         if (c.pid) continue;
+        if (next_wait_generation==UINT64_MAX) return false;
         clear_bytes(&c, sizeof(c));
         c.pid = pid;
+        c.wait_generation=++next_wait_generation;
         c.context = context;
         c.client.window = context.window;
         c.client.generation = 1;
@@ -175,8 +192,9 @@ bool GuiIPC::owns_application(uint32_t pid, AppId app_id) {
 bool GuiIPC::detach(uint32_t pid) {
     auto* c = find_channel(pid);
     if (!c) return false;
+    const uint64_t generation=c->wait_generation;
     clear_bytes(c, sizeof(*c));
-    Manager::wake_gui_waiter(pid, PermissionDenied);
+    Manager::notify_gui_waiter(pid,generation);
     return true;
 }
 
@@ -188,7 +206,7 @@ bool GuiIPC::update_client(uint32_t pid, const WindowInfo& info) {
 bool GuiIPC::enqueue(uint32_t pid, const AppEvent& event) {
     auto* c = find_channel(pid);
     if (!c || !owned_window(*c, event.window) ||
-        static_cast<uint32_t>(event.type) > static_cast<uint32_t>(AppEventType::ContextAction)) return false;
+        static_cast<uint32_t>(event.type) > static_cast<uint32_t>(AppEventType::MouseWheel)) return false;
     Event wire = make_event(*c, static_cast<EventType>(event.type));
     wire.x = event.x;
     wire.y = event.y;

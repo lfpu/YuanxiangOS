@@ -11,33 +11,109 @@ OUT = build/x86_64
 LWIP_EXPERIMENTAL ?= 1
 KERNEL = $(OUT)/kernel.bin
 
-CXXFLAGS = -m64 -std=c++17 -O2 -Wall -Wextra -ffreestanding -fno-pie -fno-pic -fno-exceptions -fno-rtti -fno-stack-protector -fno-unwind-tables -fno-asynchronous-unwind-tables -fno-threadsafe-statics -fno-use-cxa-atexit -mno-red-zone -mgeneral-regs-only
+CXXFLAGS = -DGRAPHOS_SERVICE_MANAGER=1 -m64 -std=c++17 -O2 -Wall -Wextra -ffreestanding -fno-pie -fno-pic -fno-exceptions -fno-rtti -fno-stack-protector -fno-unwind-tables -fno-asynchronous-unwind-tables -fno-threadsafe-statics -fno-use-cxa-atexit -mno-red-zone -mgeneral-regs-only
 LDFLAGS = -m elf_x86_64 -nostdlib -z max-page-size=4096 --build-id=none -T linker64.ld
 
-SOURCES = kernel/kernel.cpp kernel/vga.cpp kernel/idt64.cpp \
- kernel/keyboard.cpp kernel/mouse.cpp kernel/gui.cpp kernel/fs.cpp \
+SOURCES = kernel/runtime/system_runtime.cpp kernel/runtime/runtime_probe.cpp kernel/kernel.cpp kernel/vga.cpp kernel/idt64.cpp \
+ kernel/keyboard.cpp kernel/mouse.cpp kernel/gui.cpp kernel/fs.cpp kernel/vfs/vfs.cpp kernel/vfs/embedded_fs.cpp kernel/vfs/descriptor_table.cpp \
  kernel/apps/application_manager.cpp kernel/apps/pacific_builtin.cpp \
- kernel/window/window_manager.cpp kernel/services/system_services.cpp \
+ kernel/window/window_manager.cpp kernel/services/system_services.cpp kernel/services/service_manager.cpp kernel/services/network_manager.cpp kernel/services/logging_service.cpp kernel/services/persistent_state.cpp kernel/services/identity_service.cpp kernel/services/watchdog_service.cpp kernel/services/service_audit.cpp kernel/services/serial_management.cpp \
  kernel/memory/physical_memory.cpp kernel/memory/kernel_heap.cpp \
  kernel/memory/memory_init.cpp kernel/memory/virtual_memory64.cpp \
  kernel/loader/elf_loader64.cpp kernel/loader/module_manager.cpp \
  kernel/loader/loader_test64.cpp kernel/loader/boot_modules.cpp \
- kernel/loader/application_discovery.cpp kernel/loader/user_elf_loader64.cpp \
+ kernel/loader/application_discovery.cpp kernel/loader/application_registry.cpp kernel/loader/user_elf_loader64.cpp \
  kernel/loader/user_manifest64.cpp kernel/arch/x86/gdt64.cpp \
- kernel/process/process64.cpp kernel/process/user_memory.cpp \
+ kernel/process/process64.cpp kernel/process/tty.cpp kernel/process/shell_worker.cpp kernel/process/user_memory.cpp \
  kernel/process/user_probe_test.cpp kernel/process/gui_ipc64.cpp \
- kernel/process/user_application.cpp kernel/boot/boot_info.cpp kernel/boot/acpi_tables.cpp kernel/boot/acpi_tables_test.cpp kernel/boot/acpi_memory.cpp kernel/boot/acpi_resources.cpp kernel/boot/acpi_resources_test.cpp kernel/boot/acpi_memory_test.cpp kernel/boot/kernel_entry64.cpp \
- kernel/graphics/graphics_backend.cpp kernel/graphics/pci.cpp \
- kernel/graphics/virtio_pci.cpp kernel/graphics/virtio_gpu.cpp \
- kernel/graphics/vbe_flip.cpp kernel/boot/hardware_diagnostics.cpp kernel/net/e1000.cpp kernel/net/link.cpp kernel/net/ipv4.cpp kernel/net/tcp.cpp kernel/net/sdhci.cpp kernel/net/sdio.cpp kernel/net/sdhci_command.cpp kernel/net/sdhci_init.cpp kernel/net/sdhci_mmio.cpp kernel/net/sdhci_init_test.cpp kernel/net/sdhci_command_test.cpp kernel/net/sdhci_pio_test.cpp kernel/net/sdio_bus.cpp kernel/net/ssh_config.cpp kernel/net/sdio_cis.cpp kernel/net/sdio_cis_test.cpp kernel/net/sdio_bus_test.cpp
+ kernel/process/user_application.cpp kernel/process/execution_manager.cpp kernel/process/foreground_execution.cpp kernel/boot/boot_info.cpp kernel/boot/acpi_tables.cpp kernel/boot/acpi_madt.cpp kernel/boot/acpi_hpet.cpp kernel/boot/acpi_hpet_test.cpp kernel/boot/acpi_tables_test.cpp kernel/boot/acpi_memory.cpp kernel/boot/acpi_resources.cpp kernel/boot/acpi_resources_test.cpp kernel/boot/acpi_memory_test.cpp kernel/boot/kernel_entry64.cpp \
+ kernel/graphics/graphics_backend.cpp kernel/platform/pci.cpp kernel/platform/device_registry.cpp kernel/platform/device_irq.cpp kernel/platform/msi_irq.cpp kernel/platform/msi_device.cpp kernel/platform/msi_probe.cpp kernel/platform/msix_device.cpp kernel/platform/cpu_topology.cpp kernel/platform/apic_topology.cpp kernel/platform/apic_probe.cpp kernel/platform/apic_irq.cpp kernel/platform/hpet_probe.cpp kernel/platform/clock_source.cpp kernel/platform/apic_timer.cpp \
+ kernel/drivers/virtio/virtio_pci.cpp kernel/storage/block_device.cpp kernel/storage/partition_table.cpp kernel/storage/fat32.cpp kernel/storage/storage_manager.cpp kernel/storage/persistent_store.cpp kernel/storage/persistent_files.cpp kernel/storage/fat32_probe.cpp kernel/storage/partition_probe.cpp kernel/storage/virtio_blk.cpp kernel/storage/block_probe.cpp kernel/graphics/virtio_gpu.cpp \
+ kernel/graphics/vbe_flip.cpp kernel/boot/hardware_diagnostics.cpp kernel/net/e1000.cpp kernel/net/virtio_net.cpp kernel/net/link.cpp kernel/net/ipv4.cpp kernel/net/tcp.cpp kernel/net/sdhci.cpp kernel/net/sdio.cpp kernel/net/sdhci_command.cpp kernel/net/sdhci_init.cpp kernel/net/sdhci_mmio.cpp kernel/net/sdhci_init_test.cpp kernel/net/sdhci_command_test.cpp kernel/net/sdhci_pio_test.cpp kernel/net/sdio_bus.cpp kernel/net/ssh_config.cpp kernel/net/sdio_cis.cpp kernel/net/sdio_cis_test.cpp kernel/net/sdio_bus_test.cpp
 
 .DEFAULT_GOAL := all
 ifeq ($(LWIP_EXPERIMENTAL),1)
 include kernel/net/lwip_port/lwip.mk
 endif
+# Isolated TLS runtime acceptance. Never enabled in production builds.
+ifeq ($(TLS_RUNTIME_PROBE),1)
+ifneq ($(OUT),build/phase73-tls/kernel)
+$(error TLS_RUNTIME_PROBE requires OUT=build/phase73-tls/kernel)
+endif
+ifneq ($(LWIP_EXPERIMENTAL),1)
+$(error TLS_RUNTIME_PROBE requires the existing hardware RNG backend)
+endif
+ifneq ($(filter 1,$(LWIP_USER_PROBE) $(LWIP_TCP_TEST) $(LWIP_SERVER_PROBE)),)
+$(error TLS_RUNTIME_PROBE must not enable network probes or listeners)
+endif
+CXXFLAGS += -DGRAPHOS_TLS_RUNTIME_PROBE=1
+SOURCES += kernel/runtime/tls_probe_runner.cpp
+endif
+# Isolated WebManagement network fixture. Never enable in release builds.
+ifeq ($(WEB_MANAGEMENT_FIXTURE),1)
+ifneq ($(OUT),build/phase73-web-fixture/kernel)
+$(error WEB_MANAGEMENT_FIXTURE requires its isolated kernel output directory)
+endif
+ifneq ($(LWIP_EXPERIMENTAL),1)
+$(error WEB_MANAGEMENT_FIXTURE requires lwIP)
+endif
+ifneq ($(filter 1,$(TLS_RUNTIME_PROBE) $(LWIP_USER_PROBE) $(LWIP_TCP_TEST) $(LWIP_SERVER_PROBE) $(SMP_FIXTURE) $(AP_STARTUP_FIXTURE)),)
+$(error WEB_MANAGEMENT_FIXTURE must run independently)
+endif
+CXXFLAGS += -DGRAPHOS_WEB_MANAGEMENT_FIXTURE=1
+SOURCES += kernel/runtime/web_management_fixture.cpp
+endif
+# Independent signed executable acceptance profile.
+ifeq ($(UPDATE_EXECUTION_FIXTURE),1)
+ifneq ($(UPDATE_STORAGE_FIXTURE),1)
+$(error UPDATE_EXECUTION_FIXTURE requires UPDATE_STORAGE_FIXTURE=1)
+endif
+ifneq ($(OUT),build/phase74-update/execution-kernel)
+$(error UPDATE_EXECUTION_FIXTURE requires its dedicated execution-kernel output)
+endif
+CXXFLAGS += -DGRAPHOS_UPDATE_EXECUTION_FIXTURE=1
+SOURCES += kernel/runtime/update_execution_fixture.cpp
+endif
+# Dedicated update storage acceptance is never a production configuration.
+ifeq ($(UPDATE_STORAGE_FIXTURE),1)
+ifneq ($(UPDATE_FIXTURE),1)
+$(error UPDATE_STORAGE_FIXTURE requires UPDATE_FIXTURE=1)
+endif
+ifneq ($(UPDATE_EXECUTION_FIXTURE),1)
+ifneq ($(OUT),build/phase74-update/storage-kernel)
+$(error UPDATE_STORAGE_FIXTURE requires its dedicated storage-kernel output)
+endif
+endif
+ifneq ($(filter 1,$(BLOCK_WRITE_FIXTURE) $(STORAGE_WAIT_FIXTURE) $(STORAGE_IRQ_FIXTURE) $(PCI_CHANGE_FIXTURE) $(VIRTIO_RESET_FAULT_FIXTURE) $(VIRTIO_LIFECYCLE_FIXTURE) $(VIRTIO_LIFECYCLE_FAULT_FIXTURE)),)
+$(error UPDATE_STORAGE_FIXTURE forbids conflicting storage acceptance configurations)
+endif
+CXXFLAGS += -DGRAPHOS_UPDATE_STORAGE_FIXTURE=1
+ifneq ($(UPDATE_EXECUTION_FIXTURE),1)
+SOURCES += kernel/runtime/update_storage_fixture.cpp
+endif
+endif
+# Isolated update verifier; no production trust roots or write authorization.
+ifeq ($(UPDATE_FIXTURE),1)
+ifneq ($(UPDATE_STORAGE_FIXTURE),1)
+ifneq ($(OUT),build/phase74-update/kernel)
+$(error UPDATE_FIXTURE requires OUT=build/phase74-update/kernel)
+endif
+endif
+ifneq ($(filter 1,$(BLOCK_WRITE_FIXTURE) $(WEB_MANAGEMENT_FIXTURE) $(TLS_RUNTIME_PROBE) $(SMP_FIXTURE) $(AP_STARTUP_FIXTURE) $(AP_MULTI_FIXTURE) $(LWIP_USER_PROBE) $(LWIP_SERVER_PROBE) $(LWIP_TCP_TEST)),)
+$(error UPDATE_FIXTURE forbids conflicting acceptance configurations)
+endif
+CXXFLAGS += -DGRAPHOS_UPDATE_FIXTURE=1
+SOURCES += kernel/runtime/update_fixture.cpp
+endif
 CPP_OBJECTS = $(patsubst kernel/%.cpp,$(OUT)/%.o,$(SOURCES))
 ASM_OBJECTS = $(OUT)/bootstrap64.o $(OUT)/interrupt_entry64.o
-OBJECTS = $(ASM_OBJECTS) $(CPP_OBJECTS)
+# Compiler-generated memory operations require the freestanding C runtime
+# independently of whether the lwIP networking stack is enabled.
+KERNEL_C_RUNTIME := $(OUT)/runtime/freestanding.o
+OBJECTS = $(ASM_OBJECTS) $(CPP_OBJECTS) $(KERNEL_C_RUNTIME)
+ifeq ($(UPDATE_FIXTURE),1)
+OBJECTS += $(OUT)/security/update_verify_only.o
+endif
 ifeq ($(LWIP_EXPERIMENTAL),1)
 CXXFLAGS += -DGRAPHOS_USE_LWIP=1
 OBJECTS += $(LWIP_OBJECTS) $(LWIP_ADAPTER_OBJECTS)
@@ -59,6 +135,12 @@ $(OBJECTS): $(CONFIG_STAMP)
 all: $(KERNEL)
 objects: $(OBJECTS)
 
+$(KERNEL_C_RUNTIME): kernel/net/lwip_port/runtime.c Makefile.x86_64
+	mkdir -p $(dir $@)
+	gcc -m64 -std=c11 -O2 -Wall -Wextra -Werror -ffreestanding -fno-builtin -fno-tree-loop-distribute-patterns -fno-pie -fno-pic -fno-stack-protector -fno-unwind-tables -fno-asynchronous-unwind-tables -mno-red-zone -mgeneral-regs-only -MMD -MP -c $< -o $@
+
+-include $(KERNEL_C_RUNTIME:.o=.d)
+
 $(OUT)/%.o: kernel/%.cpp Makefile.x86_64
 	mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) -MMD -MP -c $< -o $@
@@ -73,14 +155,19 @@ $(OUT)/interrupt_entry64.o: kernel/arch/x86/interrupt_entry64.asm Makefile.x86_6
 
 $(KERNEL): $(OBJECTS) linker64.ld
 	$(LD) $(LDFLAGS) -o $@ $(OBJECTS)
+ifeq ($(AP_MULTI_FIXTURE),1)
+	python3 sdk/build/fix_ap_multi_elf_layout.py $@
+	python3 sdk/build/verify_ap_multi_multiboot.py $@
+else
 	grub-file --is-x86-multiboot2 $@
+endif
 
-apps:
+apps: trusted-terminal trusted-shell-worker trusted-log-viewer
 	$(MAKE) -C apps/counter ARCH=x86_64
 	$(MAKE) -C apps/user_probe ARCH=x86_64
 	$(MAKE) -C apps/counter_user ARCH=x86_64
 	$(MAKE) -C apps/color_demo ARCH=x86_64
-	$(MAKE) -C apps/terminal ARCH=x86_64
+	$(MAKE) -C apps/http_service ARCH=x86_64 OUT=../../build/applications/x86_64
 	python3 apps/ssh_service/crypto/prepare_sources.py
 	$(MAKE) -C apps/ssh_service/crypto ssh-service
 
@@ -92,7 +179,7 @@ inspect: $(KERNEL)
 
 .PHONY: iso
 iso: $(KERNEL) apps
-	python3 sdk/build/package_iso.py --arch x86_64 --kernel $(KERNEL) --grub bootloader/grub64.cfg --output $(OUT)/graphos.iso build/applications/x86_64/Counter.gapp build/applications/x86_64/UserProbe.gapp build/applications/x86_64/CounterUser.gapp build/applications/x86_64/ColorDemo.gapp build/applications/x86_64/Terminal.gapp build/applications/x86_64/SSHService.gapp
+	python3 sdk/build/package_iso.py --arch x86_64 --kernel $(KERNEL) --grub bootloader/grub64.cfg --output $(OUT)/graphos.iso build/applications/x86_64/Counter.gapp build/applications/x86_64/UserProbe.gapp build/applications/x86_64/CounterUser.gapp build/applications/x86_64/ColorDemo.gapp build/applications/x86_64/Terminal.gapp build/applications/x86_64/LogViewer.gapp build/applications/x86_64/SSHService.gapp build/applications/x86_64/ShellWorker.gapp build/applications/x86_64/HTTPService.gapp
 
 EFI_IMAGE = build/toolchain/efi.img
 
@@ -102,7 +189,7 @@ efi-image:
 	python3 sdk/build/build_efi_image.py --output $(EFI_IMAGE)
 
 hybrid-iso: $(KERNEL) apps efi-image
-	python3 sdk/build/package_iso.py --arch x86_64 --kernel $(KERNEL) --grub bootloader/grub64.cfg --efi-image $(EFI_IMAGE) --output $(OUT)/graphos-hybrid.iso build/applications/x86_64/Counter.gapp build/applications/x86_64/UserProbe.gapp build/applications/x86_64/CounterUser.gapp build/applications/x86_64/ColorDemo.gapp build/applications/x86_64/Terminal.gapp build/applications/x86_64/SSHService.gapp
+	python3 sdk/build/package_iso.py --arch x86_64 --kernel $(KERNEL) --grub bootloader/grub64.cfg --efi-image $(EFI_IMAGE) --output $(OUT)/graphos-hybrid.iso build/applications/x86_64/Counter.gapp build/applications/x86_64/UserProbe.gapp build/applications/x86_64/CounterUser.gapp build/applications/x86_64/ColorDemo.gapp build/applications/x86_64/Terminal.gapp build/applications/x86_64/LogViewer.gapp build/applications/x86_64/SSHService.gapp build/applications/x86_64/ShellWorker.gapp build/applications/x86_64/HTTPService.gapp
 
 # Experimental lwIP compilation target. The verified native IPv4 path
 # remains active until the new network interface passes its regression tests.
@@ -111,4 +198,321 @@ hybrid-iso: $(KERNEL) apps efi-image
 # Explicit opt-in for the known 512 MiB SeaBIOS ACPI test fixture.
 ifeq ($(ACPI_QEMU_FIXTURE),1)
 CXXFLAGS += -DGRAPHOS_ACPI_QEMU_FIXTURE=1
+endif
+
+# Clock source fault injection is restricted to a separate acceptance kernel.
+ifeq ($(CLOCK_SOURCE_FAULT_FIXTURE),1)
+ifneq ($(OUT),build/clock-fault/x86_64)
+$(error CLOCK_SOURCE_FAULT_FIXTURE requires OUT=build/clock-fault/x86_64)
+endif
+CXXFLAGS += -DGRAPHOS_CLOCK_SOURCE_FAULT_FIXTURE=1
+endif
+
+# Runtime one-shot acceptance is restricted to an independent kernel.
+ifeq ($(IDLE_ONE_SHOT_FIXTURE),1)
+ifneq ($(OUT),build/idle-one-shot-fixture/x86_64)
+$(error IDLE_ONE_SHOT_FIXTURE requires OUT=build/idle-one-shot-fixture/x86_64)
+endif
+ifneq ($(filter 1,$(SMP_FIXTURE) $(AP_STARTUP_FIXTURE) $(AP_MULTI_FIXTURE) $(STORAGE_WAIT_FIXTURE) $(BLOCK_WRITE_FIXTURE) $(CLOCK_SOURCE_FAULT_FIXTURE) $(CLOCK_EVENT_FAULT_FIXTURE) $(WATCHDOG_FAULT_FIXTURE) $(PCI_CHANGE_FIXTURE) $(VIRTIO_RESET_FAULT_FIXTURE) $(ACPI_QEMU_FIXTURE) $(VIRTIO_LIFECYCLE_FIXTURE) $(VIRTIO_LIFECYCLE_FAULT_FIXTURE) $(VIRTIO_NET_IRQ_LOSS_FIXTURE) $(MSI_PROBE_FIXTURE)),)
+$(error IDLE_ONE_SHOT_FIXTURE forbids conflicting acceptance configurations)
+endif
+ifneq ($(strip $(NETIRQ_FAULT_FIXTURE)),)
+$(error IDLE_ONE_SHOT_FIXTURE forbids conflicting network IRQ fault configurations)
+endif
+CXXFLAGS += -DGRAPHOS_IDLE_ONE_SHOT_FIXTURE=1
+endif
+
+# LAPIC fault injection must never be included in deployment kernels.
+ifeq ($(CLOCK_EVENT_FAULT_FIXTURE),1)
+ifneq ($(OUT),build/clock-event-fault/x86_64)
+$(error CLOCK_EVENT_FAULT_FIXTURE requires OUT=build/clock-event-fault/x86_64)
+endif
+CXXFLAGS += -DGRAPHOS_CLOCK_EVENT_FAULT_FIXTURE=1
+endif
+
+# Main-context watchdog stall injection is restricted to a disposable kernel.
+ifeq ($(WATCHDOG_FAULT_FIXTURE),1)
+ifneq ($(OUT),build/watchdog-fault/x86_64)
+$(error WATCHDOG_FAULT_FIXTURE requires OUT=build/watchdog-fault/x86_64)
+endif
+CXXFLAGS += -DGRAPHOS_WATCHDOG_FAULT_FIXTURE=1
+endif
+
+# Device reset failure injection is restricted to an isolated acceptance kernel.
+ifeq ($(VIRTIO_RESET_FAULT_FIXTURE),1)
+ifneq ($(OUT),build/virtio-reset-fault/x86_64)
+$(error VIRTIO_RESET_FAULT_FIXTURE requires OUT=build/virtio-reset-fault/x86_64)
+endif
+CXXFLAGS += -DGRAPHOS_VIRTIO_RESET_FAULT_FIXTURE=1
+endif
+
+# Independent Storage MSI-X acceptance kernel, including Ring3 wait diagnostics.
+ifeq ($(STORAGE_IRQ_FIXTURE),1)
+ifneq ($(OUT),build/storage-irq-fixture/x86_64)
+$(error STORAGE_IRQ_FIXTURE requires OUT=build/storage-irq-fixture/x86_64)
+endif
+ifneq ($(filter 1,$(STORAGE_WAIT_FIXTURE) $(BLOCK_WRITE_FIXTURE) $(SMP_FIXTURE) $(AP_STARTUP_FIXTURE) $(AP_MULTI_FIXTURE) $(IDLE_ONE_SHOT_FIXTURE) $(CLOCK_SOURCE_FAULT_FIXTURE) $(CLOCK_EVENT_FAULT_FIXTURE) $(WATCHDOG_FAULT_FIXTURE) $(PCI_CHANGE_FIXTURE) $(VIRTIO_RESET_FAULT_FIXTURE) $(ACPI_QEMU_FIXTURE) $(VIRTIO_LIFECYCLE_FIXTURE) $(VIRTIO_LIFECYCLE_FAULT_FIXTURE) $(VIRTIO_NET_IRQ_LOSS_FIXTURE) $(MSI_PROBE_FIXTURE)),)
+$(error STORAGE_IRQ_FIXTURE forbids conflicting acceptance configurations)
+endif
+ifneq ($(strip $(NETIRQ_FAULT_FIXTURE)),)
+$(error STORAGE_IRQ_FIXTURE forbids conflicting network IRQ fault configurations)
+endif
+CXXFLAGS += -DGRAPHOS_STORAGE_IRQ_FIXTURE=1 -DGRAPHOS_STORAGE_WAIT_FIXTURE=1
+endif
+
+# Internal Ring3 storage diagnostics must not enter deployment kernels.
+ifeq ($(STORAGE_WAIT_FIXTURE),1)
+ifneq ($(OUT),build/storage-wait-fixture/x86_64)
+$(error STORAGE_WAIT_FIXTURE requires OUT=build/storage-wait-fixture/x86_64)
+endif
+ifneq ($(filter 1,$(BLOCK_WRITE_FIXTURE) $(SMP_FIXTURE) $(AP_STARTUP_FIXTURE) $(VIRTIO_RESET_FAULT_FIXTURE) $(PCI_CHANGE_FIXTURE)),)
+$(error STORAGE_WAIT_FIXTURE forbids conflicting acceptance configurations)
+endif
+CXXFLAGS += -DGRAPHOS_STORAGE_WAIT_FIXTURE=1
+endif
+# Isolated PCI topology change acceptance kernel.
+ifeq ($(PCI_CHANGE_FIXTURE),1)
+ifneq ($(OUT),build/pci-change/x86_64)
+$(error PCI_CHANGE_FIXTURE requires OUT=build/pci-change/x86_64)
+endif
+CXXFLAGS += -DGRAPHOS_PCI_CHANGE_FIXTURE=1
+endif
+
+# Network and GPU lifecycle diagnostics run before upper-layer attachment.
+ifeq ($(VIRTIO_LIFECYCLE_FIXTURE),1)
+ifneq ($(OUT),build/virtio-lifecycle/x86_64)
+$(error VIRTIO_LIFECYCLE_FIXTURE requires OUT=build/virtio-lifecycle/x86_64)
+endif
+CXXFLAGS += -DGRAPHOS_VIRTIO_LIFECYCLE_FIXTURE=1
+endif
+
+# Isolated network/GPU reset-confirmation fault acceptance.
+ifeq ($(VIRTIO_LIFECYCLE_FAULT_FIXTURE),1)
+ifneq ($(OUT),build/virtio-lifecycle-fault/x86_64)
+$(error VIRTIO_LIFECYCLE_FAULT_FIXTURE requires OUT=build/virtio-lifecycle-fault/x86_64)
+endif
+CXXFLAGS += -DGRAPHOS_VIRTIO_LIFECYCLE_FIXTURE=1 -DGRAPHOS_VIRTIO_LIFECYCLE_FAULT_FIXTURE=1
+endif
+
+# E1000 notification-loss and interrupt storm acceptance kernels only.
+ifneq ($(NETIRQ_FAULT_FIXTURE),)
+ifeq ($(filter $(NETIRQ_FAULT_FIXTURE),loss unclaimed claimed),)
+$(error Invalid NETIRQ_FAULT_FIXTURE)
+endif
+ifneq ($(OUT),build/netirq-fault-$(NETIRQ_FAULT_FIXTURE)/x86_64)
+$(error NETIRQ_FAULT_FIXTURE requires an isolated output directory)
+endif
+ifeq ($(NETIRQ_FAULT_FIXTURE),loss)
+CXXFLAGS += -DGRAPHOS_NETIRQ_LOSS_FIXTURE=1
+else ifeq ($(NETIRQ_FAULT_FIXTURE),unclaimed)
+CXXFLAGS += -DGRAPHOS_NETIRQ_UNCLAIMED_FIXTURE=1
+else ifeq ($(NETIRQ_FAULT_FIXTURE),claimed)
+CXXFLAGS += -DGRAPHOS_NETIRQ_CLAIMED_FIXTURE=1
+endif
+endif
+
+# VirtIO-net RX notification loss acceptance only.
+ifeq ($(VIRTIO_NET_IRQ_LOSS_FIXTURE),1)
+ifneq ($(OUT),build/virtio-net-irq-loss/x86_64)
+$(error VIRTIO_NET_IRQ_LOSS_FIXTURE requires OUT=build/virtio-net-irq-loss/x86_64)
+endif
+CXXFLAGS += -DGRAPHOS_VIRTIO_NET_IRQ_LOSS_FIXTURE=1
+endif
+
+# Ordinary PCI MSI hardware acceptance using QEMU EDU, never deployment.
+ifeq ($(MSI_PROBE_FIXTURE),1)
+ifneq ($(OUT),build/msi-probe/x86_64)
+$(error MSI_PROBE_FIXTURE requires OUT=build/msi-probe/x86_64)
+endif
+CXXFLAGS += -DGRAPHOS_MSI_PROBE_FIXTURE=1
+endif
+
+# Bind service-management authority to the build-owned Terminal artifact.
+# Never derive the trusted digest from externally supplied boot modules.
+TRUSTED_APPS_OUT ?= build/applications/x86_64
+TRUSTED_TERMINAL = $(TRUSTED_APPS_OUT)/Terminal.gapp
+TRUSTED_LOG_VIEWER = $(TRUSTED_APPS_OUT)/LogViewer.gapp
+
+.PHONY: trusted-log-viewer
+trusted-log-viewer:
+	$(MAKE) -C apps/log_viewer ARCH=x86_64 OUT=$(abspath $(TRUSTED_APPS_OUT))
+TRUSTED_APP_HEADER = $(OUT)/generated/trusted_app_digest.h
+
+.PHONY: trusted-terminal
+trusted-terminal:
+	$(MAKE) -C apps/terminal ARCH=x86_64 OUT=$(abspath $(TRUSTED_APPS_OUT))
+
+$(TRUSTED_APP_HEADER): trusted-terminal trusted-log-viewer sdk/build/generate_trusted_app_digest.py
+	python3 sdk/build/generate_trusted_app_digest.py --terminal $(TRUSTED_TERMINAL) --log-viewer $(TRUSTED_LOG_VIEWER) --output $@
+
+$(OUT)/process/user_application.o: $(TRUSTED_APP_HEADER)
+$(OUT)/process/user_application.o: CXXFLAGS += -I$(OUT)/generated
+
+$(OUT)/services/identity_service.o: $(TRUSTED_APP_HEADER)
+$(OUT)/services/identity_service.o: CXXFLAGS += -I$(OUT)/generated
+
+# Writable block acceptance is never enabled in the deployment kernel.
+ifeq ($(BLOCK_WRITE_FIXTURE),1)
+ifneq ($(OUT),build/block-write/x86_64)
+$(error BLOCK_WRITE_FIXTURE requires OUT=build/block-write/x86_64)
+endif
+CXXFLAGS += -DGRAPHOS_BLOCK_WRITE_FIXTURE=1
+endif
+
+# Bind the fixed internal shell executable to the build-owned artifact.
+TRUSTED_SHELL_WORKER = $(TRUSTED_APPS_OUT)/ShellWorker.gapp
+TRUSTED_SHELL_HEADER = $(OUT)/generated/shell_worker_digest.h
+
+.PHONY: trusted-shell-worker
+trusted-shell-worker:
+	$(MAKE) -C apps/shell_worker ARCH=x86_64 OUT=$(abspath $(TRUSTED_APPS_OUT))
+
+$(TRUSTED_SHELL_HEADER): trusted-shell-worker sdk/build/generate_shell_worker_digest.py
+	python3 sdk/build/generate_shell_worker_digest.py --worker $(TRUSTED_SHELL_WORKER) --output $@
+
+$(OUT)/process/shell_worker.o: $(TRUSTED_SHELL_HEADER)
+$(OUT)/process/shell_worker.o: CXXFLAGS += -I$(OUT)/generated
+
+# Restricted AP startup acceptance build; never enabled in deployment.
+ifeq ($(SMP_FIXTURE),1)
+ifneq ($(AP_STARTUP_FIXTURE),1)
+$(error SMP_FIXTURE requires AP_STARTUP_FIXTURE=1)
+endif
+ifneq ($(AP_MULTI_FIXTURE),1)
+$(error SMP_FIXTURE requires AP_MULTI_FIXTURE=1)
+endif
+ifneq ($(OUT),build/smp-sync/x86_64)
+$(error SMP_FIXTURE requires OUT=build/smp-sync/x86_64)
+endif
+CXXFLAGS += -DGRAPHOS_SMP_FIXTURE=1
+endif
+ifeq ($(AP_MULTI_FIXTURE),1)
+ifneq ($(AP_STARTUP_FIXTURE),1)
+$(error AP_MULTI_FIXTURE requires AP_STARTUP_FIXTURE=1)
+endif
+endif
+ifeq ($(AP_STARTUP_FIXTURE),1)
+ifeq ($(AP_MULTI_FIXTURE),1)
+ifneq ($(SMP_FIXTURE),1)
+ifneq ($(OUT),build/ap-multi/x86_64)
+$(error AP_MULTI_FIXTURE requires OUT=build/ap-multi/x86_64)
+endif
+endif
+CXXFLAGS += -DGRAPHOS_AP_MULTI_FIXTURE=1
+AP_FIXTURE_LINKER := linker64_ap_multi_fixture.ld
+$(KERNEL): sdk/build/fix_ap_multi_elf_layout.py sdk/build/verify_ap_multi_multiboot.py
+else
+ifneq ($(OUT),build/ap-startup/x86_64)
+$(error AP_STARTUP_FIXTURE requires OUT=build/ap-startup/x86_64)
+endif
+AP_FIXTURE_LINKER := linker64_ap_fixture.ld
+endif
+ifneq ($(ACPI_QEMU_FIXTURE),1)
+$(error AP_STARTUP_FIXTURE requires the explicit legacy QEMU ACPI fixture)
+endif
+CXXFLAGS += -DGRAPHOS_AP_STARTUP_FIXTURE=1
+LDFLAGS := $(filter-out linker64.ld,$(LDFLAGS)) $(AP_FIXTURE_LINKER)
+AP_TRAMPOLINE_BINARY := $(OUT)/ap_trampoline64.bin
+AP_FIXTURE_OBJECTS := $(OUT)/ap_trampoline_blob.o $(OUT)/ap_terminal64.o
+ifeq ($(AP_MULTI_FIXTURE),1)
+AP_SLOT_ADDRESSES := 70000 71000 72000 73000 74000 75000 76000
+AP_SLOT_BINARIES := $(foreach address,$(AP_SLOT_ADDRESSES),$(OUT)/ap_slot_$(address).bin)
+AP_FIXTURE_OBJECTS += $(OUT)/ap_multi_trampoline_blob.o
+endif
+ifeq ($(SMP_FIXTURE),1)
+AP_FIXTURE_OBJECTS += $(OUT)/ap_runtime_interrupt64.o $(OUT)/platform/smp_runtime_ipi.o
+AP_FIXTURE_OBJECTS += $(OUT)/scheduler_stack_switch64.o $(OUT)/scheduler_context_switch64.o $(OUT)/scheduler_fpu_switch64.o
+AP_FIXTURE_OBJECTS += $(OUT)/ap_user_entry64.o $(OUT)/platform/smp_user_fixture.o
+AP_FIXTURE_OBJECTS += $(OUT)/ap_user_migration_program64.o $(OUT)/ap_preempt_program64.o $(OUT)/ap_fpu_preempt_program64.o
+$(OUT)/ap_fpu_preempt_program64.o: kernel/arch/x86/ap_fpu_preempt_program64.asm Makefile.x86_64
+	mkdir -p $(dir $@)
+	$(ASM) -f elf64 -Wall -Werror $< -o $@
+$(OUT)/ap_preempt_program64.o: kernel/arch/x86/ap_preempt_program64.asm Makefile.x86_64
+	mkdir -p $(dir $@)
+	$(ASM) -f elf64 -Wall -Werror $< -o $@
+$(OUT)/ap_user_migration_program64.o: kernel/arch/x86/ap_user_migration_program64.asm Makefile.x86_64
+	mkdir -p $(dir $@)
+	$(ASM) -f elf64 -Wall -Werror $< -o $@
+$(OUT)/ap_user_entry64.o: kernel/arch/x86/ap_user_entry64.asm Makefile.x86_64
+	mkdir -p $(dir $@)
+	$(ASM) -f elf64 -Wall -Werror -w-reloc-rel-dword $< -o $@
+$(OUT)/scheduler_fpu_switch64.o: kernel/arch/x86/scheduler_fpu_switch64.asm Makefile.x86_64
+	mkdir -p $(dir $@)
+	$(ASM) -f elf64 -Wall -Werror -w-reloc-rel-dword $< -o $@
+$(OUT)/scheduler_context_switch64.o: kernel/arch/x86/scheduler_context_switch64.asm Makefile.x86_64
+	mkdir -p $(dir $@)
+	$(ASM) -f elf64 -Wall -Werror $< -o $@
+$(OUT)/scheduler_stack_switch64.o: kernel/arch/x86/scheduler_stack_switch64.asm Makefile.x86_64
+	mkdir -p $(dir $@)
+	$(ASM) -f elf64 -Wall -Werror $< -o $@
+# The fixture C++ object is declared after the normal CPP_OBJECTS
+# dependency inclusion. Load its generated header dependencies explicitly.
+-include $(OUT)/platform/smp_runtime_ipi.d
+-include $(OUT)/platform/smp_user_fixture.d
+$(OUT)/ap_runtime_interrupt64.o: kernel/arch/x86/ap_runtime_interrupt64.asm Makefile.x86_64
+	mkdir -p $(dir $@)
+	$(ASM) -f elf64 -Wall -Werror -w-reloc-rel-dword $< -o $@
+endif
+OBJECTS += $(AP_FIXTURE_OBJECTS)
+$(AP_FIXTURE_OBJECTS): $(CONFIG_STAMP)
+$(KERNEL): $(AP_FIXTURE_LINKER) $(AP_FIXTURE_OBJECTS)
+
+$(AP_TRAMPOLINE_BINARY): kernel/arch/x86/ap_trampoline64.asm Makefile.x86_64
+	mkdir -p $(dir $@)
+	$(ASM) -f bin -Wall -Werror $< -o $@
+
+$(OUT)/ap_trampoline_blob.o: kernel/arch/x86/ap_trampoline_blob.asm $(AP_TRAMPOLINE_BINARY)
+	$(ASM) -f elf64 -Wall -Werror -DAP_TRAMPOLINE_BINARY='"$(AP_TRAMPOLINE_BINARY)"' $< -o $@
+
+ifeq ($(AP_MULTI_FIXTURE),1)
+$(OUT)/ap_slot_%.bin: kernel/arch/x86/ap_trampoline64.asm Makefile.x86_64
+	mkdir -p $(dir $@)
+	$(ASM) -f bin -Wall -Werror -DBASE=0x$* $< -o $@
+
+$(OUT)/ap_multi_trampoline_blob.o: kernel/arch/x86/ap_multi_trampoline_blob.asm $(AP_SLOT_BINARIES) Makefile.x86_64
+	$(ASM) -f elf64 -Wall -Werror $(foreach address,$(AP_SLOT_ADDRESSES),-DAP_SLOT_$(address)='"$(OUT)/ap_slot_$(address).bin"') $< -o $@
+endif
+
+$(OUT)/ap_terminal64.o: kernel/arch/x86/ap_terminal64.asm Makefile.x86_64
+	mkdir -p $(dir $@)
+	$(ASM) -f elf64 -Wall -Werror $< -o $@
+endif
+
+ifeq ($(WEB_MANAGEMENT_FIXTURE),1)
+WEB_FIXTURE_ROOT := build/phase73-web-fixture
+WEB_FIXTURE_DIGEST := $(OUT)/generated/web_management_digest.h
+WEB_FIXTURE_CONFIG := $(WEB_FIXTURE_ROOT)/generated/web_fixture_configuration.h
+
+.PHONY: web-fixture-application
+web-fixture-application:
+	$(MAKE) -C apps/web_management/tls web-fixture
+
+$(WEB_FIXTURE_DIGEST): web-fixture-application sdk/build/generate_web_management_digest.py
+	python3 sdk/build/generate_web_management_digest.py --application $(WEB_FIXTURE_ROOT)/WebManagement.gapp --output $@
+
+WEB_OWNERSHIP_PROBE := $(WEB_FIXTURE_ROOT)/generated/web_ownership_probe.h
+
+$(WEB_OWNERSHIP_PROBE): sdk/build/generate_web_ownership_probe.py
+	python3 sdk/build/generate_web_ownership_probe.py
+
+$(OUT)/runtime/web_management_fixture.o: $(WEB_FIXTURE_DIGEST) $(WEB_FIXTURE_CONFIG) $(WEB_OWNERSHIP_PROBE)
+$(OUT)/runtime/web_management_fixture.o: CXXFLAGS += -I$(OUT)/generated -I$(WEB_FIXTURE_ROOT)/generated
+endif
+
+ifeq ($(UPDATE_FIXTURE),1)
+$(OUT)/security/update_verify_only.o: sdk/build/build_update_verify_object.py sdk/build/prepare_update_crypto.py kernel/security/update_ed25519.h Makefile.x86_64
+	python3 sdk/build/build_update_verify_object.py --kernel-dir $(notdir $(OUT))
+
+$(OUT)/runtime/update_fixture.o: $(OUT)/security/update_verify_only.o
+$(OUT)/runtime/update_fixture.o: CXXFLAGS += -Ibuild/phase74-update/host
+endif
+
+ifeq ($(UPDATE_STORAGE_FIXTURE),1)
+$(OUT)/runtime/update_storage_fixture.o: $(OUT)/security/update_verify_only.o
+$(OUT)/runtime/update_storage_fixture.o: CXXFLAGS += -Ibuild/phase74-update/host
+endif
+
+ifeq ($(UPDATE_EXECUTION_FIXTURE),1)
+$(OUT)/runtime/update_execution_fixture.o: $(OUT)/security/update_verify_only.o build/phase74-update/execution/update_execution_data.h
+$(OUT)/runtime/update_execution_fixture.o: CXXFLAGS += -Ibuild/phase74-update/execution
 endif

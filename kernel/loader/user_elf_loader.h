@@ -2,7 +2,7 @@
 #define GRAPHOS_USER_ELF_LOADER_H
 
 #include <stdint.h>
-#include "elf32.h"
+#include "elf64.h"
 
 namespace GraphOS {
 namespace Loader {
@@ -28,7 +28,7 @@ struct UserLoadPlan {
 };
 
 // Restricted native ELF ET_EXEC validation for CPL3 applications.
-// i386 accepts ELF32; x86-64 accepts ELF64.
+// Only native AMD64 ELF64 executables are supported.
 // This loader does not allocate memory or invoke executable code.
 class UserElfLoader {
 public:

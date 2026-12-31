@@ -5,7 +5,7 @@
 
 class Keyboard {
 public:
-    enum : uint8_t { KeyUp=128, KeyDown, KeyLeft, KeyRight, KeyShiftTab };
+    enum : uint8_t { KeyUp=128, KeyDown, KeyLeft, KeyRight, KeyShiftTab, KeyPageUp, KeyPageDown, KeyShiftPageUp, KeyShiftPageDown };
     static void init();
     static void handler();
     static char get_char();

@@ -64,7 +64,7 @@ bool valid_descriptor(const ApplicationDescriptor& d) {
            d.state_size <= Manager::StateCapacity && d.state_alignment &&
            d.state_alignment <= Manager::StateAlignment &&
            !(d.state_alignment & (d.state_alignment - 1u)) &&
-           static_cast<uint32_t>(d.icon) <= static_cast<uint32_t>(IconId::Generic) &&
+           static_cast<uint32_t>(d.icon) <= static_cast<uint32_t>(IconId::LogViewer) &&
            static_cast<uint32_t>(d.kind) <= static_cast<uint32_t>(AppKind::ModalDialog) &&
            !(d.kind == AppKind::ModalDialog && (d.minimizable || d.maximizable || d.resizable)) &&
            d.on_create && d.on_start && d.on_draw && d.on_event && d.on_destroy;
@@ -307,7 +307,7 @@ Result ApplicationManager::dispatch(AppInstanceHandle handle, const AppEvent& ev
     InstanceSlot* slot = resolve(handle);
     if (!slot || !event.window || event.window != slot->context.window) return Result::InvalidHandle;
     if (slot->status != AppInstanceState::Running || drawing) return Result::Busy;
-    if (static_cast<uint32_t>(event.type) > static_cast<uint32_t>(AppEventType::ContextAction))
+    if (static_cast<uint32_t>(event.type) > static_cast<uint32_t>(AppEventType::MouseWheel))
         return Result::InvalidArgument;
     if (event.type == AppEventType::CloseRequest) return request_close(handle);
     const bool input = event.type == AppEventType::KeyDown ||
@@ -316,7 +316,8 @@ Result ApplicationManager::dispatch(AppInstanceHandle handle, const AppEvent& ev
                        event.type == AppEventType::MouseMove ||
                        event.type == AppEventType::MouseDown ||
                        event.type == AppEventType::MouseUp ||
-                       event.type == AppEventType::ContextAction;
+                       event.type == AppEventType::ContextAction ||
+                       event.type == AppEventType::MouseWheel;
     if (input && (callback_depth || !host.is_visible(event.window))) return Result::Busy;
     CallbackGuard guard;
     ApplicationContext context = slot->context;

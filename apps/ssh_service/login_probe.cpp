@@ -1,3 +1,5 @@
+#include <graphos/user_manifest.h>
+GRAPHOS_SUPERVISED_MANIFEST(205, "SSH Login Probe", Diagnostic, DiagnosticMode);
 #include "command_session.h"
 #include "handshake.h"
 #include "auth_session.h"

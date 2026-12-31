@@ -12,7 +12,11 @@ struct DiscoveryResult {
     uint32_t rejected;
 };
 
-// Discover trusted boot applications in /Applications after FS initialization.
+// Discover immutable Ring3 boot executables independently of presentation.
+// Invoke after FS initialization in trusted BSP main context.
+DiscoveryResult discover_executables();
+
+// Install GUI presentation adapters for registered executable identities.
 // The caller must initialize ApplicationManager before invoking discovery.
 DiscoveryResult discover_applications();
 

@@ -1,5 +1,4 @@
 #include "adapter.h"
-#include "ssh_service_manager.h"
 #if defined(GRAPHOS_LWIP_TCP_TEST)
 #include "tcp_test.h"
 #endif
@@ -135,6 +134,20 @@ bool connected() {
     return active && netif_is_up(&interface) && netif_is_link_up(&interface);
 }
 
+uint64_t wake_delay_ns(uint64_t now_ns) {
+    if (!active) return UINT64_MAX;
+    if (now_ns==UINT64_MAX) return 0;
+    const uint32_t timeout_ms=sys_timeouts_sleeptime();
+    // Millisecond timer resolution means the next boundary may be imminent.
+    const uint64_t protocol=timeout_ms==SYS_TIMEOUTS_SLEEPTIME_INFINITE ? UINT64_MAX :
+        (timeout_ms ? uint64_t(timeout_ms-1u)*1000000ULL : 0);
+    const uint64_t receive=Link::wake_delay_ns(now_ns);
+    // Link-state observation still lacks a universally verified IRQ source.
+    constexpr uint64_t LinkObservationBound=10000000ULL;
+    const uint64_t bound=protocol<receive ? protocol : receive;
+    return bound<LinkObservationBound ? bound : LinkObservationBound;
+}
+
 void poll() {
     if (!active) return;
     const bool up = Link::link_up();
@@ -145,10 +158,6 @@ void poll() {
     }
     Link::poll(receive, 8);
     sys_check_timeouts();
-#if !defined(GRAPHOS_SSH_SERVICE_FIXTURE)
-    // Service lifecycle maintenance is independent of development probes.
-    SSHService::poll_deployment();
-#endif
 #if defined(GRAPHOS_LWIP_TCP_TEST)
     // Only the dedicated test build can start this service. Static mode
     // avoids stale listener bindings after a DHCP address change.

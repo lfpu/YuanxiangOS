@@ -6,6 +6,7 @@ class GUI {
 public:
     static void init();
     static void update();
+    static void presentation_step();
     static void run();
 };
 

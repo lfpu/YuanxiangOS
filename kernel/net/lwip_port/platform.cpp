@@ -1,5 +1,8 @@
 #include "platform.h"
-#include "../../process/process.h"
+#include "../../platform/clock.h"
+#if defined(__x86_64__)
+#include "../../platform/clock_source.h"
+#endif
 #include "../../port.h"
 #include <stdint.h>
 
@@ -59,8 +62,14 @@ bool graphos_random_bytes(uint8_t* output, uint32_t bytes) {
 }
 
 extern "C" uint32_t sys_now() {
-    // PIT frequency is 100 Hz in the current GraphOS kernel.
-    return GraphOS::Process::Manager::ticks() * 10u;
+#if defined(__x86_64__)
+    // Network deadlines depend on elapsed monotonic time, not on the
+    // number of scheduler interrupts delivered by the active ClockEvent.
+    // Preserve lwIP's unsigned 32-bit millisecond wraparound contract.
+    return static_cast<uint32_t>(GraphOS::Platform::ClockSource::milliseconds());
+#else
+    return GraphOS::Platform::Clock::milliseconds32();
+#endif
 }
 
 extern "C" void graphos_lwip_assert(const char* message) {

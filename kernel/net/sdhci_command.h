@@ -13,6 +13,7 @@ struct CommandIO {
     uint32_t (*read32)(void*, uint16_t);
     void (*write16)(void*, uint16_t, uint16_t);
     void (*write32)(void*, uint16_t, uint32_t);
+    // Monotonic 10ms units, modulo 2^32. Independent of scheduler events.
     uint32_t (*ticks)(void*);
 };
 

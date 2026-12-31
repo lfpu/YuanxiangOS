@@ -9,11 +9,7 @@ namespace GraphOS {
 namespace ModuleABI {
 
 constexpr uint32_t Magic = 0x50415047u;
-#if defined(__x86_64__)
 constexpr uint32_t Version = 0x00050000u;
-#else
-constexpr uint32_t Version = 0x00020000u;
-#endif
 constexpr uint32_t CompatibilityVersion = 1u;
 constexpr uint32_t MaxImageBytes = 4u * 1024u * 1024u;
 constexpr uint32_t MaxStateBytes = 4096u;
@@ -86,15 +82,10 @@ using QueryEntry = int32_t (*)(const HostInfo*, ModuleInfo*);
 
 static_assert(sizeof(HostInfo) == 40, "HostInfo ABI layout");
 static_assert(sizeof(Manifest) == 148, "Manifest ABI layout");
-#if defined(__x86_64__)
 static_assert(sizeof(Callbacks) == 64, "AMD64 callbacks ABI layout");
 static_assert(sizeof(ModuleInfo) == 216, "AMD64 module ABI layout");
 static_assert(__builtin_offsetof(Callbacks, on_create) == 8, "AMD64 callback alignment");
 static_assert(__builtin_offsetof(ModuleInfo, callbacks) == 152, "AMD64 module callback offset");
-#else
-static_assert(sizeof(Callbacks) == 32, "Callbacks ABI layout");
-static_assert(sizeof(ModuleInfo) == 180, "ModuleInfo ABI layout");
-#endif
 
 } // namespace ModuleABI
 } // namespace GraphOS

@@ -201,7 +201,7 @@ Result WindowManager::dispatch(WindowHandle h,AppEvent e){
     if(e.type!=AppEventType::PointerCancel&&(!visible_record(*r)||(modal_window&&modal_window!=h)))return Result::Busy;
     if((e.type==AppEventType::KeyDown||e.type==AppEventType::KeyUp||e.type==AppEventType::TextInput)&&active!=h)return Result::Busy;
     e.window=h;
-    if(e.type==AppEventType::MouseMove||e.type==AppEventType::MouseDown||e.type==AppEventType::MouseUp){
+    if(e.type==AppEventType::MouseMove||e.type==AppEventType::MouseDown||e.type==AppEventType::MouseUp||e.type==AppEventType::MouseWheel){
         e.x-=r->info.frame.x+1;
         e.y-=r->info.frame.y+(r->kind==AppKind::ModalDialog?32:title_height)+1;
     }

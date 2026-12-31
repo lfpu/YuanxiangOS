@@ -13,6 +13,10 @@ class VirtioGPU {
 public:
     static bool initialize(const PCIDevice& device,int width,int height);
     static bool ready();
+#if defined(GRAPHOS_VIRTIO_LIFECYCLE_FIXTURE)
+// Run before publishing the graphics backend to Pacific.
+static bool lifecycle_test(const PCIDevice& device,int width,int height);
+#endif
     static bool present(const uint32_t* pixels,int stride,int x,int y,int w,int h);
     static void shutdown();
 };

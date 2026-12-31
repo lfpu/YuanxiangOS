@@ -1,3 +1,5 @@
+#include <graphos/user_manifest.h>
+GRAPHOS_SUPERVISED_MANIFEST(204, "SSH Handshake Probe", Diagnostic, DiagnosticMode);
 #include "handshake.h"
 #include <graphos/network.h>
 #include <new>

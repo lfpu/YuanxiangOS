@@ -1,3 +1,5 @@
+#include <graphos/user_manifest.h>
+GRAPHOS_SUPERVISED_MANIFEST(207, "SSH Config Probe", Diagnostic, DiagnosticMode);
 #include <graphos/ssh.h>
 
 namespace U = GraphOS::UserABI;

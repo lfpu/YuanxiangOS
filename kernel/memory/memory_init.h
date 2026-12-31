@@ -4,7 +4,7 @@
 namespace GraphOS {
 namespace Memory {
 
-bool initialize();
+bool initialize(bool graphical = true);
 bool ready();
 
 } // namespace Memory

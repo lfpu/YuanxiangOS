@@ -1,4 +1,5 @@
 #include "physical_memory.h"
+#include "../sync/irq_spinlock.h"
 
 extern "C" uint8_t __kernel_start[];
 extern "C" uint8_t __kernel_end[];
@@ -18,6 +19,11 @@ uint8_t page_map[PageCount / 4];
 bool initialized = false;
 uint32_t managed_pages = 0;
 uint32_t search_hint = 256;
+
+// Protect the complete allocator transaction, including packed page-map
+// updates, contiguous-run validation, search hint and statistics.
+// No callback, IPI wait or scheduling operation is permitted under this lock.
+Sync::SpinLock physical_lock;
 
 uint32_t state(uint32_t page) {
     return (page_map[page >> 2] >> ((page & 3u) * 2u)) & 3u;
@@ -91,6 +97,7 @@ bool reserve_modules(const MultibootInfo& info) {
 } // namespace
 
 bool PhysicalMemory::init(uint32_t magic, const MultibootInfo* info) {
+    Sync::IrqSpinGuard guard(physical_lock);
     if (initialized) return true;
     if (magic != MultibootBootMagic || !info || !(info->flags & MultibootMemoryMapFlag)) return false;
     if (!info->mmap_length || !valid_span(info->mmap_addr, info->mmap_length)) return false;
@@ -140,9 +147,26 @@ bool PhysicalMemory::init(uint32_t magic, const MultibootInfo* info) {
     return initialized;
 }
 
-bool PhysicalMemory::ready() { return initialized; }
+bool PhysicalMemory::ready() {
+    Sync::IrqSpinGuard guard(physical_lock);
+    return initialized;
+}
 
+#if defined(__x86_64__)
+bool PhysicalMemory::reserved_range(uint64_t address, uint64_t bytes) {
+    Sync::IrqSpinGuard guard(physical_lock);
+    if (!initialized || address < 0x100000ULL || !bytes ||
+        address >= AddressLimit || bytes > AddressLimit - address) return false;
+    const uint32_t first = static_cast<uint32_t>(address >> 12);
+    const uint32_t last = static_cast<uint32_t>((address + bytes - 1ULL) >> 12);
+    for (uint32_t page = first; page <= last; ++page) {
+        if (state(page) != Reserved) return false;
+    }
+    return true;
+}
+#endif
 uintptr_t PhysicalMemory::allocate(uint32_t pages, uint32_t alignment_pages) {
+    Sync::IrqSpinGuard guard(physical_lock);
     if (!initialized || !pages || pages > managed_pages || !alignment_pages ||
         alignment_pages > PageCount || (alignment_pages & (alignment_pages - 1u))) return 0;
 
@@ -169,6 +193,7 @@ uintptr_t PhysicalMemory::allocate(uint32_t pages, uint32_t alignment_pages) {
 }
 
 bool PhysicalMemory::release(uintptr_t address, uint32_t pages) {
+    Sync::IrqSpinGuard guard(physical_lock);
     if (!initialized || !address || static_cast<uint64_t>(address) >= AddressLimit || (address & (PageSize - 1u)) || !pages) return false;
     const uint32_t first = static_cast<uint32_t>(address >> 12);
     if (first >= managed_pages || pages > managed_pages - first) return false;
@@ -184,6 +209,7 @@ bool PhysicalMemory::release(uintptr_t address, uint32_t pages) {
 }
 
 PhysicalMemoryStats PhysicalMemory::stats() {
+    Sync::IrqSpinGuard guard(physical_lock);
     PhysicalMemoryStats result = {};
     if (!initialized) return result;
     result.total_pages = managed_pages;
@@ -197,8 +223,10 @@ PhysicalMemoryStats PhysicalMemory::stats() {
     return result;
 }
 
+// Boot-only composite test: requires all other allocation callers quiescent.
+// Do not hold the non-recursive allocator lock across public API calls.
 bool PhysicalMemory::self_test() {
-    if (!initialized) return false;
+    if (!ready()) return false;
     const PhysicalMemoryStats before = stats();
     if (before.free_pages < 16) return false;
     bool ok = true;

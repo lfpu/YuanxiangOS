@@ -39,7 +39,7 @@ static_assert(sizeof(MemoryEntry) == 24, "MB2 memory entry layout");
 static_assert(sizeof(FramebufferTag) == 32, "MB2 framebuffer layout");
 
 alignas(8) MultibootInfo normalized{};
-alignas(8) MultibootMemoryMapEntry ranges[MaxMemoryRanges + 1]{};
+alignas(8) MultibootMemoryMapEntry ranges[MaxMemoryRanges + 2]{};
 MultibootModule modules[MaxModules]{};
 char module_names[MaxModules][64]{};
 uint8_t palette[256 * 3]{};
@@ -48,6 +48,11 @@ alignas(8) uint8_t rsdp_copy[4096] = {};
 uint32_t rsdp_bytes = 0;
 BootState current{};
 bool initialized = false;
+Mode selected_mode = Mode::Desktop;
+const Tag* pending_framebuffer = nullptr;
+bool legacy_bounds_captured = false;
+uint16_t legacy_conventional_kib = 0;
+uint16_t legacy_ebda_segment = 0;
 
 void clear(void* ptr, uint32_t size) {
     auto* p = static_cast<volatile uint8_t*>(ptr);
@@ -214,6 +219,8 @@ bool normalize(uint32_t magic, uintptr_t address) {
     clear(&normalized, sizeof(normalized));
     clear(&current, sizeof(current));
     rsdp_bytes = 0;
+    selected_mode = Mode::Desktop;
+    pending_framebuffer = nullptr;
     current.raw_address = address;
     current.raw_size = total;
     bool memory_seen = false, framebuffer_seen = false, end_seen = false;
@@ -241,7 +248,9 @@ bool normalize(uint32_t magic, uintptr_t address) {
             case 8:
                 if (framebuffer_seen) return false;
                 framebuffer_seen = true;
-                if (!parse_framebuffer(tag)) return false;
+                // Defer optional display interpretation until the complete
+                // command line has been validated, regardless of MB2 tag order.
+                pending_framebuffer = tag;
                 break;
             case 11:
             case 12:
@@ -263,6 +272,28 @@ bool normalize(uint32_t magic, uintptr_t address) {
         if (end_seen) break;
     }
     if (!memory_seen || !end_seen || current.boot_services_active) return false;
+    selected_mode = parse_mode((normalized.flags & (1u << 2)) ? command_line : nullptr);
+    if (selected_mode == Mode::Invalid) return false;
+    if (pending_framebuffer && pending_framebuffer->size < sizeof(FramebufferTag)) return false;
+    if (pending_framebuffer) {
+        // Even in Headless mode, preserve a valid framebuffer reservation.
+        // Unsupported display formats are not a Headless boot prerequisite.
+        const bool supported = parse_framebuffer(pending_framebuffer);
+        if (!supported) {
+            if (selected_mode == Mode::Desktop) return false;
+            // Reserve unsupported display memory independently of graphics
+            // mappings, so the physical allocator cannot reuse that region.
+            const auto* fb = reinterpret_cast<const FramebufferTag*>(pending_framebuffer);
+            const uint64_t bytes = static_cast<uint64_t>(fb->pitch) * fb->height;
+            if (!fb->address || !bytes || bytes > UINT64_MAX - fb->address) return false;
+            auto& reservation = ranges[current.memory_ranges++];
+            reservation.size = 20;
+            reservation.address = fb->address;
+            reservation.length = bytes;
+            reservation.type = 2;
+        }
+    }
+    pending_framebuffer = nullptr;
     // Reserve the complete original boot info through a final non-available map entry.
     auto& raw = ranges[current.memory_ranges];
     raw.size = 20;
@@ -285,8 +316,33 @@ bool normalize(uint32_t magic, uintptr_t address) {
     return true;
 }
 
+bool capture_legacy_memory_bounds() {
+    if (!initialized || current.boot_services_active) return false;
+    if (legacy_bounds_captured) return true;
+    // Restrict physical BDA access to the legacy BIOS boot path. UEFI
+    // does not guarantee that legacy BDA contents describe usable RAM.
+    if (current.firmware_bits != 0) return false;
+    uint8_t ebda_low, ebda_high, memory_low, memory_high;
+    const uintptr_t ebda_address = 0x40e;
+    const uintptr_t memory_address = 0x413;
+    asm volatile("movb (%4), %0; movb 1(%4), %1; movb (%5), %2; movb 1(%5), %3"
+        : "=&q"(ebda_low), "=&q"(ebda_high), "=&q"(memory_low), "=&q"(memory_high)
+        : "r"(ebda_address), "r"(memory_address) : "memory");
+    legacy_ebda_segment = uint16_t(ebda_low) | (uint16_t(ebda_high) << 8);
+    legacy_conventional_kib = uint16_t(memory_low) | (uint16_t(memory_high) << 8);
+    legacy_bounds_captured = true;
+    return true;
+}
+
+bool legacy_memory_bounds(uint16_t& conventional_kib, uint16_t& ebda_segment) {
+    conventional_kib = legacy_bounds_captured ? legacy_conventional_kib : 0;
+    ebda_segment = legacy_bounds_captured ? legacy_ebda_segment : 0;
+    return legacy_bounds_captured;
+}
+
 const MultibootInfo* info() { return initialized ? &normalized : nullptr; }
 const BootState& state() { return current; }
+Mode mode() { return selected_mode; }
 const uint8_t* acpi_rsdp(uint32_t& bytes) {
     bytes = initialized ? rsdp_bytes : 0;
     return bytes ? rsdp_copy : nullptr;

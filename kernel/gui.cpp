@@ -1,4 +1,7 @@
 #if defined(__x86_64__)
+#include "runtime/system_runtime.h"
+#endif
+#if defined(__x86_64__)
 #include "net/ipv4.h"
 #if defined(GRAPHOS_USE_LWIP)
 #include "net/lwip_port/adapter.h"
@@ -17,12 +20,15 @@
 #include "graphics/vbe_flip.h"
 #include "graphics/window_cache.h"
 #include "process/process.h"
+#include "platform/clock.h"
 #include "process/user_application.h"
 #include "vga.h"
 #include "mouse.h"
 #include "keyboard.h"
 #include "fs.h"
 #include "apps/pacific_builtin.h"
+#include "apps/file_open_policy.h"
+#include "apps/file_display_policy.h"
 #include "window/window_manager.h"
 #include "services/system_services.h"
 
@@ -114,7 +120,31 @@ static void cancelAppInput(GraphOS::WindowHandle h){if(!h)return;if(pointerTarge
 static void sendAction(GraphOS::WindowHandle h,uint32_t action,int arg){GraphOS::AppEvent e={};e.type=GraphOS::AppEventType::ContextAction;e.action_id=action;e.x=arg;WM::dispatch(h,e);}
 static void reload(){count=depth?FS::list(path[depth-1],entries,32):0;selected=-1;scroll=0;opened=nullptr;status="Ready";dirty=true;}
 static void root(){depth=1;path[0]=FS::root();reload();}
-static void enter(const FS::Entry* e){if(!e)return;if(e->is_directory){if(depth>=8){status="Path limit";dirty=true;return;}path[depth++]=e;reload();}else{opened=e;dirty=true;}}
+static void enter(const FS::Entry* e){
+    using namespace GraphOS::FileOpenPolicy;
+    const auto decision=decide(e,GraphOS::Process::UserApplication::registered_id_for);
+    switch(decision.action){
+    case Action::Directory:
+        if(depth>=8){status="Path limit";dirty=true;return;}
+        path[depth++]=e;reload();return;
+    case Action::Launch:{
+        // ApplicationManager defers launch until the current input callback
+        // returns, and activates an existing instance instead of duplicating it.
+        GraphOS::AppInstanceHandle instance=0;
+        const auto result=AM::launch(decision.app_id,&instance);
+        opened=nullptr;
+        status=result==GraphOS::Result::Ok?"Application launch requested":"Application unavailable";
+        break;
+    }
+    case Action::NotLaunchable:
+        opened=nullptr;status="Not a registered desktop application";break;
+    case Action::Preview:
+        opened=e;status="Text preview";break;
+    default:
+        opened=nullptr;status="Cannot open file";break;
+    }
+    dirty=true;
+}
 static void back(){if(opened){opened=nullptr;dirty=true;}else if(depth>1){--depth;reload();}}
 static void openApp(int id){cancelAppInput(pointerTarget);GraphOS::AppInstanceHandle h=0;const auto* d=descriptor(id);if(d)AM::launch(d->id,&h);startOpen=false;context=0;syncWindows();}
 static void closeApp(int id){GraphOS::WindowManager::request_close(windowHandle(id));syncWindows();}
@@ -221,6 +251,60 @@ static void icon(int x,int y,int size,int type,bool enabled=true){
     }
 }
 
+// Native Pacific file icons, independent of font glyph availability.
+static void fileIcon(int x,int y,int s,GraphOS::FileDisplayPolicy::Kind kind){
+    using Kind=GraphOS::FileDisplayPolicy::Kind;
+    const int m=s/2;
+    switch(kind){
+    case Kind::Folder:
+        icon(x,y,s,1);break;
+    case Kind::Application:
+        rounded({x,y+1,s,s*3/4},2,ACCENT);
+        fill({x+2,y+3,s-4,s*3/4-4},NAVY);
+        fill({x+m-1,y+s*3/4,3,s/4-1},ACCENT);
+        VGA::draw_hline(x+s/4,y+s-1,s/2,ACCENT);
+        break;
+    case Kind::Service:{
+        const uint8_t c=Color::MACOS_PURPLE;
+        const int r=maxv(2,s/3);
+        VGA::fill_circle(x+m,y+m,r,c);
+        fill({x+m-1,y,3,s},c);
+        fill({x,y+m-1,s,3},c);
+        for(int d=-1;d<=1;d+=2){
+            fill({x+m+d*r-1,y+m+r-1,3,3},c);
+            fill({x+m+d*r-1,y+m-r-1,3,3},c);
+        }
+        VGA::fill_circle(x+m,y+m,maxv(1,s/6),WHITE);
+        break;
+    }
+    case Kind::System:
+        VGA::draw_circle(x+m,y+s/3,maxv(2,s/4),SUBTEXT);
+        rounded({x+1,y+m,s-2,s-m},2,SUBTEXT);
+        VGA::fill_circle(x+m,y+m+2,1,WHITE);
+        VGA::draw_vline(x+m,y+m+2,3,WHITE);
+        break;
+    case Kind::Diagnostic:{
+        const uint8_t c=Color::MACOS_GREEN;
+        VGA::draw_circle(x+s/3+1,y+s/3+1,s/3,c);
+        VGA::draw_circle(x+s/3+1,y+s/3+1,maxv(1,s/3-1),c);
+        VGA::draw_line(x+s/2,y+s/2,x+s-2,y+s-2,c);
+        VGA::draw_line(x+s/2+1,y+s/2,x+s-1,y+s-2,c);
+        VGA::draw_hline(x+3,y+s/3+1,maxv(2,s/3),c);
+        break;
+    }
+    case Kind::TextDocument:
+        icon(x,y,s,4);break;
+    case Kind::Package:
+        rounded({x+1,y+2,s-2,s-3},2,SUBTEXT);
+        VGA::draw_hline(x+3,y+s/3,s-6,WHITE);
+        VGA::draw_vline(x+m,y+s/3,s/3,WHITE);
+        break;
+    default:
+        rounded({x+2,y,s-4,s},2,DISABLED_TEXT);
+        break;
+    }
+}
+
 // Smooth layered wallpaper and floating macOS-inspired Dock.
 static uint32_t wallpaperMix(uint32_t a,uint32_t b,int t){
     t=clamp(t,0,256);
@@ -264,6 +348,14 @@ static void drawDockIcon(Rect r,int type){
         VGA::blend_rounded_rect(x+s/6,y+s/4,s*2/3,s/2,4,0xe2f3ff,255);
         VGA::blend_rounded_rect(x+s/6,y+s/5,s/3,s/5,3,0xe2f3ff,255);
         VGA::fill_rgb(x+s/6,y+s/2,s*2/3,s/12,0x73bdfc);
+    }else if(type==static_cast<int>(GraphOS::IconId::LogViewer)){
+        const int left=x+s/4;
+        const int width=maxv(6,s/2);
+        VGA::draw_hline(left,y+s/4,width,0x397BD9);
+        VGA::draw_hline(left,y+s*3/8,width,TEXT);
+        VGA::draw_hline(left,y+s/2,width,0x369C70);
+        VGA::draw_hline(left,y+s*5/8,width,TEXT);
+        VGA::draw_hline(left,y+s*3/4,width,0xE05252);
     }else if(type==static_cast<int>(GraphOS::IconId::Generic)){
         const int k=maxv(8,s/3);
         VGA::draw_char(x+(s-8)/2,y+(s-8)/2,'+',TEXT);
@@ -375,20 +467,34 @@ static void drawFiles(){
     if(opened){drawPreview(l);}else{
         fill(l,WHITE);border(l,BORDER);
         fill({l.x+1,l.y+1,l.w-2,minv(compact()?11:23,l.h-2)},MUTED);
-        if(l.h>=24)label(l.x+8,l.y+(compact()?2:8),l.w-16,"Name",TEXT);
-        bool showSize=l.w>=240;
-        if(showSize&&l.h>=24)label(l.x+l.w-80,l.y+8,72,"Size (B)",SUBTEXT);
+        const bool showType=l.w>=280;
+        const bool showSize=l.w>=420;
+        const int typeWidth=showType?maxv(112,VGA::ui_text_width("Text Document")+12):0;
+        const int sizeWidth=showSize?84:0;
+        const int typeX=l.x+l.w-sizeWidth-typeWidth;
+        const int headerY=l.y+(compact()?2:8);
+        if(l.h>=24){
+            label(l.x+8,headerY,maxv(0,l.w-16-typeWidth-sizeWidth),"Name",TEXT);
+            if(showType)label(typeX+4,headerY,typeWidth-8,"Type",SUBTEXT);
+            if(showSize)label(l.x+l.w-80,headerY,72,"Size (B)",SUBTEXT);
+        }
         scroll=clamp(scroll,0,maxv(0,count-maxv(1,rowCount())));
         for(int i=0;i<rowCount()&&i+scroll<count;++i){
             int k=i+scroll;Rect row=fileRow(i);const FS::Entry* e=entries[k];
             if(k==selected||hit(row))rounded({row.x+2,row.y+2,row.w-4,row.h-4},5,k==selected?ACTIVE:SOFT);
             else if(k%2)rounded({row.x+2,row.y+2,row.w-4,row.h-4},5,MUTED);
             int szIcon=compact()?12:16;
-            icon(row.x+5,row.y+(row.h-szIcon)/2,szIcon,e->is_directory?1:4);
-            label(row.x+28,row.y+(row.h-8)/2,row.w-32-(showSize?84:0),FS::get_name(e),TEXT);
+            const auto fileAction=GraphOS::FileOpenPolicy::decide(e,GraphOS::Process::UserApplication::registered_id_for);
+            const auto kind=GraphOS::FileDisplayPolicy::classify(e,fileAction,FS::find);
+            fileIcon(row.x+5,row.y+(row.h-szIcon)/2,szIcon,kind);
+            const uint8_t fileColor=fileAction.action==GraphOS::FileOpenPolicy::Action::Launch?ACCENT:
+                fileAction.action==GraphOS::FileOpenPolicy::Action::NotLaunchable?SUBTEXT:TEXT;
+            const int textY=row.y+(row.h-8)/2;
+            label(row.x+28,textY,maxv(0,row.w-32-typeWidth-sizeWidth),FS::get_name(e),fileColor);
+            if(showType)label(typeX+4,textY,typeWidth-8,GraphOS::FileDisplayPolicy::label(kind),SUBTEXT);
             if(showSize&&!e->is_directory){
                 char sz[11];number(e->size,sz);
-                label(row.x+row.w-8-len(sz)*8,row.y+8,len(sz)*8,sz,SUBTEXT);
+                label(row.x+row.w-80,textY,72,sz,SUBTEXT);
             }
             // Finder-style alternating rows replace heavy grid separators.
         }
@@ -401,7 +507,8 @@ static void drawFiles(){
     label(r.x+12,r.y+r.h-14,r.w-24,"Read only",SUBTEXT);
     char n[11];number(count,n);
     label(r.x+100,r.y+r.h-14,32,n,TEXT);
-    label(r.x+132,r.y+r.h-14,r.w-144,depth&&path[depth-1]->child_count>32?"items (truncated)":"items",SUBTEXT);
+    label(r.x+132,r.y+r.h-14,minv(120,r.w-144),depth&&path[depth-1]->child_count>32?"items (truncated)":"items",SUBTEXT);
+    if(r.w>280)label(r.x+256,r.y+r.h-14,r.w-268,status,SUBTEXT);
 }
 
 static Rect contextRow(int i){return {contextRect.x+6,contextRect.y+6+i*28,contextRect.w-12,28};}
@@ -486,7 +593,7 @@ static void perfValue(const char* name,uint32_t value){
     perfText(name);perfText(text);
 }
 static void reportPerformance(){
-    const uint32_t now=GraphOS::Process::Manager::ticks();
+    const uint32_t now=GraphOS::Platform::Clock::ticks();
     const uint32_t elapsed=now-statsStart;
     if(elapsed<100u)return;
     const uint32_t frames=fullFrames+partialFrames+cursorFrames;
@@ -521,7 +628,7 @@ static void reportPerformance(){
 }
 
 static void render(){
-    const uint32_t begin=GraphOS::Process::Manager::ticks();
+    const uint32_t begin=GraphOS::Platform::Clock::ticks();
     if(partialDamage)++partialFrames;else ++fullFrames;
     VGA::reset_clip();
     VGA::hide_cursor();
@@ -535,17 +642,17 @@ static void render(){
     if(WM::modal())drawManaged(WM::modal(),true);
     VGA::reset_clip();
     VGA::show_cursor(mx,my);
-    const uint32_t presentBegin=GraphOS::Process::Manager::ticks();
+    const uint32_t presentBegin=GraphOS::Platform::Clock::ticks();
     composeOnlyTicks+=presentBegin-begin;
     if(partialDamage){
         VGA::present_rect(damageRect.x,damageRect.y,damageRect.w,damageRect.h);
     }else VGA::swap_buffers();
-    const uint32_t presentElapsed=GraphOS::Process::Manager::ticks()-presentBegin;
+    const uint32_t presentElapsed=GraphOS::Platform::Clock::ticks()-presentBegin;
     presentOnlyTicks+=presentElapsed;
     if(presentElapsed>maxPresentTicks)maxPresentTicks=presentElapsed;
     partialDamage=false;
     dirty=false;
-    const uint32_t elapsed=GraphOS::Process::Manager::ticks()-begin;
+    const uint32_t elapsed=GraphOS::Platform::Clock::ticks()-begin;
     renderTicks+=elapsed;
     if(elapsed>maxRenderTicks)maxRenderTicks=elapsed;
 }
@@ -746,6 +853,12 @@ void GUI::init(){
         if(dev.vendor!=0x1af4||dev.device!=0x1050)continue;
         perfText("\u005bGPU\u005d Initializing VirtIO GPU 2D\r\n");
         if(VirtioGPU::initialize(dev,VGA::width(),VGA::height())){
+#if defined(GRAPHOS_VIRTIO_LIFECYCLE_FIXTURE)
+            if(!VirtioGPU::lifecycle_test(dev,VGA::width(),VGA::height())){
+                VirtioGPU::shutdown();
+                continue;
+            }
+#endif
             const Backend backend={{BackendKind::VirtioGPU2D,"virtio-gpu-2d",true,false,false},VirtioGPU::present};
             if(GraphicsBackend::activate(backend)){
                 perfText("\u005bGPU\u005d VirtIO GPU 2D scanout ACTIVE\r\n");
@@ -805,6 +918,7 @@ void GUI::update(){
     const auto flags = GraphOS::X86::save_and_disable_interrupts();
     int x=Mouse::get_x(),y=Mouse::get_y();
     bool l=Mouse::left_button(),r=Mouse::right_button();
+    const int wheel=Mouse::take_wheel_delta();
     GraphOS::X86::restore_interrupts(flags);
     bool wasLeft=left,wasRight=right;
     const int oldMx=mx,oldMy=my;
@@ -867,6 +981,14 @@ if(left&&right&&pointerTarget)cancelAppInput(pointerTarget);
         sendPointer(hoverTarget,GraphOS::AppEventType::PointerCancel,0);
     if(nextHover&&(pointerMoved||nextHover!=hoverTarget))sendPointer(nextHover,GraphOS::AppEventType::MouseMove,0);
     hoverTarget=nextHover;
+    if(wheel && nextHover){
+        GraphOS::AppEvent e={};
+        e.type=GraphOS::AppEventType::MouseWheel;
+        e.x=mx;e.y=my;
+        e.key=wheel>0?1u:0u;
+        e.action_id=static_cast<uint32_t>(wheel>0?wheel:-wheel);
+        WM::dispatch(nextHover,e);
+    }
     for(int i=0;i<64&&Keyboard::has_key();++i){
         dragCache.invalidate();
         partialDamage=false;
@@ -910,30 +1032,22 @@ if(left&&right&&pointerTarget)cancelAppInput(pointerTarget);
     if(drag<0)dragCache.release();
     reportPerformance();
 }
+void GUI::presentation_step(){
+    GraphOS::Process::UserApplication::flush_pending();
+    update();
+}
+
 void GUI::run(){
-    // Boot self-tests retain their original quantum. Interactive GUI uses
-    // a 10ms timer quantum and can resume immediately after complete input.
-    GraphOS::Process::Manager::enable_interactive_scheduling();
-    perfText("\u005bINPUT\u005d Interactive scheduling ACTIVE");
-    perfValue(" mouse_sample_rate=",Mouse::sample_rate());
-    perfText("\r\n");
-    while (true) {
 #if defined(__x86_64__)
-#if defined(GRAPHOS_USE_LWIP)
-        GraphOS::Net::Lwip::poll();
-        GraphOS::Process::Manager::service_network_waiters();
-#if defined(GRAPHOS_LWIP_USER_PROBE)
-        GraphOS::Net::Lwip::poll_network_probe();
-#endif
+    GraphOS::Runtime::run(&GUI::presentation_step);
 #else
-        GraphOS::Net::IPv4::poll();
-#endif
-#endif
-        GraphOS::Process::UserApplication::flush_pending();
-        update();
-        // Dispatch at most one bounded user quantum per desktop iteration.
+    // Preserve the independent legacy i386 runtime.
+    GraphOS::Process::Manager::enable_interactive_scheduling();
+    while (true) {
+        presentation_step();
         if (!GraphOS::Process::Manager::dispatch_one()) {
-            asm volatile("hlt");
+            asm volatile("hlt" ::: "memory");
         }
     }
+#endif
 }

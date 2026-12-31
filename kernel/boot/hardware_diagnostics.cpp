@@ -5,13 +5,14 @@
 #include "boot_info.h"
 #include "acpi_memory.h"
 #include "acpi_tables.h"
+#include "acpi_power_capabilities.h"
 #include "../net/sdio_cis.h"
 #include "../net/sdio_bus.h"
 #include "../net/sdhci_command.h"
 #include "../net/sdio.h"
 #include "../net/sdhci.h"
 #include "hardware_diagnostics.h"
-#include "../graphics/pci.h"
+#include "../platform/pci.h"
 #include "../port.h"
 #include "../mouse.h"
 
@@ -39,7 +40,7 @@ void hex(uint32_t value) {
 }
 
 void report_hardware() {
-    using namespace Graphics;
+    using namespace Platform;
     PCIDevice devices[64];
     const uint32_t count = PCI::find_class_devices(0x0C, devices, 64);
     uint32_t usb_count = 0;
@@ -117,6 +118,18 @@ void report_hardware() {
             text("[ACPI] FIRMWARE ROOT VALIDATED\r\n");
             if (Boot::ACPI::find_table(root, Boot::ACPI::read_firmware, context, "FACP", 0, fadt)) {
                 text("[ACPI] FIRMWARE FADT VALIDATED\r\n");
+                Boot::ACPI::PowerCapabilities power{};
+                if (Boot::ACPI::discover_power(fadt, Boot::ACPI::read_firmware, context, power)) {
+                    text("[ACPI-POWER] FADT METADATA VALIDATED\r\n");
+                    text("[ACPI-POWER] hardware_reduced="); hex(power.hardware_reduced);
+                    text(" low_power_s0="); hex(power.low_power_s0_idle);
+                    text(" processor_c1="); hex(power.processor_c1); text("\r\n");
+                    text("[ACPI-POWER] c2_latency_us="); hex(power.c2_latency_us);
+                    text(" c3_latency_us="); hex(power.c3_latency_us); text("\r\n");
+                } else {
+                    text("[ACPI-POWER] FADT METADATA UNAVAILABLE\r\n");
+                }
+                text("[ACPI-POWER] DISCOVERY ONLY; AML AND POWER CONTROL DISABLED\r\n");
                 if (Boot::ACPI::find_dsdt(fadt, Boot::ACPI::read_firmware, context, dsdt)) {
                     text("[ACPI] FIRMWARE DSDT VALIDATED\r\n");
                 } else {
@@ -137,7 +150,7 @@ void report_hardware() {
             }
             text("\r\n");
             const auto* map = reinterpret_cast<const MultibootMemoryMapEntry*>(static_cast<uintptr_t>(boot_info->mmap_addr));
-            if (map && boot_info->mmap_length <= 513u * sizeof(MultibootMemoryMapEntry)) {
+            if (map && boot_info->mmap_length <= 514u * sizeof(MultibootMemoryMapEntry)) {
                 uint32_t offset = 0;
                 while (offset < boot_info->mmap_length) {
                     const uint32_t remaining = boot_info->mmap_length - offset;

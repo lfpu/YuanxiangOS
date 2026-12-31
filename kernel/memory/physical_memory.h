@@ -24,12 +24,18 @@ public:
     static bool ready();
 
     // Return a page-aligned physical address, or zero on failure.
-    // Only main-context callers are supported until locking is introduced.
+    // Allocation metadata is serialized with local IRQ exclusion.
+    // Callers must own their allocation lifetime; no NMI, blocking operation,
+    // recursive allocator entry or concurrent boot self-test is supported.
     static uintptr_t allocate(uint32_t pages = 1, uint32_t alignment_pages = 1);
 
     // Release exactly one previously allocated contiguous run.
     static bool release(uintptr_t address, uint32_t pages = 1);
     static PhysicalMemoryStats stats();
+#if defined(__x86_64__)
+    // True only when every covered page is excluded from RAM allocation.
+    static bool reserved_range(uint64_t address, uint64_t bytes);
+#endif
     static bool self_test();
 };
 

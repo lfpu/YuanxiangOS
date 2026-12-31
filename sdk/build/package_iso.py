@@ -16,7 +16,7 @@ def run(*args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--arch', choices=('i386', 'x86_64'), default='i386')
+    parser.add_argument('--arch', choices=('x86_64',), default='x86_64')
     parser.add_argument('--kernel', required=True, type=Path)
     parser.add_argument('--grub', required=True, type=Path)
     parser.add_argument('--output', required=True, type=Path)
@@ -24,6 +24,28 @@ def main():
     parser.add_argument('applications', nargs='*', type=Path)
     parser.add_argument('--allow-test-fixture', action='store_true', help='Allow disposable SSH integration-test kernels only; never use for distribution')
     parser.add_argument('--ssh-config', type=Path, help='Explicit private SSH deployment configuration; never use for distributable images')
+    parser.add_argument('--allow-netirq-fault', choices=('loss', 'unclaimed', 'claimed'), help='Allow only an isolated network IRQ acceptance image')
+    parser.add_argument('--allow-virtio-net-irq-loss', action='store_true', help='Allow only an isolated VirtIO-net notification loss acceptance image')
+    parser.add_argument('--allow-device-lifecycle', choices=('normal', 'fault'), help='Allow an isolated device lifecycle acceptance image only')
+    parser.add_argument('--allow-pci-change', action='store_true', help='Allow isolated PCI topology change acceptance images only')
+    parser.add_argument('--allow-msi-probe', action='store_true', help='Allow isolated QEMU EDU MSI acceptance images only')
+    parser.add_argument('--allow-watchdog-fault', action='store_true', help='Allow only an isolated main-context watchdog acceptance image')
+    parser.add_argument('--allow-block-write', action='store_true', help='Allow isolated disposable block write acceptance images only')
+    parser.add_argument('--allow-ap-startup', action='store_true', help='Allow only an isolated BIOS QEMU AP startup acceptance image')
+    parser.add_argument('--allow-ap-execute', action='store_true', help='Explicitly authorize the isolated one-AP execution experiment')
+    parser.add_argument('--allow-ap-timeout', action='store_true', help='Explicitly authorize the isolated AP handshake timeout experiment')
+    parser.add_argument('--allow-ap-multi-prepare', action='store_true', help='Explicitly authorize isolated seven-page BIOS QEMU loader acceptance')
+    parser.add_argument('--allow-ap-multi-memory', action='store_true', help='Additionally authorize unpublished multi-AP page write and restore acceptance')
+    parser.add_argument('--allow-ap-multi-context', action='store_true', help='Authorize isolated unpublished multi-AP context preparation')
+    parser.add_argument('--allow-ap-multi-execute', action='store_true', help='Authorize isolated sequential multi-AP startup and parking')
+    parser.add_argument('--allow-ap-multi-timeout', action='store_true', help='Authorize isolated multi-AP startup handshake timeout acceptance')
+    parser.add_argument('--allow-smp-sync', action='store_true', help='Authorize isolated SMP synchronization acceptance only')
+    parser.add_argument('--allow-smp-tlb-timeout', action='store_true', help='Authorize isolated SMP TLB missing-delivery timeout acceptance only')
+    parser.add_argument('--allow-storage-wait', action='store_true', help='Authorize isolated Storage wait diagnostic images only')
+    parser.add_argument('--allow-idle-one-shot', action='store_true', help='Authorize isolated runtime LAPIC one-shot acceptance only')
+    parser.add_argument('--allow-tls-runtime-probe', action='store_true', help='Authorize isolated TLS runtime acceptance only')
+    parser.add_argument('--allow-web-management-fixture', action='store_true', help='Authorize isolated WebManagement network acceptance only')
+    parser.add_argument('--allow-update-fixture', action='store_true', help='Authorize isolated update verification acceptance only')
     args = parser.parse_args()
     ssh_payload = None
     if args.ssh_config:
@@ -51,9 +73,9 @@ def main():
         parser.error('Missing kernel image')
     if len(args.applications) > 16:
         parser.error('At most 16 boot applications are supported')
-    elf_class, elf_machine = (2, 62) if args.arch == 'x86_64' else (1, 3)
-    module_command = 'module2' if args.arch == 'x86_64' else 'module'
-    multiboot_check = '--is-x86-multiboot2' if args.arch == 'x86_64' else '--is-x86-multiboot'
+    elf_class, elf_machine = 2, 62
+    module_command = 'module2'
+    multiboot_check = '--is-x86-multiboot2'
 
     def native_elf(path):
         with path.open('rb') as stream:
@@ -62,6 +84,394 @@ def main():
                 header[4] == elf_class and header[5] == 1 and
                 struct.unpack_from('<H', header, 18)[0] == elf_machine)
 
+    kernel_data = args.kernel.read_bytes()
+    is_update_execution = b'[UPDATE-EXECUTION-FIXTURE]' in kernel_data
+    is_update_fixture = b'[UPDATE-FIXTURE]' in kernel_data or is_update_execution
+    if is_update_fixture != args.allow_update_fixture:
+        parser.error('Update fixture requires matching explicit authorization')
+    if args.allow_update_fixture:
+        update_root = Path('build/phase74-update').resolve()
+        conflicting = any(value for name, value in vars(args).items()
+                          if name.startswith('allow_') and name != 'allow_update_fixture')
+        is_update_storage = b'[UPDATE-STORAGE-FIXTURE]' in kernel_data
+        update_stages = ('initialize', 'install', 'trial', 'rollback', 'verify')
+        update_names = tuple(mode + '-storage-' + stage + '.iso'
+                             for mode in ('desktop', 'headless') for stage in update_stages)
+        if is_update_execution:
+            execution_stages = ('initialize', 'install', 'trial', 'confirm', 'fallback', 'recover', 'verify')
+            expected_update_kernel = update_root / 'execution-kernel/kernel.bin'
+            permitted_names = tuple(mode + '-execution-' + stage + '.iso'
+                                    for mode in ('desktop', 'headless') for stage in execution_stages)
+            execution_markers = (
+                b'[UPDATE-EXECUTION-FIXTURE] START',
+                b'[UPDATE-EXECUTION-FIXTURE] SIGNED ELF INSTALLED PASS',
+                b'[UPDATE-EXECUTION-FIXTURE] ATTEMPT DURABLE BEFORE EXECUTION PASS',
+                b'[UPDATE-EXECUTION-FIXTURE] DISPATCH EXIT REAP PMM PASS',
+                b'[UPDATE-EXECUTION-FIXTURE] EXECUTED CANDIDATE CONFIRMED PASS',
+            )
+            if not is_update_storage or not all(marker in kernel_data for marker in execution_markers):
+                parser.error('Incomplete isolated update execution fixture')
+        else:
+            expected_update_kernel = update_root / ('storage-kernel/kernel.bin' if is_update_storage else 'kernel/kernel.bin')
+            permitted_names = update_names if is_update_storage else ('desktop.iso', 'headless.iso')
+        if (args.arch != 'x86_64' or args.ssh_config or conflicting or args.applications or
+                args.kernel.resolve() != expected_update_kernel or
+                args.output.resolve().parent != update_root or
+                args.output.name not in permitted_names):
+            parser.error('Invalid isolated update verifier paths or conflicting authorization')
+        required_update_markers = (
+            b'[UPDATE-FIXTURE] START NO DISK WRITES',
+            b'[UPDATE-FIXTURE] RING0 ED25519 SHA256 PASS',
+            b'[UPDATE-FIXTURE] RING0 SIGNATURE TAMPER REPLAY DENIED PASS',
+            b'[UPDATE-FIXTURE] RING0 BOOT POLICY SIMULATION PASS',
+        )
+        if not all(marker in kernel_data for marker in required_update_markers):
+            parser.error('Incomplete update verification fixture')
+        print('WARNING: disposable update verification fixture; never distribute or deploy', flush=True)
+    is_web_fixture = b'[WEB-MANAGEMENT-FIXTURE]' in kernel_data
+    has_web_application = any(app.name.lower() == 'webmanagement.gapp' for app in args.applications)
+    if is_web_fixture != args.allow_web_management_fixture or has_web_application != args.allow_web_management_fixture:
+        parser.error('WebManagement fixture requires matching kernel, application and explicit authorization')
+    if args.allow_web_management_fixture:
+        web_root = Path('build/phase73-web-fixture').resolve()
+        conflicting = any(value for name, value in vars(args).items()
+                          if name.startswith('allow_') and name != 'allow_web_management_fixture')
+        if (args.arch != 'x86_64' or args.ssh_config or conflicting or
+                args.kernel.resolve() != web_root / 'kernel/kernel.bin' or
+                args.output.resolve().parent != web_root or
+                args.output.name not in ('desktop.iso', 'headless.iso') or
+                len(args.applications) != 1 or
+                args.applications[0].resolve() != web_root / 'WebManagement.gapp'):
+            parser.error('Invalid isolated WebManagement paths or conflicting authorization')
+        print('WARNING: disposable WebManagement fixture contains test credentials and synthetic UTC; never distribute or deploy', flush=True)
+    is_tls_runtime_probe = b'[TLS-RUNTIME-FIXTURE]' in kernel_data
+    has_tls_probe = any(app.name.lower() == 'tlsprobe.gapp' for app in args.applications)
+    if is_tls_runtime_probe != args.allow_tls_runtime_probe or has_tls_probe != args.allow_tls_runtime_probe:
+        parser.error('TLS runtime probe requires matching kernel, application and explicit authorization')
+    if args.allow_tls_runtime_probe:
+        tls_root = Path('build/phase73-tls').resolve()
+        conflicting = any(value for name, value in vars(args).items()
+                          if name.startswith('allow_') and name != 'allow_tls_runtime_probe')
+        if (args.arch != 'x86_64' or args.ssh_config or conflicting or
+                args.kernel.resolve() != tls_root / 'kernel/kernel.bin' or
+                args.output.resolve().parent != tls_root or
+                args.output.name not in ('desktop.iso', 'headless.iso') or
+                len(args.applications) != 1 or
+                args.applications[0].resolve() != tls_root / 'TLSProbe.gapp'):
+            parser.error('Invalid isolated TLS runtime paths or conflicting authorization')
+    is_idle_one_shot = b'[IDLE-ONE-SHOT-FIXTURE]' in kernel_data
+    if is_idle_one_shot != args.allow_idle_one_shot:
+        parser.error('Runtime idle one-shot requires matching explicit authorization')
+    if args.allow_idle_one_shot:
+        expected_kernel = Path('build/idle-one-shot-fixture/x86_64/kernel.bin').resolve()
+        expected_root = Path('build/runtime-acceptance/idle-one-shot').resolve()
+        output = args.output.resolve()
+        conflicting = any(value for name, value in vars(args).items()
+                          if name.startswith('allow_') and name != 'allow_idle_one_shot')
+        if (args.arch != 'x86_64' or args.kernel.resolve() != expected_kernel or
+                args.ssh_config or conflicting or output.parent != expected_root or
+                output.name not in ('desktop.iso', 'headless.iso')):
+            parser.error('Invalid isolated runtime idle one-shot paths or conflicting authorization')
+    is_storage_irq = b'[STORAGE-IRQ-FIXTURE]' in kernel_data
+    is_storage_wait = b'[STORAGE-WAIT-FIXTURE]' in kernel_data
+    if is_storage_irq and not is_storage_wait:
+        parser.error('Incomplete Storage IRQ diagnostic kernel')
+    if is_storage_wait != args.allow_storage_wait:
+        parser.error('Storage wait fixture requires matching explicit authorization')
+    if args.allow_storage_wait:
+        variant = 'storage-irq' if is_storage_irq else 'storage-wait'
+        expected_kernel = Path('build/' + variant + '-fixture/x86_64/kernel.bin').resolve()
+        expected_root = Path('build/runtime-acceptance/' + variant).resolve()
+        output = args.output.resolve()
+        conflicting = any(value for name, value in vars(args).items()
+                          if name.startswith('allow_') and name != 'allow_storage_wait')
+        if (args.arch != 'x86_64' or args.kernel.resolve() != expected_kernel or
+                args.ssh_config or conflicting or output.parent != expected_root or
+                output.name not in ('desktop.iso', 'headless.iso')):
+            parser.error('Invalid isolated Storage wait fixture paths or conflicting authorization')
+        if b'[STORAGE-WAIT] 32 RING3 BLOCK WAKE COPY CANCEL RECLAIM PASS' not in kernel_data:
+            parser.error('Incomplete Storage wait diagnostic kernel')
+        print('WARNING: isolated Storage wait diagnostic image; never distribute or deploy', flush=True)
+    is_smp_sync = b'[SMP-SYNC-FIXTURE]' in kernel_data
+    if args.allow_smp_tlb_timeout and not (args.allow_smp_sync and is_smp_sync):
+        parser.error('TLB timeout requires isolated SMP synchronization authorization')
+    if args.allow_smp_tlb_timeout and b'[SMP-TLB-TIMEOUT] RESOURCE RETENTION PASS' not in kernel_data:
+        parser.error('TLB timeout acceptance entry missing from the kernel')
+    if is_smp_sync != args.allow_smp_sync:
+        parser.error('SMP kernel requires matching explicit SMP synchronization authorization')
+    if args.allow_smp_sync and not (args.allow_ap_startup and args.allow_ap_multi_prepare and args.allow_ap_multi_memory and args.allow_ap_multi_context and args.allow_ap_multi_execute):
+        parser.error('SMP synchronization requires all multi-AP startup prerequisites')
+    if args.allow_smp_sync and (args.allow_ap_multi_timeout or args.allow_ap_execute or args.allow_ap_timeout):
+        parser.error('SMP synchronization forbids conflicting AP execution or timeout authorization')
+    is_ap_multi = b'[AP-MULTI-PREPARE]' in kernel_data
+    is_ap_startup = is_ap_multi or b'[AP-STARTUP-FIXTURE]' in kernel_data
+    if is_ap_multi != args.allow_ap_multi_prepare:
+        parser.error('Multi-AP kernel requires matching explicit multi-prepare authorization')
+    if args.allow_ap_multi_prepare and (not args.allow_ap_startup or args.allow_ap_execute or args.allow_ap_timeout):
+        parser.error('Multi-AP preparation requires startup authorization and forbids execution or timeout authorization')
+    if args.allow_ap_multi_timeout and not (args.allow_ap_startup and args.allow_ap_multi_prepare and args.allow_ap_multi_memory and args.allow_ap_multi_context and args.allow_ap_multi_execute):
+        parser.error('Multi-AP timeout requires all multi-AP preparation and execution authorizations')
+    if args.allow_ap_multi_timeout and b'[AP-MULTI-TIMEOUT] REAL PIT DEADLINE PASS; ALL PUBLISHED RESOURCES RETAINED' not in kernel_data:
+        parser.error('Multi-AP timeout acceptance entry missing from the kernel')
+    if args.allow_ap_multi_execute and not (args.allow_ap_startup and args.allow_ap_multi_prepare and args.allow_ap_multi_memory and args.allow_ap_multi_context):
+        parser.error('Multi-AP execution requires startup, multi-prepare, multi-memory and multi-context authorization')
+    if args.allow_ap_multi_execute and not args.allow_smp_sync and b'[AP-MULTI-EXECUTE] ALL TARGET APS PARKED; BSP SCHEDULER RETAINED' not in kernel_data:
+        parser.error('Multi-AP execution entry missing from the kernel')
+    if args.allow_ap_multi_context and not (args.allow_ap_startup and args.allow_ap_multi_prepare and args.allow_ap_multi_memory):
+        parser.error('Multi-AP context acceptance requires startup, multi-prepare and multi-memory authorization')
+    if args.allow_ap_multi_context and not args.allow_smp_sync and b'[AP-MULTI-CONTEXT] INDEPENDENT CONTEXTS VERIFIED' not in kernel_data:
+        parser.error('Multi-AP context acceptance entry missing from the kernel')
+    if args.allow_ap_multi_memory and not (args.allow_ap_startup and args.allow_ap_multi_prepare):
+        parser.error('Multi-AP memory acceptance requires startup and multi-prepare authorization')
+    if args.allow_ap_multi_memory and not args.allow_smp_sync and b'[AP-MULTI-MEMORY] INDEPENDENT WRITE RESTORE PASS' not in kernel_data:
+        parser.error('Multi-AP memory acceptance entry missing from the kernel')
+    if args.allow_ap_timeout and not (args.allow_ap_startup and args.allow_ap_execute):
+        parser.error('AP timeout requires isolated AP startup and execution authorization')
+    if args.allow_ap_timeout and b'[AP-TIMEOUT] REAL PIT DEADLINE AND RESOURCE RETENTION PASS' not in kernel_data:
+        parser.error('AP timeout test entry missing from the acceptance kernel')
+    if args.allow_ap_execute and not args.allow_ap_startup:
+        parser.error('AP execution requires isolated AP startup authorization')
+    if args.allow_ap_execute and b'[AP-EXECUTE] ONE AP PARKED; BSP SCHEDULER RETAINED' not in kernel_data:
+        parser.error('AP execution entry missing from the acceptance kernel')
+    if is_ap_startup and not args.allow_ap_startup:
+        parser.error('Refusing to package an AP startup fixture without explicit acceptance authorization')
+    if args.allow_ap_startup:
+        expected_kernel = Path('build/smp-sync/x86_64/kernel.bin' if args.allow_smp_sync else
+                               'build/ap-multi/x86_64/kernel.bin' if args.allow_ap_multi_prepare else
+                               'build/ap-startup/x86_64/kernel.bin').resolve()
+        expected_root = Path('build/runtime-acceptance/smp-sync/tlb-timeout' if args.allow_smp_tlb_timeout else
+                             'build/runtime-acceptance/smp-sync' if args.allow_smp_sync else
+                             'build/runtime-acceptance/ap-startup/multi-timeout' if args.allow_ap_multi_timeout else
+                             'build/runtime-acceptance/ap-startup/multi-execute' if args.allow_ap_multi_execute else
+                             'build/runtime-acceptance/ap-startup/multi-context' if args.allow_ap_multi_context else
+                             'build/runtime-acceptance/ap-startup/multi-memory' if args.allow_ap_multi_memory else
+                             'build/runtime-acceptance/ap-startup/multi-prepare' if args.allow_ap_multi_prepare else
+                             'build/runtime-acceptance/ap-startup/timeout' if args.allow_ap_timeout else
+                             'build/runtime-acceptance/ap-startup/execute' if args.allow_ap_execute else
+                             'build/runtime-acceptance/ap-startup').resolve()
+        output = args.output.resolve()
+        if (not is_ap_startup or args.arch != 'x86_64' or
+                args.kernel.resolve() != expected_kernel or args.efi_image or
+                args.ssh_config or args.allow_test_fixture or args.allow_netirq_fault or
+                args.allow_virtio_net_irq_loss or args.allow_device_lifecycle or
+                args.allow_pci_change or args.allow_msi_probe or
+                args.allow_watchdog_fault or args.allow_block_write):
+            parser.error('Invalid isolated AP startup kernel or conflicting authorization')
+        if output.parent != expected_root or output.name not in ('desktop.iso', 'headless.iso'):
+            parser.error('AP startup images must remain inside their dedicated acceptance directory')
+        print('WARNING: isolated BIOS QEMU AP startup acceptance image; never distribute or deploy', flush=True)
+    is_block_write = b'[BLOCK-WRITE-FIXTURE]' in kernel_data
+    if is_block_write and not args.allow_block_write:
+        parser.error('Refusing to package a writable block fixture without explicit acceptance authorization')
+    if args.allow_block_write:
+        expected_kernel = Path('build/block-write/x86_64/kernel.bin').resolve()
+        expected_root = Path('build/runtime-acceptance/block-write').resolve()
+        output = args.output.resolve()
+        if (not is_block_write or args.arch != 'x86_64' or
+                args.kernel.resolve() != expected_kernel or
+                args.ssh_config or args.allow_test_fixture or args.allow_netirq_fault or
+                args.allow_virtio_net_irq_loss or args.allow_device_lifecycle or
+                args.allow_pci_change or args.allow_msi_probe or args.allow_watchdog_fault):
+            parser.error('Invalid isolated block write kernel or conflicting authorization')
+        persistent_names = tuple(mode + '-persistent-' + stage + '.iso'
+                                 for mode in ('desktop', 'headless')
+                                 for stage in ('initialize', 'update', 'verify', 'interrupt1',
+                                               'interrupt2', 'interrupt3', 'verify-previous',
+                                               'files-initialize', 'files-update', 'files-verify',
+                                               'state-initialize', 'state-update', 'state-verify'))
+        if output.parent != expected_root or output.name not in ('desktop.iso', 'headless.iso') + persistent_names:
+            parser.error('Block write images must remain inside their dedicated acceptance directory')
+        if output.name in persistent_names:
+            if not all(marker in kernel_data for marker in (
+                    b'[PERSISTENT-PROBE] INITIAL TRANSACTION FLUSH PASS',
+                    b'[PERSISTENT-PROBE] UPDATED TRANSACTION FLUSH PASS',
+                    b'[PERSISTENT-PROBE] UPDATED TRANSACTION RECOVERED PASS',
+                    b'[PERSISTENT-PROBE] REAL RESET REATTACH RECOVERY PASS')):
+                parser.error('Incomplete persistent transaction acceptance fixture')
+            if '-persistent-interrupt' in output.name or output.name.endswith('-persistent-verify-previous.iso'):
+                if not all(marker in kernel_data for marker in (
+                        b'[PERSISTENT-PROBE] INTERRUPT AFTER BARRIER 1',
+                        b'[PERSISTENT-PROBE] INTERRUPT AFTER BARRIER 2',
+                        b'[PERSISTENT-PROBE] INTERRUPT AFTER BARRIER 3',
+                        b'[PERSISTENT-PROBE] INTERRUPTED TRANSACTION PREVIOUS PAYLOAD RECOVERED PASS')):
+                    parser.error('Incomplete persistent interruption acceptance fixture')
+            if '-persistent-files-' in output.name:
+                if not all(marker in kernel_data for marker in (
+                        b'[PERSISTENT-FILES] INITIAL FILES COMMITTED PASS',
+                        b'[PERSISTENT-FILES] PREVIOUS FILES RECOVERED PASS',
+                        b'[PERSISTENT-FILES] UPDATED FILES COMMITTED PASS',
+                        b'[PERSISTENT-FILES] UPDATED FILES RECOVERED PASS',
+                        b'[PERSISTENT-FILES] REAL RESET REATTACH RECOVERY PASS',
+                        b'[PERSISTENT-FILES] WRITE AUTHORIZATION REJECTED PASS')):
+                    parser.error('Incomplete persistent file acceptance fixture')
+            if '-persistent-state-' in output.name:
+                if not all(marker in kernel_data for marker in (
+                        b'[PERSISTENT-STATE] INITIAL CONFIG AND BATCH COMMITTED PASS',
+                        b'[PERSISTENT-STATE] PREVIOUS CONFIG AND LOG RECOVERED PASS',
+                        b'[PERSISTENT-STATE] UPDATED CONFIG AND BATCH COMMITTED PASS',
+                        b'[PERSISTENT-STATE] UPDATED CONFIG AND LOG RECOVERED PASS',
+                        b'[PERSISTENT-STATE] REAL RESET REATTACH RECOVERY PASS',
+                        b'[PERSISTENT-STATE] WRITE AUTHORIZATION REJECTED PASS')):
+                    parser.error('Incomplete persistent state acceptance fixture')
+        if not all(marker in kernel_data for marker in (
+                b'[BLOCK-WRITE-FIXTURE] AUTHORIZED',
+                b'[BLOCK-WRITE-FIXTURE] WRITE AND FLUSH PASS')):
+            parser.error('Incomplete block write acceptance fixture')
+        print('WARNING: disposable block write acceptance image; never distribute or deploy', flush=True)
+    is_watchdog_fault = b'[WATCHDOG-FAULT]' in kernel_data
+    if is_watchdog_fault and not args.allow_watchdog_fault:
+        parser.error('Refusing to package a watchdog fault kernel without explicit acceptance authorization')
+    if args.allow_watchdog_fault:
+        expected_kernel = Path('build/watchdog-fault/x86_64/kernel.bin').resolve()
+        expected_root = Path('build/runtime-acceptance/watchdog-fault').resolve()
+        output = args.output.resolve()
+        if (not is_watchdog_fault or args.arch != 'x86_64' or
+                args.kernel.resolve() != expected_kernel or
+                args.ssh_config or args.allow_test_fixture or args.allow_netirq_fault or
+                args.allow_virtio_net_irq_loss or args.allow_device_lifecycle or
+                args.allow_pci_change or args.allow_msi_probe):
+            parser.error('Invalid isolated watchdog fault kernel or conflicting authorization')
+        if output.parent != expected_root or output.name not in ('desktop.iso', 'headless.iso'):
+            parser.error('Watchdog fault images must remain in their dedicated runtime acceptance directory')
+        required = (b'[WATCHDOG-FAULT] WITHHOLD MAIN CONTEXT CHECKPOINT',
+                    b'[WATCHDOG-FAULT] REAL PIT STALL DETECTED',
+                    b'[WATCHDOG-FAULT] RECOVERY AND COUNTERS PASS')
+        if not all(marker in kernel_data for marker in required):
+            parser.error('Incomplete watchdog fault fixture')
+        print('WARNING: isolated watchdog fault acceptance image; never distribute or deploy', flush=True)
+    is_msi_probe = b'[MSI-PROBE]' in kernel_data
+    if is_msi_probe and not args.allow_msi_probe:
+        parser.error('Refusing to package an MSI probe kernel without explicit acceptance authorization')
+    if args.allow_msi_probe:
+        expected_kernel = Path('build/msi-probe/x86_64/kernel.bin').resolve()
+        if (not is_msi_probe or args.arch != 'x86_64' or args.kernel.resolve() != expected_kernel or
+                args.ssh_config or args.allow_test_fixture or args.allow_netirq_fault or
+                args.allow_virtio_net_irq_loss or args.allow_device_lifecycle or args.allow_pci_change):
+            parser.error('Invalid isolated MSI probe kernel or conflicting authorization')
+        required = (
+            b'[MSI-PROBE] START',
+            b'[MSI-PROBE] PCI MSI ENABLED',
+            b'[MSI-PROBE] 32 HARDWARE MESSAGES AND EOI PASS',
+            b'[MSI-PROBE] RETIRED VECTOR NO CALLBACK PASS',
+        )
+        if not all(marker in kernel_data for marker in required):
+            parser.error('Missing required MSI probe fixture markers')
+        output = args.output.resolve()
+        if output.parent != Path('build/runtime-acceptance/msi-probe').resolve() or output.name not in ('desktop.iso', 'headless.iso'):
+            parser.error('MSI probe images must remain in their dedicated runtime acceptance directory')
+        print('WARNING: isolated MSI hardware acceptance image; never distribute or deploy', flush=True)
+    is_pci_change = b'[PCI-CHANGE-FIXTURE]' in kernel_data
+    if is_pci_change and not args.allow_pci_change:
+        parser.error('Refusing to package a PCI change kernel without explicit acceptance authorization')
+    if args.allow_pci_change:
+        expected_kernel = Path('build/pci-change/x86_64/kernel.bin').resolve()
+        if (not is_pci_change or args.arch != 'x86_64' or args.kernel.resolve() != expected_kernel or
+                args.ssh_config or args.allow_test_fixture or args.allow_netirq_fault or
+                args.allow_virtio_net_irq_loss or args.allow_device_lifecycle):
+            parser.error('Invalid isolated PCI change kernel or conflicting authorization')
+        if not all(marker in kernel_data for marker in (
+                b'[PCI-CHANGE-FIXTURE] ARMED',
+                b'[PCI-CHANGE-FIXTURE] DEVICE DISCOVERY PASS',
+                b'[PCI-CHANGE-FIXTURE] ACTIVE REMOVAL ARMED',
+                b'[PCI-CHANGE-FIXTURE] ACTIVE BLOCK OFFLINE RESET AND DMA RELEASE PASS',
+                b'[PCI-CHANGE-FIXTURE] ACTIVE DEVICE REMOVED OFFLINE ID RETAINED PASS')):
+            parser.error('Missing required PCI change fixture markers')
+        output = args.output.resolve()
+        if output.parent != Path('build/runtime-acceptance/pci-change').resolve() or output.name not in ('desktop.iso', 'headless.iso', 'desktop-storage.iso', 'headless-storage.iso'):
+            parser.error('PCI change images must remain in their dedicated runtime acceptance directory')
+        storage_image = output.name in ('desktop-storage.iso', 'headless-storage.iso')
+        grub_text = args.grub.read_text(encoding='utf-8')
+        if storage_image:
+            if not all(marker in kernel_data for marker in (
+                    b'[PCI-CHANGE-FIXTURE] ACTIVE STORAGE MOUNT AND OPEN FILES PASS',
+                    b'[PCI-CHANGE-FIXTURE] STOPPED STORAGE REFERENCES ISOLATED PASS',
+                    b'[PCI-CHANGE-FIXTURE] REMOVED STORAGE HANDLES AND MOUNT RECLAIMED PASS')):
+                parser.error('Incomplete storage removal acceptance fixture')
+            entries = [line.split(';', 1)[0].split() for line in grub_text.splitlines()
+                       if 'multiboot2 /boot/kernel.bin' in line and ';' in line]
+            if (len(entries) != 2 or any(
+                    tokens.count('graphos.storage_removal=1') != 1 or
+                    sum(token.startswith('graphos.storage_removal') for token in tokens) != 1 or
+                    tokens.count('graphos.runtime_probe=1') != 1 for tokens in entries) or
+                    'graphos.block_probe' in grub_text or 'graphos.pcifault' in grub_text or
+                    'graphos.block_write' in grub_text):
+                parser.error('Storage removal images require explicit isolated authorization in both boot entries')
+        elif 'graphos.storage_removal' in grub_text:
+            parser.error('Storage removal authorization requires a dedicated storage removal image')
+        print('WARNING: isolated PCI change acceptance image; never distribute or deploy', flush=True)
+    lifecycle_normal = (b'[VIRTIO-LIFECYCLE]' in kernel_data or b'[E1000-LIFECYCLE]' in kernel_data)
+    lifecycle_fault = (b'[VIRTIO-LIFECYCLE-FAULT]' in kernel_data or b'[E1000-LIFECYCLE-FAULT]' in kernel_data)
+    if (lifecycle_normal or lifecycle_fault) and not args.allow_device_lifecycle:
+        parser.error('Refusing to package a device lifecycle kernel without explicit acceptance authorization')
+    if args.allow_device_lifecycle:
+        fault = args.allow_device_lifecycle == 'fault'
+        variant = 'virtio-lifecycle-fault' if fault else 'virtio-lifecycle'
+        expected_kernel = Path('build/' + variant + '/x86_64/kernel.bin').resolve()
+        if (args.arch != 'x86_64' or args.allow_test_fixture or args.allow_netirq_fault or
+                args.allow_virtio_net_irq_loss or args.ssh_config or
+                args.kernel.resolve() != expected_kernel or
+                lifecycle_normal != (not fault) or lifecycle_fault != fault):
+            parser.error('Invalid isolated device lifecycle kernel or conflicting authorization')
+        required = (
+            b'[VIRTIO-LIFECYCLE-FAULT] NET QUARANTINE PASS',
+            b'[VIRTIO-LIFECYCLE-FAULT] GPU QUARANTINE PASS',
+            b'[E1000-LIFECYCLE-FAULT] QUARANTINE PASS',
+            b'[E1000-LIFECYCLE-FAULT] RESET CONFIRMATION WITHHELD',
+        ) if fault else (
+            b'[VIRTIO-LIFECYCLE] NET THREE CYCLES PASS',
+            b'[VIRTIO-LIFECYCLE] GPU THREE CYCLES PASS',
+            b'[E1000-LIFECYCLE] THREE CYCLES PASS',
+        )
+        if not all(marker in kernel_data for marker in required):
+            parser.error('Missing required device lifecycle fixture markers')
+        output = args.output.resolve()
+        expected_root = Path('build/runtime-acceptance/' + variant).resolve()
+        if output.parent != expected_root or output.name not in ('desktop.iso', 'headless.iso'):
+            parser.error('Device lifecycle images must remain in their dedicated runtime acceptance directory')
+        print('WARNING: isolated device lifecycle acceptance image; never distribute or deploy', flush=True)
+    is_virtio_irq_loss = b'[VIRTIO-NET-IRQ-FAULT]' in kernel_data
+    if is_virtio_irq_loss and not args.allow_virtio_net_irq_loss:
+        parser.error('Refusing to package a VirtIO-net IRQ fault kernel without explicit acceptance authorization')
+    if args.allow_virtio_net_irq_loss:
+        expected_kernel = Path('build/virtio-net-irq-loss/x86_64/kernel.bin').resolve()
+        if not is_virtio_irq_loss or args.arch != 'x86_64' or args.allow_test_fixture or args.allow_netirq_fault or args.kernel.resolve() != expected_kernel:
+            parser.error('Invalid isolated VirtIO-net IRQ loss kernel')
+        if b'[VIRTIO-NET-IRQ-FAULT] RX NOTIFICATION SUPPRESSED' not in kernel_data:
+            parser.error('Missing VirtIO-net notification loss fixture')
+        output = args.output.resolve()
+        if args.ssh_config:
+            if output.parent.parent != Path('build/ssh-deployment').resolve() or not output.parent.name.startswith('runtime-virtio-net-irq-loss-'):
+                parser.error('VirtIO-net fault SSH images require a disposable runtime-virtio-net-irq-loss directory')
+        else:
+            expected_roots = (
+                Path('build/runtime-acceptance/netirq-intx-pic/fault-virtio-loss').resolve(),
+                Path('build/runtime-acceptance/netirq-msix-apic/fault-virtio-loss').resolve(),
+            )
+            if output.parent not in expected_roots or output.name not in ('desktop.iso', 'headless.iso'):
+                parser.error('VirtIO-net fault images must remain in their dedicated runtime acceptance directory')
+        print('WARNING: isolated VirtIO-net IRQ loss acceptance image; never distribute or deploy', flush=True)
+    is_netirq_fault = b'[NETIRQ-FAULT]' in kernel_data
+    if is_netirq_fault and not args.allow_netirq_fault:
+        parser.error('Refusing to package a network IRQ fault kernel without explicit acceptance authorization')
+    if args.allow_netirq_fault:
+        fault = args.allow_netirq_fault
+        expected_kernel = Path('build/netirq-fault-' + fault + '/x86_64/kernel.bin').resolve()
+        if not is_netirq_fault or args.arch != 'x86_64' or args.allow_test_fixture or args.kernel.resolve() != expected_kernel:
+            parser.error('Invalid isolated network IRQ fault kernel')
+        if fault == 'loss':
+            if b'[NETIRQ-FAULT] RX NOTIFICATION MASKED' not in kernel_data:
+                parser.error('Expected RX notification loss fixture')
+        elif b'[NETIRQ-FAULT] LEVEL SOURCE ASSERTED' not in kernel_data:
+            parser.error('Expected interrupt storm fixture')
+        output = args.output.resolve()
+        if args.ssh_config:
+            if output.parent.parent != Path('build/ssh-deployment').resolve() or not output.parent.name.startswith('runtime-netirq-fault-'):
+                parser.error('Fault SSH images require a disposable runtime-netirq-fault directory')
+        else:
+            expected_root = Path('build/runtime-acceptance/netirq-intx-pic/fault-' + fault).resolve()
+            if output.parent != expected_root or output.name not in ('desktop.iso', 'headless.iso'):
+                parser.error('Fault images must remain in their dedicated runtime acceptance directory')
+        print('WARNING: isolated network IRQ fault acceptance image; never distribute or deploy', flush=True)
     fixture_marker = b'GRAPHOS_TEST_ONLY_SSH_PRIVATE_KEY_V1'
     is_fixture = fixture_marker in args.kernel.read_bytes()
     if is_fixture and not args.allow_test_fixture:
@@ -93,6 +503,154 @@ def main():
         if not native_elf(app):
             parser.error(f'Application architecture mismatch: {app}')
     config = args.grub.read_text(encoding='utf-8')
+    # GRUB loads the kernel through conditional commands in both boot paths.
+    # Recognize direct and conditional multiboot2 commands, not comments.
+    boot_lines = [line for line in config.splitlines()
+                  if line.strip().startswith(('multiboot2 ', 'if multiboot2 '))]
+    idle_options = tuple(token.rstrip(';') for line in boot_lines
+                         for token in line.split() if token.startswith('graphos.idle_one_shot'))
+    if args.allow_idle_one_shot:
+        required_idle = ('graphos.idle_one_shot=1', 'graphos.irq=apic',
+                         'graphos.clocksource=hpet', 'graphos.clockevent=calibrate',
+                         'graphos.runtime_probe=1')
+        forbidden_idle = ('graphos.block_', 'graphos.ap_', 'graphos.smp_',
+                          'graphos.clockfault', 'graphos.watchdogfault',
+                          'graphos.pcifault', 'graphos.storage_removal',
+                          'graphos.persistent_probe', 'graphos.netirq', 'graphos.netstopfault')
+        if len(boot_lines) != 2:
+            parser.error('Runtime idle one-shot requires both boot entries')
+        for line in boot_lines:
+            tokens = line.split(';', 1)[0].split()
+            if (any(tuple(token for token in tokens if token.startswith(option.split('=')[0])) != (option,)
+                    for option in required_idle) or
+                    any(token.startswith(forbidden_idle) for token in tokens)):
+                parser.error('Invalid or conflicting runtime idle one-shot boot authorization')
+        print('WARNING: isolated runtime idle one-shot acceptance image; never distribute or deploy', flush=True)
+    elif idle_options:
+        parser.error('Runtime idle one-shot authorization is forbidden in normal images')
+    storage_irq_options = [[token.rstrip(';') for token in line.split()
+                            if token.startswith('graphos.storage_irq')] for line in boot_lines]
+    if is_storage_irq:
+        if (len(boot_lines) != 2 or any(options != ['graphos.storage_irq=msix']
+                                        for options in storage_irq_options) or
+                any([token.rstrip(';') for token in line.split() if token.startswith('graphos.irq=')]
+                    != ['graphos.irq=apic'] for line in boot_lines)):
+            parser.error('Invalid Storage IRQ boot authorization')
+    elif any(storage_irq_options):
+        parser.error('Storage IRQ authorization is forbidden outside its isolated fixture')
+    if args.allow_storage_wait:
+        for line in boot_lines:
+            tokens = [token.rstrip(';') for token in line.split()]
+            block_options = [token for token in tokens if token.startswith('graphos.block_probe')]
+            runtime_options = [token for token in tokens if token.startswith('graphos.runtime_probe')]
+            if (block_options != ['graphos.block_probe=1'] or
+                    runtime_options != ['graphos.runtime_probe=1'] or
+                    any(token.startswith(('graphos.block_write', 'graphos.persistent_probe',
+                                          'graphos.ap_startup', 'graphos.smp_',
+                                          'graphos.pcifault', 'graphos.storage_removal',
+                                          'graphos.watchdogfault')) for token in tokens)):
+                parser.error('Invalid Storage wait boot authorization')
+        if len(boot_lines) != 2:
+            parser.error('Storage wait requires explicit authorization in both boot entries')
+    ap_options = [[token.rstrip(';') for token in line.split()
+                   if token.startswith('graphos.ap_startup')] for line in boot_lines]
+    smp_options = [[token.rstrip(';') for token in line.split()
+                    if token.startswith('graphos.smp_acceptance')] for line in boot_lines]
+    tlb_timeout_options = [[token.rstrip(';') for token in line.split()
+                            if token.startswith('graphos.smp_tlb_timeout')] for line in boot_lines]
+    if args.allow_smp_tlb_timeout:
+        if len(boot_lines) != 2 or tlb_timeout_options != [['graphos.smp_tlb_timeout=1']] * 2:
+            parser.error('TLB timeout requires explicit authorization in both boot entries')
+    elif any(tlb_timeout_options):
+        parser.error('TLB timeout boot authorization is forbidden outside dedicated timeout images')
+    if args.allow_smp_sync:
+        if len(boot_lines) != 2 or smp_options != [['graphos.smp_acceptance=1']] * 2:
+            parser.error('SMP synchronization requires explicit authorization in both boot entries')
+    elif any(smp_options):
+        parser.error('SMP boot authorization is forbidden outside isolated SMP images')
+    if args.allow_ap_startup:
+        required_ap_option = ('graphos.ap_startup=smp-sync' if args.allow_smp_sync else
+                              'graphos.ap_startup=multi-timeout' if args.allow_ap_multi_timeout else
+                              'graphos.ap_startup=multi-execute' if args.allow_ap_multi_execute else
+                              'graphos.ap_startup=multi-context' if args.allow_ap_multi_context else
+                              'graphos.ap_startup=multi-memory' if args.allow_ap_multi_memory else
+                              'graphos.ap_startup=multi-prepare' if args.allow_ap_multi_prepare else
+                              'graphos.ap_startup=timeout' if args.allow_ap_timeout else
+                              'graphos.ap_startup=execute' if args.allow_ap_execute else
+                              'graphos.ap_startup=fixture')
+        if len(boot_lines) != 2 or ap_options != [[required_ap_option]] * 2:
+            parser.error('AP startup fixture requires explicit authorization in both boot entries')
+        if any(token.startswith(('graphos.block_write', 'graphos.persistent_probe',
+                                 'graphos.pcifault', 'graphos.storage_removal',
+                                 'graphos.watchdogfault', 'graphos.clockfault',
+                                 'graphos.netstopfault', 'graphos.netirq',
+                                 'graphos.clockevent', 'graphos.clocksource'))
+               for line in boot_lines for token in line.split()):
+            parser.error('Conflicting AP startup boot authorization')
+        if any('graphos.irq=apic' not in line.split(';', 1)[0].split()
+               or 'graphos.runtime_probe=1' not in line.split(';', 1)[0].split()
+               for line in boot_lines):
+            parser.error('AP startup fixture requires APIC and runtime probe in both boot entries')
+    elif any(ap_options):
+        parser.error('AP startup authorization is forbidden in normal images')
+    watchdog_options = [token.rstrip(';') for line in boot_lines
+                        for token in line.split() if token.startswith('graphos.watchdogfault')]
+    if args.allow_watchdog_fault:
+        if len(boot_lines) != 2 or watchdog_options != ['graphos.watchdogfault=stall'] * 2:
+            parser.error('Watchdog fixture requires explicit stall authorization in both boot entries')
+        for line in boot_lines:
+            options = [token.rstrip(';') for token in line.split()
+                       if token.startswith('graphos.watchdogfault')]
+            if options != ['graphos.watchdogfault=stall']:
+                parser.error('Invalid or duplicate watchdog boot authorization')
+    elif watchdog_options:
+        parser.error('Watchdog fault boot authorization is forbidden in normal images')
+    block_write_options = [token.rstrip(';') for line in boot_lines
+                           for token in line.split() if token.startswith('graphos.block_write')]
+    if args.allow_block_write:
+        if len(boot_lines) != 2 or block_write_options != ['graphos.block_write=fixture'] * 2:
+            parser.error('Block write fixture requires explicit authorization in both boot entries')
+        for line in boot_lines:
+            options = [token.rstrip(';') for token in line.split() if token.startswith('graphos.block_write')]
+            if options != ['graphos.block_write=fixture']:
+                parser.error('Invalid or duplicate block write authorization')
+    elif block_write_options:
+        parser.error('Block write authorization is forbidden in normal images')
+    persistent_options = [token.rstrip(';') for line in boot_lines
+                          for token in line.split() if token.startswith('graphos.persistent_probe')]
+    persistent_image = args.allow_block_write and args.output.name in persistent_names
+    if persistent_image:
+        stage = args.output.stem.split('-persistent-', 1)[1]
+        expected = 'graphos.persistent_probe=' + stage
+        if len(boot_lines) != 2 or persistent_options != [expected] * 2:
+            parser.error('Persistent transaction fixture requires explicit authorization in both boot entries')
+        for line in boot_lines:
+            tokens = [token.rstrip(';') for token in line.split()]
+            options = [token for token in tokens if token.startswith('graphos.persistent_probe')]
+            if (options != [expected] or tokens.count('graphos.runtime_probe=1') != 1 or
+                    any(token.startswith(('graphos.block_probe', 'graphos.partition_probe',
+                                          'graphos.fat32_probe', 'graphos.storage_removal',
+                                          'graphos.pcifault', 'graphos.watchdogfault')) for token in tokens)):
+                parser.error('Invalid or conflicting persistent transaction authorization')
+    elif persistent_options:
+        parser.error('Persistent transaction authorization is forbidden outside dedicated acceptance images')
+    update_options = [token.rstrip(';') for line in boot_lines
+                      for token in line.split() if token.startswith(('graphos.update_storage', 'graphos.update_execution'))]
+    if args.allow_update_fixture and (is_update_execution or is_update_storage):
+        profile = 'execution' if is_update_execution else 'storage'
+        stage = args.output.stem.split('-' + profile + '-', 1)[1]
+        expected = 'graphos.update_' + profile + '=' + stage
+        if len(boot_lines) != 2 or update_options != [expected] * 2:
+            parser.error('Update storage requires exact operation authorization in both boot entries')
+        for line in boot_lines:
+            tokens = line.split(';', 1)[0].split()
+            options = [token for token in tokens if token.startswith(('graphos.update_storage', 'graphos.update_execution'))]
+            if options != [expected] or any(token.startswith((
+                    'graphos.block_write', 'graphos.persistent_probe', 'graphos.block_probe',
+                    'graphos.storage_removal', 'graphos.serial_management=local')) for token in tokens):
+                parser.error('Conflicting update storage boot authorization')
+    elif update_options:
+        parser.error('Update storage authorization forbidden outside dedicated fixture images')
     begin = '# GRAPHOS_MODULES_BEGIN'
     end = '# GRAPHOS_MODULES_END'
     if config.count(begin) != 1 or config.count(end) != 1:
@@ -145,7 +703,7 @@ def main():
             license_target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(license_source, license_target)
             files['/licenses/LWIP_LICENSE.txt'] = license_target
-        if 'sshservice.gapp' in names:
+        if 'sshservice.gapp' in names or args.allow_update_fixture:
             for name in ('DROPBEAR_LICENSE.txt', 'LIBTOMCRYPT_LICENSE.txt'):
                 source = Path(__file__).resolve().parents[2] / 'docs' / name
                 target = stage / 'licenses' / name
@@ -174,7 +732,15 @@ def main():
                 source = args.efi_image.parent / 'root/usr/lib/grub' / platform
                 if not (source / 'normal.mod').is_file():
                     raise RuntimeError(f'Missing EFI GRUB modules: {source}')
-                shutil.copytree(source, boot / 'grub' / platform)
+                # GRUB modules require file contents, not host filesystem metadata.
+                # Avoid copying file timestamps and extended attributes across DrvFS.
+                destination = boot / 'grub' / platform
+                shutil.copytree(source, destination, copy_function=shutil.copyfile)
+                for module in source.rglob('*'):
+                    if module.is_file():
+                        copied = destination / module.relative_to(source)
+                        if copied.read_bytes() != module.read_bytes():
+                            raise RuntimeError(f'GRUB module copy verification failed: {module}')
         run('grub-script-check', boot / 'grub/grub.cfg')
         image = work / 'graphos.iso'
         if args.efi_image:

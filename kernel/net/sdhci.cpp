@@ -1,12 +1,12 @@
 #include "sdhci.h"
-#include "../graphics/pci.h"
-#include "../graphics/mmio_range.h"
+#include "../platform/pci.h"
+#include "../platform/mmio_range.h"
 #include "../memory/virtual_memory.h"
 
 namespace GraphOS::Net::SDHCI {
 namespace {
-using Graphics::PCI;
-using Graphics::PCIDevice;
+using Platform::PCI;
+using Platform::PCIDevice;
 using Memory::VirtualMemory;
 constexpr uint32_t RegisterBytes = 256;
 
@@ -19,7 +19,7 @@ bool safe_registers(const PCIDevice& device, uintptr_t& address) {
     if (type != 0 && type != 2) return false;
     if (type == 2 && PCI::read32(device, 0x14) != 0) return false;
     const uint64_t base = bar & 0xfffffff0u;
-    if ((base & 255u) || !Graphics::supported_mmio_range(base, RegisterBytes)) return false;
+    if ((base & 255u) || !Platform::supported_mmio_range(base, RegisterBytes)) return false;
     const uintptr_t root = VirtualMemory::kernel_directory();
     if (!root) return false;
     const auto map = VirtualMemory::translate(root, static_cast<uintptr_t>(base));

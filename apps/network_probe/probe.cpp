@@ -1,3 +1,5 @@
+#include <graphos/user_manifest.h>
+GRAPHOS_SUPERVISED_MANIFEST(201, "Network Probe", Diagnostic, DiagnosticMode);
 #include <graphos/network.h>
 #include <graphos/random.h>
 
@@ -42,6 +44,9 @@ extern "C" [[noreturn]] __attribute__((section(".text.start"))) void _start() {
     const int32_t opened = N::open();
     if (opened <= 0) U::exit(4);
     const uint32_t handle = static_cast<uint32_t>(opened);
+    N::Peer peer{};
+    if (N::peer(handle, peer) != N::ConnectionFailed) U::exit(30);
+    if (N::peer(0x7fffffffu, peer) != U::PermissionDenied) U::exit(31);
     if (N::events(handle) != 0) U::exit(5);
     // An ordinary application must not acquire server-listening privileges.
     if (N::listen(handle, 18082) != U::PermissionDenied) U::exit(22);
@@ -54,6 +59,10 @@ extern "C" [[noreturn]] __attribute__((section(".text.start"))) void _start() {
     if (N::connect(handle, 0xc0000202u, 18081) != U::WouldBlock) U::exit(10);
     const int32_t ready = N::wait(handle, N::Writable, 500);
     if (ready < 0 || !(ready & N::Writable) || (ready & N::Disconnected)) U::exit(11);
+    if (N::peer(handle, peer) != 0 || peer.address != 0xc0000202u || peer.port != 18081u) U::exit(32);
+    if (U::invoke(U::Call::SocketPeer, handle, 0, sizeof(peer)) != U::BadAddress) U::exit(33);
+    if (U::invoke(U::Call::SocketPeer, handle, reinterpret_cast<uintptr_t>(&peer), sizeof(peer) - 1) != U::InvalidArgument) U::exit(34);
+    if (U::invoke(U::Call::SocketPeer, handle, reinterpret_cast<uintptr_t>(&peer), sizeof(peer), 1) != U::InvalidArgument) U::exit(35);
     const char payload[] = "GraphOS Ring3 network probe";
     const uint32_t length = sizeof(payload) - 1;
     if (U::invoke(U::Call::SocketWrite, handle, 0, length) != U::BadAddress) U::exit(12);
@@ -74,9 +83,12 @@ extern "C" [[noreturn]] __attribute__((section(".text.start"))) void _start() {
     }
     if (N::close(handle) != 0) U::exit(18);
     if (N::events(handle) != U::PermissionDenied) U::exit(19);
+    if (N::peer(handle, peer) != U::PermissionDenied) U::exit(36);
     const int32_t next = N::open();
     if (next <= 0 || next == opened) U::exit(20);
     if (N::close(static_cast<uint32_t>(next)) != 0) U::exit(21);
+    const char peer_passed[] = "[NET-PROBE] SOCKET PEER ABI PASS\r\n";
+    log(peer_passed, sizeof(peer_passed) - 1);
     const char marker[] = "[NET-PROBE] CPL3 SOCKET WAIT COPY STALE HANDLE PASS\r\n";
     log(marker, sizeof(marker) - 1);
     U::exit(0);

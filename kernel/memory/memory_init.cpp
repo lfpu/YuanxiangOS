@@ -1,6 +1,12 @@
 #include "memory_init.h"
 #include "physical_memory.h"
 #include "virtual_memory.h"
+#include "../platform/dma_test.h"
+#include "../platform/clock.h"
+#include "../platform/irq.h"
+#if defined(__x86_64__)
+#include "../drivers/virtio/split_queue_test.h"
+#endif
 #include "../process/process.h"
 #include "../process/user_memory.h"
 #include "../process/gui_ipc.h"
@@ -50,7 +56,7 @@ void metric(const char* name, uint32_t value) {
 
 } // namespace
 
-bool initialize() {
+bool initialize(bool graphical) {
     if (memory_ready) return true;
     serial_text("[MEM] Initializing memory management\r\n");
     const auto* info = reinterpret_cast<const MultibootInfo*>(multiboot_info_ptr);
@@ -108,11 +114,35 @@ bool initialize() {
     metric("[VMM] directory=", VirtualMemory::kernel_directory());
     metric("[VMM] paging_pages=", pages_before_vmm - PhysicalMemory::stats().free_pages);
     serial_text("[VMM] SELF TEST PASS\r\n");
+#if defined(__x86_64__)
+    if (!GraphOS::Platform::dma_self_test()) {
+        serial_text("[DMA] SELF TEST FAILED\r\n");
+        while (true) asm volatile("cli; hlt");
+    }
+    serial_text("[DMA] SELF TEST PASS\r\n");
+    if (!GraphOS::Virtio::split_queue_self_test()) {
+        serial_text("[VIRTQUEUE] SELF TEST FAILED\r\n");
+        while (true) asm volatile("cli; hlt");
+    }
+    serial_text("[VIRTQUEUE] SELF TEST PASS\r\n");
+#endif
     if (!GraphOS::Process::Manager::initialize()) {
         serial_text("[PROC] INIT FAILED\r\n");
         while (true) asm volatile("cli; hlt");
     }
     serial_text("[PROC] INITIALIZED\r\n");
+#if defined(__x86_64__)
+    if (!Platform::Clock::ready() || !Platform::Clock::arithmetic_self_test() ||
+        !Platform::IrqController::enabled(Platform::IrqController::Timer) ||
+        Platform::IrqController::set_enabled(16, true) ||
+        Platform::IrqController::set_enabled(Platform::IrqController::Cascade, true)) {
+        serial_text("[PLATFORM] CLOCK IRQ SELF TEST FAILED\r\n");
+        while (true) asm volatile("cli; hlt");
+    }
+    serial_text("[CLOCK] PIT 100 HZ READY\r\n");
+    serial_text("[IRQ] PIC READY\r\n");
+    const uint64_t clock_before_process_test = Platform::Clock::ticks64();
+#endif
     if (!GraphOS::Process::UserMemory::self_test()) {
         serial_text("[USERMEM] SELF TEST FAILED\r\n");
         while (true) asm volatile("cli; hlt");
@@ -123,11 +153,15 @@ bool initialize() {
         while (true) asm volatile("cli; hlt");
     }
     serial_text("[USERELF] SELF TEST PASS\r\n");
-    if (!GraphOS::Process::GuiIPC::self_test()) {
-        serial_text("[GUIIPC] SELF TEST FAILED\r\n");
-        while (true) asm volatile("cli; hlt");
+    if (graphical) {
+        if (!GraphOS::Process::GuiIPC::self_test()) {
+            serial_text("[GUIIPC] SELF TEST FAILED\r\n");
+            while (true) asm volatile("cli; hlt");
+        }
+        serial_text("[GUIIPC] SELF TEST PASS\r\n");
+    } else {
+        serial_text("[GUIIPC] SELF TEST SKIPPED HEADLESS\r\n");
     }
-    serial_text("[GUIIPC] SELF TEST PASS\r\n");
     if (!GraphOS::Process::Manager::self_test()) {
         serial_text("[PROC] SELF TEST FAILED\r\n");
         while (true) asm volatile("cli; hlt");
@@ -138,6 +172,21 @@ bool initialize() {
     serial_text("[PROC] PROTECTION FAULTS PASS\r\n");
     serial_text("[PROC] RESOURCE RECLAIM PASS\r\n");
     serial_text("[PROC] SELF TEST PASS\r\n");
+#if defined(__x86_64__)
+    const auto clock_flags = X86::save_and_disable_interrupts();
+    const uint64_t clock_after_process_test = Platform::Clock::ticks64();
+    const bool clock_ok = clock_after_process_test > clock_before_process_test &&
+        Platform::Clock::ticks() == static_cast<uint32_t>(clock_after_process_test) &&
+        Platform::Clock::milliseconds64() == clock_after_process_test * Platform::Clock::TickMilliseconds &&
+        GraphOS::Process::Manager::ticks() == Platform::Clock::ticks() &&
+        Platform::IrqController::enabled(Platform::IrqController::Timer);
+    X86::restore_interrupts(clock_flags);
+    if (!clock_ok) {
+        serial_text("[CLOCK] SELF TEST FAILED\r\n");
+        while (true) asm volatile("cli; hlt");
+    }
+    serial_text("[CLOCK] SELF TEST PASS\r\n");
+#endif
     memory_ready = true;
     serial_text("[MEM] READY\r\n");
     return true;

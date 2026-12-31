@@ -5,7 +5,7 @@
 namespace GraphOS::Boot::ACPI {
 namespace {
 constexpr uint64_t Limit = 0x100000000ULL;
-constexpr uint32_t MaxMapBytes = 513u * 24u;
+constexpr uint32_t MaxMapBytes = 514u * 24u;
 
 // Narrow compatibility policy for the verified legacy QEMU BIOS fixture.
 // Never enable generic access to reserved physical memory.

@@ -12,6 +12,9 @@ namespace Process {
 class UserApplication {
 public:
     static Result register_app(const FS::Entry& executable, AppId* registered_id = nullptr);
+    // Resolve only an already registered immutable executable entry.
+    // No filename-based lookup, manifest execution or new registration.
+    static AppId registered_id_for(const FS::Entry* executable);
     static void flush_pending();
 };
 

@@ -22,6 +22,15 @@ public:
     static bool update_client(uint32_t pid, const WindowInfo& info);
     static bool request_frame(uint32_t pid);
 
+#if defined(__x86_64__)
+    // Serialized AMD64 channel identity. Independent of resize generation.
+    // Zero means no channel is attached to this process.
+    static uint64_t wait_generation(uint32_t pid);
+    // Internal readiness: positive means ready, zero means not ready,
+    // negative means the registered channel identity is no longer valid.
+    static int32_t wait_ready(uint32_t pid,uint64_t generation);
+#endif
+
     // Replay only a fully validated, committed command buffer in GUI context.
     // Rendering is performed by the existing clipped AppServices interface.
     static void replay(uint32_t pid, const ApplicationContext& context);

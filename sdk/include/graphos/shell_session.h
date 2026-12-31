@@ -3,6 +3,7 @@
 #include "shell.h"
 #include "shell_path.h"
 #include "system_query.h"
+#include "server_client.h"
 
 namespace GraphOS::Shell {
 class Session {
@@ -10,6 +11,12 @@ public:
     using Output = void (*)(void*, const char*);
     const char* cwd() const { return cwd_; }
     uint32_t execute_line(const char* line, Output output, void* context) {
+#if defined(__x86_64__)
+        if (Management::ServerClient::recognizes(line)) {
+            const Management::ServerClient client(Management::ServerClient::user_transport());
+            return client.execute(line, output, context);
+        }
+#endif
         char command[129] = {};
         char argument[129] = {};
         unsigned n = 0, a = 0;

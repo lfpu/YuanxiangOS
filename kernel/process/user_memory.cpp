@@ -11,38 +11,14 @@ using Memory::PageSize;
 
 bool UserMemory::copy_from_user(const AddressSpace& space, void* destination,
                                 uintptr_t source, uint32_t bytes) {
-    if (!destination || !bytes || bytes > MaxCopyBytes ||
-        !VirtualMemory::validate_user_range(space, source, bytes, false)) return false;
-    auto* out = static_cast<uint8_t*>(destination);
-    while (bytes) {
-        const auto page = VirtualMemory::translate(space.directory, source);
-        const uint32_t remaining = PageSize - (source & (PageSize - 1u));
-        const uint32_t count = bytes < remaining ? bytes : remaining;
-        const auto* in = reinterpret_cast<const volatile uint8_t*>(page.physical);
-        for (uint32_t i = 0; i < count; ++i) out[i] = in[i];
-        out += count;
-        source += count;
-        bytes -= count;
-    }
-    return true;
+    static_assert(MaxCopyBytes == VirtualMemory::MaxUserTransferBytes);
+    return VirtualMemory::copy_from_user(space, destination, source, bytes);
 }
 
 bool UserMemory::copy_to_user(const AddressSpace& space, uintptr_t destination,
                               const void* source, uint32_t bytes) {
-    if (!source || !bytes || bytes > MaxCopyBytes ||
-        !VirtualMemory::validate_user_range(space, destination, bytes, true)) return false;
-    const auto* in = static_cast<const uint8_t*>(source);
-    while (bytes) {
-        const auto page = VirtualMemory::translate(space.directory, destination);
-        const uint32_t remaining = PageSize - (destination & (PageSize - 1u));
-        const uint32_t count = bytes < remaining ? bytes : remaining;
-        auto* out = reinterpret_cast<volatile uint8_t*>(page.physical);
-        for (uint32_t i = 0; i < count; ++i) out[i] = in[i];
-        in += count;
-        destination += count;
-        bytes -= count;
-    }
-    return true;
+    static_assert(MaxCopyBytes == VirtualMemory::MaxUserTransferBytes);
+    return VirtualMemory::copy_to_user(space, destination, source, bytes);
 }
 
 bool UserMemory::self_test() {
@@ -77,7 +53,8 @@ bool UserMemory::self_test() {
         if (copy_to_user(space, base + 2 * PageSize - 4, input, sizeof(input))) ok = false;
         for (uint32_t i = 0; i < 4; ++i) if (tail[i] != 0x5A) ok = false;
     }
-    if (space.directory && !VirtualMemory::destroy(space)) ok = false;
+    // Never release backing frames if address-space retirement failed.
+    if (space.directory && !VirtualMemory::destroy(space)) return false;
     if (a && !PhysicalMemory::release(a)) ok = false;
     if (b && !PhysicalMemory::release(b)) ok = false;
     if (c && !PhysicalMemory::release(c)) ok = false;

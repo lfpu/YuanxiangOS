@@ -1,3 +1,5 @@
+#include <graphos/user_manifest.h>
+GRAPHOS_SUPERVISED_MANIFEST(202, "Network Server Probe", Diagnostic, DiagnosticMode);
 #include <graphos/network.h>
 
 namespace U = GraphOS::UserABI;
@@ -16,6 +18,8 @@ extern "C" [[noreturn]] __attribute__((section(".text.start"))) void _start() {
     if (N::listen(listener, 22) != U::PermissionDenied) U::exit(31);
     if (N::listen(listener, 18081) != U::PermissionDenied) U::exit(32);
     if (N::listen(listener, 18082) != 0) U::exit(3);
+    N::Peer peer{};
+    if (N::peer(listener, peer) != N::ConnectionFailed) U::exit(33);
     if (N::accept(listener) != U::WouldBlock) U::exit(4);
     const char marker[] = "[NET-SERVER-PROBE] LISTEN 18082\r\n";
     log(marker, sizeof(marker) - 1);
@@ -24,6 +28,9 @@ extern "C" [[noreturn]] __attribute__((section(".text.start"))) void _start() {
     const int32_t accepted = N::accept(listener);
     if (accepted <= 0 || accepted == opened) U::exit(6);
     const uint32_t session = static_cast<uint32_t>(accepted);
+    if (N::peer(session, peer) != 0 || !peer.address || !peer.port || peer.port > 65535u) U::exit(34);
+    if (U::invoke(U::Call::SocketPeer, session, 0, sizeof(peer)) != U::BadAddress) U::exit(35);
+    if (U::invoke(U::Call::SocketPeer, session, reinterpret_cast<uintptr_t>(&peer), 0) != U::InvalidArgument) U::exit(36);
     if (N::close(listener) != 0) U::exit(7);
     if (N::events(listener) != U::PermissionDenied) U::exit(8);
     const char payload[] = "GraphOS inbound Ring3 test";
@@ -54,6 +61,9 @@ extern "C" [[noreturn]] __attribute__((section(".text.start"))) void _start() {
     if (disconnected < 0 || !(disconnected & N::Disconnected)) U::exit(14);
     if (N::read(session, buffer, sizeof(buffer)) != 0) U::exit(15);
     if (N::close(session) != 0) U::exit(16);
+    if (N::peer(session, peer) != U::PermissionDenied) U::exit(37);
+    const char peer_passed[] = "[NET-SERVER-PROBE] SOCKET PEER ABI PASS\r\n";
+    log(peer_passed, sizeof(peer_passed) - 1);
     const char passed[] = "[NET-SERVER-PROBE] CPL3 LISTEN ACCEPT ECHO PASS\r\n";
     log(passed, sizeof(passed) - 1);
     U::exit(0);

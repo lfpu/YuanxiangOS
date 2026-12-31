@@ -32,6 +32,7 @@ pml4: resq 512
 pdpt: resq 512
 pd_tables: resq 2048
 align 16
+global stack_bottom
 stack_bottom: resb 32768
 global stack_top
 stack_top:

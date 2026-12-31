@@ -4,6 +4,8 @@ DEFAULT REL
 
 extern isr_common_handler
 extern irq_common_handler
+extern process_arm_return64
+extern process_consume_return64
 
 section .text
 
@@ -92,6 +94,11 @@ ISR_ERR 30
 ISR_NO_ERR 31
 ISR_NO_ERR 128
 
+; Local APIC spurious interrupt has no in-service bit and needs no EOI.
+global apic_spurious_entry
+apic_spurious_entry:
+    iretq
+
 %macro IRQ 1
 global irq%1
 irq%1:
@@ -106,6 +113,43 @@ irq%1:
     %assign irq_number irq_number+1
 %endrep
 
+; Dedicated message interrupt vectors 0x50-0x5f.
+; Preserve the existing native interrupt frame and register ABI.
+%macro MSI_ENTRY 1
+ global msi_entry%1
+ msi_entry%1:
+    push qword 0
+    push qword %1
+    jmp irq_common64
+%endmacro
+
+%assign msi_vector 80
+%rep 16
+    MSI_ENTRY msi_vector
+    %assign msi_vector msi_vector+1
+%endrep
+
+align 8
+global msi_entry_table
+msi_entry_table:
+%macro MSI_POINTER 1
+    dq msi_entry%1 - msi_entry_table
+%endmacro
+%assign msi_vector 80
+%rep 16
+    MSI_POINTER msi_vector
+    %assign msi_vector msi_vector+1
+%endrep
+
+section .text
+
+; Dedicated Local APIC timer vector 0x40.
+; Preserve the existing interrupt frame and process-return ABI.
+global apic_timer_entry
+apic_timer_entry:
+    push qword 0
+    push qword 0x40
+    jmp irq_common64
 ; R12 is callee-saved under the System V AMD64 ABI. Its original value
 ; is already in the interrupt frame. Preserve the frame pointer in R12
 ; while aligning the stack for the native C++ call.
@@ -137,9 +181,6 @@ irq_common64:
     add rsp, 16
     iretq
 
-section .bss align=8
-process_kernel_rsp: resq 1
-
 section .text
 global process_enter_user
 global process_return_kernel
@@ -154,8 +195,18 @@ process_enter_user:
     push r13
     push r14
     push r15
-    mov [rel process_kernel_rsp], rsp
-    mov rax, rdi
+    ; R12/R13 are already saved in the suspended caller frame.
+    ; Preserve the user context pointer and exact return frame address
+    ; across the C++ owner-local registration call.
+    mov r12, rdi
+    mov r13, rsp
+    mov rdi, r13
+    and rsp, -16
+    call process_arm_return64
+    test eax, eax
+    jz invalid_process_return64
+    mov rsp, r13
+    mov rax, r12
 
     ; Construct the five-qword privilege-changing IRETQ frame.
     push qword 0x23
@@ -198,6 +249,15 @@ process_enter_user:
 process_return_kernel:
     cli
     cld
+    ; R12 retains the normalized interrupt frame pointer across the
+    ; original C++ ISR/IRQ call. Validate and consume the matching CPU
+    ; return record before abandoning the current hardware trap stack.
+    mov rdi, r12
+    and rsp, -16
+    call process_consume_return64
+    test rax, rax
+    jz invalid_process_return64
+    mov r12, rax
     mov ax, 0x10
     mov ds, ax
     mov es, ax
@@ -205,7 +265,7 @@ process_return_kernel:
     xor eax, eax
     mov fs, ax
     mov gs, ax
-    mov rsp, [rel process_kernel_rsp]
+    mov rsp, r12
     pop r15
     pop r14
     pop r13
@@ -213,5 +273,13 @@ process_return_kernel:
     pop rbx
     pop rbp
     ret
+
+; Fail closed on missing, stale or foreign return metadata.
+; Never attempt to recover by switching to an unchecked stack pointer.
+invalid_process_return64:
+    cli
+.halt:
+    hlt
+    jmp .halt
 
 section .note.GNU-stack noalloc noexec nowrite progbits

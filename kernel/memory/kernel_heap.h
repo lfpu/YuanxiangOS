@@ -18,11 +18,16 @@ struct HeapStats {
 class KernelHeap {
 public:
     static constexpr size_t Alignment = 16;
+    // BSP boot-only initialization, before concurrent allocation callers.
     static bool init(uint32_t pages = 256);
     static bool ready();
+    // Metadata operations are serialized with local IRQ exclusion.
+    // Payload lifetime and synchronization remain caller responsibilities.
+    // No NMI, recursive entry or blocking operation is supported.
     static void* allocate(size_t bytes);
     static bool release(void* pointer);
     static HeapStats stats();
+    // Boot-only composite test, with other allocation callers quiescent.
     static bool self_test();
 };
 

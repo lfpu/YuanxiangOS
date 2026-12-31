@@ -1,3 +1,5 @@
+#include <graphos/user_manifest.h>
+GRAPHOS_SUPERVISED_MANIFEST(208, "SSH Service Config Test", Diagnostic, DiagnosticMode);
 #include <graphos/ssh.h>
 #include <graphos/network.h>
 

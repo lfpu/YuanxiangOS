@@ -9,7 +9,7 @@ volatile int Mouse::mouse_y = 240;
 volatile bool Mouse::left_btn = false;
 volatile bool Mouse::right_btn = false;
 volatile uint8_t Mouse::mouse_cycle = 0;
-volatile int8_t Mouse::mouse_bytes[3] = {0, 0, 0};
+volatile int8_t Mouse::mouse_bytes[4] = {0, 0, 0, 0};
 
 bool Mouse::wait_write() {
     for (unsigned i = 0; i < 100000u; ++i) {
@@ -33,11 +33,19 @@ namespace {
     volatile uint32_t completed_packets=0;
     volatile uint32_t overflow_count=0;
     uint32_t configured_rate=0;
+    bool wheel_mode=false;
+    volatile int wheel_delta=0;
 }
 
 uint32_t Mouse::packet_sequence(){return completed_packets;}
 uint32_t Mouse::overflow_packets(){return overflow_count;}
 uint32_t Mouse::sample_rate(){return configured_rate;}
+bool Mouse::wheel_supported(){return wheel_mode;}
+int Mouse::take_wheel_delta(){
+    const int result=wheel_delta;
+    wheel_delta=0;
+    return result;
+}
 
 bool Mouse::send_command(uint8_t cmd) {
     if (!wait_write()) return false;
@@ -64,7 +72,8 @@ void Mouse::handler() {
     switch (mouse_cycle) {
         case 0:
             mouse_bytes[0] = data;
-            if (data & 0x08) mouse_cycle = 1;
+            if (!(data & 0x08)) return;
+            mouse_cycle = 1;
             break;
         case 1:
             mouse_bytes[1] = data;
@@ -72,7 +81,25 @@ void Mouse::handler() {
             break;
         case 2:
             mouse_bytes[2] = data;
+            if (wheel_mode) { mouse_cycle = 3; break; }
             mouse_cycle = 0;
+            break;
+        case 3:
+            mouse_bytes[3] = data;
+            mouse_cycle = 0;
+            break;
+        default:
+            mouse_cycle = 0;
+            return;
+    }
+    // Publish movement and buttons only after a complete packet.
+    if (mouse_cycle != 0) return;
+    if (wheel_mode) {
+        int delta = -static_cast<int>(mouse_bytes[3]);
+        int pending = wheel_delta + delta;
+        wheel_delta = pending > 127 ? 127 : pending < -127 ? -127 : pending;
+    }
+    {
 
             left_btn  = (mouse_bytes[0] & 0x01) != 0;
             right_btn = (mouse_bytes[0] & 0x02) != 0;
@@ -98,7 +125,6 @@ void Mouse::handler() {
             if (mouse_y < 0) mouse_y = 0;
             if (mouse_y >= max_h) mouse_y = max_h - 1;
             ++completed_packets;
-            break;
     }
 }
 
@@ -113,6 +139,8 @@ void Mouse::init() {
     mouse_y = VGA::height() / 2;
 
     configured_rate = 0;
+    wheel_mode = false;
+    wheel_delta = 0;
     mouse_cycle = 0;
     left_btn = right_btn = false;
     register_irq_handler(12, nullptr);
@@ -134,7 +162,29 @@ void Mouse::init() {
     outb(0x60, config);
 
     if (!send_command(0xF5) || !send_command(0xF6)) return;
-    uint32_t rate = 100;
+    // IntelliMouse negotiation: reporting remains disabled until packet format is known.
+    const bool negotiated = send_command(0xF3) && send_command(200) &&
+                            send_command(0xF3) && send_command(100) &&
+                            send_command(0xF3) && send_command(80);
+    bool known_id = false;
+    if (negotiated && send_command(0xF2)) {
+        for (unsigned i=0; i<100000u; ++i) {
+            const uint8_t status=inb(0x64);
+            if (status==0xFFu) break;
+            if ((status&0x21u)==0x21u) {
+                const uint8_t id=inb(0x60);
+                wheel_mode=(id==3u);
+                known_id=(id==0u || id==3u);
+                break;
+            }
+        }
+    }
+    // Restore defaults on failed or unsupported negotiation.
+    if (!known_id) {
+        wheel_mode=false;
+        if (!send_command(0xF6)) return;
+    }
+    uint32_t rate = known_id ? 80u : 100u;
     if (send_command(0xF3) && send_command(200)) rate = 200;
     if (!send_command(0xF4)) return;
     configured_rate = rate;

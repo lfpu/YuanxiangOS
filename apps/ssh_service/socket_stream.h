@@ -12,6 +12,8 @@ public:
     bool send_all(View data, uint32_t deadline);
     bool identification(uint8_t* output, uint32_t capacity, uint32_t& length, uint32_t deadline);
     bool receive_packet(Transport& transport, View& payload, uint32_t deadline);
+    enum class ReceiveResult { Pending, Complete, Failed };
+    ReceiveResult poll_packet(Transport& transport, View& payload);
     bool send_packet(Transport& transport, View payload, uint32_t deadline);
     void clear();
 private:

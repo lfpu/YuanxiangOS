@@ -6,6 +6,7 @@
 
 using namespace GraphOS::SSH;
 static std::vector<uint8_t> received;
+static std::vector<uint8_t> received_errors;
 static unsigned packet_limit = 3;
 static bool send_failure = false;
 
@@ -20,11 +21,16 @@ bool SocketStream::send_packet(Transport&, View payload, uint32_t) {
     uint8_t type = 0;
     uint32_t channel = 0;
     View data = {};
-    assert(reader.byte(type) && type == 94);
+    assert(reader.byte(type) && (type == 94 || type == 95));
     assert(reader.uint32(channel) && channel == 7);
+    if (type == 95) {
+        uint32_t code = 0;
+        assert(reader.uint32(code) && code == 1);
+    }
     assert(reader.string(data) && reader.done());
     assert(data.size > 0 && data.size <= packet_limit);
-    received.insert(received.end(), data.data, data.data + data.size);
+    auto& destination = type == 95 ? received_errors : received;
+    destination.insert(destination.end(), data.data, data.data + data.size);
     return true;
 }
 
@@ -56,6 +62,24 @@ int main() {
     assert(pending.empty());
     assert(received.size() == 6);
     assert(std::memcmp(received.data(), "a\r\nb\r\n", 6) == 0);
+    received.clear();
+    received_errors.clear();
+    const uint8_t normal[] = {65, 0, 66};
+    const uint8_t errors[] = {69, 0, 70};
+    assert(output.write_bytes(normal, sizeof(normal)));
+    assert(output.write_bytes(errors, sizeof(errors), true));
+    assert(pending.size() == 6 && received.empty() && received_errors.empty());
+    window = 4;
+    assert(output.flush());
+    assert(window == 0 && pending.size() == 2);
+    assert(received.size() == 3 && received_errors.size() == 1);
+    window = 2;
+    assert(output.flush());
+    assert(pending.empty() && window == 0);
+    assert(received_errors.size() == 3);
+    assert(std::memcmp(received.data(), normal, sizeof(normal)) == 0);
+    assert(std::memcmp(received_errors.data(), errors, sizeof(errors)) == 0);
+    std::puts("PASS: independent binary stdout/stderr, extended data type and shared channel credit");
     assert(output.write("xyz"));
     window = 3;
     send_failure = true;

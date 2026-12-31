@@ -26,6 +26,12 @@ struct Status {
 };
 static_assert(sizeof(Status) == 16, "Network status ABI");
 
+// Kernel-observed remote IPv4 endpoint, not HTTP-supplied identity.
+struct Peer {
+    uint32_t address;
+    uint32_t port;
+};
+static_assert(sizeof(Peer) == 8, "Socket peer ABI");
 #if defined(__x86_64__)
 inline int32_t status(Status& out) {
     return invoke(Call::NetworkStatus, reinterpret_cast<uintptr_t>(&out), sizeof(out));
@@ -50,6 +56,15 @@ inline int32_t listen(uint32_t handle, uint16_t port) {
 }
 inline int32_t accept(uint32_t handle) {
     return invoke(Call::SocketAccept, handle);
+}
+inline int32_t peer(uint32_t handle, Peer& output) {
+    return invoke(Call::SocketPeer, handle, reinterpret_cast<uintptr_t>(&output), sizeof(output));
+}
+// Graceful completion of a connected socket after queued data is acknowledged.
+// WouldBlock retains ownership; success invalidates the handle immediately.
+// On timeout or other failure, the caller must use close() to abort.
+inline int32_t finish(uint32_t handle) {
+    return invoke(Call::SocketFinish, handle);
 }
 inline int32_t close(uint32_t handle) {
     return invoke(Call::SocketClose, handle);

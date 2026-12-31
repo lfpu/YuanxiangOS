@@ -251,3 +251,6 @@ $(SERVICE_CONFIG_TEST_OUT): $(OUT)/service_config_test.o $(SDK)/linker/user_x86_
 $(OUT)/shell_input.o: ../shell_input.cpp ../shell_input.h Makefile
 	mkdir -p $(OUT)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+# Track the shared CLI protocol and asynchronous execution SDK dependencies.
+$(OUT)/command_session.o: $(wildcard $(SDK)/include/graphos/shell_worker*.h) $(SDK)/include/graphos/tty_stream.h $(SDK)/include/graphos/process.h $(SDK)/include/graphos/shell_arguments.h

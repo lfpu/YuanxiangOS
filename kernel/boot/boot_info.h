@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 #include "../multiboot.h"
+#include "boot_mode.h"
 
 namespace GraphOS {
 namespace Boot {
@@ -29,10 +30,16 @@ struct BootState {
 bool normalize(uint32_t magic, uintptr_t address);
 const MultibootInfo* info();
 const BootState& state();
+Mode mode();
 
 // Validated RSDP copy owned by the kernel. Null when firmware information
 // is absent or invalid. Prefer ACPI 2.0+ over the legacy ACPI 1.0 tag.
 const uint8_t* acpi_rsdp(uint32_t& bytes);
+
+// Capture legacy low-memory metadata before permanent paging removes
+// the null page. Read-only observation, not a RAM ownership grant.
+bool capture_legacy_memory_bounds();
+bool legacy_memory_bounds(uint16_t& conventional_kib, uint16_t& ebda_segment);
 
 }
 }

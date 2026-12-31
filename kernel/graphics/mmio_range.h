@@ -1,25 +1,14 @@
 #ifndef GRAPHOS_GRAPHICS_MMIO_RANGE_H
 #define GRAPHOS_GRAPHICS_MMIO_RANGE_H
 
-#include <stdint.h>
-#include "../memory/virtual_memory.h"
+#include "../platform/mmio_range.h"
 
+// Compatibility interface for existing graphics drivers. The platform
+// policy remains unchanged until device-specific resource validation
+// is available for every consumer.
 namespace GraphOS {
 namespace Graphics {
-
-// The current native bootstrap and permanent kernel mapping support
-// identity-mapped device resources below 4 GiB. This is independent
-// of the much higher AMD64 user virtual address window.
-inline bool supported_mmio_range(uint64_t start, uint64_t bytes) {
-    constexpr uint64_t limit = 0x100000000ULL;
-#if defined(__x86_64__)
-    constexpr uint64_t minimum = 0xC0000000ULL;
-#else
-    constexpr uint64_t minimum = Memory::UserAddressEnd;
-#endif
-    return bytes && start >= minimum && start < limit && bytes <= limit - start;
-}
-
+using Platform::supported_mmio_range;
 }
 }
 

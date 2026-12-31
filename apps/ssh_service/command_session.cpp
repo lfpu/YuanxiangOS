@@ -1,9 +1,13 @@
+#include <graphos/shell_pipeline.h>
 #include "shell_input.h"
 #include "command_session.h"
 #include <graphos/shell.h>
+#include <graphos/shell_arguments.h>
 #include "terminal_input.h"
 #include "terminal_output.h"
 #include <graphos/shell_session.h>
+#include <graphos/shell_worker_client.h>
+#include <graphos/shell_worker_async.h>
 
 namespace GraphOS::SSH {
 namespace N = GraphOS::UserABI::Network;
@@ -24,11 +28,33 @@ View text_view(const char* text) {
     return {reinterpret_cast<const uint8_t*>(text), length};
 }
 
-View execute(View command, char (&network)[128], uint32_t& status) {
-    const auto result = GraphOS::Shell::execute(reinterpret_cast<const char*>(command.data), command.size, network);
-    status = result.status;
-    return {reinterpret_cast<const uint8_t*>(result.text), result.size};
+// Keep compound parsing outside the large SSH session stack frame.
+__attribute__((noinline)) bool is_background_command(const char* command) {
+    GraphOS::Shell::Pipeline plan{};
+    return plan.parse(command) == GraphOS::Shell::PipelineResult::Ok && plan.background;
 }
+
+__attribute__((noinline)) bool is_builtin(const char* command) {
+    GraphOS::Shell::Arguments args{};
+    const auto parsed = args.parse(command);
+    if (parsed == GraphOS::Shell::ParseResult::Ok && args.count) {
+        const char* name = args.at(0);
+        if (GraphOS::Shell::equals(name, GraphOS::Shell::length(name), "jobs") ||
+            GraphOS::Shell::equals(name, GraphOS::Shell::length(name), "cancel-job") ||
+            GraphOS::Shell::equals(name, GraphOS::Shell::length(name), "collect-jobs")) return true;
+    }
+    if (parsed == GraphOS::Shell::ParseResult::UnsupportedOperator) {
+        if (is_background_command(command)) return true;
+    }
+    if (parsed == GraphOS::Shell::ParseResult::UnsupportedOperator) return false;
+    if (parsed != GraphOS::Shell::ParseResult::Ok) return true;
+    const char* name = args.at(0);
+    const char* names[] = {"help", "version", "netstat", "uptime", "ls", "cd", "pwd", "cat", "ps", "free", "service", "server", "sshd", "logs", "clear", "exit"};
+    for (const auto* value : names)
+        if (GraphOS::Shell::equals(name, GraphOS::Shell::length(name), value)) return true;
+    return false;
+}
+
 }
 
 bool command_session(SocketStream& stream, Transport& transport, uint32_t deadline) {
@@ -42,16 +68,88 @@ bool command_session(SocketStream& stream, Transport& transport, uint32_t deadli
     ShellInput shell_input;
     TerminalInput terminal_input;
     TerminalPendingOutput pending_output;
-    Shell::Session terminal_session;
+    ShellWorker::Client terminal_worker;
+    ShellWorker::AsyncCommand foreground;
+    using ForegroundResult = ShellWorker::AsyncCommand::Result;
+    bool command_eof = false;
+    bool exec_active = false;
+    bool channel_eof = false;
+    uint32_t command_deadline = 0;
+    bool observed_zero_window = false;
     bool pty_active = false;
     uint32_t terminal_columns = 80;
-    [[maybe_unused]] uint32_t terminal_rows = 24;
+    uint32_t terminal_rows = 24;
     uint8_t buffer[512];
     constexpr uint32_t InteractiveIdleTicks = 30000u;
     constexpr uint32_t InteractivePacketLimit = 65536u;
-    for (unsigned attempt = 0; attempt < (pty_active && shell_active ? InteractivePacketLimit : 1024u); ++attempt) {
+    for (unsigned attempt = 0; attempt < (pty_active && shell_active ? InteractivePacketLimit : 1024u);) {
+        // Idle foreground polling must not consume the SSH packet budget.
+        // The independent command deadline bounds execution duration.
         if (pty_active && shell_active) deadline = UserABI::ticks() + InteractiveIdleTicks;
-        if (!stream.receive_packet(transport, message, deadline)) return false;
+        if (foreground.active()) {
+            if (static_cast<int32_t>(command_deadline - UserABI::ticks()) <= 0) return false;
+            // Authentication and initial channel deadlines must not expire
+            // an otherwise valid running command. Bound each transport
+            // operation by both its I/O budget and the command deadline.
+            const uint32_t now = UserABI::ticks();
+            const uint32_t remaining = command_deadline - now;
+            deadline = now + (remaining < 1000u ? remaining : 1000u);
+            TerminalOutput output(stream, transport, remote, window, max_packet, deadline, pending_output);
+            if (!output.flush()) return false;
+            if (!window && !pending_output.empty() && !observed_zero_window) {
+                observed_zero_window = true;
+                const char marker[] = "[SSH-FLOW] ZERO WINDOW WITH PENDING OUTPUT\r\n";
+                UserABI::write_log(marker, sizeof(marker) - 1);
+            } else if (window && observed_zero_window) {
+                observed_zero_window = false;
+                const char marker[] = "[SSH-FLOW] WINDOW RECOVERY\r\n";
+                UserABI::write_log(marker, sizeof(marker) - 1);
+            }
+            if (pending_output.available() >= ShellWorker::MaxOutputBytes * 2u) {
+                const auto result = foreground.poll();
+                if (result == ForegroundResult::Failed) return false;
+                if (result == ForegroundResult::Output || result == ForegroundResult::ErrorOutput) {
+                    if (!output.write_bytes(foreground.data(), foreground.bytes(), !pty_active && result == ForegroundResult::ErrorOutput)) return false;
+                } else if (result == ForegroundResult::Complete) {
+                    shell_status = foreground.status();
+                    command_eof = false;
+                    if (exec_active || channel_eof) {
+                        shell_active = true;
+                        terminal_worker.close();
+                        const uint32_t drain_deadline = UserABI::ticks() + 1000u;
+                        TerminalOutput drain_output(stream, transport, remote, window, max_packet, drain_deadline, pending_output);
+                        while (!pending_output.empty()) {
+                            if (static_cast<int32_t>(drain_deadline - UserABI::ticks()) <= 0) return false;
+                            if (!drain_output.flush()) return false;
+                            if (pending_output.empty()) break;
+                            View adjustment{};
+                            if (!stream.receive_packet(transport, adjustment, drain_deadline)) return false;
+                            Reader credit(adjustment);
+                            uint8_t code = 0;
+                            uint32_t channel = 0, increase = 0;
+                            if (!credit.byte(code) || !credit.uint32(channel) || channel != LocalChannel) return false;
+                            if (code == 97) return credit.done() && send_control(stream, transport, 97, remote, drain_deadline);
+                            if (code == 96 && credit.done()) continue;
+                            if (code != 93 || !credit.uint32(increase) || !credit.done() || increase > UINT32_MAX - window) return false;
+                            window += increase;
+                        }
+                        deadline = drain_deadline;
+                        Writer status_packet(buffer, sizeof(buffer));
+                        if (!status_packet.byte(98) || !status_packet.uint32(remote) || !status_packet.text("exit-status") || !status_packet.boolean(false) || !status_packet.uint32(shell_status) || !stream.send_packet(transport, status_packet.result(), deadline)) return false;
+                        return send_control(stream, transport, 96, remote, deadline) && send_control(stream, transport, 97, remote, deadline);
+                    }
+                    if (pty_active && !output.write("graphos> ")) return false;
+                    continue;
+                }
+            }
+            const auto received = stream.poll_packet(transport, message);
+            if (received == SocketStream::ReceiveResult::Failed) return false;
+            if (received == SocketStream::ReceiveResult::Pending) {
+                if (UserABI::sleep_ticks(1) != 0) return false;
+                continue;
+            }
+        } else if (!stream.receive_packet(transport, message, deadline)) return false;
+        ++attempt;
         Reader reader(message);
         uint8_t type = 0;
         if (!reader.byte(type)) return false;
@@ -89,6 +187,40 @@ bool command_session(SocketStream& stream, Transport& transport, uint32_t deadli
             continue;
         }
         if (type == 97) return reader.done() && send_control(stream, transport, 97, remote, deadline);
+        if (foreground.active() && (type == 94 || type == 96)) {
+            if (type == 96) {
+                if (!reader.done()) return false;
+                if (!command_eof && !foreground.eof()) return false;
+                command_eof = true;
+                channel_eof = true;
+                continue;
+            }
+            View input{};
+            if (!reader.string(input, LocalMaxPacket) || !reader.done() || input.size > receive_credit) return false;
+            receive_credit -= input.size;
+            for (uint32_t i = 0; i < input.size; ++i) {
+                uint8_t byte = input.data[i];
+                if (pty_active && byte == 3) {
+                    if (!foreground.cancel()) return false;
+                    command_eof = true;
+                    break;
+                }
+                if (pty_active && byte == 4) {
+                    if (!command_eof && !foreground.eof()) return false;
+                    command_eof = true;
+                    continue;
+                }
+                if (command_eof) continue;
+                if (pty_active && byte == 13) byte = 10;
+                if (!foreground.input(&byte, 1)) return false;
+            }
+            if (input.size) {
+                Writer adjust(buffer, sizeof(buffer));
+                if (!adjust.byte(93) || !adjust.uint32(remote) || !adjust.uint32(input.size) || !stream.send_packet(transport, adjust.result(), deadline)) return false;
+                receive_credit += input.size;
+            }
+            continue;
+        }
         if (shell_active && (type == 94 || type == 96)) {
             bool finish = type == 96;
             if (finish && !reader.done()) return false;
@@ -97,6 +229,20 @@ bool command_session(SocketStream& stream, Transport& transport, uint32_t deadli
                 if (!reader.string(input, LocalMaxPacket) || !reader.done() || input.size > receive_credit) return false;
                 receive_credit -= input.size;
                 for (uint32_t i = 0; i < input.size; ++i) {
+                    if (foreground.active()) {
+                        uint8_t byte = input.data[i];
+                        if (pty_active && byte == 3) {
+                            if (!foreground.cancel()) return false;
+                            command_eof = true;
+                        } else if (pty_active && byte == 4) {
+                            if (!command_eof && !foreground.eof()) return false;
+                            command_eof = true;
+                        } else if (!command_eof) {
+                            if (pty_active && byte == 13) byte = 10;
+                            if (!foreground.input(&byte, 1)) return false;
+                        }
+                        continue;
+                    }
                     if (pty_active) {
                         auto& editor = terminal_input.editor;
                         TerminalOutput output(stream, transport, remote, window, max_packet, deadline, pending_output);
@@ -113,11 +259,15 @@ bool command_session(SocketStream& stream, Transport& transport, uint32_t deadli
                             if (Shell::equals(editor.text(), editor.size(), "clear")) {
                                 output.write("\x1b[2J\x1b[H");
                                 shell_status = 0;
+                            } else if (is_builtin(editor.text())) {
+                                if (!terminal_worker.execute(editor.text(), TerminalOutput::worker_line_callback, &output, shell_status)) return false;
                             } else {
-                                shell_status = terminal_session.execute_line(editor.text(), TerminalOutput::callback, &output);
+                                if (!foreground.start(terminal_worker.endpoint(), editor.text())) return false;
+                                command_deadline = UserABI::ticks() + 30000u;
+                                command_eof = false;
                             }
                             editor.clear();
-                            output.write("graphos> ");
+                            if (!foreground.active()) output.write("graphos> ");
                         } else if (action == TerminalAction::Cancel) {
                             output.write("^C\r\ngraphos> ");
                         } else if (action == TerminalAction::Clear || action == TerminalAction::Redraw) {
@@ -149,12 +299,25 @@ bool command_session(SocketStream& stream, Transport& transport, uint32_t deadli
                     const auto state = shell_input.feed(input.data[i]);
                     if (state == InputResult::Pending) continue;
                     if (state == InputResult::Exit) { finish = true; break; }
-                    char network[128] = {};
+
                     View output = {};
                     if (state == InputResult::Command) {
                         const View command = {reinterpret_cast<const uint8_t*>(shell_input.command()), shell_input.size()};
                         if (equal_text(command, "exit")) { finish = true; break; }
-                        output = execute(command, network, shell_status);
+                        char command_text[129]{};
+                        for (uint32_t j = 0; j < command.size; ++j)
+                            command_text[j] = static_cast<char>(command.data[j]);
+                        if (is_builtin(command_text)) {
+                            TerminalOutput response(stream, transport, remote, window, max_packet, deadline, pending_output);
+                            if (!terminal_worker.execute(command_text, TerminalOutput::worker_raw_callback, &response, shell_status)) return false;
+                            shell_input.clear();
+                            continue;
+                        }
+                        if (!foreground.start(terminal_worker.endpoint(), command_text)) return false;
+                        command_deadline = UserABI::ticks() + 30000u;
+                        command_eof = false;
+                        shell_input.clear();
+                        continue;
                     } else {
                         shell_status = 2;
                         output = text_view("Invalid command input.\n");
@@ -231,7 +394,8 @@ bool command_session(SocketStream& stream, Transport& transport, uint32_t deadli
         if (equal_text(request, "window-change")) {
             uint32_t columns = 0, rows = 0, pixel_width = 0, pixel_height = 0;
             if (!reader.uint32(columns) || !reader.uint32(rows) || !reader.uint32(pixel_width) || !reader.uint32(pixel_height) || !reader.done()) return false;
-            const bool accepted = pty_active && columns >= 20 && columns <= 512 && rows >= 1 && rows <= 256;
+            const bool accepted = pty_active && columns >= 20 && columns <= 512 && rows >= 1 && rows <= 256 &&
+                (!terminal_worker.connected() || terminal_worker.resize(columns, rows));
             if (accepted) {
                 terminal_columns = columns;
                 terminal_rows = rows;
@@ -241,6 +405,12 @@ bool command_session(SocketStream& stream, Transport& transport, uint32_t deadli
         }
         if (equal_text(request, "shell") && !shell_active) {
             if (!reader.done()) return false;
+            if (!terminal_worker.connect() ||
+                (pty_active && !terminal_worker.resize(terminal_columns, terminal_rows))) {
+                terminal_worker.close();
+                if (reply && !send_control(stream, transport, 100, remote, deadline)) return false;
+                continue;
+            }
             if (reply && !send_control(stream, transport, 99, remote, deadline)) return false;
             shell_active = true;
             if (pty_active) {
@@ -255,27 +425,34 @@ bool command_session(SocketStream& stream, Transport& transport, uint32_t deadli
         }
         View command = {};
         if (!reader.string(command, 128) || !reader.done()) return false;
-        char network[128] = {};
-        uint32_t status = 0;
-        const View output = execute(command, network, status);
-        if (output.size > window || output.size > max_packet) return false;
-        if (reply && !send_control(stream, transport, 99, remote, deadline)) return false;
-        Writer data(buffer, sizeof(buffer));
-        if (!data.byte(94) || !data.uint32(remote) || !data.string(output) || !stream.send_packet(transport, data.result(), deadline)) return false;
-        Writer exit_status(buffer, sizeof(buffer));
-        if (!exit_status.byte(98) || !exit_status.uint32(remote) || !exit_status.text("exit-status") || !exit_status.boolean(false) || !exit_status.uint32(status) || !stream.send_packet(transport, exit_status.result(), deadline)) return false;
-        if (!send_control(stream, transport, 96, remote, deadline) || !send_control(stream, transport, 97, remote, deadline)) return false;
-        for (unsigned remaining = 0; remaining != 16; ++remaining) {
-            if (!stream.receive_packet(transport, message, deadline)) return false;
-            Reader closing(message);
-            uint8_t code = 0; uint32_t channel = 0;
-            if (!closing.byte(code) || !closing.uint32(channel) || channel != LocalChannel) return false;
-            if (code == 97) return closing.done();
-            if (code == 96 && closing.done()) continue;
-            if (code == 93) { uint32_t increase = 0; if (closing.uint32(increase) && closing.done()) continue; }
-            return false;
+        // Standalone exec must not create session-scoped background jobs.
+        // Exec uses the same command implementation as the interactive terminal.
+        // Keep an independent session and preserve raw LF output for scripts.
+        char command_text[129] = {};
+        for (uint32_t i = 0; i < command.size; ++i) {
+            if (!command.data[i]) return false;
+            command_text[i] = static_cast<char>(command.data[i]);
         }
-        return false;
+        if (is_background_command(command_text)) {
+            if (reply && !send_control(stream, transport, 99, remote, deadline)) return false;
+            Writer status_packet(buffer, sizeof(buffer));
+            if (!status_packet.byte(98) || !status_packet.uint32(remote) ||
+                !status_packet.text("exit-status") || !status_packet.boolean(false) ||
+                !status_packet.uint32(126) || !stream.send_packet(transport, status_packet.result(), deadline)) return false;
+            return send_control(stream, transport, 96, remote, deadline) &&
+                   send_control(stream, transport, 97, remote, deadline);
+        }
+        if (!terminal_worker.connect()) {
+            if (reply && !send_control(stream, transport, 100, remote, deadline)) return false;
+            continue;
+        }
+        if (reply && !send_control(stream, transport, 99, remote, deadline)) return false;
+        if (!foreground.start(terminal_worker.endpoint(), command_text)) return false;
+        exec_active = true;
+        command_eof = false;
+        channel_eof = false;
+        command_deadline = UserABI::ticks() + 30000u;
+        continue;
     }
     return false;
 }

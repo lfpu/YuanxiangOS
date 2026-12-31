@@ -28,7 +28,7 @@ struct Size { int32_t width, height; };
 enum class AppInstanceState : uint8_t { Free, Creating, Running, Closing };
 enum class WindowState : uint8_t { Hidden, Normal, Minimized, Maximized };
 enum class AppKind : uint8_t { NormalWindow, ModalDialog };
-enum class IconId : uint8_t { Terminal, Files, About, Generic };
+enum class IconId : uint8_t { Terminal, Files, About, Generic, LogViewer };
 
 struct AppServices;
 struct AppEvent;

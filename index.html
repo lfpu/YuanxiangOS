@@ -224,12 +224,18 @@
             <div class="quick-start">
                 <h3>⚡ 快速开始</h3>
                 <p><strong>Windows + WSL2（推荐开发环境）</strong></p>
-                <p>生成通用 AMD64 混合启动镜像，支持 BIOS、UEFI x64 和 UEFI IA32：</p>
+                <p>Phase 7 开发完成后，普通系统镜像仍使用原有 <strong>grubiso</strong> 参数，无需更换构建命令。</p>
+                <p>生成最新源码对应的通用 AMD64 混合启动镜像，支持 BIOS、UEFI x64 和 UEFI IA32：</p>
                 <div class="command">.\build.bat grubiso</div>
                 <p>输出：<code>build/x86_64/graphos-hybrid.iso</code></p>
                 <p style="margin-top: 15px;"><strong>VirtualBox BIOS 模式 + SSH 远程开发（已完成密钥配置）</strong></p>
                 <div class="command">.\build.bat sshiso</div>
                 <p>输出：<code>build/ssh-deployment/test/graphos-private.iso</code></p>
+                <p style="margin-top: 15px;"><strong>UEFI / BIOS 通用启动 + SSH 私有部署</strong></p>
+                <div class="command">.\build.bat sshhybridiso</div>
+                <p>输出：<code>build/ssh-deployment/test/graphos-hybrid-private.iso</code></p>
+                <p>适用于需要 SSH 远程管理且使用 UEFI 的环境，也兼容 BIOS。需要提前配置 SSH 密钥，不得公开分发私有镜像。</p>
+                <p style="margin-top: 15px;"><strong>Desktop 与 Headless 模式</strong>：上述三种 AMD64 镜像均可通过 GRUB 启动菜单选择 Pacific 图形桌面或 Headless 无图形服务器模式，无需分别编译内核。</p>
                 <p style="margin-top: 15px;"><strong>Linux / WSL2：普通 AMD64 BIOS 镜像</strong></p>
                 <div class="command">python3 sdk/build/ensure_lwip.py<br>make -f Makefile.x86_64 -j4 iso</div>
                 <p>输出：<code>build/x86_64/graphos.iso</code></p>
@@ -321,34 +327,65 @@
                         <tr><td>Pacific 桌面</td><td>窗口管理、Dock、Launcher、文件管理器及图形渲染</td><td class="status-ok">已实现</td></tr>
                         <tr><td>图形后端</td><td>软件渲染、VBE 双页切换及 VirtIO GPU 后端</td><td class="status-ok">已实现</td></tr>
                         <tr><td>应用程序 SDK</td><td>原生 ELF64 .gapp、GUI IPC 及系统调用接口</td><td class="status-ok">已实现</td></tr>
+                        <tr><td>Files 应用启动</td><td>从 /Applications 启动已注册的 Ring3 桌面应用，重复打开激活已有窗口，后台服务不可直接启动</td><td class="status-ok">BIOS / UEFI x64 验收通过</td></tr>
                         <tr><td>Terminal</td><td>Ring 3 本地终端、命令历史、Tab 补全及系统查询；Legacy Console 已移除</td><td class="status-ok">交互测试通过</td></tr>
                         <tr><td>以太网</td><td>Intel E1000 / 82540EM 网卡驱动</td><td class="status-ok">QEMU / VirtualBox 验证通过</td></tr>
                         <tr><td>网络协议栈</td><td>lwIP 2.2.1、DHCP、IPv4、网关和 DNS 配置、TCP Socket API</td><td class="status-ok">默认启用，通信测试通过</td></tr>
                         <tr><td>SSH 服务</td><td>Ed25519 公钥认证、主机身份验证、PTY 交互终端</td><td class="status-ok">QEMU / VirtualBox 独立部署测试通过</td></tr>
                         <tr><td>SSH 管理</td><td>DHCP 就绪后自动启动，支持本地 sshd start、stop、status</td><td class="status-ok">启停及权限验证通过</td></tr>
                         <tr><td>构建系统</td><td>固定版本依赖检查、ISO 占用检查、镜像内容及 SHA256 验证</td><td class="status-ok">实际构建通过</td></tr>
-                        <tr><td>原生 Wi-Fi</td><td>已有 SDHCI / SDIO 基础模块，完整无线联网尚未实现</td><td class="status-warn">开发中</td></tr>
+                        <tr><td>Server Manager</td><td>统一服务状态、系统快照、本地授权控制及审计</td><td class="status-ok">验收通过</td></tr>
+                        <tr><td>HTTP 服务</td><td>独立 Ring3 服务、8080 端口、公开页面与健康检查</td><td class="status-ok">显式启用，验收通过</td></tr>
+                        <tr><td>HTTPS Web 管理</td><td>TLS、身份会话、浏览器登录及只读管理状态</td><td class="status-warn">实验验收通过，生产关闭</td></tr>
+                        <tr><td>Update 服务</td><td>Ed25519 / SHA256、持久 A/B 事务、签名 Ring3 执行、回退及恢复</td><td class="status-warn">实验验收通过，生产关闭</td></tr>
+                        <tr><td>Phase 7.5 综合验收</td><td>Host 72/72、QEMU 12/12、SSH 与管理服务 6/6</td><td class="status-ok">全部通过</td></tr>
+                        <tr><td>原生 Wi-Fi</td><td>完整无线联网尚未实现</td><td class="status-warn">未开放</td></tr>
                         <tr><td>SSH 安全存储</td><td>私有部署镜像包含未加密的主机密钥，尚无加密持久化密钥存储</td><td class="status-warn">仅限受控本地开发</td></tr>
                     </tbody>
                 </table>
-                <p style="color: #666; font-size: 0.95em;">验收范围：默认 DHCP、独立 TCP 通信、SSH 公钥认证、PTY 交互及服务启停已通过实际测试。个人 test 部署已完成配置，但实际登录尚待确认；公网连通性、私有混合镜像及全部实体硬件兼容性尚未独立验收。</p>
+                <p style="color: #666; font-size: 0.95em;">验收范围：Phase 7.5 当前普通内核已通过 BIOS、UEFI x64、UEFI IA32 的 Desktop / Headless 综合矩阵，并完成隔离私有 SSH 部署及 HTTP 共存验收。个人 test 部署、公网连通性及实体设备仍需独立确认。生产 HTTPS、完整 OS 内核 A/B 启动、生产 SMP、完整 Tickless、生产 Storage 中断完成及深度 CPU 电源控制尚未开放。</p>
             </div>
             <!-- 构建命令与镜像选择 -->
             <div class="section">
                 <h2>⚙️ 构建命令与镜像选择</h2>
                 <h3>Windows / WSL2（AMD64）</h3>
+                <p style="margin-top: 10px;">日常开发优先使用 <strong>grubiso</strong>；需要 SSH 时，根据虚拟机或设备的固件启动方式选择 <strong>sshiso</strong> 或 <strong>sshhybridiso</strong>。三个目标均重新构建当前 AMD64 内核与八个标准应用，区别主要在启动兼容性和 SSH 私有配置。</p>
                 <table class="status-table">
                     <thead><tr><th>命令</th><th>输出与用途</th></tr></thead>
                     <tbody>
                         <tr><td><code>.\build.bat grubiso</code></td><td><code>build/x86_64/graphos-hybrid.iso</code><br>通用 BIOS / UEFI 混合镜像，SSH 默认关闭。</td></tr>
                         <tr><td><code>.\build.bat sshiso</code></td><td><code>build/ssh-deployment/test/graphos-private.iso</code><br>已授权的 BIOS 私有镜像，推荐用于 VirtualBox SSH 开发。</td></tr>
-                        <tr><td><code>.\build.bat sshhybridiso</code></td><td><code>build/ssh-deployment/test/graphos-hybrid-private.iso</code><br>已授权的 BIOS / UEFI 私有镜像，尚未独立运行验收。</td></tr>
+                        <tr><td><code>.\build.bat sshhybridiso</code></td><td><code>build/ssh-deployment/test/graphos-hybrid-private.iso</code><br>已授权的 BIOS / UEFI x64 / UEFI IA32 私有镜像。适合 UEFI 环境的 SSH 开发；Phase 7.5 已通过隔离私有混合镜像的 UEFI x64 SSH 综合验收，个人 test 部署仍需自行验证。</td></tr>
                         <tr><td><code>.\build.bat all64</code></td><td>仅编译 AMD64 内核与应用程序。</td></tr>
                         <tr><td><code>.\build.bat vbox64</code></td><td>构建通用混合镜像并启动 VirtualBox。</td></tr>
                         <tr><td><code>.\build.bat prepare</code></td><td>检查及恢复 EFI 构建依赖。</td></tr>
                         <tr><td><code>.\build.bat help</code></td><td>显示全部构建命令。</td></tr>
                     </tbody>
                 </table>
+                <h3>三种 AMD64 镜像功能对比</h3>
+                <div style="overflow-x: auto;">
+                    <table class="status-table">
+                        <thead><tr><th>功能</th><th>grubiso</th><th>sshiso</th><th>sshhybridiso</th></tr></thead>
+                        <tbody>
+                            <tr><td>Legacy BIOS</td><td class="status-ok">支持</td><td class="status-ok">支持</td><td class="status-ok">支持</td></tr>
+                            <tr><td>UEFI x64 / IA32</td><td class="status-ok">支持</td><td>不支持</td><td class="status-ok">支持</td></tr>
+                            <tr><td>Pacific / Headless</td><td>均支持</td><td>均支持</td><td>均支持</td></tr>
+                            <tr><td>lwIP / DHCP / TCP</td><td>默认启用</td><td>默认启用</td><td>默认启用</td></tr>
+                            <tr><td>SSH 服务</td><td>未授权，默认关闭</td><td>预配置密钥，网络就绪后启动</td><td>预配置密钥，网络就绪后启动</td></tr>
+                            <tr><td>Server Manager</td><td>支持</td><td>支持</td><td>支持</td></tr>
+                            <tr><td>HTTP 公共服务</td><td>默认关闭</td><td>默认关闭</td><td>默认关闭</td></tr>
+                            <tr><td>HTTPS 管理 / Update</td><td>未开放</td><td>未开放</td><td>未开放</td></tr>
+                            <tr><td>私有主机密钥</td><td>不包含部署私钥</td><td class="status-warn">包含，禁止分发</td><td class="status-warn">包含，禁止分发</td></tr>
+                            <tr><td>EFI 工具链</td><td>需要</td><td>无需 EFI 工具链</td><td>需要</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="quick-start">
+                    <h3>Phase 7 功能说明</h3>
+                    <p>普通镜像包含 Server Manager、SSHService、ShellWorker 和 HTTPService。SSH 不会因存在应用文件而自动获得授权；HTTP 仅在显式设置 <code>graphos.http=on</code> 时开放 8080 端口，提供公开页面及健康检查，不提供远程管理接口。</p>
+                    <p>HTTPS Web 管理及签名 A/B 更新属于独立实验配置，不会被上述三个 build.bat 参数启用。当前没有专门的 Web 或 Update build.bat 参数。</p>
+                    <p>详细说明：<a href="docs/GRAPHOS_PHASE73_ACCEPTANCE.md">HTTPS 验收</a> | <a href="docs/GRAPHOS_PHASE74_ACCEPTANCE.md">签名更新验收</a> | <a href="docs/GRAPHOS_PHASE75_ACCEPTANCE.md">综合验收</a>。</p>
+                </div>
                 <h3>Linux / WSL2（AMD64）</h3>
                 <div class="command">python3 sdk/build/ensure_lwip.py<br>make -f Makefile.x86_64 -j4 all apps</div>
                 <table class="status-table">
@@ -357,7 +394,9 @@
                 </table>
                 <div class="quick-start">
                     <h3>镜像选择与构建注意事项</h3>
-                    <p>普通 AMD64 镜像与混合镜像是独立打包目标。grubiso 不会同步更新 graphos.iso。SSH 私有镜像需要预先完成密钥授权配置，重复构建时无需重新生成密钥。</p>
+                    <p>普通 AMD64 BIOS 镜像与混合镜像是独立打包目标。grubiso 不会同步更新 graphos.iso 或 SSH 私有 ISO。SSH 私有镜像需要预先完成密钥授权配置，重复构建时无需重新生成密钥。</p>
+                    <p><strong>注意：</strong><code>build.bat all64</code> 只编译内核与应用，不生成 ISO；<code>build.bat iso</code> 生成的是旧版 i386 镜像，不是当前 AMD64 系统。若仅需 AMD64 BIOS 镜像且不需要 SSH，使用上方 WSL Makefile 命令。</p>
+                    <p>Phase 7.5 已有独立验收产物 <code>build/phase75-regression/desktop.iso</code> 和 <code>build/phase75-regression/headless.iso</code>，二者包含显式运行时诊断授权，仅用于回归测试，不是日常发布镜像。此前保留的正式 ISO 不会因独立回归构建自动更新；需要当前源码的普通镜像时重新执行 grubiso。</p>
                     <p>构建前请关闭正在使用目标镜像的虚拟机。若出现 PermissionError，请检查 VirtualBox 或 QEMU 是否仍占用 ISO。</p>
                     <p>清理构建产物前，请妥善保存私有部署凭据，避免丢失服务器主机身份。</p>
                 </div>
@@ -408,7 +447,7 @@
         </div>
         
         <footer>
-            <p>GraphOS | 原生 AMD64 操作系统与 Pacific 桌面 | 最后更新：2026-12-21</p>
+            <p>GraphOS | 原生 AMD64 操作系统与 Pacific 桌面 | 最后更新：2026-12-29</p>
             <p style="margin-top: 10px; font-size: 0.9em;">
                 <a href="README.md">项目简介</a> |
                 <a href="BUILD.md">构建指南</a> |

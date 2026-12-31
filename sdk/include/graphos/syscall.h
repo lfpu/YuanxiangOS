@@ -2,15 +2,15 @@
 #define GRAPHOS_USER_SYSCALL_H
 
 #include <stdint.h>
+#if !defined(__x86_64__)
+#error GraphOS user ABI requires native AMD64
+#endif
+static_assert(sizeof(uintptr_t) == 8, "GraphOS requires 64-bit user pointers");
 
 namespace GraphOS {
 namespace UserABI {
 
-#if defined(__x86_64__)
 constexpr uint32_t Version = 0x00040000u;
-#else
-constexpr uint32_t Version = 0x00030000u;
-#endif
 constexpr uint32_t MaxLogBytes = 256;
 
 enum class Call : uint32_t {
@@ -25,7 +25,6 @@ enum class Call : uint32_t {
     RequestRedraw = 18,
     SetWindowTitle = 19,
     GetClientInfo = 20,
-#if defined(__x86_64__)
     WaitEvent = 21,
     NetworkStatus = 32,
     SocketOpen = 33,
@@ -46,7 +45,35 @@ enum class Call : uint32_t {
     FileRead = 48,
     SSHServiceStatus = 49,
     SSHServiceControl = 50,
-#endif
+    ServiceEnumerate = 51,
+    ServiceInspect = 52,
+    ServiceControl = 53,
+    FileDescriptorOpen = 54,
+    FileDescriptorRead = 55,
+    FileDescriptorSeek = 56,
+    FileDescriptorClose = 57,
+    TtyRead = 58,
+    TtyWrite = 59,
+    TtyInspect = 60,
+    TtyResize = 61,
+    TtyClose = 62,
+    TtyWait = 63,
+    ShellWorkerOpen = 64,
+    SleepTicks = 65,
+    SocketFinish = 66,
+    SocketPeer = 67,
+    WebGetConfiguration = 68,
+    WebObserveTime = 69,
+    LogQuery = 70,
+    StandardRead = 71,
+    StandardWrite = 72,
+    StandardWait = 73,
+    StandardClose = 74,
+    ApplicationSubmit = 75,
+    ApplicationInspect = 76,
+    ApplicationCancel = 77,
+    ApplicationRelease = 78,
+    ApplicationCommandAt = 79,
 };
 
 constexpr int32_t InvalidArgument = -22;
@@ -55,7 +82,6 @@ constexpr int32_t PermissionDenied = -13;
 constexpr int32_t WouldBlock = -11;
 constexpr int32_t NotImplemented = -38;
 
-#if defined(__i386__) || defined(__x86_64__)
 // INT 0x80 transport: AX=call, BX/CX/DX/SI/DI=arguments.
 // Native x86-64 passes complete 64-bit pointers and arguments.
 inline int32_t invoke(Call number, uintptr_t a = 0, uintptr_t b = 0,
@@ -81,6 +107,14 @@ inline uint32_t ticks() {
 
 inline void yield() { invoke(Call::Yield); }
 
+// Relative monotonic-clock delay. Zero succeeds immediately.
+// Positive delays block without consuming user CPU time.
+// Bound the interval to half the 32-bit tick counter range.
+constexpr uint32_t MaxSleepTicks = 0x7fffffffu;
+inline int32_t sleep_ticks(uint32_t duration) {
+    return invoke(Call::SleepTicks, duration);
+}
+
 inline int32_t write_log(const char* text, uint32_t bytes) {
     return invoke(Call::WriteLog, reinterpret_cast<uintptr_t>(text), bytes);
 }
@@ -89,9 +123,8 @@ inline int32_t write_log(const char* text, uint32_t bytes) {
     invoke(Call::Exit, status);
     for (;;) yield();
 }
-#endif
 
 }
-}
+} // namespace GraphOS
 
 #endif

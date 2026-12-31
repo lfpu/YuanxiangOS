@@ -1,24 +1,38 @@
 // kernel/idt.cpp
 #include "idt.h"
+#include "platform/clock_event.h"
+#include "platform/apic_timer.h"
+#if defined(GRAPHOS_SERVICE_MANAGER)
+#include "services/watchdog_service.h"
+#endif
+#include "platform/irq.h"
+#include "platform/device_irq.h"
+#include "platform/msi_irq.h"
 #include "port.h"
 #include "process/process.h"
 #include "mouse.h"
+
+extern "C" void apic_spurious_entry();
+extern "C" void apic_timer_entry();
+extern "C" const uintptr_t msi_entry_table[GraphOS::Platform::Msi::VectorCount];
 
 IDTEntry IDT::entries[256];
 IDTDescriptor IDT::descriptor;
 IRQHandler irq_handlers[16] = {0};
 
 void register_irq_handler(uint8_t irq, IRQHandler handler) {
-    if (irq < 16) {
-        irq_handlers[irq] = handler;
-        // Drivers register handlers only after preparing their hardware.
-        const uint16_t port = irq < 8 ? 0x21 : 0xA1;
-        const uint8_t bit = static_cast<uint8_t>(1u << (irq & 7u));
-        uint8_t mask = inb(port);
-        mask = handler ? static_cast<uint8_t>(mask & ~bit) : static_cast<uint8_t>(mask | bit);
-        outb(port, mask);
-        if (handler && irq >= 8) outb(0x21, inb(0x21) & ~0x04u);
+    using GraphOS::Platform::IrqController;
+    if (irq >= IrqController::LegacyCount || irq == IrqController::Cascade) return;
+    const auto flags = GraphOS::X86::save_and_disable_interrupts();
+    // Dedicated legacy handlers must not replace a shared device route.
+    if (GraphOS::Platform::DeviceIrq::subscribers(irq) ||
+        GraphOS::Platform::DeviceIrq::fault(irq) != GraphOS::Platform::DeviceIrqFault::None) {
+        GraphOS::X86::restore_interrupts(flags);
+        return;
     }
+    irq_handlers[irq] = handler;
+    IrqController::set_enabled(irq, handler != nullptr);
+    GraphOS::X86::restore_interrupts(flags);
 }
 
 void IDT::set_gate(uint8_t num, uintptr_t handler, uint16_t selector, uint8_t flags) {
@@ -33,21 +47,7 @@ void IDT::set_gate(uint8_t num, uintptr_t handler, uint16_t selector, uint8_t fl
 }
 
 void IDT::remap_pic() {
-    outb(0x21, 0xFF);
-    outb(0xA1, 0xFF);
-
-    outb(0x20, 0x11); io_wait();
-    outb(0xA0, 0x11); io_wait();
-    outb(0x21, 0x20); io_wait();  // 主PIC: IRQ 0-7 -> INT 32-39
-    outb(0xA1, 0x28); io_wait();  // 从PIC: IRQ 8-15 -> INT 40-47
-    outb(0x21, 0x04); io_wait();
-    outb(0xA1, 0x02); io_wait();
-    outb(0x21, 0x01); io_wait();
-    outb(0xA1, 0x01); io_wait();
-
-    // Mask all legacy IRQs until the corresponding drivers initialize.
-    outb(0x21, 0xFF);
-    outb(0xA1, 0xFF);
+    GraphOS::Platform::IrqController::initialize(true);
 }
 
 void IDT::init() {
@@ -115,8 +115,17 @@ void IDT::init() {
     set_gate(46, (uintptr_t)irq14, 0x08, 0x8E);
     set_gate(47, (uintptr_t)irq15, 0x08, 0x8E);
 
+    // Message interrupt gates are kernel-only and never overlap legacy
+    // IRQs, CPU exceptions, Local APIC timer or the user syscall gate.
+    for (uint8_t i = 0; i < GraphOS::Platform::Msi::VectorCount; ++i)
+        set_gate(GraphOS::Platform::Msi::FirstVector + i,
+                 reinterpret_cast<uintptr_t>(msi_entry_table) + msi_entry_table[i],
+                 0x08, 0x8E);
+
     // Ring 3 control/syscall interrupt gate.
     set_gate(128, (uintptr_t)isr128, 0x08, 0xEE);
+    set_gate(255, (uintptr_t)apic_spurious_entry, 0x08, 0x8E);
+    set_gate(GraphOS::Platform::ClockEvent::LocalApicVector, (uintptr_t)apic_timer_entry, 0x08, 0x8E);
 
     // 加载 IDT
     asm volatile("lidt %0" : : "m"(descriptor));
@@ -178,18 +187,52 @@ extern "C" uint32_t isr_common_handler(Registers* regs) {
 // ★ IRQ 处理函数
 extern "C" uint32_t irq_common_handler(Registers* regs) {
     // 调用注册的处理函数
-    uint32_t irq_no = regs->int_no;
-    const uint32_t previous_packet=irq_no==12?Mouse::packet_sequence():0;
-    if (irq_no < 16 && irq_handlers[irq_no]) {
-        irq_handlers[irq_no]();
+    const uint32_t irq_no = regs->int_no;
+    using GraphOS::Platform::IrqController;
+    namespace ClockEvent = GraphOS::Platform::ClockEvent;
+    if (irq_no == ClockEvent::LocalApicVector) {
+        // Acknowledge a genuine Local APIC timer interrupt before any
+        // scheduler context transition. Never dispatch a legacy IRQ handler.
+        if (!GraphOS::Platform::ApicIrq::handle_timer_interrupt()) return 0u;
+        if (ClockEvent::on_interrupt(ClockEvent::Backend::LocalApic) &&
+            GraphOS::Process::Manager::handle_timer(regs)) return 1u;
+        return 0u;
     }
-
-    // 发送 EOI（End of Interrupt）
-    if (irq_no >= 8) {
-        outb(0xA0, 0x20);  // 从PIC EOI
+    if (GraphOS::Platform::Msi::valid_vector(irq_no)) {
+        GraphOS::Platform::MsiIrq::dispatch(static_cast<uint8_t>(irq_no));
+        return 0u;
     }
-    outb(0x20, 0x20);      // 主PIC EOI
-    if (irq_no == 0 && GraphOS::Process::Manager::handle_timer(regs)) return 1u;
+    if (!IrqController::begin(irq_no)) return 0u;
+    const bool scheduler_tick = irq_no == IrqController::Timer &&
+        ClockEvent::on_interrupt(ClockEvent::Backend::Pit);
+    const uint32_t previous_packet=irq_no==IrqController::Mouse?Mouse::packet_sequence():0;
+    if (irq_handlers[irq_no]) irq_handlers[irq_no]();
+    GraphOS::Platform::DeviceIrq::dispatch(static_cast<uint8_t>(irq_no));
+    IrqController::acknowledge(irq_no);
+    if (irq_no == IrqController::Timer) {
+        GraphOS::Platform::ApicTimer::on_pit_watchdog();
+#if defined(GRAPHOS_SERVICE_MANAGER)
+        GraphOS::Services::Watchdog::on_pit_interrupt();
+#endif
+    }
+    // One-shot diagnostics prove real input IRQ delivery through Local APIC.
+    if (GraphOS::Platform::ApicIrq::active() && (irq_no == 1 || irq_no == 12)) {
+        static bool keyboard_reported = false;
+        static bool mouse_reported = false;
+        bool& reported = irq_no == 1 ? keyboard_reported : mouse_reported;
+        const bool complete = irq_no == 1 || Mouse::packet_sequence() != previous_packet;
+        if (!reported && complete) {
+            reported = true;
+            const char* text = irq_no == 1 ? "[IRQ] APIC KEYBOARD DELIVERY PASS\r\n" : "[IRQ] APIC MOUSE PACKET DELIVERY PASS\r\n";
+            while (*text) {
+                unsigned spin = 0;
+                while (!(inb(0x3fd) & 0x20u) && spin < 1000u) ++spin;
+                if (spin == 1000u) break;
+                outb(0x3f8, static_cast<uint8_t>(*text++));
+            }
+        }
+    }
+    if (scheduler_tick && GraphOS::Process::Manager::handle_timer(regs)) return 1u;
     // Return to the compositor only after a complete mouse packet and PIC EOI.
     if ((irq_no==1||(irq_no==12&&Mouse::packet_sequence()!=previous_packet)) &&
         GraphOS::Process::Manager::handle_input_preemption(regs)) return 1u;

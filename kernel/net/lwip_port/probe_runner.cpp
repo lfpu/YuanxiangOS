@@ -1,3 +1,4 @@
+#include "../../loader/supervised_manifest.h"
 #include "ssh_manager_fixture.h"
 #include "ssh_service_manager.h"
 #if defined(GRAPHOS_SSH_SERVICE_FIXTURE)
@@ -8,8 +9,10 @@ extern "C" __attribute__((used, section(".rodata"))) const char graphos_fixture_
 #include "probe_runner.h"
 #include "adapter.h"
 #include "socket_service.h"
+#include "../../process/socket_wait_probe.h"
 #include "../../fs.h"
 #include "../../process/process.h"
+#include "../../process/execution_manager.h"
 #include "../../port.h"
 
 namespace GraphOS::Net::Lwip {
@@ -52,6 +55,14 @@ void poll_network_probe() {
     if (finished || !ready() || !address()) return;
     if (!attempted) {
         attempted = true;
+#if defined(GRAPHOS_SERVICE_MANAGER) && !defined(GRAPHOS_SSH_LOGIN_PROBE) && !defined(GRAPHOS_SSH_HANDSHAKE_PROBE) && !defined(GRAPHOS_SSH_MULTI_PROBE) && !defined(GRAPHOS_SSH_CONFIG_PROBE) && !defined(GRAPHOS_SSH_UNPROVISIONED_PROBE) && !defined(GRAPHOS_SSH_SERVICE_FIXTURE) && !defined(GRAPHOS_CRYPTO_PROBE)
+        if (!Process::SocketWaitProbe::run()) {
+            log("[SOCKET-WAIT] INTEGRATION TEST FAILED\r\n");
+            finished=true;
+            return;
+        }
+        log("[SOCKET-WAIT] RING3 CLOSE CANCELLATION AND RECLAIM PASS\r\n");
+#endif
         FS::Handle file = {};
 #if defined(GRAPHOS_SSH_SERVICE_FIXTURE)
         constexpr const char* ProbePath = "/Applications/SSHService.gapp";
@@ -77,8 +88,38 @@ void poll_network_probe() {
             finished = true;
             return;
         }
-        pid = Manager::create_elf_process(file.entry->data, file.entry->size);
-        if (!pid) {
+        // Match the explicitly selected supervisor fixture, not metadata alone.
+#if defined(GRAPHOS_SSH_SERVICE_FIXTURE)
+        constexpr uint32_t ExpectedId = 101;
+        constexpr auto ExpectedType = UserABI::ApplicationType::Service;
+#else
+        constexpr auto ExpectedType = UserABI::ApplicationType::Diagnostic;
+#if defined(GRAPHOS_SSH_UNPROVISIONED_PROBE)
+        constexpr uint32_t ExpectedId = 208;
+#elif defined(GRAPHOS_SSH_CONFIG_PROBE)
+        constexpr uint32_t ExpectedId = 207;
+#elif defined(GRAPHOS_SSH_MULTI_PROBE)
+        constexpr uint32_t ExpectedId = 206;
+#elif defined(GRAPHOS_SSH_LOGIN_PROBE)
+        constexpr uint32_t ExpectedId = 205;
+#elif defined(GRAPHOS_SSH_HANDSHAKE_PROBE)
+        constexpr uint32_t ExpectedId = 204;
+#elif defined(GRAPHOS_CRYPTO_PROBE)
+        constexpr uint32_t ExpectedId = 203;
+#elif defined(GRAPHOS_LWIP_SERVER_PROBE)
+        constexpr uint32_t ExpectedId = 202;
+#else
+        constexpr uint32_t ExpectedId = 201;
+#endif
+#endif
+        if (!Loader::validate_supervised_manifest(file.entry->data, file.entry->size,
+                ExpectedId, ExpectedType)) {
+            log("[NET-PROBE-RUNNER] FAIL: manifest rejected\r\n");
+            finished = true;
+            return;
+        }
+        if (Process::ExecutionManager::prepare_supervised(*file.entry, ExpectedId,
+                ExpectedType, pid) != Result::Ok) {
             log("[NET-PROBE-RUNNER] FAIL: cannot create process\r\n");
             finished = true;
             return;
@@ -91,8 +132,7 @@ void poll_network_probe() {
         constexpr uint16_t AuthorizedPort = 2222;
 #endif
         if (!Sockets::authorize_listener(pid, AuthorizedPort)) {
-            Manager::terminate(pid, 0xffffffffu);
-            Manager::reap(pid);
+            Process::ExecutionManager::cancel(pid, 0xffffffffu);
             log("[NET-PROBE-RUNNER] FAIL: listener authorization\r\n");
             finished = true;
             return;
@@ -108,8 +148,7 @@ void poll_network_probe() {
             fixture.host_public[0] = 3;
             if (!SSHConfig::provision(fixture) || !SSHConfig::bind_owner(pid)) {
                 SSHConfig::clear();
-                Manager::terminate(pid, 0xffffffffu);
-                Manager::reap(pid);
+                Process::ExecutionManager::cancel(pid, 0xffffffffu);
                 log("[NET-PROBE-RUNNER] FAIL: configuration authorization\r\n");
                 finished = true;
                 return;
@@ -130,13 +169,20 @@ void poll_network_probe() {
         for (uint32_t i = 0; i != sizeof(configuration); ++i) clear[i] = 0;
         if (!configured) {
             SSHConfig::clear();
-            Manager::terminate(pid, 240);
-            Manager::reap(pid);
+            Process::ExecutionManager::cancel(pid, 240);
             log("[NET-PROBE-RUNNER] FAIL: service provisioning\r\n");
             finished = true;
             return;
         }
 #endif
+        // Every selected fixture must complete its independent provisioning
+        // before becoming eligible for Ring3 execution.
+        if (!Process::ExecutionManager::commit(pid)) {
+            Process::ExecutionManager::cancel(pid, 0xffffffffu);
+            log("[NET-PROBE-RUNNER] FAIL: execution gate release\r\n");
+            finished = true;
+            return;
+        }
         started_at = Manager::ticks();
         log("[NET-PROBE-RUNNER] START\r\n");
         return;
@@ -155,8 +201,7 @@ void poll_network_probe() {
 #endif
     if (!exited && Manager::ticks() - started_at < ProbeTimeout) return;
     const bool success = info.state == State::Exited && info.exit_code == 0;
-    if (!exited) Manager::terminate(pid, 0xffffffffu);
-    const bool reaped = Manager::reap(pid);
+    const bool reaped = Process::ExecutionManager::cancel(pid, 0xffffffffu);
     log("[NET-PROBE-RUNNER] exit="); hex(info.exit_code);
     log(" fault="); hex(info.fault_vector);
     log(" dispatches="); hex(info.dispatches);

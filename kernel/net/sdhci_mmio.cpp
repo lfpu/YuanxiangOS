@@ -1,7 +1,9 @@
 #include "sdhci_mmio.h"
-#include "../graphics/mmio_range.h"
+#include "../platform/mmio_range.h"
 #include "../memory/virtual_memory.h"
-#include "../process/process.h"
+#include "../platform/clock.h"
+#include "../platform/monotonic_deadline.h"
+#include "../platform/clock_source.h"
 
 namespace GraphOS::Net::SDHCI {
 namespace {
@@ -37,15 +39,21 @@ void write32(void* context, uint16_t offset, uint32_t value) {
     auto* p = reg<uint32_t>(context, offset);
     if (p) *p = value;
 }
-uint32_t ticks(void*) { return Process::Manager::ticks(); }
+// Preserve CommandIO's 100 Hz time unit and unsigned wraparound,
+// but derive elapsed time from ClockSource instead of scheduler events.
+uint32_t ticks(void*) {
+    return static_cast<uint32_t>(Platform::ClockSource::milliseconds() /
+                                 Platform::Clock::TickMilliseconds);
+}
 bool delay_ms(void*, uint32_t milliseconds) {
     if (!milliseconds) return true;
     if (milliseconds > 1000) return false;
-    // PIT runs at 100 Hz. Include one extra tick to guarantee the minimum delay.
-    const uint32_t required = (milliseconds + 9u) / 10u + 1u;
-    const uint32_t start = Process::Manager::ticks();
+    // Preserve the conservative minimum delay across HPET operation,
+    // coarse PIT resolution and runtime clock-source fallback.
+    const uint32_t required = ((milliseconds + 9u) / 10u + 1u) * 10u;
+    const Platform::MonotonicDeadline deadline(required);
     for (uint32_t attempt = 0; attempt != 10000000u; ++attempt) {
-        if (uint32_t(Process::Manager::ticks() - start) >= required) return true;
+        if (deadline.expired()) return true;
         asm volatile("pause" ::: "memory");
     }
     // Fail safely when interrupts or timer advancement are unavailable.
@@ -56,7 +64,7 @@ bool delay_ms(void*, uint32_t milliseconds) {
 bool prepare_mmio(MmioContext& context, uint64_t base, uint64_t length, HostControlIO& output) {
     output = {};
     context.base = 0;
-    if (length < RegisterBytes || (base & 255u) || !Graphics::supported_mmio_range(base, length)) return false;
+    if (length < RegisterBytes || (base & 255u) || !Platform::supported_mmio_range(base, length)) return false;
     const uintptr_t root = Memory::VirtualMemory::kernel_directory();
     if (!root) return false;
     const uint64_t end = base + RegisterBytes - 1u;

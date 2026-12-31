@@ -1,6 +1,29 @@
 # GraphOS - Simple Graphical Operating System
 
-A minimal graphical operating system written in C++ and x86 assembly, designed to run in 32-bit protected mode with VGA mode 13h graphics support.
+GraphOS is a freestanding C++17 and x86 assembly operating system targeting lightweight server and graphical workloads. Its current AMD64 architecture supports Pacific Desktop and Headless modes, with BIOS, UEFI x64 and UEFI IA32 boot paths. The original i386 graphical system remains available as a legacy target.
+
+## Current AMD64 development status
+
+- Layered hardware, kernel, driver, service, management and application architecture.
+- Ring3 applications, bounded system-call interfaces, process isolation, VFS and read-only storage support.
+- Server Manager, explicitly provisioned SSH and opt-in lightweight HTTP services.
+- Isolated HTTPS management and signed executable A/B update experiments with independent acceptance evidence.
+- Phase 7.5 regression completed: 72 host test targets, 12 ordinary QEMU runtime scenarios and 6 SSH/service-management scenarios passed.
+- Production HTTPS and Update remain disabled. Production scheduling remains BSP-only; full OS A/B boot, hardware-backed rollback protection and physical-device deployment remain outside the completed acceptance scope.
+
+### Current documentation
+
+- docs/GRAPHOS_LAYERED_ARCHITECTURE.md
+- [Build instructions](BUILD.md)
+- docs/GRAPHOS_SDK.md
+- docs/GRAPHOS_PHASE72_ACCEPTANCE.md
+- docs/GRAPHOS_PHASE73_ACCEPTANCE.md
+- docs/GRAPHOS_PHASE74_ACCEPTANCE.md
+- docs/GRAPHOS_PHASE75_ACCEPTANCE.md
+
+The existing formal AMD64 hybrid ISO is retained at `build/x86_64/graphos-hybrid.iso`. Current independent regression images are under `build/phase75-regression/`. Never distribute experimental trust roots or private SSH deployment images, and never overwrite an existing hardware installation without explicit authorization.
+
+The following sections document the historical i386 graphical system and its original quick-start procedure.
 
 ## 🚀 Quick Start
 
@@ -188,3 +211,21 @@ Possible improvements for a more complete OS:
 ## License
 
 Educational project - feel free to use for learning purposes.
+
+
+## Current AMD64 Architecture and Roadmap
+
+The earlier sections describe the historical i386 implementation. The current primary GraphOS architecture is native AMD64 with Pacific Desktop, GRUB Multiboot2 BIOS/UEFI boot, Ring 3 processes, virtual memory, lwIP networking and an independently loaded SSH service.
+
+The authoritative architecture audit and planned L0-L6 evolution are documented in docs/GRAPHOS_LAYERED_ARCHITECTURE.md.
+
+GraphOS now has an independent AMD64 Core Runtime with optional Pacific Desktop and Headless startup. Select GraphOS x86-64 - Headless in the GRUB menu to run without the desktop. QEMU BIOS/UEFI and VirtualBox boot regressions have passed, together with QEMU SSH Exec and PTY tests. See docs/GRAPHOS_PHASE1_ACCEPTANCE.md for the verified scope and remaining acceptance work. The broader L0-L6 architecture remains under development.
+
+Current AMD64 build commands:
+
+- `build.bat all64`: AMD64 kernel and application build.
+- `build.bat grubiso`: general-purpose BIOS/UEFI hybrid ISO.
+- `build.bat sshiso`: private BIOS SSH deployment ISO.
+- `build.bat sshhybridiso`: private BIOS/UEFI SSH deployment ISO.
+
+See [BUILD.md](BUILD.md), docs/GRAPHOS_SSH_DEPLOYMENT.md, and docs/GRAPHOS_SDK.md for operational instructions.

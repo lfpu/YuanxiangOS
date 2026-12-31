@@ -1,3 +1,5 @@
+#include <graphos/user_manifest.h>
+GRAPHOS_SUPERVISED_MANIFEST(101, "SSH Service", Service, ServiceMode);
 #include "shell_input.h"
 #include "command_session.h"
 #include "handshake.h"

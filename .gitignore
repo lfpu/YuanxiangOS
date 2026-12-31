@@ -11,6 +11,7 @@ __pycache__/
 venv/
 dist/
 build/
+# Test sources are maintained with the kernel; generated caches are ignored above.
 *.user
 *.suo
 Thumbs.db

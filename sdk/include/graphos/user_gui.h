@@ -4,7 +4,6 @@
 #include "gui_ipc.h"
 #include "user_manifest.h"
 
-#if defined(__i386__) || defined(__x86_64__)
 namespace GraphOS {
 namespace UserGUI {
 namespace U = UserABI;
@@ -84,6 +83,10 @@ struct Callbacks {
     bool (*start)(const U::ClientInfo&);
     bool (*event)(const U::Event&);
     void (*draw)(Canvas&, const U::ClientInfo&);
+    // Optional periodic callback. Existing applications retain event-driven waits.
+    bool (*idle)() = nullptr;
+    uint32_t idle_ticks = 100;
+    bool (*idle_needed)() = nullptr;
 };
 
 [[noreturn]] inline void run(const Callbacks& callbacks, Canvas& canvas) {
@@ -130,19 +133,23 @@ struct Callbacks {
                 dirty = false;
             }
         }
-#if defined(__x86_64__)
+        if (!dirty && callbacks.idle && (!callbacks.idle_needed || callbacks.idle_needed())) {
+            // Sleep instead of busy polling; periodic applications opt in explicitly.
+            const uint32_t interval = callbacks.idle_ticks ? callbacks.idle_ticks : 1u;
+            if (U::sleep_ticks(interval) != 0) U::exit(108);
+            if (callbacks.idle()) dirty = true;
+            continue;
+        }
         if (!dirty) {
             const int32_t result = U::wait_event();
             if (result == 0) continue;
             // Keep this SDK usable on older kernels advertising the same ABI.
             if (result != U::NotImplemented) U::exit(107);
         }
-#endif
         U::yield();
     }
 }
 
 }
 }
-#endif
 #endif

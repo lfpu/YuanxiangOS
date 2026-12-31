@@ -7,18 +7,14 @@ LWIP_FLAGS := -m64 -std=c11 -O2 -Wall -Wextra -ffreestanding -fno-builtin -fno-p
 include $(LWIPDIR)/Filelists.mk
 LWIP_SOURCES := $(COREFILES) $(CORE4FILES) $(LWIPDIR)/netif/ethernet.c
 LWIP_OBJECTS := $(patsubst $(LWIPDIR)/%.c,$(OUT)/lwip/%.o,$(LWIP_SOURCES))
-LWIP_OBJECTS += $(OUT)/lwip/runtime.o
+# The shared freestanding C runtime is linked by Makefile.x86_64.
 
 $(OUT)/lwip/%.o: $(LWIPDIR)/%.c $(LWIPPORT)/lwipopts.h $(LWIPPORT)/arch/cc.h $(LWIPPORT)/lwip.mk
 	mkdir -p $(@D)
 	$(LWIP_CC) $(LWIP_FLAGS) -MMD -MP -c $< -o $@
 
-$(OUT)/lwip/runtime.o: $(LWIPPORT)/runtime.c $(LWIPPORT)/lwip.mk
-	mkdir -p $(@D)
-	$(LWIP_CC) $(LWIP_FLAGS) -MMD -MP -c $< -o $@
-
 .PHONY: lwip-objects
-lwip-objects: $(LWIP_OBJECTS)
+lwip-objects: $(LWIP_OBJECTS) $(OUT)/runtime/freestanding.o
 
 -include $(LWIP_OBJECTS:.o=.d)
 
@@ -168,3 +164,13 @@ $(OUT)/lwip/ssh_manager_fixture.o: $(LWIPPORT)/ssh_manager_fixture.cpp $(LWIPPOR
 	$(CXX) $(CXXFLAGS) -fno-builtin -I$(LWIPPORT) -MMD -MP -c $< -o $@
 
 -include $(OUT)/lwip/ssh_manager_fixture.d
+
+# Independent Ring3 HTTP service lifecycle adapter. Listener remains boot-policy gated.
+LWIP_ADAPTER_OBJECTS += $(OUT)/lwip/http_service_manager.o
+
+$(OUT)/lwip/http_service_manager.o: $(LWIPPORT)/http_service_manager.cpp $(LWIPPORT)/http_service_manager.h $(LWIPPORT)/http_boot_policy.h $(LWIPPORT)/lwip.mk
+	mkdir -p $(OUT)/lwip
+	$(CXX) $(LWIP_CXX_FLAGS) -MMD -MP -c $< -o $@
+
+lwip-objects: $(OUT)/lwip/http_service_manager.o
+-include $(OUT)/lwip/http_service_manager.d

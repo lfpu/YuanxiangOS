@@ -4,36 +4,13 @@
 
 #include <stdint.h>
 
-#if defined(__x86_64__)
+#if !defined(__x86_64__)
+#error GraphOS kernel requires native AMD64
+#endif
 #include "arch/x86/interrupt_frame64.h"
 using IDTEntry = GraphOS::X86::InterruptGate64;
 using IDTDescriptor = GraphOS::X86::InterruptTablePointer64;
 using Registers = GraphOS::X86::InterruptFrame64;
-#else
-// IDT 条目结构
-struct IDTEntry {
-    uint16_t offset_low;
-    uint16_t selector;
-    uint8_t  zero;
-    uint8_t  type_attr;
-    uint16_t offset_high;
-} __attribute__((packed));
-
-// IDT 描述符
-struct IDTDescriptor {
-    uint16_t limit;
-    uint32_t base;
-} __attribute__((packed));
-
-// ★ 中断时压栈的寄存器结构（必须和汇编 push 顺序完全匹配）
-struct Registers {
-    uint32_t gs, fs, es, ds;                          // push ds/es/fs/gs
-    uint32_t edi, esi, ebp, esp, ebx, edx, ecx, eax; // pusha
-    uint32_t int_no, err_code;                        // push 的中断号和错误码
-    uint32_t eip, cs, eflags, useresp, ss;            // CPU 自动压栈
-} __attribute__((packed));
-
-#endif
 
 class IDT {
 public:

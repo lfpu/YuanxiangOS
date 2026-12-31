@@ -1,5 +1,6 @@
 #include "kernel_heap.h"
 #include "physical_memory.h"
+#include "../sync/irq_spinlock.h"
 
 namespace GraphOS {
 namespace Memory {
@@ -21,6 +22,8 @@ static_assert(sizeof(Block) % Align == 0, "Heap header alignment");
 Block* head = nullptr;
 uintptr_t heap_base = 0;
 size_t heap_capacity = 0;
+Sync::SpinLock heap_lock;
+Sync::AtomicU32 initialized;
 
 void initialize_block(Block* b, size_t size, Block* prev, Block* next) {
     b->magic = BlockMagic;
@@ -46,8 +49,10 @@ void merge_next(Block* b) {
 
 } // namespace
 
+// Boot-only initialization. Never acquire the lower-ranked PMM lock
+// while holding the Heap lock. Publish only fully initialized metadata.
 bool KernelHeap::init(uint32_t pages) {
-    if (head) return true;
+    if (initialized.load_acquire()) return true;
     if (!PhysicalMemory::ready() || !pages || pages > 0xFFFFFFFFu / PageSize) return false;
     const size_t bytes = static_cast<size_t>(pages) * PageSize;
     if (bytes < sizeof(Block) + Align) return false;
@@ -62,12 +67,15 @@ bool KernelHeap::init(uint32_t pages) {
     heap_capacity = bytes;
     head = reinterpret_cast<Block*>(address);
     initialize_block(head, bytes - sizeof(Block), nullptr, nullptr);
+    initialized.store_release(1);
     return true;
 }
 
-bool KernelHeap::ready() { return head != nullptr; }
+bool KernelHeap::ready() { return initialized.load_acquire() != 0; }
 
 void* KernelHeap::allocate(size_t bytes) {
+    if (!ready()) return nullptr;
+    Sync::IrqSpinGuard guard(heap_lock);
     if (!head || !bytes || bytes > static_cast<size_t>(-1) - (Align - 1)) return nullptr;
     bytes = (bytes + Align - 1) & ~(Align - 1);
     for (Block* b = head; b; b = b->next) {
@@ -87,6 +95,8 @@ void* KernelHeap::allocate(size_t bytes) {
 }
 
 bool KernelHeap::release(void* pointer) {
+    if (!ready()) return false;
+    Sync::IrqSpinGuard guard(heap_lock);
     if (!head || !pointer) return false;
     const uintptr_t address = reinterpret_cast<uintptr_t>(pointer);
     if ((address & (Align - 1)) || address < heap_base + sizeof(Block) ||
@@ -107,6 +117,8 @@ bool KernelHeap::release(void* pointer) {
 
 HeapStats KernelHeap::stats() {
     HeapStats result = {};
+    if (!ready()) return result;
+    Sync::IrqSpinGuard guard(heap_lock);
     if (!head) return result;
     result.capacity = heap_capacity;
     for (Block* b = head; b; b = b->next) {
@@ -122,8 +134,10 @@ HeapStats KernelHeap::stats() {
     return result;
 }
 
+// Composite boot test requires allocation callers to be quiescent.
+// Its public allocator calls acquire the lock independently.
 bool KernelHeap::self_test() {
-    if (!head) return false;
+    if (!ready()) return false;
     const HeapStats before = stats();
     if (before.free_bytes < 4096) return false;
     bool ok = true;

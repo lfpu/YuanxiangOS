@@ -10,7 +10,7 @@ enum class AppEventType : uint16_t {
     MouseMove, MouseDown, MouseUp, PointerCancel,
     FocusGained, FocusLost, Resize,
     Minimized, Restored, Maximized,
-    CloseRequest, ContextAction
+    CloseRequest, ContextAction, MouseWheel
 };
 
 struct AppEvent {
