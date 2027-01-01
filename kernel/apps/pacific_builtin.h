@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_PACIFIC_BUILTIN_H
-#define GRAPHOS_PACIFIC_BUILTIN_H
+#ifndef YUANXIANGOS_PACIFIC_BUILTIN_H
+#define YUANXIANGOS_PACIFIC_BUILTIN_H
 
 #include "application_manager.h"
 
-namespace GraphOS {
+namespace YuanxiangOS {
 
 // Transitional adapter for the existing Pacific application views.
 // The desktop owns window chrome and routing; application-specific callbacks
@@ -19,6 +19,6 @@ struct PacificBuiltinCallbacks {
 Result register_pacific_builtins(const PacificBuiltinCallbacks& files,
                                  const PacificBuiltinCallbacks& about);
 
-} // namespace GraphOS
+} // namespace YuanxiangOS
 
 #endif

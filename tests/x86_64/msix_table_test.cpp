@@ -1,7 +1,7 @@
 #include "../../kernel/platform/msix_table.h"
 #include <assert.h>
 
-using namespace GraphOS::Platform::Msi;
+using namespace YuanxiangOS::Platform::Msi;
 
 int main() {
     static_assert(function_control(3, true, true) == 0xc003);

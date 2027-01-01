@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_NET_LINK_H
-#define GRAPHOS_NET_LINK_H
+#ifndef YUANXIANGOS_NET_LINK_H
+#define YUANXIANGOS_NET_LINK_H
 
 #include <stdint.h>
 
-namespace GraphOS::Net::Link {
+namespace YuanxiangOS::Net::Link {
 
 // Common Ethernet-frame interface for wired NICs and future Wi-Fi adapters.
 // A Wi-Fi driver must complete association, authentication and 802.11-to-

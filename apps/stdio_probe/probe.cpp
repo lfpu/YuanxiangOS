@@ -1,12 +1,12 @@
-#include <graphos/user_manifest.h>
-#include <graphos/startup_view.h>
-#include <graphos/stdio_stream.h>
-#include <graphos/process.h>
+#include <yuanxiangos/user_manifest.h>
+#include <yuanxiangos/startup_view.h>
+#include <yuanxiangos/stdio_stream.h>
+#include <yuanxiangos/process.h>
 
-using namespace GraphOS::UserABI;
-namespace S = GraphOS::UserABI::Stdio;
+using namespace YuanxiangOS::UserABI;
+namespace S = YuanxiangOS::UserABI::Stdio;
 
-GRAPHOS_USER_MANIFEST static const Manifest manifest = {
+YUANXIANGOS_USER_MANIFEST static const Manifest manifest = {
     ManifestMagic, ManifestVersion, sizeof(Manifest), Version,
     301, 0, 0, 0, 0, 0, "Stdio Probe", "",
     ApplicationType::Cli, CliMode, LaunchPolicy::MultipleInstances,
@@ -100,7 +100,7 @@ extern "C" [[noreturn]] __attribute__((section(".text.start"))) void _start(cons
             exit(77);
         }
         if (scenario[0] == 'S') {
-            namespace P = GraphOS::UserABI::Process;
+            namespace P = YuanxiangOS::UserABI::Process;
             P::LaunchRequest request{};
             request.version = P::LaunchVersion;
             request.struct_size = sizeof(request);

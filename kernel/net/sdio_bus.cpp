@@ -1,6 +1,6 @@
 #include "sdio_bus.h"
 
-namespace GraphOS::Net::SDIO {
+namespace YuanxiangOS::Net::SDIO {
 namespace {
 constexpr uint32_t CommandTimeout = 20;
 constexpr unsigned MaxOperatingConditionAttempts = 100;
@@ -64,7 +64,7 @@ bool Bus::read_byte(uint8_t function, uint32_t address, uint8_t& value) {
 
 }
 
-namespace GraphOS::Net::SDIO {
+namespace YuanxiangOS::Net::SDIO {
 bool Bus::read_bytes(uint8_t function, uint32_t address, bool increment, uint8_t* buffer, uint16_t bytes) {
     if (!ready_ || function > functions_ || !buffer || engine_.recovery_required()) return false;
     uint32_t argument = 0;
@@ -77,7 +77,7 @@ bool Bus::read_bytes(uint8_t function, uint32_t address, bool increment, uint8_t
 }
 }
 
-namespace GraphOS::Net::SDIO {
+namespace YuanxiangOS::Net::SDIO {
 
 bool Bus::write_byte(uint8_t function, uint32_t address, uint8_t value) {
     if (!ready_ || function > functions_ || engine_.recovery_required()) return false;

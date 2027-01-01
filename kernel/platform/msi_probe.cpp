@@ -1,6 +1,6 @@
 #include "msi_probe.h"
 
-#if defined(GRAPHOS_MSI_PROBE_FIXTURE)
+#if defined(YUANXIANGOS_MSI_PROBE_FIXTURE)
 #include "msi_device.h"
 #include "device_binding.h"
 #include "apic_irq.h"
@@ -9,7 +9,7 @@
 #include "../arch/x86/interrupt_state.h"
 #include "../port.h"
 
-namespace GraphOS::Platform::MsiProbe {
+namespace YuanxiangOS::Platform::MsiProbe {
 namespace {
 constexpr uint16_t Vendor = 0x1234;
 constexpr uint16_t Device = 0x11e8;

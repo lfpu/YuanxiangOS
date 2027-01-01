@@ -3,7 +3,7 @@
 #include <string>
 #include "../../apps/web_management/response.h"
 
-using namespace GraphOS::Web;
+using namespace YuanxiangOS::Web;
 using Result = RequestDispatcher::Result;
 
 static std::string verify_wire(const WireBuffer& wire, const char* status) {
@@ -33,7 +33,7 @@ int main() {
     const auto page = verify_wire(wire, "200 OK");
     const std::string page_wire(wire.data(), wire.size());
     assert(page.find("<!doctype html>") == 0);
-    assert(page.find("Yuanxiang OS Server Manager") != std::string::npos);
+    assert(page.find("YuanxiangOS Server Manager") != std::string::npos);
     assert(page.find("type=\"password\"") != std::string::npos);
     assert(page.find("/api/login") != std::string::npos);
     assert(page.find("/api/status") != std::string::npos);

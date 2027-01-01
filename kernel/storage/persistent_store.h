@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_PERSISTENT_STORE_H
-#define GRAPHOS_PERSISTENT_STORE_H
+#ifndef YUANXIANGOS_PERSISTENT_STORE_H
+#define YUANXIANGOS_PERSISTENT_STORE_H
 
 #include "block_device.h"
 #include "persistent_layout.h"
 
-namespace GraphOS::Storage::Persistent {
+namespace YuanxiangOS::Storage::Persistent {
 
 // Trusted serialized main context only. One owner per reserved disk region.
 // This is a bounded transaction store, not a general-purpose filesystem.
@@ -49,7 +49,7 @@ Status read(Store& store, uint32_t offset, void* destination,
             uint32_t capacity, uint32_t& transferred);
 void close(Store& store);
 
-#if defined(GRAPHOS_BLOCK_WRITE_FIXTURE)
+#if defined(YUANXIANGOS_BLOCK_WRITE_FIXTURE)
 // Acceptance-only interruption hook. Never compiled into the default kernel.
 // Called after a successful device Flush, before the next transaction step.
 using BarrierHook = void (*)(uint32_t barrier, uint64_t sequence);

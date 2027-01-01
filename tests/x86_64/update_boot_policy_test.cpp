@@ -4,8 +4,8 @@
 #include <cstring>
 #include <initializer_list>
 
-namespace U = GraphOS::Services::Update;
-namespace M = GraphOS::Security::Update;
+namespace U = YuanxiangOS::Services::Update;
+namespace M = YuanxiangOS::Security::Update;
 using U::Status;
 
 static M::Manifest manifest(uint64_t release, M::Purpose purpose = M::Purpose::System) {

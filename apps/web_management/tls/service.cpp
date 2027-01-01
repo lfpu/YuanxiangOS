@@ -1,27 +1,27 @@
-#include <graphos/user_manifest.h>
-GRAPHOS_SUPERVISED_MANIFEST(102, "Web Management", Service, ServiceMode);
-#if !defined(GRAPHOS_WEB_MANAGEMENT_FIXTURE)
+#include <yuanxiangos/user_manifest.h>
+YUANXIANGOS_SUPERVISED_MANIFEST(102, "Web Management", Service, ServiceMode);
+#if !defined(YUANXIANGOS_WEB_MANAGEMENT_FIXTURE)
 #error Web management service is currently restricted to isolated acceptance builds
 #endif
 
 #include <new>
-#include <graphos/web_management.h>
-#include <graphos/network.h>
-#include <graphos/random.h>
-#include <graphos/server_snapshot.h>
+#include <yuanxiangos/web_management.h>
+#include <yuanxiangos/network.h>
+#include <yuanxiangos/random.h>
+#include <yuanxiangos/server_snapshot.h>
 #include "server_context.h"
 #include "socket_io.h"
 #include "request_driver.h"
 
-namespace U = GraphOS::UserABI;
-namespace N = GraphOS::UserABI::Network;
-namespace C = GraphOS::WebConfiguration;
-namespace W = GraphOS::Web;
-namespace T = GraphOS::Web::TLS;
+namespace U = YuanxiangOS::UserABI;
+namespace N = YuanxiangOS::UserABI::Network;
+namespace C = YuanxiangOS::WebConfiguration;
+namespace W = YuanxiangOS::Web;
+namespace T = YuanxiangOS::Web::TLS;
 
-extern "C" size_t graphos_tls_heap_used() noexcept;
-extern "C" int graphos_tls_time_ready(void);
-extern "C" bool graphos_web_fixture_time(uint64_t* epoch, uint64_t* monotonic_ms);
+extern "C" size_t yuanxiangos_tls_heap_used() noexcept;
+extern "C" int yuanxiangos_tls_time_ready(void);
+extern "C" bool yuanxiangos_web_fixture_time(uint64_t* epoch, uint64_t* monotonic_ms);
 
 namespace {
 // Explicitly constructed persistent state; no global constructor dependency.
@@ -59,7 +59,7 @@ bool entropy(void*, uint8_t* output, size_t bytes) {
 bool observe_security(void* opaque, bool& trusted_utc, uint64_t& monotonic_ms) {
     const auto& context = *static_cast<PeerContext*>(opaque);
     uint64_t epoch = 0;
-    trusted_utc = graphos_web_fixture_time(&epoch, &monotonic_ms) &&
+    trusted_utc = yuanxiangos_web_fixture_time(&epoch, &monotonic_ms) &&
                   context.tls->permits(true, epoch);
     return trusted_utc;
 }
@@ -67,7 +67,7 @@ bool observe_security(void* opaque, bool& trusted_utc, uint64_t& monotonic_ms) {
 bool serve_connection(uint32_t socket, T::ServerContext& tls,
                       W::RequestHandler& handler) {
     uint64_t epoch = 0, monotonic_ms = 0;
-    if (!graphos_web_fixture_time(&epoch, &monotonic_ms) || !tls.permits(true, epoch)) {
+    if (!yuanxiangos_web_fixture_time(&epoch, &monotonic_ms) || !tls.permits(true, epoch)) {
         handler.cancel_delivery(false, monotonic_ms);
         return false;
     }
@@ -115,7 +115,7 @@ bool initialize(ServiceStorage& service) {
     if (U::invoke(U::Call::WebGetConfiguration, 0, sizeof(config)) != U::PermissionDenied)
         return false;
     uint64_t epoch = 0, monotonic_ms = 0;
-    if (!graphos_web_fixture_time(&epoch, &monotonic_ms)) return false;
+    if (!yuanxiangos_web_fixture_time(&epoch, &monotonic_ms)) return false;
     W::Credential credential{};
     credential.version = W::Credential::Version;
     credential.principal = config.principal;
@@ -131,7 +131,7 @@ bool initialize(ServiceStorage& service) {
 }
 
 uint32_t serve(ServiceStorage& service) {
-    W::StatusProvider provider(GraphOS::Management::user_snapshot_transport(), authorize_status, &service);
+    W::StatusProvider provider(YuanxiangOS::Management::user_snapshot_transport(), authorize_status, &service);
     auto* handler = new (handler_storage) W::RequestHandler(service.auth, provider);
     uint32_t result = 0;
     const int32_t opened = N::open();
@@ -153,7 +153,7 @@ uint32_t serve(ServiceStorage& service) {
     unsigned connections = 0;
     while (U::ticks() - started < LifetimeTicks && connections < MaxConnections) {
         uint64_t epoch = 0, monotonic_ms = 0;
-        if (!graphos_web_fixture_time(&epoch, &monotonic_ms) || !service.tls.permits(true, epoch)) {
+        if (!yuanxiangos_web_fixture_time(&epoch, &monotonic_ms) || !service.tls.permits(true, epoch)) {
             handler->cancel_delivery(false, monotonic_ms);
             result = 33;
             break;
@@ -166,7 +166,7 @@ uint32_t serve(ServiceStorage& service) {
         if (accepted <= 0) { result = 35; break; }
         ++connections;
         const uint32_t socket = static_cast<uint32_t>(accepted);
-        const size_t baseline = graphos_tls_heap_used();
+        const size_t baseline = yuanxiangos_tls_heap_used();
         const bool completed = serve_connection(socket, service.tls, *handler);
         if (completed) {
             if (N::finish(socket) != 0) N::close(socket);
@@ -174,7 +174,7 @@ uint32_t serve(ServiceStorage& service) {
             N::close(socket);
         }
         handler->clear();
-        if (graphos_tls_heap_used() != baseline) { result = 36; break; }
+        if (yuanxiangos_tls_heap_used() != baseline) { result = 36; break; }
         log(completed ? "[WEB-MANAGEMENT] REQUEST COMPLETE\n" : "[WEB-MANAGEMENT] REQUEST REJECTED\n");
     }
     N::close(listener);
@@ -195,7 +195,7 @@ extern "C" [[noreturn]] __attribute__((section(".text.start"))) void _start() {
     C::clear(service->configuration);
     service->~ServiceStorage();
     if (initialized && wolfSSL_Cleanup() != WOLFSSL_SUCCESS) result = 23;
-    if (graphos_tls_heap_used() != 0) result = 24;
+    if (yuanxiangos_tls_heap_used() != 0) result = 24;
     W::secure_clear(service_storage, sizeof(service_storage));
     W::secure_clear(handler_storage, sizeof(handler_storage));
     if (!result) log("[WEB-MANAGEMENT] FIXTURE LIFECYCLE PASS\n");

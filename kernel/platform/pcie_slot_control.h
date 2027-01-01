@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_PLATFORM_PCIE_SLOT_CONTROL_H
-#define GRAPHOS_PLATFORM_PCIE_SLOT_CONTROL_H
+#ifndef YUANXIANGOS_PLATFORM_PCIE_SLOT_CONTROL_H
+#define YUANXIANGOS_PLATFORM_PCIE_SLOT_CONTROL_H
 
 #include <stdint.h>
 
-namespace GraphOS::Platform::PCIeSlot {
+namespace YuanxiangOS::Platform::PCIeSlot {
 
 constexpr uint8_t CapabilityId = 0x10;
 constexpr uint8_t DeviceTypeRootPort = 4;

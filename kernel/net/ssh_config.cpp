@@ -1,6 +1,6 @@
 #include "ssh_config.h"
 
-namespace GraphOS::Net::SSHConfig {
+namespace YuanxiangOS::Net::SSHConfig {
 namespace {
 Configuration stored = {};
 uint32_t owner = 0;
@@ -68,7 +68,7 @@ void clear() {
 }
 }
 
-namespace GraphOS::Net::SSHConfig {
+namespace YuanxiangOS::Net::SSHConfig {
 namespace {
 bool empty_config(const Configuration& config) {
     const auto* bytes = reinterpret_cast<const uint8_t*>(&config);

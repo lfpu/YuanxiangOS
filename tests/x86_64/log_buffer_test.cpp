@@ -2,8 +2,8 @@
 #include <cassert>
 #include <cstdio>
 
-namespace L = GraphOS::UserABI::Log;
-using GraphOS::Services::Logging::LogBuffer;
+namespace L = YuanxiangOS::UserABI::Log;
+using YuanxiangOS::Services::Logging::LogBuffer;
 
 int main() {
     LogBuffer buffer;

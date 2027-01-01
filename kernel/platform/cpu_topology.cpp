@@ -4,7 +4,7 @@
 #include "../boot/acpi_memory.h"
 #include "../port.h"
 
-namespace GraphOS::Platform::CpuTopology {
+namespace YuanxiangOS::Platform::CpuTopology {
 namespace {
 Status current_status = Status::Uninitialized;
 CpuFeatures cpu_features{};
@@ -184,7 +184,7 @@ uint32_t running_cpu_count() {
 }
 const CpuRuntime::Table& runtime_table() { return runtime_cpus; }
 
-#if defined(GRAPHOS_AP_STARTUP_FIXTURE)
+#if defined(YUANXIANGOS_AP_STARTUP_FIXTURE)
 bool begin_ap_startup(uint32_t logical_id, uint32_t apic_id) {
     return current_status == Status::Ready && runtime_cpus.begin_startup(logical_id, apic_id);
 }

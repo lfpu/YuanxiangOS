@@ -2,17 +2,17 @@
 #include "socket_service.h"
 #include "listener_authority.h"
 #include "adapter.h"
-#include "../../../sdk/include/graphos/network.h"
+#include "../../../sdk/include/yuanxiangos/network.h"
 
 extern "C" {
 #include "lwip/tcp.h"
 #include "lwip/pbuf.h"
 }
 
-namespace GraphOS::Net::Sockets {
+namespace YuanxiangOS::Net::Sockets {
 namespace {
-namespace U = GraphOS::UserABI;
-namespace N = GraphOS::UserABI::Network;
+namespace U = YuanxiangOS::UserABI;
+namespace N = YuanxiangOS::UserABI::Network;
 enum class State { Free, Open, Connecting, Connected, PeerClosed, Failed, Listening };
 struct Endpoint {
     uint32_t owner;
@@ -285,7 +285,7 @@ int32_t connect(uint32_t owner, uint32_t handle, uint32_t address, uint16_t port
     return U::WouldBlock;
 }
 
-#if defined(GRAPHOS_WEB_MANAGEMENT_FIXTURE)
+#if defined(YUANXIANGOS_WEB_MANAGEMENT_FIXTURE)
 uint32_t fixture_connected_handle(uint32_t owner) {
     if (!owner) return 0;
     for (const auto& endpoint : endpoints) {

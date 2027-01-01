@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_HTTP_PARSER_H
-#define GRAPHOS_HTTP_PARSER_H
+#ifndef YUANXIANGOS_HTTP_PARSER_H
+#define YUANXIANGOS_HTTP_PARSER_H
 
 #include <stdint.h>
 
-namespace GraphOS::Http {
+namespace YuanxiangOS::Http {
 
 constexpr uint32_t MaxHeaderBytes = 2048;
 constexpr uint32_t MaxLineBytes = 256;

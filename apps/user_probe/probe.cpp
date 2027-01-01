@@ -1,10 +1,10 @@
-#include <graphos/user_manifest.h>
-GRAPHOS_SUPERVISED_MANIFEST(200, "User Probe", Diagnostic, DiagnosticMode);
-#include <graphos/syscall.h>
+#include <yuanxiangos/user_manifest.h>
+YUANXIANGOS_SUPERVISED_MANIFEST(200, "User Probe", Diagnostic, DiagnosticMode);
+#include <yuanxiangos/syscall.h>
 #include "system_query_test.h"
 #include "file_descriptor_test.h"
 
-using namespace GraphOS::UserABI;
+using namespace YuanxiangOS::UserABI;
 
 // These variables deliberately exercise ELF .data and .bss loading.
 static volatile uint32_t initialized_data = 0x13579BDFu;

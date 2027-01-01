@@ -1,11 +1,11 @@
-#ifndef GRAPHOS_SECURITY_UPDATE_MANIFEST_H
-#define GRAPHOS_SECURITY_UPDATE_MANIFEST_H
+#ifndef YUANXIANGOS_SECURITY_UPDATE_MANIFEST_H
+#define YUANXIANGOS_SECURITY_UPDATE_MANIFEST_H
 
 #include <stdint.h>
 #include <stddef.h>
 #include "sha256.h"
 
-namespace GraphOS::Security::Update {
+namespace YuanxiangOS::Security::Update {
 
 constexpr uint32_t ManifestBytes = 80;
 constexpr uint32_t SignatureBytes = 64;
@@ -125,5 +125,5 @@ inline Result verify(const uint8_t* envelope, size_t envelope_bytes,
     return Result::Ok;
 }
 
-} // namespace GraphOS::Security::Update
+} // namespace YuanxiangOS::Security::Update
 #endif

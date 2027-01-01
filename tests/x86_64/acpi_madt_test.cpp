@@ -4,7 +4,7 @@
 #include <stdint.h>
 #include <vector>
 
-using namespace GraphOS::Boot::ACPI;
+using namespace YuanxiangOS::Boot::ACPI;
 namespace {
 constexpr uint64_t Base = 0x100000;
 using Bytes = std::vector<uint8_t>;

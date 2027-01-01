@@ -4,15 +4,15 @@
 #include "identity_service.h"
 #include "watchdog_service.h"
 
-#if defined(GRAPHOS_USE_LWIP) && !defined(GRAPHOS_LWIP_USER_PROBE)
+#if defined(YUANXIANGOS_USE_LWIP) && !defined(YUANXIANGOS_LWIP_USER_PROBE)
 #include "../net/lwip_port/ssh_service_manager.h"
 #include "../net/lwip_port/http_service_manager.h"
 #endif
 
-namespace GraphOS::Services::Manager {
+namespace YuanxiangOS::Services::Manager {
 namespace {
 ServiceRegistry registry;
-namespace L = GraphOS::UserABI::Log;
+namespace L = YuanxiangOS::UserABI::Log;
 ServiceStatus previous_status[MaxServices]{};
 bool status_observed[MaxServices]{};
 
@@ -47,8 +47,8 @@ void observe_services() {
     }
 }
 
-#if defined(GRAPHOS_USE_LWIP) && !defined(GRAPHOS_LWIP_USER_PROBE)
-namespace S = GraphOS::Net::SSHService;
+#if defined(YUANXIANGOS_USE_LWIP) && !defined(YUANXIANGOS_LWIP_USER_PROBE)
+namespace S = YuanxiangOS::Net::SSHService;
 
 ServiceState convert_state(S::State state) {
     switch (state) {
@@ -68,7 +68,7 @@ ServiceStatus ssh_status() {
 }
 
 void ssh_poll() {
-#if !defined(GRAPHOS_SSH_SERVICE_FIXTURE)
+#if !defined(YUANXIANGOS_SSH_SERVICE_FIXTURE)
     // Network readiness continues to gate actual SSH process creation.
     S::poll_deployment();
 #endif
@@ -78,7 +78,7 @@ void ssh_poll() {
 
 bool initialize() {
     if (registry.ready()) return true;
-#if defined(GRAPHOS_USE_LWIP) && !defined(GRAPHOS_LWIP_USER_PROBE)
+#if defined(YUANXIANGOS_USE_LWIP) && !defined(YUANXIANGOS_LWIP_USER_PROBE)
     // Preserve the public SSH enumeration index while polling Network first.
     if (!registry.add({SSH, "ssh", {ssh_poll, S::request_enabled, ssh_status}, {NetworkService}})) return false;
     S::initialize_deployment();
@@ -91,8 +91,8 @@ bool initialize() {
     Identity::initialize();
     if (!registry.add({IdentityService, "identity", {Identity::poll, Identity::request_enabled, Identity::status}})) return false;
     if (!registry.add({WatchdogService, "watchdog", {Watchdog::poll, Watchdog::request_enabled, Watchdog::status}})) return false;
-#if defined(GRAPHOS_USE_LWIP) && !defined(GRAPHOS_LWIP_USER_PROBE)
-    namespace H = GraphOS::Net::HTTPService;
+#if defined(YUANXIANGOS_USE_LWIP) && !defined(YUANXIANGOS_LWIP_USER_PROBE)
+    namespace H = YuanxiangOS::Net::HTTPService;
     H::initialize();
     if (!registry.add({HTTP, "http", {H::poll, H::request_enabled, H::status}, {NetworkService}})) return false;
 #endif

@@ -27,15 +27,15 @@ def hash_file(path):
 
 def public_sources():
     names = [line.strip() for line in (HERE / 'public-headers.txt').read_text(encoding='utf-8').splitlines() if line.strip() and not line.startswith('#')]
-    result = {'sysroot/include/graphos/' + name: ROOT / 'sdk/include/graphos' / name for name in names}
+    result = {'sysroot/include/yuanxiangos/' + name: ROOT / 'sdk/include/yuanxiangos' / name for name in names}
     result['linker/user_x86_64.ld'] = ROOT / 'sdk/linker/user_x86_64.ld'
     allowed = (
         'templates/cli/src/main.cpp', 'templates/gui/src/main.cpp',
         'templates/dual-mode/src/main.cpp', 'templates/service/src/main.cpp',
         'templates/common/.clangd', 'templates/common/.gitignore',
         'templates/common/CMakeLists.txt', 'templates/common/.vscode/tasks.json',
-        'runtime/memory.cpp', 'cmake/GraphOSApplication.cmake',
-        'cmake/GraphOSToolchain.cmake',
+        'runtime/memory.cpp', 'cmake/YuanxiangOSApplication.cmake',
+        'cmake/YuanxiangOSToolchain.cmake',
     )
     for name in allowed:
         result[name] = HERE / name
@@ -45,7 +45,7 @@ def public_sources():
 def forbidden(name):
     parts = name.lower().split('/')
     leaf = parts[-1]
-    return any(part in {'.git', '.ssh', '__pycache__', 'node_modules', '.yuagent', '.antcode'} for part in parts) or leaf in {'.env', 'id_rsa', 'id_ed25519', 'authorized_keys', 'known_hosts', 'shadow', 'credentials.json'} or leaf.startswith('.env.') or Path(leaf).suffix in {'.iso', '.img', '.vhd', '.vhdx', '.pem', '.key', '.pfx', '.p12', '.ppk', '.pdb', '.pyc', '.gapp'}
+    return any(part in {'.git', '.ssh', '__pycache__', 'node_modules', '.yuagent', '.antcode'} for part in parts) or leaf in {'.env', 'id_rsa', 'id_ed25519', 'authorized_keys', 'known_hosts', 'shadow', 'credentials.json'} or leaf.startswith('.env.') or Path(leaf).suffix in {'.iso', '.img', '.vhd', '.vhdx', '.pem', '.key', '.pfx', '.p12', '.ppk', '.pdb', '.pyc', '.xap', '.gapp'}
 
 
 def inspect_vsix(path, license_path):
@@ -66,7 +66,7 @@ def inspect_vsix(path, license_path):
 
 def verify_content(root, inventory):
     sources = public_sources()
-    required = set(sources) | ROOT_FILES | {'bin/graphos.exe', 'extensions/graphos-developer-1.0.0.vsix', 'tools/ninja/ninja.exe'} | {'toolchain/bin/' + name for name in LLVM_TOOLS}
+    required = set(sources) | ROOT_FILES | {'bin/yuanxiangos.exe', 'extensions/yuanxiangos-developer-1.0.0.vsix', 'tools/ninja/ninja.exe'} | {'toolchain/bin/' + name for name in LLVM_TOOLS}
     names = set(inventory) | {'distribution-files.json'}
     require(required <= names, 'Required public SDK files missing')
     for name in sorted(names):
@@ -74,7 +74,7 @@ def verify_content(root, inventory):
         parts = name.split('/')
         if name in sources:
             require(hash_file(root / name) == hash_file(sources[name]), 'Exported first-party source differs: ' + name)
-        elif name in ROOT_FILES or name == 'bin/graphos.exe' or name == 'tools/ninja/ninja.exe' or name == 'extensions/graphos-developer-1.0.0.vsix':
+        elif name in ROOT_FILES or name == 'bin/yuanxiangos.exe' or name == 'tools/ninja/ninja.exe' or name == 'extensions/yuanxiangos-developer-1.0.0.vsix':
             pass
         elif len(parts) == 2 and parts[0] == 'docs' and parts[1] in DOCS:
             pass
@@ -93,5 +93,5 @@ def verify_content(root, inventory):
         path = root / name
         if path.stat().st_size <= 8 * 1024 * 1024 and Path(name).suffix.lower() not in {'.exe', '.vsix', '.png', '.jpg', '.gif', '.ico', '.pdf', '.zip', '.gz'}:
             require(not SECRET.search(path.read_bytes()), 'Potential credential in SDK file: ' + name)
-    inspect_vsix(root / 'extensions/graphos-developer-1.0.0.vsix', root / 'licenses/graphos/LICENSE-SDK.txt')
+    inspect_vsix(root / 'extensions/yuanxiangos-developer-1.0.0.vsix', root / 'licenses/yuanxiangos/LICENSE-SDK.txt')
     return {'publicSourceFilesVerified': len(sources), 'contentPathsVerified': len(names), 'vsixLicenseVerified': True, 'credentialPatternScanPassed': True}

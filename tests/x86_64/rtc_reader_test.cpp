@@ -2,7 +2,7 @@
 #include <cassert>
 #include <cstdio>
 
-namespace R = GraphOS::Platform::RtcReader;
+namespace R = YuanxiangOS::Platform::RtcReader;
 
 struct Fixture {
     uint8_t selected = 0x85;

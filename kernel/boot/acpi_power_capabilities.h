@@ -1,8 +1,8 @@
-#ifndef GRAPHOS_ACPI_POWER_CAPABILITIES_H
-#define GRAPHOS_ACPI_POWER_CAPABILITIES_H
+#ifndef YUANXIANGOS_ACPI_POWER_CAPABILITIES_H
+#define YUANXIANGOS_ACPI_POWER_CAPABILITIES_H
 #include "acpi_tables.h"
 
-namespace GraphOS::Boot::ACPI {
+namespace YuanxiangOS::Boot::ACPI {
 struct PowerCapabilities {
     bool valid=false;
     bool hardware_reduced=false;

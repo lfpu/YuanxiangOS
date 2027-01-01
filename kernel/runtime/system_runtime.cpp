@@ -6,14 +6,14 @@
 #include "idle_accounting.h"
 #include "idle_policy.h"
 #include "wake_deadline.h"
-#if defined(GRAPHOS_IDLE_ONE_SHOT_FIXTURE)
+#if defined(YUANXIANGOS_IDLE_ONE_SHOT_FIXTURE)
 #include "idle_one_shot_fixture.h"
 #endif
 #include "../services/logging_service.h"
 #include "../boot/boot_info.h"
 #include "../services/service_manager.h"
 #include "../services/watchdog_service.h"
-#if defined(GRAPHOS_WATCHDOG_FAULT_FIXTURE)
+#if defined(YUANXIANGOS_WATCHDOG_FAULT_FIXTURE)
 #include "../services/watchdog_probe.h"
 #endif
 #include "../services/serial_management.h"
@@ -23,49 +23,49 @@
 #include "../storage/fat32_probe.h"
 #include "../storage/storage_manager.h"
 #endif
-#if defined(GRAPHOS_UPDATE_FIXTURE)
+#if defined(YUANXIANGOS_UPDATE_FIXTURE)
 #include "update_fixture.h"
 #endif
-#if defined(GRAPHOS_UPDATE_EXECUTION_FIXTURE)
+#if defined(YUANXIANGOS_UPDATE_EXECUTION_FIXTURE)
 #include "update_execution_fixture.h"
-#elif defined(GRAPHOS_UPDATE_STORAGE_FIXTURE)
+#elif defined(YUANXIANGOS_UPDATE_STORAGE_FIXTURE)
 #include "update_storage_fixture.h"
 #endif
 #include "system_runtime.h"
 #include "runtime_probe.h"
-#if defined(GRAPHOS_PCI_CHANGE_FIXTURE)
+#if defined(YUANXIANGOS_PCI_CHANGE_FIXTURE)
 #include "../platform/pci_change_probe.h"
 #endif
-#if defined(GRAPHOS_CLOCK_EVENT_FAULT_FIXTURE)
+#if defined(YUANXIANGOS_CLOCK_EVENT_FAULT_FIXTURE)
 #include "../platform/apic_timer.h"
 #endif
-#if defined(GRAPHOS_CLOCK_SOURCE_FAULT_FIXTURE)
+#if defined(YUANXIANGOS_CLOCK_SOURCE_FAULT_FIXTURE)
 #include "../platform/clock_source.h"
 #endif
 #include "../storage/block_probe.h"
-#if defined(GRAPHOS_BLOCK_WRITE_FIXTURE)
+#if defined(YUANXIANGOS_BLOCK_WRITE_FIXTURE)
 #include "../storage/block_write_probe.h"
 #include "../storage/persistent_probe.h"
 #endif
 #include "../process/process.h"
 #include "../process/execution_manager.h"
 #include "../process/foreground_execution.h"
-#if defined(GRAPHOS_TLS_RUNTIME_PROBE)
+#if defined(YUANXIANGOS_TLS_RUNTIME_PROBE)
 #include "tls_probe_runner.h"
 #endif
-#if defined(GRAPHOS_WEB_MANAGEMENT_FIXTURE)
+#if defined(YUANXIANGOS_WEB_MANAGEMENT_FIXTURE)
 #include "web_management_fixture.h"
 #endif
 #include "../net/ipv4.h"
 #include "../port.h"
-#if defined(GRAPHOS_USE_LWIP)
+#if defined(YUANXIANGOS_USE_LWIP)
 #include "../net/lwip_port/adapter.h"
-#if defined(GRAPHOS_LWIP_USER_PROBE)
+#if defined(YUANXIANGOS_LWIP_USER_PROBE)
 #include "../net/lwip_port/probe_runner.h"
 #endif
 #endif
 
-namespace GraphOS::Runtime {
+namespace YuanxiangOS::Runtime {
 namespace {
 void log(const char* text) {
     while (*text) {
@@ -81,7 +81,7 @@ void log(const char* text) {
 
 #if defined(__x86_64__)
 IdleAccounting idle_accounting;
-#if defined(GRAPHOS_IDLE_ONE_SHOT_FIXTURE)
+#if defined(YUANXIANGOS_IDLE_ONE_SHOT_FIXTURE)
 IdleOneShotFixture idle_one_shot;
 #endif
 
@@ -108,7 +108,7 @@ WakeDeadline::Plan collect_wake_plan(const Process::Manager::WakeInfo& wake,
                                 WakeDeadline::tick_deadline(wake.remaining_ticks));
         else deadlines.no_deadline(WakeSource::ProcessWait);
     }
-#if defined(GRAPHOS_USE_LWIP)
+#if defined(YUANXIANGOS_USE_LWIP)
     deadlines.constrain(WakeSource::Network,Net::Lwip::wake_delay_ns(now));
 #else
     deadlines.require_polling(WakeSource::Network);
@@ -154,7 +154,7 @@ void idle_periodic(uint64_t observed_tick,bool presentation,uint64_t maintenance
     // Observe the real service constraints under local IRQ exclusion.
     // Do not treat conservative rounding to zero as actual runnable work:
     // the periodic backend remains responsible for hardware wakeup.
-#if defined(GRAPHOS_IDLE_ONE_SHOT_FIXTURE)
+#if defined(YUANXIANGOS_IDLE_ONE_SHOT_FIXTURE)
     const uint64_t plan_sample_ns=Platform::ClockSource::nanoseconds();
 #endif
     const auto plan=collect_wake_plan(wake,valid,presentation,maintenance_ms);
@@ -172,7 +172,7 @@ void idle_periodic(uint64_t observed_tick,bool presentation,uint64_t maintenance
         asm volatile("pause" ::: "memory");
         return;
     }
-#if defined(GRAPHOS_IDLE_ONE_SHOT_FIXTURE)
+#if defined(YUANXIANGOS_IDLE_ONE_SHOT_FIXTURE)
     const bool armed=idle_one_shot.arm(plan,plan_sample_ns);
 #endif
     const bool measured=idle_accounting.enter(Platform::ClockSource::nanoseconds());
@@ -181,7 +181,7 @@ void idle_periodic(uint64_t observed_tick,bool presentation,uint64_t maintenance
     // between the final metadata check and the sleep instruction.
     asm volatile("sti; hlt; cli" ::: "memory", "cc");
     if (measured) idle_accounting.leave(Platform::ClockSource::nanoseconds());
-#if defined(GRAPHOS_IDLE_ONE_SHOT_FIXTURE)
+#if defined(YUANXIANGOS_IDLE_ONE_SHOT_FIXTURE)
     if (armed) idle_one_shot.finish();
 #endif
     X86::restore_interrupts(flags);
@@ -216,7 +216,7 @@ void report_idle_snapshot() {
     log(" max_ns="); idle_log_number(wake.maximum_ns);
     log(" limiting_mask="); idle_log_number(wake.limiting_sources);
     log("\r\n");
-#if defined(GRAPHOS_IDLE_ONE_SHOT_FIXTURE)
+#if defined(YUANXIANGOS_IDLE_ONE_SHOT_FIXTURE)
     const auto& shot=idle_one_shot;
     log("[IDLE-ONE-SHOT] armed="); idle_log_number(shot.armed);
     log(" delivered="); idle_log_number(shot.delivered);
@@ -251,10 +251,10 @@ PresentationLoad presentation_load() {
         UserABI::Log::Source::Runtime, UserABI::Log::Event::RuntimeReady,
         presentation ? 1u : 0u);
 #endif
-#if defined(GRAPHOS_CLOCK_EVENT_FAULT_FIXTURE)
+#if defined(YUANXIANGOS_CLOCK_EVENT_FAULT_FIXTURE)
     Platform::ApicTimer::fault_test_run();
 #endif
-#if defined(GRAPHOS_WATCHDOG_FAULT_FIXTURE)
+#if defined(YUANXIANGOS_WATCHDOG_FAULT_FIXTURE)
     if (Services::Watchdog::Fixture::requested()) {
         const bool passed = Services::Watchdog::Fixture::run();
         log(passed ? "[WATCHDOG-FAULT] RECOVERY AND COUNTERS PASS\r\n" : "[WATCHDOG-FAULT] TEST FAILED\r\n");
@@ -262,14 +262,14 @@ PresentationLoad presentation_load() {
         log("[WATCHDOG-FAULT] BOOT AUTHORIZATION REJECTED\r\n");
     }
 #endif
-#if defined(GRAPHOS_UPDATE_FIXTURE)
+#if defined(YUANXIANGOS_UPDATE_FIXTURE)
     UpdateFixture::run();
 #endif
-#if defined(GRAPHOS_UPDATE_STORAGE_FIXTURE) && !defined(GRAPHOS_UPDATE_EXECUTION_FIXTURE)
+#if defined(YUANXIANGOS_UPDATE_STORAGE_FIXTURE) && !defined(YUANXIANGOS_UPDATE_EXECUTION_FIXTURE)
     UpdateStorageFixture::run();
 #endif
     Storage::Probe::run();
-#if defined(GRAPHOS_BLOCK_WRITE_FIXTURE)
+#if defined(YUANXIANGOS_BLOCK_WRITE_FIXTURE)
     if (!Storage::PersistentProbe::run_if_requested())
         Storage::BlockWriteProbe::run();
 #endif
@@ -287,7 +287,7 @@ PresentationLoad presentation_load() {
     const uint64_t idle_report_start=Platform::ClockSource::nanoseconds();
     idle_accounting.reset(idle_report_start);
     wake_observations={};
-#if defined(GRAPHOS_IDLE_ONE_SHOT_FIXTURE)
+#if defined(YUANXIANGOS_IDLE_ONE_SHOT_FIXTURE)
     const auto* boot=Boot::info();
     const char* command_line=boot && (boot->flags&(1u<<2)) && boot->cmdline ?
         reinterpret_cast<const char*>(static_cast<uintptr_t>(boot->cmdline)) : nullptr;
@@ -315,14 +315,14 @@ PresentationLoad presentation_load() {
 #endif
 #if defined(__x86_64__)
         Services::Manager::poll();
-#elif defined(GRAPHOS_USE_LWIP)
+#elif defined(YUANXIANGOS_USE_LWIP)
         Net::Lwip::poll();
 #else
         Net::IPv4::poll();
 #endif
-#if defined(GRAPHOS_USE_LWIP)
+#if defined(YUANXIANGOS_USE_LWIP)
         Process::Manager::service_network_waiters();
-#if defined(GRAPHOS_LWIP_USER_PROBE)
+#if defined(YUANXIANGOS_LWIP_USER_PROBE)
         Net::Lwip::poll_network_probe();
 #endif
 #endif
@@ -330,23 +330,23 @@ PresentationLoad presentation_load() {
         Services::SerialManagement::poll();
 #endif
         Probe::poll();
-#if defined(GRAPHOS_UPDATE_EXECUTION_FIXTURE)
+#if defined(YUANXIANGOS_UPDATE_EXECUTION_FIXTURE)
         UpdateExecutionFixture::poll();
 #endif
-#if defined(GRAPHOS_TLS_RUNTIME_PROBE)
+#if defined(YUANXIANGOS_TLS_RUNTIME_PROBE)
         TLSProbe::poll();
 #endif
-#if defined(GRAPHOS_WEB_MANAGEMENT_FIXTURE)
+#if defined(YUANXIANGOS_WEB_MANAGEMENT_FIXTURE)
     WebManagementFixture::poll();
 #endif
-#if defined(GRAPHOS_PCI_CHANGE_FIXTURE)
+#if defined(YUANXIANGOS_PCI_CHANGE_FIXTURE)
         if (Probe::passed()) Platform::PCIChangeProbe::poll();
         if (Platform::PCIChangeProbe::blocks_user_dispatch()) {
             asm volatile("hlt" ::: "memory");
             continue;
         }
 #endif
-#if defined(GRAPHOS_CLOCK_SOURCE_FAULT_FIXTURE)
+#if defined(YUANXIANGOS_CLOCK_SOURCE_FAULT_FIXTURE)
     Platform::ClockSource::fault_test_poll();
 #endif
         if (presentation) presentation();

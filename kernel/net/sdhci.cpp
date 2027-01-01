@@ -3,7 +3,7 @@
 #include "../platform/mmio_range.h"
 #include "../memory/virtual_memory.h"
 
-namespace GraphOS::Net::SDHCI {
+namespace YuanxiangOS::Net::SDHCI {
 namespace {
 using Platform::PCI;
 using Platform::PCIDevice;

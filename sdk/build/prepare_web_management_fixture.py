@@ -30,7 +30,7 @@ def main():
     generated.mkdir(parents=True, exist_ok=True)
     def array(name, data):
         return 'inline constexpr uint8_t ' + name + '[] = {' + ','.join(f'0x{x:02x}' for x in data) + '};\n'
-    header = '#pragma once\n#include <stdint.h>\nnamespace GraphOS::Runtime::WebFixtureData {\n'
+    header = '#pragma once\n#include <stdint.h>\nnamespace YuanxiangOS::Runtime::WebFixtureData {\n'
     header += f'inline constexpr uint64_t Epoch = {epoch}ULL;\n'
     header += array('Certificate', cert) + array('PrivateKey', key)
     header += array('Salt', salt) + array('Verifier', verifier) + '}\n'

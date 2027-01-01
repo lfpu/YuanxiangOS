@@ -2,7 +2,7 @@
 #include <assert.h>
 #include <initializer_list>
 
-using namespace GraphOS::Platform;
+using namespace YuanxiangOS::Platform;
 
 struct FakeDevice {
     unsigned calls = 0;

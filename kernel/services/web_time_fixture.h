@@ -1,15 +1,15 @@
-#ifndef GRAPHOS_WEB_TIME_FIXTURE_H
-#define GRAPHOS_WEB_TIME_FIXTURE_H
+#ifndef YUANXIANGOS_WEB_TIME_FIXTURE_H
+#define YUANXIANGOS_WEB_TIME_FIXTURE_H
 
-#if !defined(GRAPHOS_WEB_MANAGEMENT_FIXTURE)
+#if !defined(YUANXIANGOS_WEB_MANAGEMENT_FIXTURE)
 #error Web time fixture is forbidden outside isolated acceptance builds
 #endif
 
 #include <stdint.h>
 #include "../platform/clock.h"
-#include "../../sdk/include/graphos/web_management.h"
+#include "../../sdk/include/yuanxiangos/web_management.h"
 
-namespace GraphOS::Services::WebDeployment {
+namespace YuanxiangOS::Services::WebDeployment {
 
 // Test-only UTC anchor. Never represents production clock trust.
 // The launcher supplies the explicitly provisioned fixture epoch before dispatch.

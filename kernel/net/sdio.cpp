@@ -1,6 +1,6 @@
 #include "sdio.h"
 
-namespace GraphOS::Net::SDIO {
+namespace YuanxiangOS::Net::SDIO {
 
 bool cmd52_argument(bool write, uint8_t function, bool read_after_write,
                     uint32_t address, uint8_t value, uint32_t& argument) {

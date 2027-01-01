@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_SERVICE_REGISTRY_H
-#define GRAPHOS_SERVICE_REGISTRY_H
+#ifndef YUANXIANGOS_SERVICE_REGISTRY_H
+#define YUANXIANGOS_SERVICE_REGISTRY_H
 
 #include <stdint.h>
 
-namespace GraphOS::Services {
+namespace YuanxiangOS::Services {
 
 constexpr uint32_t MaxServices = 8;
 using ServiceId = uint32_t;

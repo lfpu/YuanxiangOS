@@ -1,8 +1,8 @@
-#ifndef GRAPHOS_SSH_TERMINAL_QUEUE_H
-#define GRAPHOS_SSH_TERMINAL_QUEUE_H
+#ifndef YUANXIANGOS_SSH_TERMINAL_QUEUE_H
+#define YUANXIANGOS_SSH_TERMINAL_QUEUE_H
 #include <stdint.h>
 
-namespace GraphOS::SSH {
+namespace YuanxiangOS::SSH {
 // Bounded FIFO for terminal output awaiting remote channel credit.
 // Owned by a single authenticated session, never shared across clients.
 template<unsigned Capacity>

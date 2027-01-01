@@ -1,5 +1,5 @@
 ; Isolated Multiboot2 x86-64 bootstrap acceptance probe.
-; Does not replace the production GraphOS kernel.
+; Does not replace the production YuanxiangOS kernel.
 BITS 32
 
 section .multiboot2 align=8

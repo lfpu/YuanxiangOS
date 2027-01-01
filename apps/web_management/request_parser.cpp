@@ -1,6 +1,6 @@
 #include "request_parser.h"
 
-namespace GraphOS::Web {
+namespace YuanxiangOS::Web {
 
 ParseResult RequestParser::parse_start() {
     if (equal(line_, used_, "GET / HTTP/1.1")) request_.route = Route::Index;
@@ -38,7 +38,7 @@ ParseResult RequestParser::finish_headers() {
 
 }
 
-namespace GraphOS::Web {
+namespace YuanxiangOS::Web {
 
 ParseResult RequestParser::parse_header() {
     if (++headers_ > MaxHeaders) return ParseResult::TooLarge;

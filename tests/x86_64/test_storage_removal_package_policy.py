@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 WORK = ROOT / 'build/runtime-acceptance/pci-change'
 FIXTURE = ROOT / 'build/pci-change/x86_64/kernel.bin'
 NORMAL = ROOT / 'build/x86_64/kernel.bin'
-TOKEN = 'graphos.storage_removal=1'
+TOKEN = 'yuanxiangos.storage_removal=1'
 
 
 def digest(path):
@@ -33,12 +33,12 @@ def main():
             'missing': original.replace(TOKEN, ''),
             'partial': original.replace(TOKEN, '', 1),
             'duplicate': original.replace(TOKEN, TOKEN + ' ' + TOKEN, 1),
-            'invalid': original.replace(TOKEN, 'graphos.storage_removal=invalid'),
-            'conflicting': original.replace(TOKEN, TOKEN + ' graphos.storage_removal=0', 1),
-            'runtime missing': original.replace('graphos.runtime_probe=1', '', 1),
-            'block probe conflict': original.replace(TOKEN, TOKEN + ' graphos.block_probe=1', 1),
-            'PCI fault conflict': original.replace(TOKEN, TOKEN + ' graphos.pcifault=reset', 1),
-            'block write conflict': original.replace(TOKEN, TOKEN + ' graphos.block_write=fixture', 1),
+            'invalid': original.replace(TOKEN, 'yuanxiangos.storage_removal=invalid'),
+            'conflicting': original.replace(TOKEN, TOKEN + ' yuanxiangos.storage_removal=0', 1),
+            'runtime missing': original.replace('yuanxiangos.runtime_probe=1', '', 1),
+            'block probe conflict': original.replace(TOKEN, TOKEN + ' yuanxiangos.block_probe=1', 1),
+            'PCI fault conflict': original.replace(TOKEN, TOKEN + ' yuanxiangos.pcifault=reset', 1),
+            'block write conflict': original.replace(TOKEN, TOKEN + ' yuanxiangos.block_write=fixture', 1),
         }
         cases = []
         for index, (label, text) in enumerate(variants.items()):

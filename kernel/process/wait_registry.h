@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_PROCESS_WAIT_REGISTRY_H
-#define GRAPHOS_PROCESS_WAIT_REGISTRY_H
+#ifndef YUANXIANGOS_PROCESS_WAIT_REGISTRY_H
+#define YUANXIANGOS_PROCESS_WAIT_REGISTRY_H
 
 #include "smp_scheduler.h"
 
-namespace GraphOS::Process::Smp {
+namespace YuanxiangOS::Process::Smp {
 
 // Fixed-capacity wait metadata, independent of mutable process payloads.
 // Notifications are hints: consumers must recheck actual resource readiness.

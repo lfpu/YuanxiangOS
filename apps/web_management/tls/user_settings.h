@@ -1,5 +1,5 @@
-#ifndef GRAPHOS_TLS_USER_SETTINGS_H
-#define GRAPHOS_TLS_USER_SETTINGS_H
+#ifndef YUANXIANGOS_TLS_USER_SETTINGS_H
+#define YUANXIANGOS_TLS_USER_SETTINGS_H
 
 /* Phase 7.3 isolated freestanding TLS feasibility configuration.
  * Not a production deployment configuration. */
@@ -44,29 +44,29 @@
 
 /* Freestanding, locale-independent character operations. */
 #define CTYPE_USER
-#define XTOLOWER(c) graphos_tls_tolower((c))
-#define XTOUPPER(c) graphos_tls_toupper((c))
-#define XISALNUM(c) graphos_tls_isalnum((c))
-#define XISASCII(c) graphos_tls_isascii((c))
-#define XISSPACE(c) graphos_tls_isspace((c))
+#define XTOLOWER(c) yuanxiangos_tls_tolower((c))
+#define XTOUPPER(c) yuanxiangos_tls_toupper((c))
+#define XISALNUM(c) yuanxiangos_tls_isalnum((c))
+#define XISASCII(c) yuanxiangos_tls_isascii((c))
+#define XISSPACE(c) yuanxiangos_tls_isspace((c))
 
 /* Retain certificate signature and validity checks. */
 #define TIME_OVERRIDES
 #define WOLFSSL_GMTIME
-#define XTIME graphos_tls_time
-#define XGMTIME graphos_tls_gmtime
+#define XTIME yuanxiangos_tls_time
+#define XGMTIME yuanxiangos_tls_gmtime
 #define NEED_TMP_TIME
-#define CUSTOM_RAND_GENERATE_BLOCK graphos_tls_random
+#define CUSTOM_RAND_GENERATE_BLOCK yuanxiangos_tls_random
 
 #ifdef __cplusplus
 extern "C" {
 #endif
-int graphos_tls_random(unsigned char* output, unsigned int size);
-int graphos_tls_tolower(int value);
-int graphos_tls_toupper(int value);
-int graphos_tls_isalnum(int value);
-int graphos_tls_isascii(int value);
-int graphos_tls_isspace(int value);
+int yuanxiangos_tls_random(unsigned char* output, unsigned int size);
+int yuanxiangos_tls_tolower(int value);
+int yuanxiangos_tls_toupper(int value);
+int yuanxiangos_tls_isalnum(int value);
+int yuanxiangos_tls_isascii(int value);
+int yuanxiangos_tls_isspace(int value);
 #ifdef __cplusplus
 }
 #endif

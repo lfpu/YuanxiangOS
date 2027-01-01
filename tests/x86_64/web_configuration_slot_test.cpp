@@ -3,8 +3,8 @@
 #include <cstring>
 #include "../../kernel/services/web_configuration_slot.h"
 
-namespace C = GraphOS::WebConfiguration;
-using Slot = GraphOS::Services::WebConfigurationSlot;
+namespace C = YuanxiangOS::WebConfiguration;
+using Slot = YuanxiangOS::Services::WebConfigurationSlot;
 
 static bool empty(const C::Configuration& value) {
     return !C::nonzero(reinterpret_cast<const uint8_t*>(&value), sizeof(value));

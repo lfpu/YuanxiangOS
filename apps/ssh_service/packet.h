@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_SSH_PACKET_H
-#define GRAPHOS_SSH_PACKET_H
+#ifndef YUANXIANGOS_SSH_PACKET_H
+#define YUANXIANGOS_SSH_PACKET_H
 
 #include "wire.h"
 
-namespace GraphOS::SSH {
+namespace YuanxiangOS::SSH {
 
 // SSH binary packet framing before NEWKEYS. Encrypted packets must use
 // a separate authenticated decoder; never use this parser after NEWKEYS.

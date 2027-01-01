@@ -20,7 +20,7 @@ def main():
                    b'[WATCHDOG-FAULT] RECOVERY AND COUNTERS PASS'):
         assert marker in binary, marker
     original = grub.read_text(encoding='utf-8')
-    token = 'graphos.watchdogfault=stall'
+    token = 'yuanxiangos.watchdogfault=stall'
     assert original.count(token) == 2
     passed = 0
     auth = ['--allow-watchdog-fault']
@@ -38,9 +38,9 @@ def main():
         duplicate = temporary / 'duplicate.cfg'
         duplicate.write_text(original.replace(token, token + ' ' + token, 1), encoding='utf-8')
         conflict = temporary / 'conflict.cfg'
-        conflict.write_text(original.replace(token, token + ' graphos.watchdogfault=off', 1), encoding='utf-8')
+        conflict.write_text(original.replace(token, token + ' yuanxiangos.watchdogfault=off', 1), encoding='utf-8')
         invalid = temporary / 'invalid.cfg'
-        invalid.write_text(original.replace(token, 'graphos.watchdogfault=invalid'), encoding='utf-8')
+        invalid.write_text(original.replace(token, 'yuanxiangos.watchdogfault=invalid'), encoding='utf-8')
         cases = [
             ('no explicit authorization', fixture, grub, output, [], 'without explicit acceptance authorization'),
             ('invalid output directory', fixture, grub, output, auth, 'dedicated runtime acceptance directory'),

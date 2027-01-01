@@ -5,9 +5,9 @@
 #include <cstring>
 #include <vector>
 
-namespace U = GraphOS::Services::Update;
-namespace M = GraphOS::Security::Update;
-namespace S = GraphOS::Storage;
+namespace U = YuanxiangOS::Services::Update;
+namespace M = YuanxiangOS::Security::Update;
+namespace S = YuanxiangOS::Storage;
 namespace P = S::Persistent;
 namespace B = S::BlockDevice;
 namespace W = S::WritePolicy;

@@ -1,7 +1,7 @@
-#ifndef GRAPHOS_SERIAL_MANAGEMENT_H
-#define GRAPHOS_SERIAL_MANAGEMENT_H
+#ifndef YUANXIANGOS_SERIAL_MANAGEMENT_H
+#define YUANXIANGOS_SERIAL_MANAGEMENT_H
 
-namespace GraphOS::Services::SerialManagement {
+namespace YuanxiangOS::Services::SerialManagement {
 
 // Explicit trusted boot policy; disabled by default.
 void initialize();

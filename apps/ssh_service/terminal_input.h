@@ -1,8 +1,8 @@
-#ifndef GRAPHOS_SSH_TERMINAL_INPUT_H
-#define GRAPHOS_SSH_TERMINAL_INPUT_H
-#include <graphos/shell_editor.h>
+#ifndef YUANXIANGOS_SSH_TERMINAL_INPUT_H
+#define YUANXIANGOS_SSH_TERMINAL_INPUT_H
+#include <yuanxiangos/shell_editor.h>
 
-namespace GraphOS::SSH {
+namespace YuanxiangOS::SSH {
 enum class TerminalAction { None, Redraw, Submit, Exit, Cancel, Clear };
 
 // Bounded terminal input adapter for an explicitly negotiated PTY session.

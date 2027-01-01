@@ -4,7 +4,7 @@
 #include <cstdio>
 #include <cstring>
 
-using namespace GraphOS::Storage;
+using namespace YuanxiangOS::Storage;
 namespace P = PartitionTable;
 namespace E = PartitionEncoding;
 namespace B = BlockDevice;

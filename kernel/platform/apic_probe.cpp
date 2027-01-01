@@ -4,7 +4,7 @@
 #include "../arch/x86/interrupt_state.h"
 #include "../port.h"
 
-namespace GraphOS::Platform::ApicProbe {
+namespace YuanxiangOS::Platform::ApicProbe {
 namespace {
 constexpr uint32_t ApicBaseMsr = 0x1bu;
 constexpr uint64_t ApicBaseBsp = 1ULL << 8;

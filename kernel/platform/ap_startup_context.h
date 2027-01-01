@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_PLATFORM_AP_STARTUP_CONTEXT_H
-#define GRAPHOS_PLATFORM_AP_STARTUP_CONTEXT_H
+#ifndef YUANXIANGOS_PLATFORM_AP_STARTUP_CONTEXT_H
+#define YUANXIANGOS_PLATFORM_AP_STARTUP_CONTEXT_H
 
 #include <stdint.h>
 #include <stddef.h>
 
-namespace GraphOS::Platform::ApStartup {
+namespace YuanxiangOS::Platform::ApStartup {
 
 constexpr uint32_t StartupPageAddress = 0x70000;
 constexpr uint32_t StartupPageSize = 4096;

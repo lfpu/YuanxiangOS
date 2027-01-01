@@ -1,7 +1,7 @@
-#ifndef GRAPHOS_PLATFORM_SMP_MANAGER_BOUNDARY_FIXTURE_H
-#define GRAPHOS_PLATFORM_SMP_MANAGER_BOUNDARY_FIXTURE_H
+#ifndef YUANXIANGOS_PLATFORM_SMP_MANAGER_BOUNDARY_FIXTURE_H
+#define YUANXIANGOS_PLATFORM_SMP_MANAGER_BOUNDARY_FIXTURE_H
 
-#if !defined(GRAPHOS_SMP_FIXTURE)
+#if !defined(YUANXIANGOS_SMP_FIXTURE)
 #error Manager boundary acceptance is fixture-only
 #endif
 
@@ -11,7 +11,7 @@
 #include "../memory/virtual_memory.h"
 #include "../sync/atomic.h"
 
-namespace GraphOS::Platform::SmpFixture::ManagerBoundaryAcceptance {
+namespace YuanxiangOS::Platform::SmpFixture::ManagerBoundaryAcceptance {
 namespace P = Process;
 namespace M = Memory;
 inline Sync::AtomicU32 verified;

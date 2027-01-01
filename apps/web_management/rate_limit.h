@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_WEB_RATE_LIMIT_H
-#define GRAPHOS_WEB_RATE_LIMIT_H
+#ifndef YUANXIANGOS_WEB_RATE_LIMIT_H
+#define YUANXIANGOS_WEB_RATE_LIMIT_H
 
 #include <stdint.h>
 
-namespace GraphOS::Web {
+namespace YuanxiangOS::Web {
 
 // Single-threaded, bounded authentication admission policy.
 // All timestamps must come from a monotonic millisecond clock.

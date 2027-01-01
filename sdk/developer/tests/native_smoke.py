@@ -1,4 +1,4 @@
-"""Validate native LLVM output against the basic GraphOS ELF/Manifest contract."""
+"""Validate native LLVM output against the basic YuanxiangOS ELF/Manifest contract."""
 import argparse
 import struct
 import subprocess
@@ -49,7 +49,7 @@ def validate(path, llvm):
     for section in sections[1:]:
         require(section[0] < len(strings), 'Section name offset')
         name = strings[section[0]:].split(b'\0', 1)[0]
-        if name == b'.graphos.manifest':
+        if name == b'.yuanxiangos.manifest':
             require(section[1] == 1 and section[5] == 320 and section[4] + 320 <= len(data), 'Manifest section bounds')
             manifests.append(data[section[4]:section[4] + 320])
     require(len(manifests) == 1, 'Exactly one Manifest required')

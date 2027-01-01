@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_KERNEL_HEAP_H
-#define GRAPHOS_KERNEL_HEAP_H
+#ifndef YUANXIANGOS_KERNEL_HEAP_H
+#define YUANXIANGOS_KERNEL_HEAP_H
 
 #include <stdint.h>
 #include <stddef.h>
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Memory {
 
 struct HeapStats {
@@ -32,6 +32,6 @@ public:
 };
 
 } // namespace Memory
-} // namespace GraphOS
+} // namespace YuanxiangOS
 
 #endif

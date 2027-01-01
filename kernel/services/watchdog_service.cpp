@@ -3,7 +3,7 @@
 #include "../platform/clock.h"
 #include "../platform/irq.h"
 
-namespace GraphOS::Services::Watchdog {
+namespace YuanxiangOS::Services::Watchdog {
 namespace {
 Progress progress{};
 }

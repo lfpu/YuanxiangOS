@@ -1,6 +1,6 @@
 #include "acpi_resources.h"
 
-namespace GraphOS::Boot::ACPI {
+namespace YuanxiangOS::Boot::ACPI {
 namespace {
 uint32_t le32(const uint8_t* p) {
     uint32_t value = 0;

@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_PERSISTENT_FILES_H
-#define GRAPHOS_PERSISTENT_FILES_H
+#ifndef YUANXIANGOS_PERSISTENT_FILES_H
+#define YUANXIANGOS_PERSISTENT_FILES_H
 
 #include "persistent_store.h"
 #include "persistent_files_layout.h"
 
-namespace GraphOS::Storage::PersistentFiles {
+namespace YuanxiangOS::Storage::PersistentFiles {
 
 // Trusted serialized kernel context only. Each volume owns its transaction
 // store exclusively. No dynamic allocation, IRQ access or userspace buffers.
@@ -74,5 +74,5 @@ Status append(Volume& volume, const char* name, const void* data, uint32_t lengt
 // Atomically delete an existing file and reclaim its metadata and data space.
 Status remove(Volume& volume, const char* name);
 
-} // namespace GraphOS::Storage::PersistentFiles
+} // namespace YuanxiangOS::Storage::PersistentFiles
 #endif

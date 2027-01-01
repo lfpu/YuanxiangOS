@@ -1,21 +1,21 @@
-#ifndef GRAPHOS_PLATFORM_AP_BOOT_FIXTURE_PAGE_H
-#define GRAPHOS_PLATFORM_AP_BOOT_FIXTURE_PAGE_H
+#ifndef YUANXIANGOS_PLATFORM_AP_BOOT_FIXTURE_PAGE_H
+#define YUANXIANGOS_PLATFORM_AP_BOOT_FIXTURE_PAGE_H
 
-#if !defined(GRAPHOS_AP_STARTUP_FIXTURE)
+#if !defined(YUANXIANGOS_AP_STARTUP_FIXTURE)
 #error AP boot fixture page must never be included in production
 #endif
 
 #include <stdint.h>
 #include "ap_boot_memory_probe.h"
 #include "ap_trampoline_claim.h"
-#if defined(GRAPHOS_AP_MULTI_FIXTURE)
+#if defined(YUANXIANGOS_AP_MULTI_FIXTURE)
 #include "ap_startup_slot_payload.h"
 #endif
 
 extern "C" uint8_t __ap_boot_page_start[];
 extern "C" uint8_t __ap_boot_page_end[];
 
-namespace GraphOS::Platform::ApStartup::FixturePage {
+namespace YuanxiangOS::Platform::ApStartup::FixturePage {
 
 constexpr uint32_t Address = 0x70000;
 constexpr uint32_t Bytes = 4096;
@@ -36,7 +36,7 @@ constexpr Payload make_payload() {
 
 // This header is intentionally included by exactly one translation unit.
 // The file-backed ELF segment is loaded by GRUB, not initialized by this probe.
-#if defined(GRAPHOS_AP_MULTI_FIXTURE)
+#if defined(YUANXIANGOS_AP_MULTI_FIXTURE)
 __attribute__((section(".ap_boot_page"), aligned(4096), used))
 static const SlotPayload::Payload loader_payload = SlotPayload::make_payload();
 constexpr uint32_t LoaderRegionBytes = SlotPayload::TotalBytes;

@@ -1,13 +1,13 @@
-#ifndef GRAPHOS_MEMORY_INIT_H
-#define GRAPHOS_MEMORY_INIT_H
+#ifndef YUANXIANGOS_MEMORY_INIT_H
+#define YUANXIANGOS_MEMORY_INIT_H
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Memory {
 
 bool initialize(bool graphical = true);
 bool ready();
 
 } // namespace Memory
-} // namespace GraphOS
+} // namespace YuanxiangOS
 
 #endif

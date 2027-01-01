@@ -1,8 +1,8 @@
-#ifndef GRAPHOS_SSH_SERVICE_MANAGER_H
-#define GRAPHOS_SSH_SERVICE_MANAGER_H
+#ifndef YUANXIANGOS_SSH_SERVICE_MANAGER_H
+#define YUANXIANGOS_SSH_SERVICE_MANAGER_H
 #include "../ssh_config.h"
 
-namespace GraphOS::Net::SSHService {
+namespace YuanxiangOS::Net::SSHService {
 enum class State : uint32_t {
     Stopped, Starting, Running, Stopping, Failed
 };
@@ -20,6 +20,9 @@ void initialize_deployment();
 void poll_deployment();
 bool deployment_configured();
 bool deployment_enabled();
+// Only the active provisioned SSH supervisor is eligible to delegate these
+// capabilities to its verified per-session worker.
+uint32_t remote_management_capabilities(uint32_t owner);
 // Queue a request for execution in the kernel main context.
 bool request_enabled(bool enabled);
 bool start(const SSHConfig::Configuration& configuration);

@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_ACPI_MADT_H
-#define GRAPHOS_ACPI_MADT_H
+#ifndef YUANXIANGOS_ACPI_MADT_H
+#define YUANXIANGOS_ACPI_MADT_H
 
 #include "acpi_tables.h"
 
-namespace GraphOS::Boot::ACPI {
+namespace YuanxiangOS::Boot::ACPI {
 
 constexpr uint32_t MaxLocalControllers = 256;
 constexpr uint32_t MaxIoControllers = 16;

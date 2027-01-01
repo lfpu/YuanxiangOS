@@ -1,6 +1,6 @@
 #include "connection.h"
-#if defined(GRAPHOS_WEB_MANAGEMENT_FIXTURE)
-#include <graphos/syscall.h>
+#if defined(YUANXIANGOS_WEB_MANAGEMENT_FIXTURE)
+#include <yuanxiangos/syscall.h>
 namespace {
 void close_trace(const char* text, int value) {
     char output[96]{};
@@ -13,7 +13,7 @@ void close_trace(const char* text, int value) {
     do { digits[count++] = static_cast<char>('0' + magnitude % 10u); magnitude /= 10u; } while (magnitude);
     while (count) output[used++] = digits[--count];
     output[used++] = '\n';
-    GraphOS::UserABI::write_log(output, used);
+    YuanxiangOS::UserABI::write_log(output, used);
 }
 }
 #define CLOSE_TRACE(text, value) close_trace(text, value)
@@ -21,7 +21,7 @@ void close_trace(const char* text, int value) {
 #define CLOSE_TRACE(text, value) ((void)0)
 #endif
 
-namespace GraphOS::Web::TLS {
+namespace YuanxiangOS::Web::TLS {
 
 bool Connection::equal(const char* a, const char* b) {
     if (!a || !b) return false;
@@ -95,7 +95,7 @@ Connection::Result Connection::write(const char* buffer, int size, uint32_t& sen
 
 }
 
-namespace GraphOS::Web::TLS {
+namespace YuanxiangOS::Web::TLS {
 
 Connection::Result Connection::shutdown() {
     if (state_ == State::Closed) return Result::Complete;

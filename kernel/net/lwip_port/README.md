@@ -1,4 +1,4 @@
-# GraphOS lwIP port
+# YuanxiangOS lwIP port
 
 Upstream: https://github.com/lwip-tcpip/lwip.git
 
@@ -8,7 +8,7 @@ Upstream: https://github.com/lwip-tcpip/lwip.git
 - Source commit: 77dcd25a72509eb83f72b033d219b1d40cd8eb95
 - License: BSD-style three-clause license; see docs/LWIP_LICENSE.txt and upstream source notices.
 
-This port uses the raw API with NO_SYS=1. The network stack runs only in kernel main context, using GraphOS Link for Ethernet frames, bounded memory pools and the PIT-derived monotonic clock. Linux binaries and POSIX sockets are not used.
+This port uses the raw API with NO_SYS=1. The network stack runs only in kernel main context, using YuanxiangOS Link for Ethernet frames, bounded memory pools and the PIT-derived monotonic clock. Linux binaries and POSIX sockets are not used.
 
 The upstream checkout is staged in build/vendor/lwip-2.2.1. Build integration must verify the pinned dependency and preserve its license in distributed artifacts.
 

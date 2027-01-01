@@ -1,7 +1,7 @@
-#ifndef GRAPHOS_PLATFORM_SMP_USER_FIXTURE_H
-#define GRAPHOS_PLATFORM_SMP_USER_FIXTURE_H
+#ifndef YUANXIANGOS_PLATFORM_SMP_USER_FIXTURE_H
+#define YUANXIANGOS_PLATFORM_SMP_USER_FIXTURE_H
 
-#if !defined(GRAPHOS_SMP_FIXTURE)
+#if !defined(YUANXIANGOS_SMP_FIXTURE)
 #error AP user execution is acceptance-only
 #endif
 
@@ -15,7 +15,7 @@
 #include "../memory/address_space_activity.h"
 #include "../sync/atomic.h"
 
-extern "C" void ap_enter_user64(const GraphOS::X86::UserContext64*, uintptr_t*);
+extern "C" void ap_enter_user64(const YuanxiangOS::X86::UserContext64*, uintptr_t*);
 extern "C" void ap_user_vector6();
 extern "C" void ap_user_vector7();
 extern "C" void ap_user_vector13();
@@ -23,7 +23,7 @@ extern "C" void ap_user_vector14();
 extern "C" void ap_user_vector128();
 extern "C" void ap_terminal_exception64();
 
-namespace GraphOS::Platform::SmpFixture::UserAcceptance {
+namespace YuanxiangOS::Platform::SmpFixture::UserAcceptance {
 namespace M = Memory;
 namespace R = X86::SchedulerReturn64;
 namespace U = X86::ApUserReturn64;

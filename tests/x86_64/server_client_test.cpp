@@ -1,11 +1,11 @@
-#include "../../sdk/include/graphos/server_client.h"
+#include "../../sdk/include/yuanxiangos/server_client.h"
 #include <cassert>
 #include <cstdio>
 #include <cstring>
 #include <string>
 
-namespace M = GraphOS::Management;
-namespace U = GraphOS::UserABI;
+namespace M = YuanxiangOS::Management;
+namespace U = YuanxiangOS::UserABI;
 namespace S = U::Service;
 namespace Q = U::SystemQuery;
 namespace N = U::Network;

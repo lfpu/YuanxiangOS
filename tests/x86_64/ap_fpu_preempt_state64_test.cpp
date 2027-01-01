@@ -2,8 +2,8 @@
 #include <cassert>
 #include <cstdio>
 #include <cstring>
-namespace F=GraphOS::X86::FpuContext64;
-namespace P=GraphOS::X86::ApFpuPreemptState64;
+namespace F=YuanxiangOS::X86::FpuContext64;
+namespace P=YuanxiangOS::X86::ApFpuPreemptState64;
 int main() {
     F::Image initial{},actual{},odd{};
     constexpr uint32_t mask=F::FallbackMxcsrMask;

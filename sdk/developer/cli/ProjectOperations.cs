@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace GraphOS.Developer;
+namespace YuanxiangOS.Developer;
 
 internal static class ProjectOperations
 {
@@ -12,7 +12,7 @@ internal static class ProjectOperations
         if (Directory.Exists(destination) || File.Exists(destination)) throw new IOException("Project destination already exists");
         string template = Path.Combine(sdk.Root, "templates", type);
         if (!Directory.Exists(template)) throw new DirectoryNotFoundException(template);
-        string stage = Path.Combine(parent, ".graphos-new-" + Guid.NewGuid().ToString("N"));
+        string stage = Path.Combine(parent, ".yuanxiangos-new-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(stage);
         try
         {
@@ -25,7 +25,7 @@ internal static class ProjectOperations
                     File.Copy(file, target);
                 }
             }
-            File.WriteAllText(Path.Combine(stage, "graphos.toml"), config.ToToml(), new UTF8Encoding(false));
+            File.WriteAllText(Path.Combine(stage, "yuanxiangos.toml"), config.ToToml(), new UTF8Encoding(false));
             Directory.Move(stage, destination);
         }
         finally
@@ -43,7 +43,7 @@ internal static class ProjectOperations
 
     private static string BuildRoot(string project)
     {
-        string path = Path.Combine(project, ".graphos-build");
+        string path = Path.Combine(project, ".yuanxiangos-build");
         RejectReparsePoint(path);
         return path;
     }
@@ -62,7 +62,7 @@ internal static class ProjectOperations
         if (!File.Exists(cmake)) throw new FileNotFoundException("Project CMakeLists.txt missing", cmake);
         string applications = Path.Combine(output, "applications");
         RejectReparsePoint(applications);
-        string artifact = Path.Combine(applications, config.Name + ".gapp");
+        string artifact = Path.Combine(applications, config.Name + ".xap");
         RejectReparsePoint(artifact);
         if (File.Exists(artifact)) File.Delete(artifact);
         try
@@ -70,10 +70,10 @@ internal static class ProjectOperations
             ProcessRunner.Run(sdk.CMake, project, "-S", project, "-B", output, "-G", "Ninja",
                 "-DCMAKE_MAKE_PROGRAM=" + sdk.Ninja,
                 "-DCMAKE_TOOLCHAIN_FILE=" + sdk.Toolchain,
-                "-DGRAPHOS_LLVM_BIN=" + sdk.LlvmBin,
+                "-DYUANXIANGOS_LLVM_BIN=" + sdk.LlvmBin,
                 "-DCMAKE_BUILD_TYPE=" + configuration,
-                "-DGRAPHOS_APP_NAME=" + config.Name,
-                "-DGRAPHOS_GENERATED_DIR=" + generated);
+                "-DYUANXIANGOS_APP_NAME=" + config.Name,
+                "-DYUANXIANGOS_GENERATED_DIR=" + generated);
             ProcessRunner.Run(sdk.CMake, project, "--build", output);
             ApplicationInspector.Inspect(sdk, artifact);
             Console.WriteLine("[PASS] Built " + artifact);

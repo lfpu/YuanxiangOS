@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_PLATFORM_PCI_MSI_CAPABILITY_H
-#define GRAPHOS_PLATFORM_PCI_MSI_CAPABILITY_H
+#ifndef YUANXIANGOS_PLATFORM_PCI_MSI_CAPABILITY_H
+#define YUANXIANGOS_PLATFORM_PCI_MSI_CAPABILITY_H
 
 #include <stdint.h>
 
-namespace GraphOS::Platform::Msi {
+namespace YuanxiangOS::Platform::Msi {
 
 constexpr uint8_t MsiCapabilityId = 0x05;
 constexpr uint8_t MsixCapabilityId = 0x11;

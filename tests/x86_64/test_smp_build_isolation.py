@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 PROTECTED = [
     ROOT / 'build/x86_64/kernel.bin',
-    ROOT / 'build/x86_64/graphos-hybrid.iso',
+    ROOT / 'build/x86_64/yuanxiangos-hybrid.iso',
     ROOT / 'build/ap-startup/x86_64/kernel.bin',
     ROOT / 'build/ap-multi/x86_64/kernel.bin',
 ]

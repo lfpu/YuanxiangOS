@@ -1,8 +1,8 @@
 #include "../../kernel/arch/x86/ap_preempt_idt64.h"
 #include <cassert>
 #include <cstdio>
-namespace X=GraphOS::X86;
-namespace T=GraphOS::Platform::SmpTimerContract;
+namespace X=YuanxiangOS::X86;
+namespace T=YuanxiangOS::Platform::SmpTimerContract;
 int main() {
     X::ApPreemptIdt64 idt;
     constexpr uintptr_t terminal=0x101000,timer=0x102000,spurious=0x103000;

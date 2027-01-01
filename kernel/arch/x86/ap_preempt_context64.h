@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_X86_AP_PREEMPT_CONTEXT64_H
-#define GRAPHOS_X86_AP_PREEMPT_CONTEXT64_H
+#ifndef YUANXIANGOS_X86_AP_PREEMPT_CONTEXT64_H
+#define YUANXIANGOS_X86_AP_PREEMPT_CONTEXT64_H
 
 #include "ap_user_context64.h"
 #include "../../platform/smp_timer_contract.h"
 
-namespace GraphOS::X86::ApPreemptContext64 {
+namespace YuanxiangOS::X86::ApPreemptContext64 {
 constexpr uint64_t InterruptFlag=1ULL<<9;
 constexpr uint64_t FixedFlags=ApUserContext64::FixedFlags|InterruptFlag;
 

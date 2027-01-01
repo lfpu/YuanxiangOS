@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_TLS_REQUEST_DRIVER_H
-#define GRAPHOS_TLS_REQUEST_DRIVER_H
+#ifndef YUANXIANGOS_TLS_REQUEST_DRIVER_H
+#define YUANXIANGOS_TLS_REQUEST_DRIVER_H
 
 #include "connection_driver.h"
 #include "../request_handler.h"
 
-namespace GraphOS::Web::TLS {
+namespace YuanxiangOS::Web::TLS {
 
 // Serialized, single-request TLS exchange. The caller owns the socket,
 // TLS session and persistent RequestHandler storage.

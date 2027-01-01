@@ -4,7 +4,7 @@
 #include <cstdio>
 #include <vector>
 
-using namespace GraphOS::SSH;
+using namespace YuanxiangOS::SSH;
 static std::vector<uint8_t> received;
 static std::vector<uint8_t> received_errors;
 static unsigned packet_limit = 3;
@@ -12,8 +12,8 @@ static bool send_failure = false;
 
 // Test-only destructor for the mocked transport boundary.
 // No cryptographic state is initialized by this unit test.
-GraphOS::SSH::PacketCipher::~PacketCipher() {}
-GraphOS::SSH::Transport::~Transport() {}
+YuanxiangOS::SSH::PacketCipher::~PacketCipher() {}
+YuanxiangOS::SSH::Transport::~Transport() {}
 // Mock only the encrypted transport boundary; exercise the actual output adapter.
 bool SocketStream::send_packet(Transport&, View payload, uint32_t) {
     if (send_failure) return false;

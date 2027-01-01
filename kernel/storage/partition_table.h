@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_PARTITION_TABLE_H
-#define GRAPHOS_PARTITION_TABLE_H
+#ifndef YUANXIANGOS_PARTITION_TABLE_H
+#define YUANXIANGOS_PARTITION_TABLE_H
 
 #include "block_device.h"
 
-namespace GraphOS::Storage::PartitionTable {
+namespace YuanxiangOS::Storage::PartitionTable {
 
 // Bounded first implementation for native 512-byte logical sectors.
 // Discovery is strictly read-only and never repairs disk metadata.

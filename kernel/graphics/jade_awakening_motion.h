@@ -1,11 +1,11 @@
-#ifndef GRAPHOS_JADE_AWAKENING_MOTION_H
-#define GRAPHOS_JADE_AWAKENING_MOTION_H
+#ifndef YUANXIANGOS_JADE_AWAKENING_MOTION_H
+#define YUANXIANGOS_JADE_AWAKENING_MOTION_H
 
 #include <stdint.h>
 
 // Pure visual timeline. No hardware access, scheduler, allocation or waiting.
 // A completed timeline never implies that the operating system is ready.
-namespace GraphOS::BootPresentation::Motion {
+namespace YuanxiangOS::BootPresentation::Motion {
 
 inline constexpr uint32_t SilenceEndMs = 500;
 inline constexpr uint32_t BackgroundEndMs = 1500;

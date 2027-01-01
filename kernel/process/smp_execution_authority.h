@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_PROCESS_SMP_EXECUTION_AUTHORITY_H
-#define GRAPHOS_PROCESS_SMP_EXECUTION_AUTHORITY_H
+#ifndef YUANXIANGOS_PROCESS_SMP_EXECUTION_AUTHORITY_H
+#define YUANXIANGOS_PROCESS_SMP_EXECUTION_AUTHORITY_H
 
 #include "smp_scheduler.h"
 
-namespace GraphOS::Process::Smp {
+namespace YuanxiangOS::Process::Smp {
 
 // Execution authorization is independent of CPU discovery and management
 // authority. All transitions are serialized; hardware proof remains the

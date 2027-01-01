@@ -1,5 +1,5 @@
-#ifndef GRAPHOS_LWIP_ARCH_CC_H
-#define GRAPHOS_LWIP_ARCH_CC_H
+#ifndef YUANXIANGOS_LWIP_ARCH_CC_H
+#define YUANXIANGOS_LWIP_ARCH_CC_H
 #include <stdint.h>
 #include <stddef.h>
 
@@ -7,7 +7,7 @@
 #define LWIP_NO_CTYPE_H 1
 #define LWIP_NO_UNISTD_H 1
 
-/* GraphOS AMD64 uses LP64. Provide the signed size type explicitly
+/* YuanxiangOS AMD64 uses LP64. Provide the signed size type explicitly
  * because the freestanding port does not include POSIX unistd.h.
  */
 typedef __PTRDIFF_TYPE__ ssize_t;
@@ -27,14 +27,14 @@ typedef __PTRDIFF_TYPE__ ssize_t;
 #ifdef __cplusplus
 extern "C" {
 #endif
-uint32_t graphos_lwip_random(void);
-void graphos_lwip_assert(const char* message);
+uint32_t yuanxiangos_lwip_random(void);
+void yuanxiangos_lwip_assert(const char* message);
 #ifdef __cplusplus
 }
 #endif
 
-#define LWIP_RAND() graphos_lwip_random()
+#define LWIP_RAND() yuanxiangos_lwip_random()
 #define LWIP_PLATFORM_DIAG(args) do { } while (0)
-#define LWIP_PLATFORM_ASSERT(message) graphos_lwip_assert(message)
+#define LWIP_PLATFORM_ASSERT(message) yuanxiangos_lwip_assert(message)
 #define LWIP_PROVIDE_ERRNO 1
 #endif

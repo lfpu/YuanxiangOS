@@ -1,6 +1,6 @@
 #include "graphics_backend.h"
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Graphics {
 namespace {
 const Backend software={

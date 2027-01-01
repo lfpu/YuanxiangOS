@@ -1,11 +1,11 @@
-#include <graphos/user_manifest.h>
-#include <graphos/startup_view.h>
-#include <graphos/stdio_stream.h>
+#include <yuanxiangos/user_manifest.h>
+#include <yuanxiangos/startup_view.h>
+#include <yuanxiangos/stdio_stream.h>
 
-namespace U = GraphOS::UserABI;
+namespace U = YuanxiangOS::UserABI;
 namespace S = U::Stdio;
 
-GRAPHOS_USER_MANIFEST static const U::Manifest manifest = {
+YUANXIANGOS_USER_MANIFEST static const U::Manifest manifest = {
     U::ManifestMagic, U::ManifestVersion, sizeof(U::Manifest), U::Version,
     10001, 0, 0, 0, 0, 0, "Native Smoke", "",
     U::ApplicationType::Cli, U::CliMode,

@@ -1,8 +1,8 @@
-#ifndef GRAPHOS_SSH_AUTHENTICATION_H
-#define GRAPHOS_SSH_AUTHENTICATION_H
+#ifndef YUANXIANGOS_SSH_AUTHENTICATION_H
+#define YUANXIANGOS_SSH_AUTHENTICATION_H
 #include "wire.h"
 
-namespace GraphOS::SSH {
+namespace YuanxiangOS::SSH {
 
 struct AuthorizedIdentity {
     View username;

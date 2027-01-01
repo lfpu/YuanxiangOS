@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_PLATFORM_AP_STARTUP_SLOT_PAYLOAD_H
-#define GRAPHOS_PLATFORM_AP_STARTUP_SLOT_PAYLOAD_H
+#ifndef YUANXIANGOS_PLATFORM_AP_STARTUP_SLOT_PAYLOAD_H
+#define YUANXIANGOS_PLATFORM_AP_STARTUP_SLOT_PAYLOAD_H
 
 #include <stdint.h>
 #include "ap_startup_slots.h"
 
-namespace GraphOS::Platform::ApStartup::SlotPayload {
+namespace YuanxiangOS::Platform::ApStartup::SlotPayload {
 
 constexpr uint32_t TotalBytes = SlotCount * SlotBytes;
 static_assert(TotalBytes == 28672);

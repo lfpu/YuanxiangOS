@@ -1,18 +1,18 @@
-GraphOS Developer SDK License
+YuanxiangOS Developer SDK License
 Proposed release terms, version 1.0
 Copyright (c) 2026 GraphOS contributors
 
 1. Scope
-These terms apply to first-party GraphOS developer tools explicitly designated in the distribution license map. They do not apply to components separately licensed under MIT or other third-party licenses.
+These terms apply to first-party YuanxiangOS developer tools explicitly designated in the distribution license map. They do not apply to components separately licensed under MIT or other third-party licenses.
 
 2. Free development license
-Subject to these terms, the authorized rights holders grant recipients a non-exclusive, worldwide, royalty-free permission to install, use and copy the designated SDK tools for creating, testing, debugging and packaging applications for GraphOS, including commercial applications.
+Subject to these terms, the authorized rights holders grant recipients a non-exclusive, worldwide, royalty-free permission to install, use and copy the designated SDK tools for creating, testing, debugging and packaging applications for YuanxiangOS, including commercial applications.
 
 3. SDK redistribution
-Recipients may redistribute the designated SDK tools in unmodified, authorized public distributions without charge or as part of a commercial offering, provided that applicable notices, license texts and component attribution are preserved. This permission does not authorize redistribution of proprietary GraphOS OS source code or separately licensed proprietary OS binaries.
+Recipients may redistribute the designated SDK tools in unmodified, authorized public distributions without charge or as part of a commercial offering, provided that applicable notices, license texts and component attribution are preserved. This permission does not authorize redistribution of proprietary YuanxiangOS OS source code or separately licensed proprietary OS binaries.
 
 4. Application independence
-Applications independently developed using the public SDK interfaces remain subject to the licenses chosen by their respective rights holders. GraphOS claims no ownership of such applications merely because they use the SDK. No application royalties, mandatory marketplace or revenue-sharing requirement arises under these terms.
+Applications independently developed using the public SDK interfaces remain subject to the licenses chosen by their respective rights holders. YuanxiangOS claims no ownership of such applications merely because they use the SDK. No application royalties, mandatory marketplace or revenue-sharing requirement arises under these terms.
 
 5. Reserved rights
 Except as expressly granted, rights in proprietary first-party SDK tools and their source code are reserved. These terms do not restrict rights provided by applicable law or separate open-source licenses.

@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_MEMORY_TLB_LEAF_TRANSITION_H
-#define GRAPHOS_MEMORY_TLB_LEAF_TRANSITION_H
+#ifndef YUANXIANGOS_MEMORY_TLB_LEAF_TRANSITION_H
+#define YUANXIANGOS_MEMORY_TLB_LEAF_TRANSITION_H
 
 #include "paging64.h"
 
-namespace GraphOS::Memory::Smp {
+namespace YuanxiangOS::Memory::Smp {
 
 // Pure encoding policy for a restricted private 4 KiB mapping transition.
 // The caller must separately prove frame ownership, page-table ownership,

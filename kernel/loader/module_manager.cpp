@@ -3,9 +3,9 @@
 #include "../apps/application_manager.h"
 #include "../apps/app_services.h"
 #include "../memory/memory_init.h"
-#include "../../sdk/include/graphos/compatibility_v1.h"
+#include "../../sdk/include/yuanxiangos/compatibility_v1.h"
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Loader {
 namespace {
 
@@ -217,4 +217,4 @@ uint32_t ModuleManager::loaded_count() {
 }
 
 } // namespace Loader
-} // namespace GraphOS
+} // namespace YuanxiangOS

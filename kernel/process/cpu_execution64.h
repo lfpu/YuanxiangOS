@@ -1,11 +1,11 @@
-#ifndef GRAPHOS_PROCESS_CPU_EXECUTION64_H
-#define GRAPHOS_PROCESS_CPU_EXECUTION64_H
+#ifndef YUANXIANGOS_PROCESS_CPU_EXECUTION64_H
+#define YUANXIANGOS_PROCESS_CPU_EXECUTION64_H
 
 #include <stdint.h>
 #include "smp_scheduler.h"
 #include "../sync/atomic.h"
 
-namespace GraphOS::Process::Smp {
+namespace YuanxiangOS::Process::Smp {
 
 // Permanently bound execution records. Identity and publication are
 // immutable after setup. Mutable task metadata belongs to the owning CPU.

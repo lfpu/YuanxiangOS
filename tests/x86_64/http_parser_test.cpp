@@ -4,7 +4,7 @@
 #include <cstring>
 #include <string>
 
-using namespace GraphOS::Http;
+using namespace YuanxiangOS::Http;
 
 static void check(const std::string& input, Result expected) {
     Parser parser;
@@ -15,7 +15,7 @@ static void check(const std::string& input, Result expected) {
 }
 
 int main() {
-    const std::string valid = "GET /health HTTP/1.1\r\nHost: graphos:8080\r\nContent-Length: 0\r\n\r\n";
+    const std::string valid = "GET /health HTTP/1.1\r\nHost: yuanxiangos:8080\r\nContent-Length: 0\r\n\r\n";
     for (size_t split = 0; split <= valid.size(); ++split) {
         Parser parser;
         const auto first = parser.feed(valid.data(), static_cast<uint32_t>(split));
@@ -31,7 +31,7 @@ int main() {
         assert(incremental.feed(valid.data() + i, 1) == (i + 1 == valid.size() ? Result::Ok : Result::NeedMore));
     assert(incremental.feed("x", 1) == Result::BadRequest);
     check("HEAD / HTTP/1.0\r\n\r\n", Result::Ok);
-    check("GET / HTTP/1.1\r\nhOsT: graphos\r\n\r\n", Result::Ok);
+    check("GET / HTTP/1.1\r\nhOsT: yuanxiangos\r\n\r\n", Result::Ok);
     check("GET / HTTP/1.1\r\n\r\n", Result::BadRequest);
     check("GET / HTTP/1.1\r\nHost: \r\n\r\n", Result::BadRequest);
     check("GET / HTTP/1.1\r\nHost: a\r\nHOST: b\r\n\r\n", Result::BadRequest);
@@ -39,7 +39,7 @@ int main() {
     check("GET / HTTP/1.0\n\n", Result::BadRequest);
     check("GET / HTTP/1.0\rX", Result::BadRequest);
     check("GET  / HTTP/1.0\r\n\r\n", Result::BadRequest);
-    check("GET http://graphos/ HTTP/1.0\r\n\r\n", Result::BadRequest);
+    check("GET http://yuanxiangos/ HTTP/1.0\r\n\r\n", Result::BadRequest);
     check("GET /../secret HTTP/1.0\r\n\r\n", Result::BadRequest);
     check("GET /%2e%2e HTTP/1.0\r\n\r\n", Result::BadRequest);
     check("GET /?x=1 HTTP/1.0\r\n\r\n", Result::BadRequest);
@@ -63,6 +63,6 @@ int main() {
     headers = "GET / HTTP/1.0\r\n";
     for (unsigned i = 0; i < 12; ++i) headers += "X: " + std::string(200, 'a') + "\r\n";
     check(headers + "\r\n", Result::TooLarge);
-    check("GET / HTTP/1.1\r\nHost: graphos\r\n", Result::NeedMore);
+    check("GET / HTTP/1.1\r\nHost: yuanxiangos\r\n", Result::NeedMore);
     std::puts("PASS: bounded HTTP parser, fragmented input, strict framing, method restrictions, capacity limits and malformed request rejection");
 }

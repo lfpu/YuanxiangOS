@@ -6,10 +6,10 @@
 #include <fstream>
 #include <vector>
 
-using namespace GraphOS;
-using namespace GraphOS::Process;
-using namespace GraphOS::Loader;
-namespace U = GraphOS::UserABI;
+using namespace YuanxiangOS;
+using namespace YuanxiangOS::Process;
+using namespace YuanxiangOS::Loader;
+namespace U = YuanxiangOS::UserABI;
 
 // Deterministic process backend for host-only transaction testing.
 // Real scheduling and memory reclamation require separate QEMU acceptance.
@@ -33,7 +33,7 @@ int index_for(uint32_t pid) {
 }
 }
 
-namespace GraphOS::Process {
+namespace YuanxiangOS::Process {
 bool Manager::ready() { return ::ready; }
 uint32_t Manager::current_pid() { return running; }
 uint32_t Manager::create_elf_process(const void* image, uint32_t bytes, bool deferred) {

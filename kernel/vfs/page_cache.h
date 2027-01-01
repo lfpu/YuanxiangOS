@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_VFS_PAGE_CACHE_H
-#define GRAPHOS_VFS_PAGE_CACHE_H
+#ifndef YUANXIANGOS_VFS_PAGE_CACHE_H
+#define YUANXIANGOS_VFS_PAGE_CACHE_H
 
 #include "vfs.h"
 
-namespace GraphOS::Vfs::PageCache {
+namespace YuanxiangOS::Vfs::PageCache {
 
 struct Page {
     MountId mount;
@@ -97,5 +97,5 @@ public:
     }
 };
 
-} // namespace GraphOS::Vfs::PageCache
+} // namespace YuanxiangOS::Vfs::PageCache
 #endif

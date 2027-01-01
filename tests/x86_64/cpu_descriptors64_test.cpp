@@ -3,7 +3,7 @@
 #include <cstdio>
 #include <type_traits>
 
-using namespace GraphOS::X86;
+using namespace YuanxiangOS::X86;
 
 static uint64_t tss_base(const CpuDescriptors64& cpu) {
     const uint64_t low = cpu.table()[5];

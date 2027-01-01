@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_VIRTIO_GPU_H
-#define GRAPHOS_VIRTIO_GPU_H
+#ifndef YUANXIANGOS_VIRTIO_GPU_H
+#define YUANXIANGOS_VIRTIO_GPU_H
 #include <stdint.h>
 #include "pci.h"
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Graphics {
 
 // VirtIO GPU 2D scanout backend. CPU composition remains available.
@@ -13,7 +13,7 @@ class VirtioGPU {
 public:
     static bool initialize(const PCIDevice& device,int width,int height);
     static bool ready();
-#if defined(GRAPHOS_VIRTIO_LIFECYCLE_FIXTURE)
+#if defined(YUANXIANGOS_VIRTIO_LIFECYCLE_FIXTURE)
 // Run before publishing the graphics backend to Pacific.
 static bool lifecycle_test(const PCIDevice& device,int width,int height);
 #endif

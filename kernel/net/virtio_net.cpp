@@ -16,9 +16,9 @@
 #include "../boot/boot_info.h"
 #endif
 
-namespace GraphOS::Net::VirtioNet {
+namespace YuanxiangOS::Net::VirtioNet {
 namespace {
-namespace P = GraphOS::Virtio::NetProtocol;
+namespace P = YuanxiangOS::Virtio::NetProtocol;
 using Virtio::VirtioPCI;
 using Virtio::VirtioPCITransport;
 using Virtio::SplitQueue;
@@ -44,7 +44,7 @@ Platform::Msi::MsixDevice msix_device;
 bool msix_mode = false;
 // A failed interrupt teardown must survive subsequent stop attempts.
 bool irq_teardown_unconfirmed = false;
-#if defined(GRAPHOS_VIRTIO_LIFECYCLE_FAULT_FIXTURE)
+#if defined(YUANXIANGOS_VIRTIO_LIFECYCLE_FAULT_FIXTURE)
 bool withhold_irq_stop_confirmation = false;
 #endif
 Platform::DeviceIrqGuard msix_guard;
@@ -60,7 +60,7 @@ bool delivery_reported = false;
 bool deferred_reported = false;
 bool irq_diagnostics_reported = false;
 bool sustained_delivery_reported = false;
-#if defined(GRAPHOS_VIRTIO_NET_IRQ_LOSS_FIXTURE)
+#if defined(YUANXIANGOS_VIRTIO_NET_IRQ_LOSS_FIXTURE)
 bool irq_loss_armed = false;
 uint32_t recovered_rx_frames = 0;
 #endif
@@ -80,7 +80,7 @@ void log(const char* text) {
 
 #if defined(__x86_64__)
 bool arm_rx_notifications() {
-#if defined(GRAPHOS_VIRTIO_NET_IRQ_LOSS_FIXTURE)
+#if defined(YUANXIANGOS_VIRTIO_NET_IRQ_LOSS_FIXTURE)
     // Suppress actual completion notifications while leaving RX DMA,
     // descriptors and the production watchdog mechanism operational.
     if (irq_loss_armed) return rx_queue.set_completion_interrupts(false);
@@ -165,7 +165,7 @@ bool clear_msix_routing() {
 
 bool disable_interrupts() {
     if (!interrupt_mode) {
-#if defined(GRAPHOS_VIRTIO_LIFECYCLE_FAULT_FIXTURE)
+#if defined(YUANXIANGOS_VIRTIO_LIFECYCLE_FAULT_FIXTURE)
         // The pre-attachment fixture has no active IRQ subscription.
         // Simulate loss of teardown confirmation without generating interrupts.
         if (withhold_irq_stop_confirmation) {
@@ -271,7 +271,7 @@ void shutdown_internal(bool failed) {
         PCI::write16(device, 4, uint16_t(transport.original_command & ~4u));
         const uint16_t command = PCI::read16(device, 4);
         confirmed = interrupts_quiet && reset_ok && command != UINT16_MAX && !(command & 4u);
-#if defined(GRAPHOS_VIRTIO_LIFECYCLE_FAULT_FIXTURE)
+#if defined(YUANXIANGOS_VIRTIO_LIFECYCLE_FAULT_FIXTURE)
         if (!failed && confirmed) {
             confirmed = false;
             log("[VIRTIO-LIFECYCLE-FAULT] NET RESET CONFIRMATION WITHHELD\r\n");
@@ -446,17 +446,17 @@ void configure_interrupts_from_boot() {
 }
 #endif
 
-#if defined(GRAPHOS_VIRTIO_LIFECYCLE_FIXTURE)
+#if defined(YUANXIANGOS_VIRTIO_LIFECYCLE_FIXTURE)
 bool lifecycle_test() {
-    namespace Probe = GraphOS::Virtio::LifecycleProbe;
-#if defined(GRAPHOS_VIRTIO_LIFECYCLE_FAULT_FIXTURE)
+    namespace Probe = YuanxiangOS::Virtio::LifecycleProbe;
+#if defined(YUANXIANGOS_VIRTIO_LIFECYCLE_FAULT_FIXTURE)
     const auto rx_address = rx_buffer.cpu_address();
     const auto tx_address = tx_buffer.cpu_address();
     // Select IRQ teardown confirmation loss independently of reset failure.
     const auto* info = Boot::info();
     const char* cursor = info && (info->flags & (1u << 2)) && info->cmdline
         ? reinterpret_cast<const char*>(static_cast<uintptr_t>(info->cmdline)) : nullptr;
-    constexpr char option[] = "graphos.netstopfault=irq";
+    constexpr char option[] = "yuanxiangos.netstopfault=irq";
     struct Space { static bool test(char c) { return c == 32 || c == 9 || c == 13 || c == 10; } };
     while (cursor && *cursor) {
         while (Space::test(*cursor)) ++cursor;
@@ -568,7 +568,7 @@ void poll(Link::Receive receive, uint32_t budget) {
         (transport.common->device_status & 0xc0u)) { shutdown_internal(true); return; }
 #if defined(__x86_64__)
     bool hardware_notified = false;
-#if defined(GRAPHOS_VIRTIO_NET_IRQ_LOSS_FIXTURE)
+#if defined(YUANXIANGOS_VIRTIO_NET_IRQ_LOSS_FIXTURE)
     if (interrupt_mode && !irq_loss_armed && delivery_reported && deferred_reported &&
         Platform::ClockSource::milliseconds() >= 3000u) {
         const auto flags = X86::save_and_disable_interrupts();
@@ -650,7 +650,7 @@ void poll(Link::Receive receive, uint32_t budget) {
         if (hardware_notified) missed_notifications = 0;
         else if (!pending && completed) {
             ++missed_notifications;
-#if defined(GRAPHOS_VIRTIO_NET_IRQ_LOSS_FIXTURE)
+#if defined(YUANXIANGOS_VIRTIO_NET_IRQ_LOSS_FIXTURE)
             if (irq_loss_armed)
                 log("[VIRTIO-NET-IRQ-FAULT] REAL RX WATCHDOG MISS\r\n");
 #endif
@@ -681,7 +681,7 @@ void poll(Link::Receive receive, uint32_t budget) {
                     ++hardware_rx_frames;
                     hardware_notified = false;
                 }
-#if defined(GRAPHOS_VIRTIO_NET_IRQ_LOSS_FIXTURE)
+#if defined(YUANXIANGOS_VIRTIO_NET_IRQ_LOSS_FIXTURE)
                 if (irq_loss_armed && !interrupt_mode && ++recovered_rx_frames == 4u)
                     log("[VIRTIO-NET-IRQ-FAULT] POST FALLBACK RX PASS\r\n");
 #endif

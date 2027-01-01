@@ -7,7 +7,7 @@
 #include <vector>
 #include <type_traits>
 
-using namespace GraphOS::Sync;
+using namespace YuanxiangOS::Sync;
 
 static_assert(!std::is_copy_constructible_v<AtomicU32>);
 static_assert(!std::is_copy_constructible_v<SpinLock>);

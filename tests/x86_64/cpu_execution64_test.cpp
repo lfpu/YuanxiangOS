@@ -4,7 +4,7 @@
 #include <thread>
 #include <atomic>
 
-using namespace GraphOS::Process::Smp;
+using namespace YuanxiangOS::Process::Smp;
 struct Task { uint32_t id; };
 using Execution = CpuExecution64<Task>;
 

@@ -6,11 +6,11 @@
 #include "../port.h"
 #include "update_execution_data.h"
 
-#if !defined(GRAPHOS_UPDATE_EXECUTION_FIXTURE)
+#if !defined(YUANXIANGOS_UPDATE_EXECUTION_FIXTURE)
 #error Isolated executable update fixture required
 #endif
 
-namespace GraphOS::Runtime::UpdateExecutionFixture {
+namespace YuanxiangOS::Runtime::UpdateExecutionFixture {
 namespace {
 namespace U = Services::Update;
 namespace M = Security::Update;

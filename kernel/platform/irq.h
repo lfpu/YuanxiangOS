@@ -1,5 +1,5 @@
-#ifndef GRAPHOS_PLATFORM_IRQ_H
-#define GRAPHOS_PLATFORM_IRQ_H
+#ifndef YUANXIANGOS_PLATFORM_IRQ_H
+#define YUANXIANGOS_PLATFORM_IRQ_H
 
 #include <stdint.h>
 #include "../port.h"
@@ -8,7 +8,7 @@
 #include "apic_irq.h"
 #endif
 
-namespace GraphOS::Platform {
+namespace YuanxiangOS::Platform {
 
 // Initial interrupt-controller backend: cascaded 8259 PIC.
 // CPU exception gates and scheduler interrupt frames remain owned by IDT.

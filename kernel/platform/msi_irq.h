@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_PLATFORM_MSI_IRQ_H
-#define GRAPHOS_PLATFORM_MSI_IRQ_H
+#ifndef YUANXIANGOS_PLATFORM_MSI_IRQ_H
+#define YUANXIANGOS_PLATFORM_MSI_IRQ_H
 
 #include "msi_vector_registry.h"
 #include "device_registry.h"
 
-namespace GraphOS::Platform::MsiIrq {
+namespace YuanxiangOS::Platform::MsiIrq {
 
 // Trusted BSP main-context operations. Reservation and activation do not
 // program hardware. The device owner must independently ensure its source

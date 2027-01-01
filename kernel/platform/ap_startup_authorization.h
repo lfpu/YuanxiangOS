@@ -1,7 +1,7 @@
-#ifndef GRAPHOS_PLATFORM_AP_STARTUP_AUTHORIZATION_H
-#define GRAPHOS_PLATFORM_AP_STARTUP_AUTHORIZATION_H
+#ifndef YUANXIANGOS_PLATFORM_AP_STARTUP_AUTHORIZATION_H
+#define YUANXIANGOS_PLATFORM_AP_STARTUP_AUTHORIZATION_H
 
-namespace GraphOS::Platform::ApStartup {
+namespace YuanxiangOS::Platform::ApStartup {
 
 // Require one complete explicit token. Duplicate and malformed options
 // fail closed. This authorizes fixture evaluation, not physical RAM writes.
@@ -10,10 +10,10 @@ inline bool fixture_requested(const char* text, bool execute = false, bool timeo
     if (!text) return false;
     bool seen = false;
     const auto space = [](char c) { return c == ' ' || c == '\t' || c == '\r' || c == '\n'; };
-    constexpr char prefix[] = "graphos.ap_startup";
-    constexpr char prepare_token[] = "graphos.ap_startup=fixture";
-    constexpr char execute_token[] = "graphos.ap_startup=execute";
-    constexpr char timeout_token[] = "graphos.ap_startup=timeout";
+    constexpr char prefix[] = "yuanxiangos.ap_startup";
+    constexpr char prepare_token[] = "yuanxiangos.ap_startup=fixture";
+    constexpr char execute_token[] = "yuanxiangos.ap_startup=execute";
+    constexpr char timeout_token[] = "yuanxiangos.ap_startup=timeout";
     const char* required = timeout_test ? timeout_token : execute ? execute_token : prepare_token;
     constexpr unsigned required_length = sizeof(prepare_token) - 1;
     static_assert(sizeof(prepare_token) == sizeof(execute_token));

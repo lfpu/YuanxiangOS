@@ -10,7 +10,7 @@
 #include "../../kernel/platform/utc_calendar.h"
 
 namespace {
-GraphOS::Web::TLS::BoundedHeap heap;
+YuanxiangOS::Web::TLS::BoundedHeap heap;
 size_t attempts = 0;
 size_t fail_at = 0;
 size_t random_calls = 0;
@@ -34,8 +34,8 @@ void* resize(void* pointer, size_t bytes) {
 }
 }
 
-/* Host-only negative entropy fixture. Never used in GraphOS builds. */
-extern "C" int graphos_tls_random(unsigned char* output, unsigned int size) {
+/* Host-only negative entropy fixture. Never used in YuanxiangOS builds. */
+extern "C" int yuanxiangos_tls_random(unsigned char* output, unsigned int size) {
     if (!size) return 0;
     ++random_calls;
     if (output) {
@@ -56,8 +56,8 @@ static long read_fixture(const char* path, unsigned char* buffer, size_t capacit
 }
 
 int main() {
-    using namespace GraphOS::Web::TLS;
-    namespace Calendar = GraphOS::Platform::UtcCalendar;
+    using namespace YuanxiangOS::Web::TLS;
+    namespace Calendar = YuanxiangOS::Platform::UtcCalendar;
     unsigned char der[2048]{};
     const auto bytes = static_cast<uint32_t>(read_fixture("build/phase73-tls/fixtures/server-cert.der", der, sizeof(der)));
     assert(wolfSSL_SetAllocators(allocate, release, resize) == 0);

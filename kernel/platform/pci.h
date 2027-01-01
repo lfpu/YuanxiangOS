@@ -1,7 +1,7 @@
-#ifndef GRAPHOS_PLATFORM_PCI_H
-#define GRAPHOS_PLATFORM_PCI_H
+#ifndef YUANXIANGOS_PLATFORM_PCI_H
+#define YUANXIANGOS_PLATFORM_PCI_H
 #include <stdint.h>
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Platform {
 struct PCIDevice {
     uint8_t bus,slot,function;

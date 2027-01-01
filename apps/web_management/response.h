@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_WEB_RESPONSE_H
-#define GRAPHOS_WEB_RESPONSE_H
+#ifndef YUANXIANGOS_WEB_RESPONSE_H
+#define YUANXIANGOS_WEB_RESPONSE_H
 
 #include "response_buffer.h"
 #include "request_dispatch.h"
 
-namespace GraphOS::Web {
+namespace YuanxiangOS::Web {
 
 constexpr size_t ResponseBodyCapacity = 4096;
 constexpr size_t WireResponseCapacity = 4608;

@@ -3,21 +3,21 @@
 #include <cstdio>
 #include <cstring>
 
-using namespace GraphOS;
+using namespace YuanxiangOS;
 namespace D=FileDisplayPolicy;
 namespace P=FileOpenPolicy;
 namespace {
 const uint8_t payload[]={0x7f,'E','L','F'};
 const FS::Entry apps[]={
-    {"Counter.gapp",payload,sizeof(payload),false,nullptr,0},
-    {"UserProbe.gapp",payload,sizeof(payload),false,nullptr,0},
-    {"CounterUser.gapp",payload,sizeof(payload),false,nullptr,0},
-    {"ColorDemo.gapp",payload,sizeof(payload),false,nullptr,0},
-    {"Terminal.gapp",payload,sizeof(payload),false,nullptr,0},
-    {"SSHService.gapp",payload,sizeof(payload),false,nullptr,0},
-    {"ShellWorker.gapp",payload,sizeof(payload),false,nullptr,0},
-    {"HTTPService.gapp",payload,sizeof(payload),false,nullptr,0},
-    {"WebManagement.gapp",payload,sizeof(payload),false,nullptr,0}
+    {"Counter.xap",payload,sizeof(payload),false,nullptr,0},
+    {"UserProbe.xap",payload,sizeof(payload),false,nullptr,0},
+    {"CounterUser.xap",payload,sizeof(payload),false,nullptr,0},
+    {"ColorDemo.xap",payload,sizeof(payload),false,nullptr,0},
+    {"Terminal.xap",payload,sizeof(payload),false,nullptr,0},
+    {"SSHService.xap",payload,sizeof(payload),false,nullptr,0},
+    {"ShellWorker.xap",payload,sizeof(payload),false,nullptr,0},
+    {"HTTPService.xap",payload,sizeof(payload),false,nullptr,0},
+    {"WebManagement.xap",payload,sizeof(payload),false,nullptr,0}
 };
 const FS::Entry* lookup(const char* path){
     constexpr char prefix[]="/Applications/";
@@ -45,8 +45,8 @@ int main(){
         expect(&copy,K::Package,A::NotLaunchable);
     }
     const FS::Entry text={"README.TxT",payload,sizeof(payload),false,nullptr,0};
-    const FS::Entry directory={"Folder.gapp",nullptr,0,true,nullptr,0};
-    const FS::Entry unknown={"Other.GAPP",payload,sizeof(payload),false,nullptr,0};
+    const FS::Entry directory={"Folder.xap",nullptr,0,true,nullptr,0};
+    const FS::Entry unknown={"Other.XAP",payload,sizeof(payload),false,nullptr,0};
     const FS::Entry generic={"Data.bin",payload,sizeof(payload),false,nullptr,0};
     const FS::Entry broken={"Broken.txt",nullptr,1,false,nullptr,0};
     expect(&text,K::TextDocument,A::Preview);

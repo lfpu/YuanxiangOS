@@ -27,7 +27,7 @@ def main():
     sequence = 7
     vectors = {'packet_key': key, 'packet_payload': payload, 'packet_first': packet(key, sequence, payload), 'packet_second': packet(key, sequence + 1, payload)}
     target = Path(__file__).resolve().parents[3] / 'build/ssh-crypto-src/packet_vectors.h'
-    lines = ['#ifndef GRAPHOS_PACKET_TEST_VECTORS_H', '#define GRAPHOS_PACKET_TEST_VECTORS_H', '// Independent reference fixtures. TEST ONLY.']
+    lines = ['#ifndef YUANXIANGOS_PACKET_TEST_VECTORS_H', '#define YUANXIANGOS_PACKET_TEST_VECTORS_H', '// Independent reference fixtures. TEST ONLY.']
     for name, value in vectors.items():
         lines.append('static const unsigned char ' + name + '[] = {' + ','.join(map(str, value)) + '};')
     lines.append('#endif')

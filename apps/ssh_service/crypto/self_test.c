@@ -1,7 +1,7 @@
 #include "includes.h"
 #include "curve25519.h"
 
-extern void graphos_secure_zero(void* buffer, size_t bytes);
+extern void yuanxiangos_secure_zero(void* buffer, size_t bytes);
 extern void genrandom(unsigned char* buffer, unsigned int length);
 
 static int nibble(char c) {
@@ -29,7 +29,7 @@ static int matches(const unsigned char* data, unsigned bytes, const char* hex) {
 }
 
 /* Return zero on success, otherwise the failing test number. */
-int graphos_crypto_self_test(void) {
+int yuanxiangos_crypto_self_test(void) {
     hash_state hash;
     unsigned char digest[64];
     const unsigned char abc[] = "abc";
@@ -79,8 +79,8 @@ int graphos_crypto_self_test(void) {
         chacha_ivctr64(&chacha, nonce, sizeof(nonce), 0) != CRYPT_OK ||
         chacha_crypt(&chacha, zero, sizeof(zero), cipher) != CRYPT_OK) return 13;
     if (!matches(cipher, 64, "76b8e0ada0f13d90405d6ae55386bd28bdd219b8a08ded1aa836efcc8b770dc7da41597c5157488d7724e03fb8d84a376a43b8f41518a11cc387b669b2ee6586")) return 14;
-    graphos_secure_zero(secret, sizeof(secret));
-    graphos_secure_zero(scalar, sizeof(scalar));
-    graphos_secure_zero(shared, sizeof(shared));
+    yuanxiangos_secure_zero(secret, sizeof(secret));
+    yuanxiangos_secure_zero(scalar, sizeof(scalar));
+    yuanxiangos_secure_zero(shared, sizeof(shared));
     return 0;
 }

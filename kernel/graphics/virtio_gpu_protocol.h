@@ -1,8 +1,8 @@
-#ifndef GRAPHOS_VIRTIO_GPU_PROTOCOL_H
-#define GRAPHOS_VIRTIO_GPU_PROTOCOL_H
+#ifndef YUANXIANGOS_VIRTIO_GPU_PROTOCOL_H
+#define YUANXIANGOS_VIRTIO_GPU_PROTOCOL_H
 #include <stdint.h>
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Graphics {
 namespace VirtioProtocol {
 

@@ -1,6 +1,6 @@
 # Jade Awakening v0.4 — Boot state presentation contract (proposal)
 
-This is a **nonbinding design proposal**, not a GraphOS API definition. AntCode must inspect the real repo to identify an authorized, existing status source; do not modify kernel, L2 Service Manager or boot internals to satisfy a demo.
+This is a **nonbinding design proposal**, not a YuanxiangOS API definition. AntCode must inspect the real repo to identify an authorized, existing status source; do not modify kernel, L2 Service Manager or boot internals to satisfy a demo.
 
 ## Presentation events
 
@@ -19,7 +19,7 @@ Rules: event order can be early, late, skipped or repeated; invalid/malformed st
 
 `window.YuanxiangBoot.setStatus({message: '...', level:'info'|'warning'})` publishes a **supplied** event; `window.YuanxiangBoot.ready()` triggers the demo handoff; `window.YuanxiangBoot.fail({message:'...'})` cancels the animation; `window.YuanxiangBoot.skip()` displays a static bi. The HTML additionally accepts `window.dispatchEvent(new CustomEvent('yuanxiang:boot-status', {detail: {type:'status', message:'...'}}))`; `type:'ready'` and `type:'failure'` are available.
 
-All functions are browser simulation hooks, not claims of current GraphOS native APIs. The optional **Demo sequence (simulated)** button schedules clearly labeled fictional UI messages solely to show typography and layout. Without interaction, the page waits for provided events and **never transitions to Ready automatically**. `Demo ready → Desktop` uses a static local Desktop handoff placeholder, not a real Desktop lifecycle. Production handling must use the real display-ready signal and avoid any timer-based delay.
+All functions are browser simulation hooks, not claims of current YuanxiangOS native APIs. The optional **Demo sequence (simulated)** button schedules clearly labeled fictional UI messages solely to show typography and layout. Without interaction, the page waits for provided events and **never transitions to Ready automatically**. `Demo ready → Desktop` uses a static local Desktop handoff placeholder, not a real Desktop lifecycle. Production handling must use the real display-ready signal and avoid any timer-based delay.
 
 ## Required field and failure tests
 

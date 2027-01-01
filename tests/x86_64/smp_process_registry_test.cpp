@@ -4,7 +4,7 @@
 #include <atomic>
 #include <thread>
 
-using namespace GraphOS::Process::Smp;
+using namespace YuanxiangOS::Process::Smp;
 using Registry=ProcessRegistry;
 using L=ProcessLifetime;
 

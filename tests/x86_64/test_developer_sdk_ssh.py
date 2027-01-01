@@ -26,10 +26,10 @@ def main():
     args = parser.parse_args()
     WORK.mkdir(parents=True, exist_ok=True)
     deployment = ROOT / 'build/ssh-deployment'
-    production = [ROOT / 'build/applications/x86_64' / (name + '.gapp') for name in BASE_APPS]
-    native = [WORK / 'native-apps' / (name + '.gapp') for name in NATIVE_APPS]
+    production = [ROOT / 'build/applications/x86_64' / (name + '.xap') for name in BASE_APPS]
+    native = [WORK / 'native-apps' / (name + '.xap') for name in NATIVE_APPS]
     kernel = ROOT / 'build/x86_64/kernel.bin'
-    protected = [kernel, ROOT / 'build/x86_64/graphos-hybrid.iso', deployment / 'test/graphos-hybrid-private.iso', *production, *native]
+    protected = [kernel, ROOT / 'build/x86_64/yuanxiangos-hybrid.iso', deployment / 'test/yuanxiangos-hybrid-private.iso', *production, *native]
     before = {path: digest(path) for path in protected}
     with tempfile.TemporaryDirectory(prefix='developer-sdk-acceptance-', dir=deployment) as directory:
         directory = Path(directory)
@@ -72,20 +72,20 @@ def main():
                     raise AssertionError('Headless network runtime not ready')
 
                 def ssh(command, identity=client):
-                    return subprocess.run(['ssh.exe', '-F', 'NUL', '-T', '-p', str(port), '-i', str(identity), '-o', 'BatchMode=yes', '-o', 'IdentitiesOnly=yes', '-o', 'IdentityAgent=none', '-o', 'StrictHostKeyChecking=yes', '-o', 'UserKnownHostsFile=' + str(known_hosts), '-o', 'GlobalKnownHostsFile=NUL', '-o', 'ConnectTimeout=4', 'graphos@127.0.0.1', command], stdin=subprocess.DEVNULL, capture_output=True, timeout=20)
+                    return subprocess.run(['ssh.exe', '-F', 'NUL', '-T', '-p', str(port), '-i', str(identity), '-o', 'BatchMode=yes', '-o', 'IdentitiesOnly=yes', '-o', 'IdentityAgent=none', '-o', 'StrictHostKeyChecking=yes', '-o', 'UserKnownHostsFile=' + str(known_hosts), '-o', 'GlobalKnownHostsFile=NUL', '-o', 'ConnectTimeout=4', 'yuanxiang@127.0.0.1', command], stdin=subprocess.DEVNULL, capture_output=True, timeout=20)
 
                 deadline = time.monotonic() + 30
                 while True:
                     result = ssh('version')
-                    if result.returncode == 0 and b'GraphOS' in result.stdout:
+                    if result.returncode == 0 and b'YuanxiangOS' in result.stdout:
                         break
                     assert time.monotonic() < deadline, result.stderr
                     time.sleep(1)
-                for command, expected in (('hello-cli', b'Hello from GraphOS CLI\n'), ('hello-dual-mode', b'[DEVELOPER-SDK] DUAL CLI PASS\n'), ('/Applications/Hello-cli.gapp', b'Hello from GraphOS CLI\n')):
+                for command, expected in (('hello-cli', b'Hello from YuanxiangOS CLI\n'), ('hello-dual-mode', b'[DEVELOPER-SDK] DUAL CLI PASS\n'), ('/Applications/Hello-cli.xap', b'Hello from YuanxiangOS CLI\n')):
                     result = ssh(command)
                     assert result.returncode == 0 and result.stdout == expected and not result.stderr, (command, result.returncode, result.stdout, result.stderr)
                     print('[PASS] Headless SSH exact native application output:', command, flush=True)
-                for command in ('hello-gui', '/Applications/Hello-service.gapp'):
+                for command in ('hello-gui', '/Applications/Hello-service.xap'):
                     result = ssh(command)
                     assert result.returncode != 0, (command, result.stdout, result.stderr)
                     print('[PASS] Remote unauthorized execution denied:', command, flush=True)
@@ -94,7 +94,7 @@ def main():
                 result = ssh('service list')
                 assert result.returncode != 0 and b'Service management permission denied.' in result.stdout
                 result = ssh('hello-cli')
-                assert result.returncode == 0 and result.stdout == b'Hello from GraphOS CLI\n'
+                assert result.returncode == 0 and result.stdout == b'Hello from YuanxiangOS CLI\n'
                 text = serial.read_text(errors='replace')
                 for marker in ('[FB] READY', '[DEVELOPER-SDK] SERVICE RING3 PASS', 'MEMORY RECLAIM FAILED', 'SELF TEST FAILED'):
                     assert marker not in text, marker

@@ -1,11 +1,11 @@
-#ifndef GRAPHOS_PLATFORM_CLOCK_H
-#define GRAPHOS_PLATFORM_CLOCK_H
+#ifndef YUANXIANGOS_PLATFORM_CLOCK_H
+#define YUANXIANGOS_PLATFORM_CLOCK_H
 
 #include <stdint.h>
 #include "../port.h"
 #include "../arch/x86/interrupt_state.h"
 
-namespace GraphOS::Platform {
+namespace YuanxiangOS::Platform {
 
 // Platform monotonic clock, independent of process scheduling.
 // The initial backend is the legacy PIT channel 0 at nominal 100 Hz.

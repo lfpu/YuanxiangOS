@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_VIRTIO_SPLIT_QUEUE_TEST_H
-#define GRAPHOS_VIRTIO_SPLIT_QUEUE_TEST_H
+#ifndef YUANXIANGOS_VIRTIO_SPLIT_QUEUE_TEST_H
+#define YUANXIANGOS_VIRTIO_SPLIT_QUEUE_TEST_H
 
 #include "split_queue.h"
 
-namespace GraphOS::Virtio {
+namespace YuanxiangOS::Virtio {
 
 // Simulate a device using ordinary kernel memory. No PCI hardware is
 // enabled, no real device receives DMA addresses, and all pages are reclaimed.

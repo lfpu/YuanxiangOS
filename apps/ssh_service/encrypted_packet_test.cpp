@@ -1,7 +1,7 @@
 #include "encrypted_packet.h"
 #include "packet_vectors.h"
 
-namespace S = GraphOS::SSH;
+namespace S = YuanxiangOS::SSH;
 namespace {
 template <size_t N> S::View view(const uint8_t (&data)[N]) {
     return {data, static_cast<uint32_t>(N)};
@@ -12,7 +12,7 @@ bool fixture_random(uint8_t* output, uint32_t length) {
 }
 }
 
-extern "C" int graphos_ssh_encrypted_packet_self_test() {
+extern "C" int yuanxiangos_ssh_encrypted_packet_self_test() {
     S::PacketCipher sender, receiver;
     if (!sender.initialize(view(packet_key), 7) || !receiver.initialize(view(packet_key), 7)) return 74;
     uint8_t buffer[256] = {}, plaintext[256] = {};

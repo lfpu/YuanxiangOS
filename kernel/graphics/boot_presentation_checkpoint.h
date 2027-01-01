@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_BOOT_PRESENTATION_CHECKPOINT_H
-#define GRAPHOS_BOOT_PRESENTATION_CHECKPOINT_H
+#ifndef YUANXIANGOS_BOOT_PRESENTATION_CHECKPOINT_H
+#define YUANXIANGOS_BOOT_PRESENTATION_CHECKPOINT_H
 
 // Optional boot-only observation hook. No dependency on graphics, memory,
 // scheduling, interrupt handling or application interfaces.
-namespace GraphOS::BootPresentation {
+namespace YuanxiangOS::BootPresentation {
 
 using CheckpointCallback = void (*)(void*, const char*);
 inline CheckpointCallback checkpoint_callback = nullptr;

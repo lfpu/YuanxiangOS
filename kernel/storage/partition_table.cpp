@@ -1,7 +1,7 @@
 #include "partition_table.h"
 #include "partition_encoding.h"
 
-namespace GraphOS::Storage::PartitionTable {
+namespace YuanxiangOS::Storage::PartitionTable {
 namespace {
 namespace E = PartitionEncoding;
 

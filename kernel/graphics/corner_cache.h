@@ -1,8 +1,8 @@
-#ifndef GRAPHOS_CORNER_CACHE_H
-#define GRAPHOS_CORNER_CACHE_H
+#ifndef YUANXIANGOS_CORNER_CACHE_H
+#define YUANXIANGOS_CORNER_CACHE_H
 #include <stdint.h>
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Graphics {
 
 // Cache the exact 4x4 supersampled coverage used by the original renderer.

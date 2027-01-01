@@ -1,5 +1,5 @@
 #include "adapter.h"
-#if defined(GRAPHOS_LWIP_TCP_TEST)
+#if defined(YUANXIANGOS_LWIP_TCP_TEST)
 #include "tcp_test.h"
 #endif
 #include "platform.h"
@@ -17,7 +17,7 @@ extern "C" {
 #include "netif/ethernet.h"
 }
 
-namespace GraphOS::Net::Lwip {
+namespace YuanxiangOS::Net::Lwip {
 namespace {
 struct netif interface = {};
 bool active = false;
@@ -55,7 +55,7 @@ err_t setup(struct netif* device) {
     device->flags = NETIF_FLAG_BROADCAST | NETIF_FLAG_ETHARP | NETIF_FLAG_ETHERNET;
     device->output = etharp_output;
     device->linkoutput = output;
-    netif_set_hostname(device, "graphos");
+    netif_set_hostname(device, "yuanxiangos");
     return ERR_OK;
 }
 
@@ -92,7 +92,7 @@ void status_changed(struct netif* device) {
 bool initialize(uint32_t ip, uint32_t mask, uint32_t router) {
     if (active) return true;
     if (!Link::ready()) return false;
-    if (!graphos_network_random_ready()) {
+    if (!yuanxiangos_network_random_ready()) {
         log("[LWIP] Disabled: hardware randomness unavailable\r\n");
         return false;
     }
@@ -158,7 +158,7 @@ void poll() {
     }
     Link::poll(receive, 8);
     sys_check_timeouts();
-#if defined(GRAPHOS_LWIP_TCP_TEST)
+#if defined(YUANXIANGOS_LWIP_TCP_TEST)
     // Only the dedicated test build can start this service. Static mode
     // avoids stale listener bindings after a DHCP address change.
     static bool test_started = false;

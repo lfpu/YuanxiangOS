@@ -5,7 +5,7 @@
 #include "../platform/monotonic_deadline.h"
 #include "../platform/clock_source.h"
 
-namespace GraphOS::Net::SDHCI {
+namespace YuanxiangOS::Net::SDHCI {
 namespace {
 constexpr uint32_t RegisterBytes = 256;
 
@@ -80,7 +80,7 @@ bool prepare_mmio(MmioContext& context, uint64_t base, uint64_t length, HostCont
 }
 }
 
-namespace GraphOS::Net::SDHCI {
+namespace YuanxiangOS::Net::SDHCI {
 bool mmio_self_test() {
     MmioContext context = {};
     HostControlIO io = {};

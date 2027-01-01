@@ -4,7 +4,7 @@
 #include <atomic>
 #include <thread>
 
-using namespace GraphOS::Process::Smp;
+using namespace YuanxiangOS::Process::Smp;
 using L=ProcessLifetime;
 
 static void lifecycle() {

@@ -1,7 +1,7 @@
-#ifndef GRAPHOS_TERMINAL_SCROLLBACK_H
-#define GRAPHOS_TERMINAL_SCROLLBACK_H
+#ifndef YUANXIANGOS_TERMINAL_SCROLLBACK_H
+#define YUANXIANGOS_TERMINAL_SCROLLBACK_H
 
-namespace GraphOSTerminal {
+namespace YuanxiangOSTerminal {
 
 // Bounded history, indexed chronologically from the oldest retained row.
 // A nonzero offset anchors the historical viewport as new rows arrive.
@@ -198,5 +198,5 @@ inline Scrollbar scrollbar(int width, int height, unsigned total, unsigned visib
     return bar;
 }
 
-} // namespace GraphOSTerminal
+} // namespace YuanxiangOSTerminal
 #endif

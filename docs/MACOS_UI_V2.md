@@ -1,8 +1,8 @@
-# GraphOS Pacific UI
+# YuanxiangOS Pacific UI
 
 ## 设计方向
 
-彻底替换 Aurora 的 Windows 式桌面结构，参考现代 macOS 的布局、视觉层次与交互方式，但使用 GraphOS 自有品牌和原创图标。
+彻底替换 Aurora 的 Windows 式桌面结构，参考现代 macOS 的布局、视觉层次与交互方式，但使用 YuanxiangOS 自有品牌和原创图标。
 
 ## 当前问题
 
@@ -14,7 +14,7 @@
 ## 新版桌面
 
 - 默认使用连续的深海蓝、紫罗兰、淡青色抽象曲面壁纸，禁止大块水平纯色色带。
-- 顶部全宽菜单栏，高28px，半透明浅色材质，左侧GraphOS原创标志及应用名称，右侧显示实际分辨率与系统状态。
+- 顶部全宽菜单栏，高28px，半透明浅色材质，左侧YuanxiangOS原创标志及应用名称，右侧显示实际分辨率与系统状态。
 - 移除原有Windows式Start按钮和全宽底部任务栏。
 - 底部居中悬浮Dock，高80px，距屏幕底部12px，圆角22px，图标48至56px，间距12px。
 - Dock永久保留Files、Terminal和About入口，运行中的应用下方显示小圆点，点击恢复、启动或切换窗口。
@@ -32,7 +32,7 @@
 
 ## 品牌与启动
 
-原创标志采用三个圆角几何节点组成开放式G形连接图案，表达GraphOS的Graph概念。启动画面使用接近黑色的背景、居中白色标志和GraphOS字标，不使用Apple商标。标志使用内核可直接栅格化的几何轮廓，不增加运行时图片解码依赖。
+原创标志采用三个圆角几何节点组成开放式G形连接图案，表达YuanxiangOS的Graph概念。启动画面使用接近黑色的背景、居中白色标志和YuanxiangOS字标，不使用Apple商标。标志使用内核可直接栅格化的几何轮廓，不增加运行时图片解码依赖。
 
 ## 显示架构
 
@@ -85,7 +85,7 @@ VirtualBox 7.2.8 使用 VBoxVGA、BIOS、128 MB 显存及 CustomVideoMode1=1920x
 - SHA256：880716d2399dc015452e0bca9017e108b30ec51b80eb63443aa9d4efab0d9376
 - 使用 grub-mkrescue 打包最新 kernel.bin、grub.cfg 和 unicode.pf2 字体。
 - GRUB 语法检查、重新编译、链接及 Multiboot 合法性检查通过；仅存在 idt.cpp 原有未使用变量警告。
-- 原 build/graphos.iso 未覆盖，前后 SHA256 均为 a66f2d1cb948a844ad85291800c5455a1199f9ff7541d823167ddacc8ede9450。
+- 原 build/yuanxiangos.iso 未覆盖，前后 SHA256 均为 a66f2d1cb948a844ad85291800c5455a1199f9ff7541d823167ddacc8ede9450。
 
 ### QEMU 11.0.50 实际启动测试
 
@@ -132,7 +132,7 @@ VirtualBox 7.2.8 使用 VBoxVGA、BIOS、128 MB 显存及 CustomVideoMode1=1920x
 5. 验证串口 width=0x780、height=0x438、bpp=0x20、pitch>=0x1E00、type=1、[FB] READY。
 6. 使用 VBoxManage showvminfo test --machinereadable 检查 VideoMode，或者执行 VBoxManage controlvm test screenshotpng 并指定 PNG 输出路径，然后读取原始图片宽度与高度，确认 1920x1080。
 7. 重复验证窗口拖动、最大化、最小化、恢复、关闭及 Safe 640x480 启动项。
-8. 验收结束后可恢复原先挂载的 build/graphos.iso 及串口配置。
+8. 验收结束后可恢复原先挂载的 build/yuanxiangos.iso 及串口配置。
 
 ### 当前结论
 

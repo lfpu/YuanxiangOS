@@ -2,7 +2,7 @@
 #include <cassert>
 #include <cstdio>
 
-namespace R = GraphOS::Platform::RtcSnapshot;
+namespace R = YuanxiangOS::Platform::RtcSnapshot;
 
 struct Fixture {
     unsigned reads = 0;

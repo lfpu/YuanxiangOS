@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_PERSISTENT_STATE_H
-#define GRAPHOS_PERSISTENT_STATE_H
+#ifndef YUANXIANGOS_PERSISTENT_STATE_H
+#define YUANXIANGOS_PERSISTENT_STATE_H
 
 #include "../storage/persistent_files.h"
 
-namespace GraphOS::Services::PersistentState {
+namespace YuanxiangOS::Services::PersistentState {
 
 namespace F = Storage::PersistentFiles;
 using Status = F::Status;
@@ -74,5 +74,5 @@ uint32_t enqueue(State& state, const char* text, uint32_t length, uint64_t now_m
 // At most one transaction per call, with batching and minimum spacing.
 Status poll(State& state, uint64_t now_ms);
 
-} // namespace GraphOS::Services::PersistentState
+} // namespace YuanxiangOS::Services::PersistentState
 #endif

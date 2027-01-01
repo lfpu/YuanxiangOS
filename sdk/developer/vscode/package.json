@@ -1,32 +1,32 @@
 {
-  "name": "graphos-developer",
-  "displayName": "GraphOS Developer SDK",
-  "description": "Create, build and inspect native GraphOS AMD64 applications on Windows.",
+  "name": "yuanxiangos-developer",
+  "displayName": "YuanxiangOS Developer SDK",
+  "description": "Create, build and inspect native YuanxiangOS AMD64 applications on Windows.",
   "version": "1.0.0",
-  "publisher": "graphos-local",
+  "publisher": "yuanxiangos-local",
   "license": "SEE LICENSE IN LICENSE.txt",
   "engines": { "vscode": "^1.85.0" },
   "categories": ["Programming Languages", "Other"],
   "main": "./extension.js",
-  "activationEvents": ["workspaceContains:graphos.toml", "onStartupFinished"],
+  "activationEvents": ["workspaceContains:yuanxiangos.toml", "onStartupFinished"],
   "extensionKind": ["workspace"],
   "extensionPack": ["llvm-vs-code-extensions.vscode-clangd"],
   "capabilities": { "untrustedWorkspaces": { "supported": false } },
   "contributes": {
     "commands": [
-      { "command": "graphos.selectSdk", "title": "GraphOS: Select SDK" },
-      { "command": "graphos.doctor", "title": "GraphOS: Check SDK" },
-      { "command": "graphos.new", "title": "GraphOS: Create Application" },
-      { "command": "graphos.buildRelease", "title": "GraphOS: Build Release" },
-      { "command": "graphos.buildDebug", "title": "GraphOS: Build Debug" },
-      { "command": "graphos.clean", "title": "GraphOS: Clean Application" },
-      { "command": "graphos.inspect", "title": "GraphOS: Inspect Application" },
-      { "command": "graphos.configureEditor", "title": "GraphOS: Configure clangd" }
+      { "command": "yuanxiangos.selectSdk", "title": "YuanxiangOS: Select SDK" },
+      { "command": "yuanxiangos.doctor", "title": "YuanxiangOS: Check SDK" },
+      { "command": "yuanxiangos.new", "title": "YuanxiangOS: Create Application" },
+      { "command": "yuanxiangos.buildRelease", "title": "YuanxiangOS: Build Release" },
+      { "command": "yuanxiangos.buildDebug", "title": "YuanxiangOS: Build Debug" },
+      { "command": "yuanxiangos.clean", "title": "YuanxiangOS: Clean Application" },
+      { "command": "yuanxiangos.inspect", "title": "YuanxiangOS: Inspect Application" },
+      { "command": "yuanxiangos.configureEditor", "title": "YuanxiangOS: Configure clangd" }
     ],
     "configuration": {
-      "title": "GraphOS SDK",
+      "title": "YuanxiangOS SDK",
       "properties": {
-        "graphos.sdkPath": { "type": "string", "default": "", "scope": "machine", "description": "Directory containing sdk.json and bin/graphos.exe. Falls back to GRAPHOS_SDK_ROOT." }
+        "yuanxiangos.sdkPath": { "type": "string", "default": "", "scope": "machine", "description": "Directory containing sdk.json and bin/yuanxiangos.exe. Falls back to YUANXIANGOS_SDK_ROOT." }
       }
     }
   },

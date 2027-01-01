@@ -1,6 +1,6 @@
 #include "packet.h"
 
-namespace GraphOS::SSH {
+namespace YuanxiangOS::SSH {
 
 PacketResult decode_plain_packet(View input, View& payload, uint32_t& consumed) {
     payload = {};

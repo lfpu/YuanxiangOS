@@ -1,4 +1,4 @@
-"""Validate the GraphOS AMD64 kernel ELF header."""
+"""Validate the YuanxiangOS AMD64 kernel ELF header."""
 import struct
 import sys
 from pathlib import Path

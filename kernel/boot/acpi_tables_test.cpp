@@ -1,6 +1,6 @@
 #include "acpi_tables.h"
 
-namespace GraphOS::Boot::ACPI {
+namespace YuanxiangOS::Boot::ACPI {
 namespace {
 struct Fixture {
     uint8_t data[1024] = {};

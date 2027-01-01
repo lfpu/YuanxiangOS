@@ -4,8 +4,8 @@
 #include "../../kernel/security/web_management_identity.h"
 #include "../../kernel/security/trusted_application.h"
 
-using namespace GraphOS::Security;
-using namespace GraphOS::Process;
+using namespace YuanxiangOS::Security;
+using namespace YuanxiangOS::Process;
 
 int main() {
     uint8_t image[128]{};

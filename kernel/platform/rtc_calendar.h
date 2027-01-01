@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_PLATFORM_RTC_CALENDAR_H
-#define GRAPHOS_PLATFORM_RTC_CALENDAR_H
+#ifndef YUANXIANGOS_PLATFORM_RTC_CALENDAR_H
+#define YUANXIANGOS_PLATFORM_RTC_CALENDAR_H
 
 #include "utc_calendar.h"
 
-namespace GraphOS::Platform::RtcCalendar {
+namespace YuanxiangOS::Platform::RtcCalendar {
 
 struct Snapshot {
     uint8_t second, minute, hour, day, month, year, century;

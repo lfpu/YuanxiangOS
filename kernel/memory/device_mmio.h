@@ -1,11 +1,11 @@
-#ifndef GRAPHOS_DEVICE_MMIO_H
-#define GRAPHOS_DEVICE_MMIO_H
+#ifndef YUANXIANGOS_DEVICE_MMIO_H
+#define YUANXIANGOS_DEVICE_MMIO_H
 
 #include "physical_memory.h"
 #include "virtual_memory.h"
 
 #if defined(__x86_64__)
-namespace GraphOS::Memory {
+namespace YuanxiangOS::Memory {
 
 // Validate an already assigned device resource without changing mappings
 // or dereferencing device registers. This is not a PCI resource allocator.

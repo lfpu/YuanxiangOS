@@ -1,12 +1,12 @@
 #include "../graphics/boot_presentation_checkpoint.h"
 #include "../services/web_configuration.h"
-#if defined(GRAPHOS_WEB_MANAGEMENT_FIXTURE)
+#if defined(YUANXIANGOS_WEB_MANAGEMENT_FIXTURE)
 #include "../services/web_time_fixture.h"
 #endif
 #include "process.h"
 #include "startup_context.h"
 #include "standard_streams.h"
-#if defined(GRAPHOS_SERVICE_MANAGER)
+#if defined(YUANXIANGOS_SERVICE_MANAGER)
 #include "foreground_execution.h"
 #endif
 #include "smp_scheduler.h"
@@ -16,7 +16,7 @@
 #include "smp_process_lifetime.h"
 #include "smp_process_registry.h"
 #include "../arch/x86/process_fpu64.h"
-#if defined(GRAPHOS_SMP_FIXTURE)
+#if defined(YUANXIANGOS_SMP_FIXTURE)
 #include "smp_service_request.h"
 #include "smp_restricted_dispatch64.h"
 #include "../platform/smp_user_fixture.h"
@@ -32,52 +32,52 @@
 // Assembly entry points provided by the isolated SMP acceptance build.
 extern "C" void ap_user_vector226();
 extern "C" void ap_runtime_spurious_entry64();
-extern "C" void ap_enter_preemptible_user64(const GraphOS::X86::UserContext64*, uintptr_t*);
+extern "C" void ap_enter_preemptible_user64(const YuanxiangOS::X86::UserContext64*, uintptr_t*);
 #endif
 #include "capabilities.h"
-#if defined(GRAPHOS_SERVICE_MANAGER)
+#if defined(YUANXIANGOS_SERVICE_MANAGER)
 #include "../services/service_manager.h"
 #include "../storage/virtio_blk.h"
 #include "../vfs/vfs.h"
 #include "../vfs/descriptor_table.h"
 #include "../services/service_audit.h"
 #include "../services/logging_service.h"
-#include "../../sdk/include/graphos/service.h"
-#include "../../sdk/include/graphos/file_descriptor.h"
+#include "../../sdk/include/yuanxiangos/service.h"
+#include "../../sdk/include/yuanxiangos/file_descriptor.h"
 #endif
 #include "../platform/clock.h"
 #include "../platform/irq.h"
-#include "../../sdk/include/graphos/system_query.h"
+#include "../../sdk/include/yuanxiangos/system_query.h"
 #include "../fs.h"
 #include "../net/link.h"
 #include "user_memory.h"
 #include "tty.h"
 #include "shell_worker.h"
-#include "../../sdk/include/graphos/tty.h"
+#include "../../sdk/include/yuanxiangos/tty.h"
 #include "gui_ipc.h"
 #include "../loader/user_elf_loader.h"
 #include "../loader/elf64.h"
-#include "../../sdk/include/graphos/syscall.h"
+#include "../../sdk/include/yuanxiangos/syscall.h"
 #include "../memory/physical_memory.h"
 #include "../arch/x86/gdt.h"
 #include "../arch/x86/process_return_slots64.h"
 #include "../platform/cpu_local_access64.h"
 #include "../port.h"
-#if defined(GRAPHOS_USE_LWIP)
+#if defined(YUANXIANGOS_USE_LWIP)
 #include "../net/ssh_config.h"
-#include "../../sdk/include/graphos/ssh.h"
+#include "../../sdk/include/yuanxiangos/ssh.h"
 #include "../net/lwip_port/adapter.h"
 #include "../net/lwip_port/socket_service.h"
 #include "../net/lwip_port/ssh_service_manager.h"
 #include "../net/lwip_port/platform.h"
-#include "../../sdk/include/graphos/network.h"
+#include "../../sdk/include/yuanxiangos/network.h"
 #endif
 
-extern "C" void process_enter_user(const GraphOS::Process::UserContext* context);
+extern "C" void process_enter_user(const YuanxiangOS::Process::UserContext* context);
 extern "C" uint8_t stack_top[];
 extern "C" uint8_t stack_bottom[];
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Process {
 namespace {
 
@@ -108,7 +108,7 @@ struct Slot {
     CapabilityMask capabilities;
     StandardStreams standard_streams;
     Smp::ProcessLifetime::Identity lifetime_identity;
-#if defined(GRAPHOS_SERVICE_MANAGER)
+#if defined(YUANXIANGOS_SERVICE_MANAGER)
     Vfs::DescriptorTable descriptors;
     // Trusted storage probe authorization, never derived from user arguments.
     Storage::DeviceId storage_device;
@@ -130,7 +130,7 @@ static_assert(MaxProcesses == Smp::TaskCapacity);
 Smp::Scheduler process_scheduler;
 Smp::WaitRegistry process_waits;
 
-#if defined(GRAPHOS_SERVICE_MANAGER)
+#if defined(YUANXIANGOS_SERVICE_MANAGER)
 namespace StorageRead = Storage::VirtioBlk;
 Smp::WaitRegistry::Key storage_wait_key(const StorageRead::ReadTicket& ticket) noexcept {
     return {Smp::WaitRegistry::Source::Storage,ticket.device,ticket.sequence};
@@ -157,7 +157,7 @@ static_assert(Tty::Readable==UserABI::Tty::Readable);
 static_assert(Tty::Writable==UserABI::Tty::Writable);
 static_assert(Tty::Hangup==UserABI::Tty::Hangup);
 
-#if defined(GRAPHOS_USE_LWIP)
+#if defined(YUANXIANGOS_USE_LWIP)
 Smp::WaitRegistry::Key socket_wait_key(uint32_t handle) noexcept {
     return {Smp::WaitRegistry::Source::Socket,handle,handle >> 4};
 }
@@ -178,7 +178,7 @@ int32_t socket_events(uint32_t owner,uint32_t handle,uint32_t mask) {
 // The production configuration initially grants only BSP execution.
 Smp::ExecutionAuthority process_authority;
 Smp::ProcessRegistry process_registry;
-#if defined(GRAPHOS_SMP_FIXTURE)
+#if defined(YUANXIANGOS_SMP_FIXTURE)
 Smp::ServiceRequests proxy_requests;
 #endif
 // Permanent sidecars survive payload clearing and slot reuse.
@@ -379,11 +379,11 @@ bool release_slot_payload(Slot& slot) {
     }
     // Revoke authority before any operation that may fail during teardown.
     slot.capabilities = Capability::None;
-#if defined(GRAPHOS_USE_LWIP)
+#if defined(YUANXIANGOS_USE_LWIP)
     if (slot.info.pid) {
         Net::Sockets::release_owner(slot.info.pid);
         Net::SSHConfig::release_owner(slot.info.pid);
-#if defined(GRAPHOS_WEB_MANAGEMENT_FIXTURE)
+#if defined(YUANXIANGOS_WEB_MANAGEMENT_FIXTURE)
         Services::WebDeployment::configuration_slot.release_owner(slot.info.pid);
         Services::WebDeployment::fixture_clock.release_owner(slot.info.pid);
 #endif
@@ -392,7 +392,7 @@ bool release_slot_payload(Slot& slot) {
     // Revoke terminal endpoints before fallible resource reclamation.
     // PID zero is reserved for trusted kernel-owned terminal endpoints.
     if (slot.info.pid) Tty::release_owner(slot.info.pid);
-#if defined(GRAPHOS_SERVICE_MANAGER)
+#if defined(YUANXIANGOS_SERVICE_MANAGER)
     if (slot.info.pid) Foreground::release_owner(slot.info.pid);
     // Reclaim file references before destroying the process address space.
     // Preserve the slot on cleanup failure so reclamation can be retried.
@@ -424,7 +424,7 @@ if (Vfs::close_all_descriptors(slot.descriptors) != Vfs::Result::Ok) return fals
 bool release_slot(Slot& slot) {
     if (!manager_cpu_authorized() || &slot==current_running()) return false;
     const auto flags=X86::save_and_disable_interrupts();
-    #if defined(GRAPHOS_SMP_FIXTURE)
+    #if defined(YUANXIANGOS_SMP_FIXTURE)
     if (proxy_requests.occupied(slot.scheduler_task)) {
         X86::restore_interrupts(flags);
         return false;
@@ -580,10 +580,10 @@ bool Manager::initialize() {
     if (!scheduler_initialized) {
         if (!process_scheduler.initialize(1u) || !process_authority.initialize(1u)) return false;
         Tty::set_event_sink(tty_wait_notification);
-#if defined(GRAPHOS_SERVICE_MANAGER)
+#if defined(YUANXIANGOS_SERVICE_MANAGER)
 StorageRead::set_read_notification(storage_wait_notification);
 #endif
-#if defined(GRAPHOS_USE_LWIP)
+#if defined(YUANXIANGOS_USE_LWIP)
         Net::Sockets::set_event_sink(socket_wait_notification);
 #endif
         scheduler_initialized = true;
@@ -703,7 +703,7 @@ uint32_t Manager::create_elf_process(const void* image, uint32_t bytes, bool def
     slot->info.pid = next_pid++;
     slot->info.state = State::Ready;
     slot->context.rip = plan.entry;
-    // GraphOS SDK enters a non-returning C/C++ function directly.
+    // YuanxiangOS SDK enters a non-returning C/C++ function directly.
     // AMD64 System V function entry requires RSP % 16 == 8.
     // The zero-initialized stack supplies a null synthetic return address.
     slot->context.rsp = UserStackTop - sizeof(uint64_t);
@@ -830,7 +830,7 @@ Vfs::Result Manager::open_redirect_input(uint32_t pid, const char* path, Vfs::Fi
 }
 bool Manager::configure_file_view(uint32_t pid, const char* root) {
     if (!manager_cpu_authorized()) return false;
-#if defined(GRAPHOS_SERVICE_MANAGER)
+#if defined(YUANXIANGOS_SERVICE_MANAGER)
     ManagementLease access(pid);
     Slot* slot=access.get();
     if (!access || slot==current_running()) return false;
@@ -864,7 +864,7 @@ bool Manager::terminate(uint32_t pid, uint32_t status) {
     Slot* slot=access.get();
     if (!access || slot==current_running()) return false;
     if (!access || slot->info.state == State::Running) return false;
-#if defined(GRAPHOS_SMP_FIXTURE)
+#if defined(YUANXIANGOS_SMP_FIXTURE)
     // Outstanding requests retain their task generation until resolution.
     const auto proxy_flags=X86::save_and_disable_interrupts();
     const bool proxy_busy=proxy_requests.occupied(slot->scheduler_task);
@@ -875,7 +875,7 @@ bool Manager::terminate(uint32_t pid, uint32_t status) {
         if (!process_scheduler.terminate(slot->scheduler_task)) return false;
         const auto wait_flags=X86::save_and_disable_interrupts();
         if (!process_waits.cancel_terminal(0,slot->scheduler_task,true)) invalid_process_return();
-#if defined(GRAPHOS_SERVICE_MANAGER)
+#if defined(YUANXIANGOS_SERVICE_MANAGER)
 if (slot->storage_request.sequence) {
     StorageRead::ReadState state;
     Storage::Result result;
@@ -902,7 +902,7 @@ if (slot->storage_request.sequence) {
     return true;
 }
 
-#if defined(GRAPHOS_SERVICE_MANAGER) && defined(GRAPHOS_STORAGE_WAIT_FIXTURE)
+#if defined(YUANXIANGOS_SERVICE_MANAGER) && defined(YUANXIANGOS_STORAGE_WAIT_FIXTURE)
 bool Manager::configure_storage_probe(uint32_t pid,uint32_t device,uint64_t media,uint64_t lba) {
     if (!manager_cpu_authorized() || !device || !media || lba>=8192u) return false;
     ManagementLease access(pid);
@@ -928,8 +928,8 @@ void Manager::notify_gui_waiter(uint32_t pid,uint64_t generation) {
 }
 namespace {
 int32_t tty_events(uint32_t owner, uint32_t endpoint, uint32_t mask) {
-    namespace T = GraphOS::Process::Tty;
-    namespace A = GraphOS::UserABI::Tty;
+    namespace T = YuanxiangOS::Process::Tty;
+    namespace A = YuanxiangOS::UserABI::Tty;
     T::EndpointInfo info{};
     const auto status = T::inspect(owner, endpoint, info);
     if (status == T::Result::PermissionDenied) return UserABI::PermissionDenied;
@@ -1013,7 +1013,7 @@ bool Manager::inspect_wake_info(WakeInfo& output) {
 
 void Manager::service_network_waiters() {
     if (!manager_cpu_authorized()) return;
-#if defined(GRAPHOS_USE_LWIP)
+#if defined(YUANXIANGOS_USE_LWIP)
     const uint64_t flags=disable_interrupts();
     service_event_waiters(Smp::WaitRegistry::Source::Socket,StopReason::NetworkWait,
                           socket_events,UserABI::Network::TimedOut);
@@ -1024,7 +1024,7 @@ void Manager::service_network_waiters() {
 bool Manager::dispatch_one() {
     if (!manager_cpu_authorized() || !initialized || current_running()) return false;
     const uint64_t flags = disable_interrupts();
-#if defined(GRAPHOS_SERVICE_MANAGER)
+#if defined(YUANXIANGOS_SERVICE_MANAGER)
     ShellWorker::poll();
     // Fulfill at most one generation-bound request per scheduler iteration.
     for (uint32_t index=0;index<Smp::TaskCapacity;++index) {
@@ -1081,7 +1081,7 @@ bool Manager::dispatch_one() {
                           nullptr,UserABI::PermissionDenied);
     service_event_waiters(Smp::WaitRegistry::Source::Timer,StopReason::TimerWait,
                           nullptr,0);
-#if defined(GRAPHOS_SERVICE_MANAGER)
+#if defined(YUANXIANGOS_SERVICE_MANAGER)
     for (uint32_t index=0;index<Smp::TaskCapacity;++index) {
         Smp::WaitRegistry::Record record{};
         if (!process_waits.inspect(index,record) ||
@@ -1316,7 +1316,7 @@ bool Manager::handle_control_call(Registers* regs) {
                 return false;
             }
             // Preserve syscall 4 validation and synchronous partial-write ABI.
-#if defined(GRAPHOS_SERVICE_MANAGER)
+#if defined(YUANXIANGOS_SERVICE_MANAGER)
             regs->rax = Services::Logging::write_user(buffer, static_cast<uint32_t>(bytes));
 #else
             uint32_t written = 0;
@@ -1334,7 +1334,7 @@ bool Manager::handle_control_call(Registers* regs) {
         case 5:
             regs->rax = Platform::Clock::ticks();
             return false;
-    #if defined(GRAPHOS_SERVICE_MANAGER) && defined(GRAPHOS_STORAGE_WAIT_FIXTURE)
+    #if defined(YUANXIANGOS_SERVICE_MANAGER) && defined(YUANXIANGOS_STORAGE_WAIT_FIXTURE)
 // Internal diagnostic call, deliberately absent from the public SDK ABI.
 // A trusted boot probe grants exactly one device/media/LBA tuple.
 case 0x7fff0001u: {
@@ -1449,7 +1449,7 @@ case static_cast<uint32_t>(UserABI::Call::SleepTicks): {
             return false;
         }
         case static_cast<uint32_t>(UserABI::Call::ShellWorkerOpen): {
-#if defined(GRAPHOS_SERVICE_MANAGER)
+#if defined(YUANXIANGOS_SERVICE_MANAGER)
         if (regs->rbx || regs->rcx || regs->rdx || regs->rsi || regs->rdi) {
             regs->rax = static_cast<uint64_t>(static_cast<int64_t>(UserABI::InvalidArgument));
             return false;
@@ -1457,8 +1457,8 @@ case static_cast<uint32_t>(UserABI::Call::SleepTicks): {
         // Only the authenticated deployment's SSH service or the verified
         // local management Terminal may request the fixed internal worker.
         const uint32_t owner = current_running()->info.pid;
-        bool authorized = Capability::permits(current_running()->capabilities, Capability::ServiceInspect);
-#if defined(GRAPHOS_USE_LWIP)
+        bool authorized = Capability::permits(current_running()->capabilities, Capability::ServiceInspect | Capability::ApplicationLaunch);
+#if defined(YUANXIANGOS_USE_LWIP)
         const auto ssh = Net::SSHService::status();
         authorized = authorized || (ssh.pid == owner && ssh.state == Net::SSHService::State::Running);
 #endif
@@ -1492,7 +1492,7 @@ case static_cast<uint32_t>(UserABI::Call::SleepTicks): {
     case static_cast<uint32_t>(UserABI::Call::ApplicationRelease):
     case static_cast<uint32_t>(UserABI::Call::ApplicationCommandAt): {
         int32_t result = UserABI::NotImplemented;
-#if defined(GRAPHOS_SERVICE_MANAGER)
+#if defined(YUANXIANGOS_SERVICE_MANAGER)
         namespace A = UserABI::Process;
         auto& slot = *current_running();
         const uint32_t owner = slot.info.pid;
@@ -1542,8 +1542,8 @@ case static_cast<uint32_t>(UserABI::Call::SleepTicks): {
     }
     case static_cast<uint32_t>(UserABI::Call::StandardWait):
     case static_cast<uint32_t>(UserABI::Call::TtyWait): {
-        namespace A = GraphOS::UserABI::Tty;
-        namespace S = GraphOS::UserABI::Stdio;
+        namespace A = YuanxiangOS::UserABI::Tty;
+        namespace S = YuanxiangOS::UserABI::Stdio;
         uint32_t endpoint = 0;
         if (regs->rax == static_cast<uint32_t>(UserABI::Call::StandardWait)) {
             if (regs->rbx >= S::Count || !regs->rcx || regs->rcx > A::WaitMask ||
@@ -1602,8 +1602,8 @@ case static_cast<uint32_t>(UserABI::Call::SleepTicks): {
     case static_cast<uint32_t>(UserABI::Call::TtyInspect):
     case static_cast<uint32_t>(UserABI::Call::TtyResize):
     case static_cast<uint32_t>(UserABI::Call::TtyClose): {
-        namespace T = GraphOS::Process::Tty;
-        namespace A = GraphOS::UserABI::Tty;
+        namespace T = YuanxiangOS::Process::Tty;
+        namespace A = YuanxiangOS::UserABI::Tty;
         static_assert(T::TransferCapacity == A::TransferCapacity);
         static_assert(T::QueueCapacity == A::QueueCapacity);
         static_assert(T::MaxEndpointToken == A::MaxEndpoint);
@@ -1621,7 +1621,7 @@ case static_cast<uint32_t>(UserABI::Call::SleepTicks): {
             }
             return UserABI::InvalidArgument;
         };
-        namespace S = GraphOS::UserABI::Stdio;
+        namespace S = YuanxiangOS::UserABI::Stdio;
         auto call = static_cast<UserABI::Call>(regs->rax);
         T::Endpoint endpoint = 0;
         if (call == UserABI::Call::StandardRead || call == UserABI::Call::StandardWrite ||
@@ -1754,9 +1754,9 @@ case static_cast<uint32_t>(UserABI::Call::SleepTicks): {
                 regs->rax = static_cast<uint64_t>(static_cast<int64_t>(result));
                 return false;
             }
-#if defined(GRAPHOS_SERVICE_MANAGER)
+#if defined(YUANXIANGOS_SERVICE_MANAGER)
             // Preserve the existing bounded, read-only user ABI over VFS.
-            namespace V = GraphOS::Vfs;
+            namespace V = YuanxiangOS::Vfs;
             const auto map_error = [](V::Result status) -> int32_t {
                 switch (status) {
                     case V::Result::Ok: return 0;
@@ -1844,13 +1844,13 @@ case static_cast<uint32_t>(UserABI::Call::SleepTicks): {
             regs->rax = static_cast<uint64_t>(static_cast<int64_t>(result));
             return false;
         }
-#if defined(GRAPHOS_SERVICE_MANAGER)
+#if defined(YUANXIANGOS_SERVICE_MANAGER)
         case static_cast<uint32_t>(UserABI::Call::FileDescriptorOpen):
         case static_cast<uint32_t>(UserABI::Call::FileDescriptorRead):
         case static_cast<uint32_t>(UserABI::Call::FileDescriptorSeek):
         case static_cast<uint32_t>(UserABI::Call::FileDescriptorClose): {
             namespace F = UserABI::FileDescriptor;
-            namespace V = GraphOS::Vfs;
+            namespace V = YuanxiangOS::Vfs;
             static_assert(F::MaxFiles == V::MaxProcessFiles, "Descriptor capacity mismatch");
             const auto call = static_cast<UserABI::Call>(regs->rax);
             int32_t result = UserABI::InvalidArgument;
@@ -1974,6 +1974,8 @@ case static_cast<uint32_t>(UserABI::Call::SleepTicks): {
                 result = UserABI::InvalidArgument;
                 if (regs->rbx && regs->rbx <= UINT32_MAX && regs->rcx <= 1u && !regs->rdx && !regs->rsi && !regs->rdi) {
                     if (!M::ready()) result = UserABI::WouldBlock;
+                    else if (Manager::has_capabilities(current_running()->info.pid, Capability::RemoteManagement) &&
+                             regs->rbx != M::HTTP) result = UserABI::PermissionDenied;
                     else result = M::request_enabled(static_cast<uint32_t>(regs->rbx), regs->rcx != 0) ? 0 : UserABI::InvalidArgument;
                 }
             }
@@ -1983,9 +1985,9 @@ case static_cast<uint32_t>(UserABI::Call::SleepTicks): {
             return false;
         }
 #endif
-#if defined(GRAPHOS_USE_LWIP)
+#if defined(YUANXIANGOS_USE_LWIP)
         case static_cast<uint32_t>(UserABI::Call::SSHServiceStatus): {
-            namespace S = GraphOS::Net::SSHService;
+            namespace S = YuanxiangOS::Net::SSHService;
             int32_t result = UserABI::PermissionDenied;
             if (Manager::has_capabilities(current_running()->info.pid, Capability::ServiceInspect)) {
                 result = UserABI::InvalidArgument;
@@ -2012,7 +2014,9 @@ case static_cast<uint32_t>(UserABI::Call::SleepTicks): {
                 if (regs->rbx > 1u || regs->rcx || regs->rdx || regs->rsi || regs->rdi) {
                     result = UserABI::InvalidArgument;
                 } else {
-                    result = Services::Manager::request_enabled(Services::Manager::SSH, regs->rbx != 0) ? 0 : UserABI::InvalidArgument;
+                    result = Manager::has_capabilities(current_running()->info.pid, Capability::RemoteManagement)
+                        ? UserABI::PermissionDenied
+                        : (Services::Manager::request_enabled(Services::Manager::SSH, regs->rbx != 0) ? 0 : UserABI::InvalidArgument);
                 }
             }
             namespace A = Services::Audit;
@@ -2042,7 +2046,7 @@ case static_cast<uint32_t>(UserABI::Call::SleepTicks): {
         }
         case static_cast<uint32_t>(UserABI::Call::WebObserveTime): {
             int32_t result = UserABI::PermissionDenied;
-#if defined(GRAPHOS_WEB_MANAGEMENT_FIXTURE)
+#if defined(YUANXIANGOS_WEB_MANAGEMENT_FIXTURE)
             UserABI::WebManagement::TimeObservation observation{};
             result = UserABI::InvalidArgument;
             if (regs->rcx == sizeof(observation) && !regs->rdx && !regs->rsi && !regs->rdi) {
@@ -2059,7 +2063,7 @@ case static_cast<uint32_t>(UserABI::Call::SleepTicks): {
         }
         case static_cast<uint32_t>(UserABI::Call::WebGetConfiguration): {
             int32_t result = UserABI::PermissionDenied;
-#if defined(GRAPHOS_WEB_MANAGEMENT_FIXTURE)
+#if defined(YUANXIANGOS_WEB_MANAGEMENT_FIXTURE)
             // Serialized BSP syscall path. Never expose staging to another owner.
             static WebConfiguration::Configuration staging{};
             auto& config = Services::WebDeployment::configuration_slot;
@@ -2080,7 +2084,7 @@ case static_cast<uint32_t>(UserABI::Call::SleepTicks): {
             return false;
         }
         case static_cast<uint32_t>(UserABI::Call::SSHGetConfiguration): {
-            namespace C = GraphOS::Net::SSHConfig;
+            namespace C = YuanxiangOS::Net::SSHConfig;
             static_assert(sizeof(C::Configuration) == sizeof(UserABI::SSH::Configuration), "SSH configuration ABI mismatch");
             C::Configuration staging = {};
             const uint32_t pid = current_running()->info.pid;
@@ -2106,7 +2110,7 @@ case static_cast<uint32_t>(UserABI::Call::SleepTicks): {
             int32_t result = UserABI::InvalidArgument;
             if (regs->rcx && regs->rcx <= MaxRandomBytes) {
                 const uint32_t bytes = static_cast<uint32_t>(regs->rcx);
-                if (!graphos_random_bytes(random, bytes)) {
+                if (!yuanxiangos_random_bytes(random, bytes)) {
                     result = -5;
                 } else if (!UserMemory::copy_to_user(current_running()->space, regs->rbx, random, bytes)) {
                     result = UserABI::BadAddress;
@@ -2120,7 +2124,7 @@ case static_cast<uint32_t>(UserABI::Call::SleepTicks): {
             return false;
         }
     case static_cast<uint32_t>(UserABI::Call::SocketWait): {
-        namespace N = GraphOS::UserABI::Network;
+        namespace N = YuanxiangOS::UserABI::Network;
         constexpr uint32_t Allowed = N::Readable | N::Writable | N::Disconnected | N::Acceptable;
         constexpr uint32_t MaxWaitTicks = 60000;
         int32_t result = UserABI::InvalidArgument;
@@ -2162,8 +2166,8 @@ case static_cast<uint32_t>(UserABI::Call::SleepTicks): {
         case static_cast<uint32_t>(UserABI::Call::SocketPeer):
         case static_cast<uint32_t>(UserABI::Call::SocketFinish):
         case static_cast<uint32_t>(UserABI::Call::SocketClose): {
-            namespace S = GraphOS::Net::Sockets;
-            namespace N = GraphOS::UserABI::Network;
+            namespace S = YuanxiangOS::Net::Sockets;
+            namespace N = YuanxiangOS::UserABI::Network;
             const auto call = static_cast<UserABI::Call>(regs->rax);
             const uint32_t owner = current_running()->info.pid;
             const uint32_t handle = static_cast<uint32_t>(regs->rbx);
@@ -2337,7 +2341,7 @@ bool Manager::self_test() {
     if (!dispatch_one() || !inspect(p2, i2) || i2.state != State::Exited || i2.exit_code != 99) return test_failure(286);
     if (i1.dispatches != 2 || i2.dispatches != 2) return test_failure(287);
     if (!reap(p1) || !reap(p2)) return test_failure(288);
-    GraphOS::BootPresentation::checkpoint();
+    YuanxiangOS::BootPresentation::checkpoint();
 
     // Deliberately non-cooperative user code: JMP $.
     // Only a hardware timer interrupt can return control to the kernel.
@@ -2349,12 +2353,12 @@ bool Manager::self_test() {
     if (!dispatch_one() || !inspect(busy, info)) return test_failure(296);
     if (info.state != State::Ready || info.reason != StopReason::QuantumExpired ||
         info.cpu_ticks != DefaultQuantumTicks) return test_failure(298);
-    GraphOS::BootPresentation::checkpoint();
+    YuanxiangOS::BootPresentation::checkpoint();
     if (!dispatch_one() || !inspect(cooperative, info) || info.reason != StopReason::Yield) return test_failure(299);
     if (!dispatch_one() || !inspect(busy, info)) return test_failure(300);
     if (info.reason != StopReason::QuantumExpired || info.dispatches != 2 ||
         info.cpu_ticks != 2 * DefaultQuantumTicks) return test_failure(302);
-    GraphOS::BootPresentation::checkpoint();
+    YuanxiangOS::BootPresentation::checkpoint();
     if (!dispatch_one() || !inspect(cooperative, info) || info.state != State::Exited || info.exit_code != 42) return test_failure(303);
     if (!reap(cooperative)) return test_failure(304);
     // Test-only cancellation after returning to supervisor context.
@@ -2362,7 +2366,7 @@ bool Manager::self_test() {
     if (!busy_slot || busy_slot->info.state != State::Ready) return test_failure(307);
     if (!terminate(busy, 0)) return test_failure(309);
     if (!reap(busy)) return test_failure(310);
-    GraphOS::BootPresentation::checkpoint();
+    YuanxiangOS::BootPresentation::checkpoint();
 
     // Attempt to read the supervisor-only kernel at 1 MiB.
     static const uint8_t kernel_read[] = {0xA1,0x00,0x00,0x10,0x00,0x00,0x00,0x00,0x00,0xEB,0xFE};
@@ -2381,7 +2385,7 @@ bool Manager::self_test() {
     if (has_capabilities(c, Capability::ServiceControl) || find_quiescent_test_slot(c)->capabilities != Capability::None)
         return test_failure(__LINE__);
     if (!reap(c)) return test_failure(324);
-    GraphOS::BootPresentation::checkpoint();
+    YuanxiangOS::BootPresentation::checkpoint();
 
     // Write into the read-only user image page.
     // MOV RAX, imm64; MOV byte [RAX], 0x90; JMP $.
@@ -2428,7 +2432,7 @@ bool Manager::self_test() {
     const uint32_t fpu = create_test_process(forbidden_fpu, sizeof(forbidden_fpu));
     if (!fpu || !dispatch_one() || !inspect(fpu, info)) return test_failure(354);
     if (info.state != State::Faulted || info.fault_vector != 7 || !reap(fpu)) return test_failure(355);
-    GraphOS::BootPresentation::checkpoint();
+    YuanxiangOS::BootPresentation::checkpoint();
 
     // Exercise the actual BSP dispatcher with two independently authorized
     // Legacy contexts. The programs preserve XMM0 and x87 ST0 across yields.
@@ -2492,10 +2496,10 @@ bool Manager::self_test() {
                 PF::read_cr0()!=original0 || PF::read_cr4()!=original4)
                 return test_failure(__LINE__);
             progress=find_quiescent_test_slot(fp_busy)->context.rax;
-            GraphOS::BootPresentation::checkpoint();
+            YuanxiangOS::BootPresentation::checkpoint();
         }
         if (!terminate(fp_busy,0) || !reap(fp_busy)) return test_failure(__LINE__);
-        GraphOS::BootPresentation::checkpoint();
+        YuanxiangOS::BootPresentation::checkpoint();
         // An authorized task that faults must still restore the CPU environment.
         static const uint8_t fault_sse[]={0x66,0x0f,0xef,0xc0,0x0f,0x0b};
         const uint32_t fp_fault=create_test_process(fault_sse,sizeof(fault_sse));
@@ -2533,7 +2537,7 @@ bool Manager::self_test() {
     const uint32_t reused = create_test_process(yield_exit, sizeof(yield_exit));
     if (!reused || find_quiescent_test_slot(reused)->capabilities != Capability::None) return test_failure(__LINE__);
     if (!terminate(reused, 0) || !reap(reused)) return test_failure(__LINE__);
-    GraphOS::BootPresentation::checkpoint();
+    YuanxiangOS::BootPresentation::checkpoint();
 
     // Exercise the full production process capacity and FIFO ordering.
     // No direct writes to scheduler internals or process states.
@@ -2548,7 +2552,7 @@ bool Manager::self_test() {
             snapshot.state != Smp::TaskState::Ready || snapshot.cpu != 0 ||
             snapshot.affinity != 1u) return test_failure(__LINE__);
         capacity_handles[i] = slot->scheduler_task;
-        GraphOS::BootPresentation::checkpoint();
+        YuanxiangOS::BootPresentation::checkpoint();
         if (process_scheduler.queued(0) != i+1) return test_failure(__LINE__);
     }
     if (create_test_process(yield_exit, sizeof(yield_exit)) ||
@@ -2570,7 +2574,7 @@ bool Manager::self_test() {
                 process_returns[0].active() ||
                 VirtualMemory::active_directory() != VirtualMemory::kernel_directory()) return test_failure(__LINE__);
             if (round && info.exit_code != 42) return test_failure(__LINE__);
-            GraphOS::BootPresentation::checkpoint();
+            YuanxiangOS::BootPresentation::checkpoint();
         }
     }
     if (process_scheduler.queued(0) || dispatch_one()) return test_failure(__LINE__);
@@ -2581,7 +2585,7 @@ bool Manager::self_test() {
         Smp::TaskSnapshot snapshot{};
         if (process_scheduler.inspect(capacity_handles[i], snapshot) ||
             process_scheduler.terminate(capacity_handles[i])) return test_failure(__LINE__);
-        GraphOS::BootPresentation::checkpoint();
+        YuanxiangOS::BootPresentation::checkpoint();
     }
     const uint32_t recycled = create_test_process(yield_exit, sizeof(yield_exit));
     const auto* recycled_slot = find_quiescent_test_slot(recycled);
@@ -2644,14 +2648,14 @@ bool Manager::self_test() {
 }
 }
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Process {
 uint32_t Manager::ticks(){return Platform::Clock::ticks();}
 }
 }
 
-#if defined(GRAPHOS_SMP_FIXTURE)
-namespace GraphOS::Process::RestrictedDispatch64 {
+#if defined(YUANXIANGOS_SMP_FIXTURE)
+namespace YuanxiangOS::Process::RestrictedDispatch64 {
 namespace H = Platform::SmpFixture::UserAcceptance;
 namespace R = X86::SchedulerReturn64;
 namespace U = X86::ApUserReturn64;
@@ -2940,7 +2944,7 @@ static bool service_proxy_request(const ProxyRequests::Request& request) noexcep
             snapshot.dispatch_generation==request.dispatch.generation &&
             process_authority.snapshot(authority) &&
             !(authority.active&(1u<<id)) && !(authority.uncertain&(1u<<id))) {
-#if defined(GRAPHOS_SERVICE_MANAGER)
+#if defined(YUANXIANGOS_SERVICE_MANAGER)
             const int32_t result=static_cast<int32_t>(Services::Logging::write_user(
                 reinterpret_cast<const char*>(request.data),request.bytes));
             ProxyRequests::Request confirmed{};
@@ -3222,8 +3226,8 @@ uintptr_t dispatch(uint32_t id,const X86::InterruptFrame64* frame) noexcept {
 }
 #endif
 
-#if defined(GRAPHOS_SMP_FIXTURE)
-namespace GraphOS::Process::RestrictedDispatch64 {
+#if defined(YUANXIANGOS_SMP_FIXTURE)
+namespace YuanxiangOS::Process::RestrictedDispatch64 {
 
 static bool execute_concurrent(uint32_t id,Platform::CpuRuntime::PrivateResources& resource) noexcept {
     auto& cpu=restricted_cpus[id];
@@ -3645,8 +3649,8 @@ bool verify_and_reclaim(uint32_t count) noexcept {
 }
 #endif
 
-#if defined(GRAPHOS_SMP_FIXTURE)
-namespace GraphOS::Process::RestrictedDispatch64 {
+#if defined(YUANXIANGOS_SMP_FIXTURE)
+namespace YuanxiangOS::Process::RestrictedDispatch64 {
 uint32_t checkpoint() noexcept { return restricted_checkpoint.load_acquire(); }
 }
 #endif

@@ -1,6 +1,6 @@
-#include <graphos/syscall.h>
+#include <yuanxiangos/syscall.h>
 
-namespace U = GraphOS::UserABI;
+namespace U = YuanxiangOS::UserABI;
 
 // This template requires explicit supervisor authorization to run.
 // A Service manifest does not grant listener ownership or management privileges.

@@ -34,7 +34,7 @@ def main():
             run('python3', 'sdk/build/package_iso.py', '--arch', 'x86_64',
                 '--kernel', ROOT / kernel_out / 'kernel.bin', '--grub', grub,
                 '--output', directory / (mode + '.iso'),
-                WORK / 'applications' / (app_name + '.gapp'))
+                WORK / 'applications' / (app_name + '.xap'))
             print('[PASS] Isolated SocketPeer image:', direction, mode, flush=True)
 
 

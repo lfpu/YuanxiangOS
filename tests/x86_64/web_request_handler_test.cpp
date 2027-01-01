@@ -3,12 +3,12 @@
 #include <string>
 #include "../../apps/web_management/request_handler.h"
 
-using namespace GraphOS::Web;
-namespace M = GraphOS::Management;
-namespace U = GraphOS::UserABI;
+using namespace YuanxiangOS::Web;
+namespace M = YuanxiangOS::Management;
+namespace U = YuanxiangOS::UserABI;
 
 // Host-only policy fixture. Real PBKDF2 has a separate integration test.
-bool GraphOS::Web::verify_password(const Credential& credential,
+bool YuanxiangOS::Web::verify_password(const Credential& credential,
                                   const uint8_t* password, size_t bytes) {
     return valid_credential(credential) && password && bytes == 1 && password[0] == 'x';
 }
@@ -45,7 +45,7 @@ int main() {
     StatusProvider provider({enumerate, inspect, memory, processes, network}, authorize, nullptr);
     RequestHandler handler(auth, provider);
     TransportContext transport{};
-    const std::string host = "Host: graphos-test.invalid\r\n";
+    const std::string host = "Host: yuanxiangos-test.invalid\r\n";
     const std::string login = "POST /api/login HTTP/1.1\r\n" + host +
         "Content-Type: application/octet-stream\r\nContent-Length: 1\r\n\r\nx";
 

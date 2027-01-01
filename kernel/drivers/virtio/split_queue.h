@@ -1,11 +1,11 @@
-#ifndef GRAPHOS_VIRTIO_SPLIT_QUEUE_H
-#define GRAPHOS_VIRTIO_SPLIT_QUEUE_H
+#ifndef YUANXIANGOS_VIRTIO_SPLIT_QUEUE_H
+#define YUANXIANGOS_VIRTIO_SPLIT_QUEUE_H
 
 #include <stdint.h>
 #include "virtio_pci.h"
 #include "../../platform/dma.h"
 
-namespace GraphOS::Virtio {
+namespace YuanxiangOS::Virtio {
 
 constexpr uint16_t SplitQueueCapacity = 64;
 constexpr uint16_t DescriptorNext = 1;

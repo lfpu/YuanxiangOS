@@ -1,7 +1,7 @@
-#ifndef GRAPHOS_PLATFORM_SMP_USER_PREEMPT_FIXTURE_H
-#define GRAPHOS_PLATFORM_SMP_USER_PREEMPT_FIXTURE_H
+#ifndef YUANXIANGOS_PLATFORM_SMP_USER_PREEMPT_FIXTURE_H
+#define YUANXIANGOS_PLATFORM_SMP_USER_PREEMPT_FIXTURE_H
 
-#if !defined(GRAPHOS_SMP_FIXTURE)
+#if !defined(YUANXIANGOS_SMP_FIXTURE)
 #error AP user preemption is acceptance-only
 #endif
 
@@ -12,14 +12,14 @@
 #include "../arch/x86/ap_preempt_idt64.h"
 #include "../process/smp_scheduler.h"
 
-extern "C" void ap_enter_preemptible_user64(const GraphOS::X86::UserContext64*,uintptr_t*);
+extern "C" void ap_enter_preemptible_user64(const YuanxiangOS::X86::UserContext64*,uintptr_t*);
 extern "C" void ap_user_vector226();
 extern "C" void ap_runtime_spurious_entry64();
 extern "C" const uint8_t ap_preempt_program_start[];
 extern "C" const uint8_t ap_preempt_program_end[];
 extern "C" const uint8_t ap_preempt_program_after_inc[];
 
-namespace GraphOS::Platform::SmpFixture::UserPreemptAcceptance {
+namespace YuanxiangOS::Platform::SmpFixture::UserPreemptAcceptance {
 namespace M=Memory;
 namespace S=Process::Smp;
 namespace H=UserAcceptance;

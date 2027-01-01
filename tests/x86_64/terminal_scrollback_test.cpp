@@ -4,7 +4,7 @@
 #include <climits>
 #include "../../apps/terminal/scrollback.h"
 
-using namespace GraphOSTerminal;
+using namespace YuanxiangOSTerminal;
 
 int main() {
     Scrollback<4, 8> history;

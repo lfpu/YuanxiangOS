@@ -9,7 +9,7 @@
 extern "C" uint8_t __text_start[], __text_end[];
 extern "C" uint8_t __rodata_start[], __rodata_end[];
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Memory {
 namespace {
 using namespace Paging64;
@@ -603,7 +603,7 @@ void VirtualMemory::activate_kernel() {
         old->leave(identity.id);
 }
 
-#if defined(GRAPHOS_SMP_FIXTURE)
+#if defined(YUANXIANGOS_SMP_FIXTURE)
 bool VirtualMemory::fixture_reserve_shared(const AddressSpace& space) {
     if (!ready()) return false;
     Sync::IrqSpinGuard guard(address_space_lock);
@@ -746,4 +746,4 @@ bool VirtualMemory::self_test() {
 }
 
 } // namespace Memory
-} // namespace GraphOS
+} // namespace YuanxiangOS

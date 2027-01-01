@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_PROCESS_SHELL_WORKER_H
-#define GRAPHOS_PROCESS_SHELL_WORKER_H
+#ifndef YUANXIANGOS_PROCESS_SHELL_WORKER_H
+#define YUANXIANGOS_PROCESS_SHELL_WORKER_H
 
 #include <stdint.h>
 
-namespace GraphOS::Process::ShellWorker {
+namespace YuanxiangOS::Process::ShellWorker {
 
 constexpr uint32_t MaxWorkers = 4;
 
@@ -23,5 +23,5 @@ struct Statistics {
 };
 Statistics statistics();
 
-} // namespace GraphOS::Process::ShellWorker
+} // namespace YuanxiangOS::Process::ShellWorker
 #endif

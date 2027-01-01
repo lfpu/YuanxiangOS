@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_PROCESS_SMP_PROCESS_REGISTRY_H
-#define GRAPHOS_PROCESS_SMP_PROCESS_REGISTRY_H
+#ifndef YUANXIANGOS_PROCESS_SMP_PROCESS_REGISTRY_H
+#define YUANXIANGOS_PROCESS_SMP_PROCESS_REGISTRY_H
 
 #include "smp_process_lifetime.h"
 
-namespace GraphOS::Process::Smp {
+namespace YuanxiangOS::Process::Smp {
 
 // Permanent index metadata, independent of mutable process payloads.
 // The registry never exposes a payload pointer. Successful lookup returns

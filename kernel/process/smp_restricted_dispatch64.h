@@ -1,7 +1,7 @@
-#ifndef GRAPHOS_PROCESS_SMP_RESTRICTED_DISPATCH64_H
-#define GRAPHOS_PROCESS_SMP_RESTRICTED_DISPATCH64_H
+#ifndef YUANXIANGOS_PROCESS_SMP_RESTRICTED_DISPATCH64_H
+#define YUANXIANGOS_PROCESS_SMP_RESTRICTED_DISPATCH64_H
 
-#if !defined(GRAPHOS_SMP_FIXTURE) || !defined(__x86_64__)
+#if !defined(YUANXIANGOS_SMP_FIXTURE) || !defined(__x86_64__)
 #error Restricted AP Manager execution requires an isolated AMD64 acceptance image
 #endif
 
@@ -11,7 +11,7 @@
 #include "../platform/cpu_private_resources.h"
 #include "../platform/cpu_runtime_table.h"
 
-namespace GraphOS::Process::RestrictedDispatch64 {
+namespace YuanxiangOS::Process::RestrictedDispatch64 {
 
 // Separate acceptance authority. Does not authorize ordinary Manager APIs
 // on an AP, nor permit arbitrary ELF images or shared service syscalls.

@@ -1,8 +1,8 @@
-#ifndef GRAPHOS_PLATFORM_APIC_TIMER_ENCODING_H
-#define GRAPHOS_PLATFORM_APIC_TIMER_ENCODING_H
+#ifndef YUANXIANGOS_PLATFORM_APIC_TIMER_ENCODING_H
+#define YUANXIANGOS_PLATFORM_APIC_TIMER_ENCODING_H
 #include <stdint.h>
 
-namespace GraphOS::Platform::ApicTimerEncoding {
+namespace YuanxiangOS::Platform::ApicTimerEncoding {
 
 constexpr uint32_t LvtTimer = 0x320;
 constexpr uint32_t InitialCount = 0x380;

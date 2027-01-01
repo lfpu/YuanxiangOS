@@ -10,7 +10,7 @@ uint32_t multiboot_info_ptr = 0;
 uint32_t multiboot_boot_magic = 0;
 }
 
-namespace GraphOS::Memory {
+namespace YuanxiangOS::Memory {
 bool ready() {
     return PhysicalMemory::ready() && VirtualMemory::ready();
 }

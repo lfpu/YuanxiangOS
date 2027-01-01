@@ -1,8 +1,8 @@
-#ifndef GRAPHOS_WALLPAPER_MOTION_H
-#define GRAPHOS_WALLPAPER_MOTION_H
+#ifndef YUANXIANGOS_WALLPAPER_MOTION_H
+#define YUANXIANGOS_WALLPAPER_MOTION_H
 #include <stdint.h>
 
-namespace GraphOS::Graphics::Wallpaper {
+namespace YuanxiangOS::Graphics::Wallpaper {
 
 // Presentation policy only. Never changes hardware or scheduler state.
 enum class Mode : uint8_t { Automatic, LowPower, Static };

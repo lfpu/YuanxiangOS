@@ -1,7 +1,7 @@
 #include "tty.h"
 #include "tty_queue.h"
 
-namespace GraphOS::Process::Tty {
+namespace YuanxiangOS::Process::Tty {
 namespace {
 
 struct Port {
@@ -230,4 +230,4 @@ Statistics statistics() {
     return output;
 }
 
-} // namespace GraphOS::Process::Tty
+} // namespace YuanxiangOS::Process::Tty

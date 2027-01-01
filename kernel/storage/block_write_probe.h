@@ -1,13 +1,13 @@
-#ifndef GRAPHOS_BLOCK_WRITE_PROBE_H
-#define GRAPHOS_BLOCK_WRITE_PROBE_H
+#ifndef YUANXIANGOS_BLOCK_WRITE_PROBE_H
+#define YUANXIANGOS_BLOCK_WRITE_PROBE_H
 
-#if defined(GRAPHOS_BLOCK_WRITE_FIXTURE)
+#if defined(YUANXIANGOS_BLOCK_WRITE_FIXTURE)
 #include "block_device.h"
 #include "block_write_policy.h"
 #include "virtio_blk.h"
 #include "../port.h"
 
-namespace GraphOS::Storage::BlockWriteProbe {
+namespace YuanxiangOS::Storage::BlockWriteProbe {
 namespace {
 
 uint8_t write_data[MaxTransferSectors * SectorBytes];

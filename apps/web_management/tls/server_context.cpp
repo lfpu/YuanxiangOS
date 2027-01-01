@@ -1,6 +1,6 @@
 #include "server_context.h"
 
-namespace GraphOS::Web::TLS {
+namespace YuanxiangOS::Web::TLS {
 
 bool ServerContext::configure(const WebConfiguration::Configuration& config,
                               bool trusted_utc, uint64_t epoch) {

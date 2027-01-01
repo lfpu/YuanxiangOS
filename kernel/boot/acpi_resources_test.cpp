@@ -1,6 +1,6 @@
 #include "acpi_resources.h"
 
-namespace GraphOS::Boot::ACPI {
+namespace YuanxiangOS::Boot::ACPI {
 
 bool resource_self_test() {
     MemoryResource resource = {};

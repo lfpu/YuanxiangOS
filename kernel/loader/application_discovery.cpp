@@ -11,7 +11,7 @@
 #include "../memory/memory_init.h"
 #include "../port.h"
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Loader {
 namespace {
 
@@ -95,7 +95,7 @@ bool module_self_test() {
     for (uint32_t i = 0; i < dir->child_count; ++i) {
         const auto& file = dir->children[i];
         // Only the explicitly trusted legacy compatibility fixture may execute in Ring 0.
-        if (&file != FS::find("/Applications/Counter.gapp")) continue;
+        if (&file != FS::find("/Applications/Counter.xap")) continue;
         if (!read_header(file) || ElfLoader::validate(file.data, file.size) != Result::Ok) continue;
         AppId id = 0;
         if (ModuleManager::load_and_register(file.data, file.size, &id) != Result::Ok || !id)
@@ -137,7 +137,7 @@ DiscoveryResult discover_executables() {
         const auto& file = dir->children[i];
         if (file.is_directory) continue;
         // The trusted native Counter fixture is not a Ring3 executable.
-        if (&file == FS::find("/Applications/Counter.gapp")) continue;
+        if (&file == FS::find("/Applications/Counter.xap")) continue;
         ++result.discovered;
         const auto* existing = registry.find_executable(&file);
         if (existing && registry.verify_identity(*existing)) {
@@ -170,20 +170,20 @@ DiscoveryResult discover_applications() {
         return result;
     }
     serial_text("[MANIFEST] SELF TEST PASS\r\n");
-    const auto* legacy_fixture = FS::find("/Applications/Counter.gapp");
-    const auto* probe_fixture = FS::find("/Applications/UserProbe.gapp");
+    const auto* legacy_fixture = FS::find("/Applications/Counter.xap");
+    const auto* probe_fixture = FS::find("/Applications/UserProbe.xap");
     for (uint32_t i = 0; i < dir->child_count; ++i) {
         const auto& file = dir->children[i];
         if (&file == legacy_fixture || file.is_directory) continue;
         if (&file == probe_fixture) {
             UserLoadPlan plan = {};
             serial_text(UserElfLoader::validate(file.data, file.size, plan)
-                ? "[USERELF] VALIDATED /Applications/UserProbe.gapp\r\n"
-                : "[USERELF] REJECTED /Applications/UserProbe.gapp\r\n");
+                ? "[USERELF] VALIDATED /Applications/UserProbe.xap\r\n"
+                : "[USERELF] REJECTED /Applications/UserProbe.xap\r\n");
             continue;
         }
         // ShellWorker is an internal executable, never a desktop application.
-        if (&file == FS::find("/Applications/ShellWorker.gapp")) {
+        if (&file == FS::find("/Applications/ShellWorker.xap")) {
             UserLoadPlan plan = {};
             serial_text(UserElfLoader::validate(file.data, file.size, plan)
                 ? "[TTY] SHELL WORKER ELF VALIDATED\r\n"
@@ -191,17 +191,17 @@ DiscoveryResult discover_applications() {
             continue;
         }
         // HTTPService is an independent background executable, never a GUI application.
-        if (&file == FS::find("/Applications/HTTPService.gapp")) continue;
+        if (&file == FS::find("/Applications/HTTPService.xap")) continue;
         // WebManagement is a supervisor-launched background service only.
-        if (&file == FS::find("/Applications/WebManagement.gapp")) continue;
+        if (&file == FS::find("/Applications/WebManagement.xap")) continue;
         // SSHService is a background service, not a desktop application.
         // Only the trusted service manager may provision its configuration
         // and authorize its listening socket.
-        if (&file == FS::find("/Applications/SSHService.gapp")) {
+        if (&file == FS::find("/Applications/SSHService.xap")) {
             UserLoadPlan plan = {};
             serial_text(UserElfLoader::validate(file.data, file.size, plan)
-                ? "[SERVICE] VALIDATED /Applications/SSHService.gapp\r\n"
-                : "[SERVICE] REJECTED /Applications/SSHService.gapp\r\n");
+                ? "[SERVICE] VALIDATED /Applications/SSHService.xap\r\n"
+                : "[SERVICE] REJECTED /Applications/SSHService.xap\r\n");
             continue;
         }
         ++result.discovered;
@@ -227,4 +227,4 @@ DiscoveryResult discover_applications() {
 }
 
 } // namespace Loader
-} // namespace GraphOS
+} // namespace YuanxiangOS

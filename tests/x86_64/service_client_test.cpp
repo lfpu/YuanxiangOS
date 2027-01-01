@@ -1,12 +1,12 @@
-#include "../../sdk/include/graphos/service_client.h"
+#include "../../sdk/include/yuanxiangos/service_client.h"
 #include <cassert>
 #include <cstdio>
 #include <cstring>
 #include <string>
 
-using GraphOS::Management::ServiceClient;
-namespace S = GraphOS::UserABI::Service;
-namespace U = GraphOS::UserABI;
+using YuanxiangOS::Management::ServiceClient;
+namespace S = YuanxiangOS::UserABI::Service;
+namespace U = YuanxiangOS::UserABI;
 
 namespace {
 bool enabled = true;

@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_WEB_REQUEST_DISPATCH_H
-#define GRAPHOS_WEB_REQUEST_DISPATCH_H
+#ifndef YUANXIANGOS_WEB_REQUEST_DISPATCH_H
+#define YUANXIANGOS_WEB_REQUEST_DISPATCH_H
 
 #include "request.h"
 #include "auth_policy.h"
 
-namespace GraphOS::Web {
+namespace YuanxiangOS::Web {
 
 // Service-local request dispatch. No direct kernel capability grants.
 // The transport must supply these facts from its actual TLS state.

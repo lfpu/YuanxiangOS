@@ -3,8 +3,8 @@
 #include <string>
 #include "../../apps/web_management/status_json.h"
 
-using namespace GraphOS::Web;
-namespace M = GraphOS::Management;
+using namespace YuanxiangOS::Web;
+namespace M = YuanxiangOS::Management;
 
 static M::ServerSnapshot fixture() {
     M::ServerSnapshot snapshot{};
@@ -43,7 +43,7 @@ int main() {
     assert(json.find("54321") == std::string::npos);
     puts("[PASS] Exact JSON schema and sensitive field exclusion");
 
-    snapshot.network_result = GraphOS::UserABI::PermissionDenied;
+    snapshot.network_result = YuanxiangOS::UserABI::PermissionDenied;
     assert(encode_status(snapshot, output));
     assert(std::string(output.data(), output.size()).find("\"network\":null") != std::string::npos);
     snapshot.network_result = 1;

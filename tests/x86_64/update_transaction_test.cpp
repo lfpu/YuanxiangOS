@@ -6,10 +6,10 @@
 #include <cstring>
 #include <vector>
 
-namespace U = GraphOS::Services::Update;
-namespace M = GraphOS::Security::Update;
+namespace U = YuanxiangOS::Services::Update;
+namespace M = YuanxiangOS::Security::Update;
 namespace V = UpdateVectors;
-namespace S = GraphOS::Storage;
+namespace S = YuanxiangOS::Storage;
 namespace P = S::Persistent;
 namespace B = S::BlockDevice;
 namespace W = S::WritePolicy;
@@ -127,7 +127,7 @@ int main() {
     initial.active = U::Slot::A;
     initial.phase = U::Phase::Confirmed;
     initial.confirmed.release = 41;
-    assert(GraphOS::Security::Sha256::digest(active, sizeof(active), initial.confirmed.digest));
+    assert(YuanxiangOS::Security::Sha256::digest(active, sizeof(active), initial.confirmed.digest));
     uint8_t wire[U::StateBytes]{};
     assert(U::encode_state(initial, wire, sizeof(wire)));
     assert(P::commit(store, wire, sizeof(wire)) == P::Status::Ok);

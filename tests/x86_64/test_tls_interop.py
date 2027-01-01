@@ -37,17 +37,17 @@ def run_case(mode, budget=1500):
             cwd=ROOT, pass_fds=(server.fileno(),),
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         server.close()
-        tls = context.wrap_socket(client, server_hostname='graphos-test.invalid',
+        tls = context.wrap_socket(client, server_hostname='yuanxiangos-test.invalid',
                                   suppress_ragged_eofs=False)
         assert tls.version() == 'TLSv1.3'
         assert tls.cipher()[0] == 'TLS_AES_128_GCM_SHA256'
-        tls.sendall(b'graphos-tls-ping')
+        tls.sendall(b'yuanxiangos-tls-ping')
         response = bytearray()
-        while len(response) < len(b'graphos-tls-pong'):
-            data = tls.recv(len(b'graphos-tls-pong') - len(response))
+        while len(response) < len(b'yuanxiangos-tls-pong'):
+            data = tls.recv(len(b'yuanxiangos-tls-pong') - len(response))
             assert data, 'Unexpected EOF during encrypted response'
             response.extend(data)
-        assert response == b'graphos-tls-pong'
+        assert response == b'yuanxiangos-tls-pong'
         if mode == 'normal':
             raw = tls.unwrap()
             raw.close()

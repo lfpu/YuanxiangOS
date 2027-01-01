@@ -1,4 +1,4 @@
-# GraphOS Independent Application Format
+# YuanxiangOS Independent Application Format
 
 The V2 ELF32/i386 material below is retained as historical architecture documentation. Current applications use native AMD64 ELF64 and Manifest V2. See the current executable format section at the end of this document. Trusted Ring 0 modules remain a separate compatibility contract.
 
@@ -6,7 +6,7 @@ The V2 ELF32/i386 material below is retained as historical architecture document
 
 Separate application binaries from kernel.bin so that applications can be compiled, packaged and updated independently of the kernel.
 
-The first independently compiled application will be Counter.gapp. The .gapp extension identifies a GraphOS application whose underlying binary format is standard ELF32 rather than a proprietary executable container.
+The first independently compiled application will be Counter.gapp. The .gapp extension identifies a YuanxiangOS application whose underlying binary format is standard ELF32 rather than a proprietary executable container.
 
 ## 2. ELF32 profile
 
@@ -121,7 +121,7 @@ Segment permissions are currently validated metadata, not hardware-enforced prot
 
 ## 11. Real external module integration results
 
-Counter is no longer linked into kernel.bin. The independently built Counter.gapp is included in the GRUB ISO at /boot/apps/Counter.gapp and passed to GraphOS as a Multiboot module. FS exposes the binary at /Applications/Counter.gapp.
+Counter is no longer linked into kernel.bin. The independently built Counter.gapp is included in the GRUB ISO at /boot/apps/Counter.gapp and passed to YuanxiangOS as a Multiboot module. FS exposes the binary at /Applications/Counter.gapp.
 
 All five QEMU RAM configurations (32, 64, 128, 256 and 512 MiB) passed PMM, HEAP, ELF and MODULE self-tests, followed by successful registration of the external application.
 
@@ -159,11 +159,11 @@ V2 baseline acceptance is complete. Application distribution is independent of k
 
 ## Current production application format
 
-The current production application format is static little-endian ELF64 ET_EXEC for native AMD64 (EM_X86_64), using syscall ABI 0x00040000 and a pointer-free 320-byte Manifest V2 in the .graphos.manifest section. The SDK linker places executable images at 0x0000008000000000 with separate RX and RW load segments. Applications execute in private Ring 3 address spaces. The obsolete ELF32/i386 runtime is unsupported. The trusted AMD64 native module ABI 0x00050000 remains a separate compatibility contract and does not authorize arbitrary Ring 0 application execution.
+The current production application format is static little-endian ELF64 ET_EXEC for native AMD64 (EM_X86_64), using syscall ABI 0x00040000 and a pointer-free 320-byte Manifest V2 in the .yuanxiangos.manifest section. The SDK linker places executable images at 0x0000008000000000 with separate RX and RW load segments. Applications execute in private Ring 3 address spaces. The obsolete ELF32/i386 runtime is unsupported. The trusted AMD64 native module ABI 0x00050000 remains a separate compatibility contract and does not authorize arbitrary Ring 0 application execution.
 
 SDK packaging no longer depends on runtime GRUB wildcard expansion. sdk/build/package_iso.py generates explicit module statements from the supplied binary list, stages files in a fresh directory, validates the generated configuration and compares all extracted ISO payloads byte-for-byte before publishing the image.
 
-Application registration no longer requires Counter-specific kernel code. A second independent GUI application and an independently modified version of that application have both passed real QEMU GUI pixel assertions without recompilation of the kernel. See GRAPHOS_SDK.md for the current format, toolchain and packaging contract.
+Application registration no longer requires Counter-specific kernel code. A second independent GUI application and an independently modified version of that application have both passed real QEMU GUI pixel assertions without recompilation of the kernel. See YUANXIANGOS_SDK.md for the current format, toolchain and packaging contract.
 
 ### Unified registration and execution policy
 
@@ -171,6 +171,10 @@ Manifest V2 describes six application categories (Gui, Cli, Service, DualMode, I
 
 Ordinary launch supports only GUI and CLI modes of Gui, Cli and DualMode applications. SupervisorOnly metadata cannot grant capabilities or establish executable trust. Services and reserved categories require independent trusted supervisor authorization and provisioning.
 
-CLI and DualMode unified entry points receive StartupContext V1, containing an 80-byte fixed header and bounded argument, environment and working-directory data within a maximum 4096-byte image. GUI-only applications may retain their existing parameterless entry point. See GRAPHOS_SDK.md for public examples.
+CLI and DualMode unified entry points receive StartupContext V1, containing an 80-byte fixed header and bounded argument, environment and working-directory data within a maximum 4096-byte image. GUI-only applications may retain their existing parameterless entry point. See YUANXIANGOS_SDK.md for public examples.
 
 Production packaging retains an explicit nine-application payload list. StartupProbe, StdioProbe and DualModeProbe are independent acceptance/reference applications and are not automatically included in public or private production images. Private SSH provisioning material is restricted to explicitly authorized deployment images.
+
+## Current application extension
+
+The canonical application extension is now `.xap`. See XAP_APPLICATION_FORMAT.md for the current AMD64 ELF64 and Manifest V2 contract. Earlier sections retain their original historical implementation and acceptance records.

@@ -1,8 +1,8 @@
-#ifndef GRAPHOS_SSH_CONFIG_H
-#define GRAPHOS_SSH_CONFIG_H
+#ifndef YUANXIANGOS_SSH_CONFIG_H
+#define YUANXIANGOS_SSH_CONFIG_H
 #include <stdint.h>
 
-namespace GraphOS::Net::SSHConfig {
+namespace YuanxiangOS::Net::SSHConfig {
 constexpr uint32_t Version = 1;
 constexpr uint32_t ConfigBytes = 104;
 

@@ -1,4 +1,4 @@
-"""Assemble a relocatable Windows GraphOS SDK development distribution."""
+"""Assemble a relocatable Windows YuanxiangOS SDK development distribution."""
 import argparse
 import hashlib
 import json
@@ -12,7 +12,7 @@ from release_content import forbidden
 
 def cmake_ignore(directory, names):
     # Windows signing templates and private-key containers are not needed
-    # for freestanding GraphOS application builds.
+    # for freestanding YuanxiangOS application builds.
     return [name for name in names if forbidden(name)]
 
 LLVM_TOOLS = ('clang.exe', 'clang++.exe', 'clangd.exe', 'ld.lld.exe', 'llvm-ar.exe', 'llvm-nm.exe', 'llvm-objdump.exe')
@@ -27,7 +27,7 @@ def package(args):
         stage = Path(tmp) / 'sdk'
         export(stage)
         (stage / 'bin').mkdir()
-        shutil.copy2(args.cli, stage / 'bin/graphos.exe')
+        shutil.copy2(args.cli, stage / 'bin/yuanxiangos.exe')
         llvm_bin = stage / 'toolchain/bin'
         llvm_bin.mkdir(parents=True)
         for name in LLVM_TOOLS:
@@ -47,7 +47,7 @@ def package(args):
         (stage / 'tools/ninja').mkdir(parents=True)
         shutil.copy2(args.ninja, stage / 'tools/ninja/ninja.exe')
         (stage / 'extensions').mkdir()
-        shutil.copy2(args.vsix, stage / 'extensions/graphos-developer-1.0.0.vsix')
+        shutil.copy2(args.vsix, stage / 'extensions/yuanxiangos-developer-1.0.0.vsix')
         (stage / 'licenses').mkdir(exist_ok=True)
         if args.licenses:
             shutil.copytree(args.licenses, stage / 'licenses', dirs_exist_ok=True)
@@ -69,8 +69,8 @@ def package(args):
         (stage / 'distribution-files.json').write_text(json.dumps(files, indent=2) + '\n', encoding='utf-8')
         import os
         env = dict(os.environ)
-        env['GRAPHOS_SDK_ROOT'] = str(stage)
-        subprocess.run([str(stage / 'bin/graphos.exe'), 'doctor'], cwd=stage, env=env, check=True)
+        env['YUANXIANGOS_SDK_ROOT'] = str(stage)
+        subprocess.run([str(stage / 'bin/yuanxiangos.exe'), 'doctor'], cwd=stage, env=env, check=True)
         stage.rename(output)
     print('[PASS] Relocatable development SDK assembled: ' + str(output))
 

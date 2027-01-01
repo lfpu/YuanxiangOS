@@ -1,5 +1,5 @@
-#ifndef GRAPHOS_PLATFORM_APIC_ONE_SHOT_PROBE_H
-#define GRAPHOS_PLATFORM_APIC_ONE_SHOT_PROBE_H
+#ifndef YUANXIANGOS_PLATFORM_APIC_ONE_SHOT_PROBE_H
+#define YUANXIANGOS_PLATFORM_APIC_ONE_SHOT_PROBE_H
 
 #include "apic_irq.h"
 #include "apic_timer.h"
@@ -8,7 +8,7 @@
 #include "clock_source.h"
 #include "../arch/x86/interrupt_state.h"
 
-namespace GraphOS::Platform::ApicOneShotProbe {
+namespace YuanxiangOS::Platform::ApicOneShotProbe {
 namespace Encoding=ApicTimerEncoding;
 
 // Use independent PIT delivery and a bounded polling budget. Never depend

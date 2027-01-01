@@ -1,9 +1,9 @@
-#include <graphos/user_manifest.h>
-GRAPHOS_SUPERVISED_MANIFEST(207, "SSH Config Probe", Diagnostic, DiagnosticMode);
-#include <graphos/ssh.h>
+#include <yuanxiangos/user_manifest.h>
+YUANXIANGOS_SUPERVISED_MANIFEST(207, "SSH Config Probe", Diagnostic, DiagnosticMode);
+#include <yuanxiangos/ssh.h>
 
-namespace U = GraphOS::UserABI;
-namespace S = GraphOS::UserABI::SSH;
+namespace U = YuanxiangOS::UserABI;
+namespace S = YuanxiangOS::UserABI::SSH;
 
 extern "C" [[noreturn]] __attribute__((section(".text.start"))) void _start() {
     S::Configuration config = {};

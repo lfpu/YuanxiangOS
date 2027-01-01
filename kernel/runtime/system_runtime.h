@@ -1,7 +1,7 @@
-#ifndef GRAPHOS_SYSTEM_RUNTIME_H
-#define GRAPHOS_SYSTEM_RUNTIME_H
+#ifndef YUANXIANGOS_SYSTEM_RUNTIME_H
+#define YUANXIANGOS_SYSTEM_RUNTIME_H
 
-namespace GraphOS::Runtime {
+namespace YuanxiangOS::Runtime {
 
 // Optional presentation consumer. Core scheduling and networking do not
 // require a desktop, window manager, framebuffer or application registry.

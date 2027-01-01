@@ -2,7 +2,7 @@
 #include <cassert>
 #include <cstdio>
 
-using namespace GraphOS::Services::Audit;
+using namespace YuanxiangOS::Services::Audit;
 
 int main() {
     Buffer buffer;

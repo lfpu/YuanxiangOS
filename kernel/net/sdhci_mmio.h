@@ -1,8 +1,8 @@
-#ifndef GRAPHOS_SDHCI_MMIO_H
-#define GRAPHOS_SDHCI_MMIO_H
+#ifndef YUANXIANGOS_SDHCI_MMIO_H
+#define YUANXIANGOS_SDHCI_MMIO_H
 #include "sdhci_init.h"
 
-namespace GraphOS::Net::SDHCI {
+namespace YuanxiangOS::Net::SDHCI {
 
 // MMIO adapter for an explicitly identified and exclusively owned SDIO host.
 // Preparing this adapter does not reset, power on or write to the controller.

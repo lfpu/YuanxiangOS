@@ -1,8 +1,8 @@
-#ifndef GRAPHOS_WEB_MANAGEMENT_FIXTURE_H
-#define GRAPHOS_WEB_MANAGEMENT_FIXTURE_H
+#ifndef YUANXIANGOS_WEB_MANAGEMENT_FIXTURE_H
+#define YUANXIANGOS_WEB_MANAGEMENT_FIXTURE_H
 
-#if defined(GRAPHOS_WEB_MANAGEMENT_FIXTURE)
-namespace GraphOS::Runtime::WebManagementFixture {
+#if defined(YUANXIANGOS_WEB_MANAGEMENT_FIXTURE)
+namespace YuanxiangOS::Runtime::WebManagementFixture {
 void poll();
 }
 #endif

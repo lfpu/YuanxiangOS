@@ -37,12 +37,12 @@ bool hardware_random(uint32_t* value) {
 }
 }
 
-bool graphos_network_random_ready() {
+bool yuanxiangos_network_random_ready() {
     uint32_t value = 0;
     return hardware_random(&value);
 }
 
-bool graphos_random_bytes(uint8_t* output, uint32_t bytes) {
+bool yuanxiangos_random_bytes(uint8_t* output, uint32_t bytes) {
     if (!output || !bytes || bytes > 4096u) return false;
     uint32_t offset = 0;
     while (offset < bytes) {
@@ -66,23 +66,23 @@ extern "C" uint32_t sys_now() {
     // Network deadlines depend on elapsed monotonic time, not on the
     // number of scheduler interrupts delivered by the active ClockEvent.
     // Preserve lwIP's unsigned 32-bit millisecond wraparound contract.
-    return static_cast<uint32_t>(GraphOS::Platform::ClockSource::milliseconds());
+    return static_cast<uint32_t>(YuanxiangOS::Platform::ClockSource::milliseconds());
 #else
-    return GraphOS::Platform::Clock::milliseconds32();
+    return YuanxiangOS::Platform::Clock::milliseconds32();
 #endif
 }
 
-extern "C" void graphos_lwip_assert(const char* message) {
+extern "C" void yuanxiangos_lwip_assert(const char* message) {
     log("[LWIP] ASSERT: ");
     log(message);
     log("\r\n");
     for (;;) asm volatile("cli; hlt" ::: "memory");
 }
 
-extern "C" uint32_t graphos_lwip_random() {
+extern "C" uint32_t yuanxiangos_lwip_random() {
     uint32_t value = 0;
     if (hardware_random(&value)) return value;
     // No predictable fallback. This is a development fail-stop path.
-    graphos_lwip_assert("Hardware randomness unavailable");
+    yuanxiangos_lwip_assert("Hardware randomness unavailable");
     return 0;
 }

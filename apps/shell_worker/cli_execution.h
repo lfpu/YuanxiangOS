@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_SHELL_WORKER_CLI_EXECUTION_H
-#define GRAPHOS_SHELL_WORKER_CLI_EXECUTION_H
-#include <graphos/process.h>
-#include <graphos/tty_stream.h>
-#include <graphos/shell_worker_frame.h>
+#ifndef YUANXIANGOS_SHELL_WORKER_CLI_EXECUTION_H
+#define YUANXIANGOS_SHELL_WORKER_CLI_EXECUTION_H
+#include <yuanxiangos/process.h>
+#include <yuanxiangos/tty_stream.h>
+#include <yuanxiangos/shell_worker_frame.h>
 
-namespace GraphOS::ShellWorker {
+namespace YuanxiangOS::ShellWorker {
 namespace P = UserABI::Process;
 namespace T = UserABI::Tty;
 

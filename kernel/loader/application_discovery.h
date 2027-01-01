@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_APPLICATION_DISCOVERY_H
-#define GRAPHOS_APPLICATION_DISCOVERY_H
+#ifndef YUANXIANGOS_APPLICATION_DISCOVERY_H
+#define YUANXIANGOS_APPLICATION_DISCOVERY_H
 
 #include <stdint.h>
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Loader {
 
 struct DiscoveryResult {
@@ -25,6 +25,6 @@ DiscoveryResult discover_applications();
 bool module_self_test();
 
 } // namespace Loader
-} // namespace GraphOS
+} // namespace YuanxiangOS
 
 #endif

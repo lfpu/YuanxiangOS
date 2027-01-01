@@ -1,8 +1,8 @@
-#ifndef GRAPHOS_UPDATE_FIXTURE_H
-#define GRAPHOS_UPDATE_FIXTURE_H
+#ifndef YUANXIANGOS_UPDATE_FIXTURE_H
+#define YUANXIANGOS_UPDATE_FIXTURE_H
 
-#if defined(GRAPHOS_UPDATE_FIXTURE)
-namespace GraphOS::Runtime::UpdateFixture {
+#if defined(YUANXIANGOS_UPDATE_FIXTURE)
+namespace YuanxiangOS::Runtime::UpdateFixture {
 void run();
 }
 #endif

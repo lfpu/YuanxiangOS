@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_WALLPAPER_FRAME_CACHE_H
-#define GRAPHOS_WALLPAPER_FRAME_CACHE_H
+#ifndef YUANXIANGOS_WALLPAPER_FRAME_CACHE_H
+#define YUANXIANGOS_WALLPAPER_FRAME_CACHE_H
 #include "wallpaper_scanline.h"
 #include "../memory/physical_memory.h"
 
-namespace GraphOS::Graphics::Wallpaper {
+namespace YuanxiangOS::Graphics::Wallpaper {
 
 // Optional double-buffered decoration cache. All generation is cooperative
 // in the existing GUI context, with bounded work per update.
@@ -25,7 +25,7 @@ public:
     void cancel(){ building_=false; next_row_=0; }
     void invalidate(){ cancel(); ready_=false; }
     bool allocate(unsigned width,unsigned height){
-        using namespace GraphOS::Memory;
+        using namespace YuanxiangOS::Memory;
         if(!width||!height||width>1920||height>1080)return false;
         if(front_&&back_)return width==width_&&height==height_;
         if(!PhysicalMemory::ready())return false;
@@ -42,7 +42,7 @@ public:
         return true;
     }
     void release(){
-        using namespace GraphOS::Memory;
+        using namespace YuanxiangOS::Memory;
         invalidate();
         if(front_)PhysicalMemory::release(reinterpret_cast<uintptr_t>(front_),pages_);
         if(back_)PhysicalMemory::release(reinterpret_cast<uintptr_t>(back_),pages_);

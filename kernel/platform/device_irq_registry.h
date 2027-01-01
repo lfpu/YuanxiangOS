@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_PLATFORM_DEVICE_IRQ_REGISTRY_H
-#define GRAPHOS_PLATFORM_DEVICE_IRQ_REGISTRY_H
+#ifndef YUANXIANGOS_PLATFORM_DEVICE_IRQ_REGISTRY_H
+#define YUANXIANGOS_PLATFORM_DEVICE_IRQ_REGISTRY_H
 
 #include <stdint.h>
 
-namespace GraphOS::Platform {
+namespace YuanxiangOS::Platform {
 
 // Pure software registry for shared device interrupt dispatch.
 // This class does not program PIC, IOAPIC, MSI or PCI configuration.

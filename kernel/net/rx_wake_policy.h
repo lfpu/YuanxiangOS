@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_NET_RX_WAKE_POLICY_H
-#define GRAPHOS_NET_RX_WAKE_POLICY_H
+#ifndef YUANXIANGOS_NET_RX_WAKE_POLICY_H
+#define YUANXIANGOS_NET_RX_WAKE_POLICY_H
 
 #include <stdint.h>
 
-namespace GraphOS::Net {
+namespace YuanxiangOS::Net {
 
 struct RxWakeState {
     bool active=false;

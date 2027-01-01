@@ -4,9 +4,9 @@
 #include <thread>
 #include "../../kernel/arch/x86/scheduler_fpu_switch64.h"
 
-namespace F = GraphOS::X86::FpuContext64;
-namespace S = GraphOS::X86::SchedulerFpu64;
-namespace C = GraphOS::X86::SchedulerContext64;
+namespace F = YuanxiangOS::X86::FpuContext64;
+namespace S = YuanxiangOS::X86::SchedulerFpu64;
+namespace C = YuanxiangOS::X86::SchedulerContext64;
 
 namespace {
 constexpr uint32_t CpuCount = 8;

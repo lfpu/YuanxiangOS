@@ -1,7 +1,7 @@
 #include "sdio_cis.h"
 #include "sdio.h"
 
-namespace GraphOS::Net::SDIO {
+namespace YuanxiangOS::Net::SDIO {
 namespace {
 struct Fixture {
     const uint8_t* data;

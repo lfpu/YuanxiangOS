@@ -1,5 +1,5 @@
 # Public native application SDK headers
-# Canonical source: sdk/include/graphos
+# Canonical source: sdk/include/yuanxiangos
 syscall.h
 user_manifest.h
 startup.h

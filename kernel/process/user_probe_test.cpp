@@ -1,7 +1,7 @@
 #include "../loader/elf64.h"
 #include "user_probe_test.h"
 #include "../graphics/boot_presentation_checkpoint.h"
-#if defined(GRAPHOS_SERVICE_MANAGER) && defined(__x86_64__)
+#if defined(YUANXIANGOS_SERVICE_MANAGER) && defined(__x86_64__)
 #include "startup_probe.h"
 #include "stdio_probe.h"
 #endif
@@ -13,14 +13,14 @@
 #include "shell_worker_wait_probe.h"
 #include "process.h"
 #include "../fs.h"
-#if defined(GRAPHOS_SERVICE_MANAGER)
+#if defined(YUANXIANGOS_SERVICE_MANAGER)
 #include "../vfs/vfs.h"
 #endif
 #include "../loader/user_elf_loader.h"
 #include "../memory/physical_memory.h"
 #include "../port.h"
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Process {
 namespace {
 
@@ -69,14 +69,14 @@ void report(const ProcessInfo& info) {
 
 bool run_user_probe_test() {
     if (!Manager::ready()) return false;
-#if defined(GRAPHOS_SERVICE_MANAGER) && defined(__x86_64__)
-    if (FS::find("/Applications/StartupProbe.gapp")) {
+#if defined(YUANXIANGOS_SERVICE_MANAGER) && defined(__x86_64__)
+    if (FS::find("/Applications/StartupProbe.xap")) {
         const bool startup_ok = StartupProbe::run();
         serial_text(startup_ok ? "[STARTUP-ABI] RING3 ARGUMENT ENVIRONMENT EXIT RECLAIM PASS\r\n" :
                                  "[STARTUP-ABI] RING3 TEST FAILED\r\n");
         if (!startup_ok) return false;
     }
-    if (FS::find("/Applications/StdioProbe.gapp")) {
+    if (FS::find("/Applications/StdioProbe.xap")) {
         const bool stdio_ok = StdioProbe::run();
         serial_text(stdio_ok ? "[STDIO] RING3 STREAM WAIT PARTIAL EOF RECLAIM PASS\r\n" :
                                "[STDIO] RING3 TEST FAILED\r\n");
@@ -93,7 +93,7 @@ bool run_user_probe_test() {
     }
 #endif
     FS::Handle file = {};
-    if (!FS::open("/Applications/UserProbe.gapp", &file)) {
+    if (!FS::open("/Applications/UserProbe.xap", &file)) {
         serial_text("[USERELF] FILE TEST SKIPPED: UserProbe absent\r\n");
         return true;
     }
@@ -103,11 +103,11 @@ bool run_user_probe_test() {
     if (header.type != 2u || header.entry != UserImageBase) return false;
     Loader::UserLoadPlan plan = {};
     if (!Loader::UserElfLoader::validate(file.entry->data, file.entry->size, plan)) return false;
-    serial_text("[USERELF] FILE OPEN /Applications/UserProbe.gapp\r\n");
+    serial_text("[USERELF] FILE OPEN /Applications/UserProbe.xap\r\n");
     BootPresentation::checkpoint("Checking native application execution");
 
     const auto baseline = Memory::PhysicalMemory::stats();
-#if defined(GRAPHOS_SERVICE_MANAGER)
+#if defined(YUANXIANGOS_SERVICE_MANAGER)
     Vfs::MountInfo root_before{};
     if (!Vfs::inspect_mount(1, root_before)) return false;
 #endif
@@ -139,7 +139,7 @@ bool run_user_probe_test() {
             ai.exit_code != 0 || bi.exit_code != 0 ||
             ai.dispatches < 2 || bi.dispatches < 2) ok = false;
     }
-#if defined(GRAPHOS_SERVICE_MANAGER)
+#if defined(YUANXIANGOS_SERVICE_MANAGER)
     Vfs::MountInfo root_pending{};
     if (!Vfs::inspect_mount(root_before.id, root_pending) ||
         root_pending.open_files != root_before.open_files + 4u) ok = false;
@@ -150,7 +150,7 @@ bool run_user_probe_test() {
     if (b) {
         if (!Manager::terminate(b, 0xFFFFFFFFu) || !Manager::reap(b)) ok = false;
     }
-#if defined(GRAPHOS_SERVICE_MANAGER)
+#if defined(YUANXIANGOS_SERVICE_MANAGER)
     Vfs::MountInfo root_after{};
     if (!Vfs::inspect_mount(root_before.id, root_after) ||
         root_after.open_files != root_before.open_files) ok = false;
@@ -185,10 +185,10 @@ bool run_user_probe_test() {
         serial_text(ok ? "[TIMER-WAIT] RING3 DEADLINE CANCELLATION AND RECLAIM PASS\r\n" :
                          "[TIMER-WAIT] INTEGRATION TEST FAILED\r\n");
     }
-    if (ok && FS::find("/Applications/ShellWorker.gapp")) {
+    if (ok && FS::find("/Applications/ShellWorker.xap")) {
         BootPresentation::checkpoint("Checking command execution identity");
         ok = ShellWorkerIdentityProbe::run() && equal_pages(baseline, Memory::PhysicalMemory::stats());
-        const auto* worker = FS::find("/Applications/ShellWorker.gapp");
+        const auto* worker = FS::find("/Applications/ShellWorker.xap");
         const bool trusted = worker && ShellWorker::verify_image(worker->data, worker->size);
         serial_text(!ok ? "[TTY] SHELL WORKER IDENTITY SELF TEST FAILED\r\n" :
             trusted ? "[TTY] SHELL WORKER IDENTITY SELF TEST PASS\r\n" :

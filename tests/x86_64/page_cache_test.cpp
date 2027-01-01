@@ -4,7 +4,7 @@
 #include <cstdio>
 #include <cstring>
 
-namespace V = GraphOS::Vfs;
+namespace V = YuanxiangOS::Vfs;
 using V::Result;
 constexpr uint64_t FileBytes = V::CachePageBytes * 20ULL + 123;
 

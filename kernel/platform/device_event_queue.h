@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_PLATFORM_DEVICE_EVENT_QUEUE_H
-#define GRAPHOS_PLATFORM_DEVICE_EVENT_QUEUE_H
+#ifndef YUANXIANGOS_PLATFORM_DEVICE_EVENT_QUEUE_H
+#define YUANXIANGOS_PLATFORM_DEVICE_EVENT_QUEUE_H
 
 #include <stdint.h>
 
-namespace GraphOS::Platform {
+namespace YuanxiangOS::Platform {
 
 enum class DeviceEventKind : uint8_t {
     Discovered,

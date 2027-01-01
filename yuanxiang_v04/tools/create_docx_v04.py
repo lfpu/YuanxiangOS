@@ -11,7 +11,7 @@ for name,sz,color in [('Normal',10,'303D34'),('Title',24,'395747'),('Heading 1',
 styles['Normal'].paragraph_format.space_after=Pt(6)
 for style in ('Heading 1','Heading 2'):
  styles[style].paragraph_format.space_before=Pt(10);styles[style].paragraph_format.space_after=Pt(3)
-h=sec.header.paragraphs[0];h.text='YUANXIANG OS   /   SONG VISUAL SYSTEM 0.4';h.style='Caption'
+h=sec.header.paragraphs[0];h.text='YUANXIANGOS   /   SONG VISUAL SYSTEM 0.4';h.style='Caption'
 f=sec.footer.paragraphs[0];f.text='Design concept · 2026-12-30 · Server First / GUI Optional';f.alignment=WD_ALIGN_PARAGRAPH.CENTER
 
 def para(t):doc.add_paragraph(t)
@@ -26,12 +26,12 @@ def table(rows, widths=None):
   for j,x in enumerate(row):cells[j].text=x
  return t
 
-doc.add_heading('Yuanxiang OS',0)
+doc.add_heading('YuanxiangOS',0)
 para('v0.4  /  Jade Awakening & Song-inspired user experience')
 para('One Origin, All Things in Motion.')
 para('ENGLISH-ONLY UI    •    JADE BI MARK    •    RICE PAPER / INK NIGHT    •    OPTIONAL DESKTOP')
 img('boot-final.png',13.5)
-para('Scope: new brand presentation and desktop/boot visuals only. The underlying GraphOS operating system has NOT been modified.')
+para('Scope: new brand presentation and desktop/boot visuals only. The underlying YuanxiangOS operating system has NOT been modified.')
 heading('01  What changes')
 para('The v0.2 Chinese “Yuan” glyph is replaced by a jade bi emblem, modelled on the ancient Chinese annular jade shape. All current on-screen language is English only (`en-US`); the Chinese foundational philosophy is kept in design documentation, translated for runtime UI as “One Origin, All Things in Motion.”. Rice Paper and Ink Night remain, but the wallpaper becomes a restrained Song-style landscape in motion.')
 heading('02  Jade Bi — one form, one opening')
@@ -59,8 +59,8 @@ heading('08  Implementation & acceptance')
 para('AntCode stages: A audit source read-only → B English-only visible strings → C existing jade-bi static boot → D optional Jade Awakening full-disc animation with event-driven status → E existing Song wallpaper/two themes → F Desktop & Headless regression. Verify status/ready/error source in the real repository, never substitute a mock native API. Preserve L0–L4, ABI, Service Manager and .gapp completely.')
 para('Acceptance requires: verified black first frame; single intact jade throughout rise, stillness, slogan and 30s rotation; actual event source for bottom status and immediate early-ready Desktop; fatal diagnostic priority; reduced-motion/static and Headless without GUI. Existing theme focus/contrast, wallpaper pause, Ring3 HTTP/TLS, Service Manager, network, kernel, .gapp and CLI behavior require real repo testing. Record exact Pass/Fail/Not Run; this package makes no native execution or performance claims.')
 heading('09  Deliverable map')
-para('Full design spec: docs/YUANXIANG_OS_DESIGN_v0.4.md; AntCode tasks: docs/ANTCODE_TASKS_v0.4.md; event adapter contract: docs/BOOT_STATUS_EVENT_CONTRACT_v0.4.md; brand SVG and tokens: assets/; Boot, Desktop, Wallpaper demos: prototype/; storyboard and stage previews: previews/. Source v0.3 remains archived separately. HTML prototypes are not native OS components.')
+para('Full design spec: docs/YUANXIANGOS_DESIGN_v0.4.md; AntCode tasks: docs/ANTCODE_TASKS_v0.4.md; event adapter contract: docs/BOOT_STATUS_EVENT_CONTRACT_v0.4.md; brand SVG and tokens: assets/; Boot, Desktop, Wallpaper demos: prototype/; storyboard and stage previews: previews/. Source v0.3 remains archived separately. HTML prototypes are not native OS components.')
 heading('10  Version isolation & implementation state')
 para('v0.4 is a separate complete design package based on v0.3. Logo SVGs, Rice Paper / Ink Night palette, wallpaper, Desktop, Dock, English Headless and L0–L4 architecture constraints remain unchanged. Only Boot animation references, preview images, design parameters, documentation and AntCode instructions are revised. Real native boot integration and performance/architecture tests are NOT RUN.')
-doc.save(base/'Yuanxiang_OS_Song_Design_v0.4.docx')
+doc.save(base/'YuanxiangOS_Song_Design_v0.4.docx')
 print('Wrote Word design guide v0.4')

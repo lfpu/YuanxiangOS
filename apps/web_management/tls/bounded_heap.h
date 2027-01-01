@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_TLS_BOUNDED_HEAP_H
-#define GRAPHOS_TLS_BOUNDED_HEAP_H
+#ifndef YUANXIANGOS_TLS_BOUNDED_HEAP_H
+#define YUANXIANGOS_TLS_BOUNDED_HEAP_H
 
 #include <stddef.h>
 #include <stdint.h>
 
-namespace GraphOS::Web::TLS {
+namespace YuanxiangOS::Web::TLS {
 
 // Single-threaded service-local allocator. No kernel heap access.
 // Fixed storage, bounded metadata, no fallback allocation.

@@ -1,12 +1,12 @@
-#ifndef GRAPHOS_DRIVERS_VIRTIO_PCI_H
-#define GRAPHOS_DRIVERS_VIRTIO_PCI_H
+#ifndef YUANXIANGOS_DRIVERS_VIRTIO_PCI_H
+#define YUANXIANGOS_DRIVERS_VIRTIO_PCI_H
 #include <stdint.h>
 #include "../../platform/pci.h"
 #if defined(__x86_64__)
 #include "../../platform/device_registry.h"
 #endif
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Virtio {
 using Platform::PCIDevice;
 

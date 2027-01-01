@@ -63,7 +63,7 @@ def check(response, status, body=None, head=False):
 
 
 def health(port):
-    check(exchange(port, [b'GET /health HTTP/1.1\r\nHost: graphos\r\n\r\n']), 200, b'ok\n')
+    check(exchange(port, [b'GET /health HTTP/1.1\r\nHost: yuanxiangos\r\n\r\n']), 200, b'ok\n')
 
 
 def run_case(qemu, mode, policy, firmware=None, virtio_net=False, release_iso=None):
@@ -72,7 +72,7 @@ def run_case(qemu, mode, policy, firmware=None, virtio_net=False, release_iso=No
         assert policy == 'default-off', 'Release ISO must retain default HTTP policy'
         directory = WORK / 'release-default-off' / mode
     directory.mkdir(parents=True, exist_ok=True)
-    image = release_iso if release_iso is not None else directory / 'graphos.iso'
+    image = release_iso if release_iso is not None else directory / 'yuanxiangos.iso'
     assert image.is_file(), image
     label = (Path(firmware).stem if firmware else 'bios') + ('-virtio-net' if virtio_net else '-e1000')
     serial = directory / (label + '.log')
@@ -115,9 +115,9 @@ def run_case(qemu, mode, policy, firmware=None, virtio_net=False, release_iso=No
                 print('[PASS]', mode, policy, 'no listener or HTTP response', flush=True)
                 return
             health(port)
-            check(exchange(port, [b'GET /hea', b'lth HTTP/1.1\r', b'\nHost: graphos\r\n', b'\r\n']), 200, b'ok\n')
-            check(exchange(port, [b'HEAD /health HTTP/1.1\r\nHost: graphos\r\n\r\n']), 200, b'ok\n', head=True)
-            check(exchange(port, [b'GET / HTTP/1.0\r\n\r\n']), 200, b'Yuanxiang OS HTTP service\n')
+            check(exchange(port, [b'GET /hea', b'lth HTTP/1.1\r', b'\nHost: yuanxiangos\r\n', b'\r\n']), 200, b'ok\n')
+            check(exchange(port, [b'HEAD /health HTTP/1.1\r\nHost: yuanxiangos\r\n\r\n']), 200, b'ok\n', head=True)
+            check(exchange(port, [b'GET / HTTP/1.0\r\n\r\n']), 200, b'YuanxiangOS HTTP service\n')
             for request in (b'/admin', b'/api/status', b'/api/services', b'/unknown'):
                 check(exchange(port, [b'GET ' + request + b' HTTP/1.0\r\n\r\n']), 404)
             check(exchange(port, [b'POST / HTTP/1.0\r\n\r\n']), 405)
@@ -126,7 +126,7 @@ def run_case(qemu, mode, policy, firmware=None, virtio_net=False, release_iso=No
                 check(exchange(port, [request]), 400)
             check(exchange(port, [b'GET / HTTP/1.0\r\nX: ' + b'a' * 260 + b'\r\n\r\n']), 431)
             start = time.monotonic()
-            check(exchange(port, [b'GET /health HTTP/1.1\r\nHost: graphos\r\n']), 408)
+            check(exchange(port, [b'GET /health HTTP/1.1\r\nHost: yuanxiangos\r\n']), 408)
             assert time.monotonic() - start < 8
             for _ in range(32):
                 health(port)

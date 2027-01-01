@@ -43,7 +43,7 @@ def main():
         objects.append(target)
     combined = OUT / 'update_verify_only.o'
     run('ld', '-m', 'elf_x86_64', '-r', '--gc-sections',
-        '-u', 'graphos_update_ed25519_verify', '-o', combined, *objects)
+        '-u', 'yuanxiangos_update_ed25519_verify', '-o', combined, *objects)
     # Relocatable section GC can retain unreferenced undefined symbol-table
     # entries even after their referring sections have been discarded.
     # Strip unused symbols, then validate both symbols and relocations.

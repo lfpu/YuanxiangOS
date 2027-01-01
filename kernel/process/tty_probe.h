@@ -1,16 +1,16 @@
-#ifndef GRAPHOS_PROCESS_TTY_PROBE_H
-#define GRAPHOS_PROCESS_TTY_PROBE_H
+#ifndef YUANXIANGOS_PROCESS_TTY_PROBE_H
+#define YUANXIANGOS_PROCESS_TTY_PROBE_H
 
-#if defined(__x86_64__) && defined(GRAPHOS_SERVICE_MANAGER)
+#if defined(__x86_64__) && defined(YUANXIANGOS_SERVICE_MANAGER)
 #include "process.h"
 #include "tty.h"
-#include "../../sdk/include/graphos/tty.h"
+#include "../../sdk/include/yuanxiangos/tty.h"
 #include "../port.h"
 
-namespace GraphOS::Process::TtyProbe {
+namespace YuanxiangOS::Process::TtyProbe {
 namespace {
-namespace T = GraphOS::Process::Tty;
-namespace A = GraphOS::UserABI::Tty;
+namespace T = YuanxiangOS::Process::Tty;
+namespace A = YuanxiangOS::UserABI::Tty;
 
 // Bounded native AMD64 fixture. Every user assertion exits with a distinct
 // failure code. Endpoint tokens are patched before process creation; the
@@ -439,6 +439,6 @@ inline bool run() {
     return waiting && wait_reclamation && streams && ownership && normal_exit && fault && terminated;
 }
 
-} // namespace GraphOS::Process::TtyProbe
+} // namespace YuanxiangOS::Process::TtyProbe
 #endif
 #endif

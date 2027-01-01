@@ -1,5 +1,5 @@
 # Pure environment transformations, shared by setup and removal.
-function Get-GraphOSEnvironment {
+function Get-YuanxiangOSEnvironment {
     param(
         [AllowNull()][string]$CurrentRoot,
         [AllowNull()][string]$CurrentPath,

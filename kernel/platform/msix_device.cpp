@@ -4,7 +4,7 @@
 #include "../memory/device_mmio.h"
 #include "../arch/x86/interrupt_state.h"
 
-namespace GraphOS::Platform::Msi {
+namespace YuanxiangOS::Platform::Msi {
 namespace {
 const DeviceResource* find_resource(const DeviceRecord& record, uint8_t bar) {
     for (uint32_t i = 0; i < record.resource_count; ++i)
@@ -113,7 +113,7 @@ bool MsixDevice::fail_preparation() {
 
 }
 
-namespace GraphOS::Platform::Msi {
+namespace YuanxiangOS::Platform::Msi {
 
 bool MsixDevice::prepare(DeviceId owner, uint16_t index, DeviceIrqHandler handler, void* context) {
     if (prepared_ || enabled_ || quarantined_ || vector_ || !handler || !ApicIrq::active()) return false;

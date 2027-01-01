@@ -1,8 +1,8 @@
-#ifndef GRAPHOS_NET_SDIO_CIS_H
-#define GRAPHOS_NET_SDIO_CIS_H
+#ifndef YUANXIANGOS_NET_SDIO_CIS_H
+#define YUANXIANGOS_NET_SDIO_CIS_H
 #include <stdint.h>
 
-namespace GraphOS::Net::SDIO {
+namespace YuanxiangOS::Net::SDIO {
 class Bus;
 struct Identity {
     uint16_t vendor;

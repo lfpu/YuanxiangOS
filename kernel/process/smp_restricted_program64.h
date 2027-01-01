@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_PROCESS_SMP_RESTRICTED_PROGRAM64_H
-#define GRAPHOS_PROCESS_SMP_RESTRICTED_PROGRAM64_H
+#ifndef YUANXIANGOS_PROCESS_SMP_RESTRICTED_PROGRAM64_H
+#define YUANXIANGOS_PROCESS_SMP_RESTRICTED_PROGRAM64_H
 
 #include <stdint.h>
 #include "../arch/x86/ap_preempt_context64.h"
 
-namespace GraphOS::Process::RestrictedProgram64 {
+namespace YuanxiangOS::Process::RestrictedProgram64 {
 
 // Non-yielding integer and Legacy SSE program. Hardware timer delivery
 // is the only supported way to suspend this program. No service syscall.

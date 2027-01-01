@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_PERSISTENT_LAYOUT_H
-#define GRAPHOS_PERSISTENT_LAYOUT_H
+#ifndef YUANXIANGOS_PERSISTENT_LAYOUT_H
+#define YUANXIANGOS_PERSISTENT_LAYOUT_H
 
 #include <stdint.h>
 #include "partition_encoding.h"
 
-namespace GraphOS::Storage::Persistent {
+namespace YuanxiangOS::Storage::Persistent {
 
 constexpr uint32_t SectorSize = 512;
 constexpr uint32_t SlotSectors = 16;

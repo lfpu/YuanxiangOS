@@ -1,8 +1,8 @@
-#ifndef GRAPHOS_YUANXIANG_THEME_H
-#define GRAPHOS_YUANXIANG_THEME_H
+#ifndef YUANXIANGOS_YUANXIANG_THEME_H
+#define YUANXIANGOS_YUANXIANG_THEME_H
 #include <stdint.h>
 
-namespace GraphOS::BrandAssets {
+namespace YuanxiangOS::BrandAssets {
 struct Theme {
     uint32_t background, panel, raised, line, text, muted, celadon, seal, mist;
     uint32_t palette[24];
@@ -21,5 +21,5 @@ inline constexpr Theme InkNightTheme = {
      0x718c78,0x9cb7a5,0xb3c9b8,0x789987,0x35483e,0x9cb7a5,0xc3a474,0xa55847,
      0x29322d,0x79887d,0x101612,0x171e1b,0x40584a,0x9cb7a5,0x48564b,0xc3a474}
 };
-} // namespace GraphOS::BrandAssets
+} // namespace YuanxiangOS::BrandAssets
 #endif

@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_VFS_DESCRIPTOR_TABLE_H
-#define GRAPHOS_VFS_DESCRIPTOR_TABLE_H
+#ifndef YUANXIANGOS_VFS_DESCRIPTOR_TABLE_H
+#define YUANXIANGOS_VFS_DESCRIPTOR_TABLE_H
 
 #include "vfs.h"
 #include "file_view.h"
 
-namespace GraphOS::Vfs {
+namespace YuanxiangOS::Vfs {
 
 constexpr uint32_t MaxProcessFiles = 8;
 using Descriptor = uint32_t;

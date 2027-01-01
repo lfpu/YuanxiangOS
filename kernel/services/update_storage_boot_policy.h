@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_UPDATE_STORAGE_BOOT_POLICY_H
-#define GRAPHOS_UPDATE_STORAGE_BOOT_POLICY_H
+#ifndef YUANXIANGOS_UPDATE_STORAGE_BOOT_POLICY_H
+#define YUANXIANGOS_UPDATE_STORAGE_BOOT_POLICY_H
 
 #include <stdint.h>
 
-namespace GraphOS::Services::Update::StorageBootPolicy {
+namespace YuanxiangOS::Services::Update::StorageBootPolicy {
 
 enum class Mode : uint8_t { Off, Initialize, Install, Trial, Confirm, Rollback, Verify, Invalid };
 
@@ -33,19 +33,19 @@ constexpr Mode parse(const char* text) {
         const char* begin = text;
         while (*text && !whitespace(*text)) ++text;
         const char* end = text;
-        if (prefix(begin, end, "graphos.block_write") ||
-            prefix(begin, end, "graphos.persistent_probe") ||
-            prefix(begin, end, "graphos.block_probe") ||
-            prefix(begin, end, "graphos.storage_removal")) conflict = true;
-        if (!prefix(begin, end, "graphos.update_storage")) continue;
+        if (prefix(begin, end, "yuanxiangos.block_write") ||
+            prefix(begin, end, "yuanxiangos.persistent_probe") ||
+            prefix(begin, end, "yuanxiangos.block_probe") ||
+            prefix(begin, end, "yuanxiangos.storage_removal")) conflict = true;
+        if (!prefix(begin, end, "yuanxiangos.update_storage")) continue;
         if (seen) return Mode::Invalid;
         seen = true;
-        if (equals(begin, end, "graphos.update_storage=initialize")) result = Mode::Initialize;
-        else if (equals(begin, end, "graphos.update_storage=install")) result = Mode::Install;
-        else if (equals(begin, end, "graphos.update_storage=trial")) result = Mode::Trial;
-        else if (equals(begin, end, "graphos.update_storage=confirm")) result = Mode::Confirm;
-        else if (equals(begin, end, "graphos.update_storage=rollback")) result = Mode::Rollback;
-        else if (equals(begin, end, "graphos.update_storage=verify")) result = Mode::Verify;
+        if (equals(begin, end, "yuanxiangos.update_storage=initialize")) result = Mode::Initialize;
+        else if (equals(begin, end, "yuanxiangos.update_storage=install")) result = Mode::Install;
+        else if (equals(begin, end, "yuanxiangos.update_storage=trial")) result = Mode::Trial;
+        else if (equals(begin, end, "yuanxiangos.update_storage=confirm")) result = Mode::Confirm;
+        else if (equals(begin, end, "yuanxiangos.update_storage=rollback")) result = Mode::Rollback;
+        else if (equals(begin, end, "yuanxiangos.update_storage=verify")) result = Mode::Verify;
         else return Mode::Invalid;
     }
     return conflict ? Mode::Invalid : result;

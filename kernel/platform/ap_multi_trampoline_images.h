@@ -1,7 +1,7 @@
-#ifndef GRAPHOS_PLATFORM_AP_MULTI_TRAMPOLINE_IMAGES_H
-#define GRAPHOS_PLATFORM_AP_MULTI_TRAMPOLINE_IMAGES_H
+#ifndef YUANXIANGOS_PLATFORM_AP_MULTI_TRAMPOLINE_IMAGES_H
+#define YUANXIANGOS_PLATFORM_AP_MULTI_TRAMPOLINE_IMAGES_H
 
-#if !defined(GRAPHOS_AP_MULTI_FIXTURE)
+#if !defined(YUANXIANGOS_AP_MULTI_FIXTURE)
 #error Independent trampoline images are acceptance-only
 #endif
 
@@ -11,7 +11,7 @@
 extern "C" const uint8_t ap_multi_trampoline_blob_start[];
 extern "C" const uint8_t ap_multi_trampoline_blob_end[];
 
-namespace GraphOS::Platform::ApStartup::MultiImages {
+namespace YuanxiangOS::Platform::ApStartup::MultiImages {
 
 constexpr uint32_t ImageBytes = StartupContextOffset;
 constexpr uint32_t TotalBytes = SlotCount * ImageBytes;

@@ -1,10 +1,10 @@
-#include <graphos/user_gui.h>
-#include <graphos/startup_view.h>
-#include <graphos/stdio_stream.h>
+#include <yuanxiangos/user_gui.h>
+#include <yuanxiangos/startup_view.h>
+#include <yuanxiangos/stdio_stream.h>
 #include "project_metadata.h"
 
-namespace U = GraphOS::UserABI;
-namespace G = GraphOS::UserGUI;
+namespace U = YuanxiangOS::UserABI;
+namespace G = YuanxiangOS::UserGUI;
 namespace S = U::Stdio;
 
 namespace {
@@ -16,7 +16,7 @@ bool start(const U::ClientInfo& client) {
 bool event(const U::Event&) { return false; }
 void draw(G::Canvas& c, const U::ClientInfo& client) {
     c.fill_rect(0, 0, client.width, client.height, 0xF5F5F7u);
-    c.text(24, 24, "GraphOS DualMode", 0x202124u);
+    c.text(24, 24, "YuanxiangOS DualMode", 0x202124u);
 }
 }
 
@@ -26,8 +26,8 @@ void _start(const U::StartupContext* context) {
     asm volatile("movw %%cs, %0" : "=r"(cs));
     U::StartupView startup;
     if ((cs & 3u) != 3u || U::abi_version() != U::Version ||
-        !startup.bind(context, U::StartupMaxBytes, GraphOSProject::AppId, U::GuiMode | U::CliMode) ||
-        startup.argc() > GraphOSProject::MaxArguments + 1u) U::exit(1);
+        !startup.bind(context, U::StartupMaxBytes, YuanxiangOSProject::AppId, U::GuiMode | U::CliMode) ||
+        startup.argc() > YuanxiangOSProject::MaxArguments + 1u) U::exit(1);
     if (context->execution_mode == U::GuiMode) {
         const G::Callbacks callbacks = {start, event, draw};
         G::run(callbacks, canvas);

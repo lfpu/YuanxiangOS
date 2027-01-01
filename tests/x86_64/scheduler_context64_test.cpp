@@ -4,7 +4,7 @@
 #include <thread>
 #include "../../kernel/arch/x86/scheduler_context64.h"
 
-namespace C = GraphOS::X86::SchedulerContext64;
+namespace C = YuanxiangOS::X86::SchedulerContext64;
 namespace {
 constexpr uint32_t WorkerCount = 8;
 constexpr uint32_t TaskCount = 2;

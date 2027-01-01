@@ -1,4 +1,4 @@
-# GraphOS x86-64 Migration
+# YuanxiangOS x86-64 Migration
 
 ## 1. Objectives
 
@@ -75,7 +75,7 @@ Windows QEMU 11.0.50, qemu64 CPU, TCG, 128 MiB RAM, one CPU, Legacy BIOS:
 - `[X64] Native C++ entry reached`
 - `[X64] PASS: Long Mode, PAE, paging, LP64 and Multiboot2 handoff`
 
-The guest reached native 64-bit C++ and passed its runtime CPU-state assertions. The first PowerShell harness did not expose the process exit code, resulting in a harness failure despite the successful guest serial assertion. This validates the isolated bootstrap, not the complete GraphOS desktop kernel.
+The guest reached native 64-bit C++ and passed its runtime CPU-state assertions. The first PowerShell harness did not expose the process exit code, resulting in a harness failure despite the successful guest serial assertion. This validates the isolated bootstrap, not the complete YuanxiangOS desktop kernel.
 
 The corrected Windows QEMU harness returned exit code 33 and the expected guest PASS marker. The isolated BIOS bootstrap runtime gate is now confirmed. Windows QEMU also provides both IA32 and x86-64 EDK2 firmware images; WSL GRUB EFI modules remain missing.
 
@@ -184,10 +184,10 @@ This milestone establishes full production source compilation compatibility. Fin
 
 ### First production AMD64 ISO build: PASS
 
-The complete GraphOS Pacific production kernel compiled and linked successfully. GRUB Multiboot2 validation passed.
+The complete YuanxiangOS Pacific production kernel compiled and linked successfully. GRUB Multiboot2 validation passed.
 
 - Production kernel: build/x86_64/kernel.bin.
-- Production ISO: build/x86_64/graphos.iso.
+- Production ISO: build/x86_64/yuanxiangos.iso.
 - Four native applications packaged: Counter.gapp, UserProbe.gapp, CounterUser.gapp and ColorDemo.gapp.
 - The package builder validates the ELF class and machine architecture of the kernel and applications, selects Multiboot1 or Multiboot2 commands according to the target, and verifies the packaged files byte-for-byte.
 - Fixed the obsolete user-address-window restriction in VirtIO PCI and VBoxVGA MMIO checks.
@@ -238,7 +238,7 @@ Project-local GRUB EFI modules and mtools were downloaded and extracted without 
 - BOOTX64.EFI: PE32+ AMD64, 6864896 bytes.
 - BOOTIA32.EFI: PE32 i386, 5632000 bytes.
 - Shared FAT EFI system partition: 32 MiB.
-- Hybrid image: build/x86_64/graphos-hybrid.iso.
+- Hybrid image: build/x86_64/yuanxiangos-hybrid.iso.
 - ISO structure verified: BIOS and UEFI El Torito entries, GRUB2 MBR and GPT EFI system partition.
 - EFI partition starts at sector 10776 and occupies 65536 sectors in the first generated image.
 - All four native applications, the kernel and GRUB configuration passed byte-for-byte ISO extraction verification.
@@ -284,7 +284,7 @@ Serial logs: build/x86_64/usb-uefi-x86_64.log and build/x86_64/usb-uefi-i386.log
 
 ### VirtualBox 7.2.8 production boot regression: PASS
 
-Independent GraphOS64-Validation VM: 512 MiB RAM, 128 MiB VRAM, one CPU, Long Mode enabled, VBoxVGA, PS/2 input, no hard disk.
+Independent YuanxiangOS64-Validation VM: 512 MiB RAM, 128 MiB VRAM, one CPU, Long Mode enabled, VBoxVGA, PS/2 input, no hard disk.
 
 - Legacy BIOS: 1024x768x32, VBE double-page scanout ACTIVE, vbe-pageflip backend.
 - UEFI x64: 1920x1080x32, software framebuffer backend.
@@ -301,7 +301,7 @@ PS/2 driver hardening was compiled successfully after these tests. Final runtime
 
 Windows entry point `build.bat grubiso` successfully generates the native x86-64 hybrid ISO. The original i386 GRUB build is retained as `build.bat grubiso32`.
 
-Final tested image: build/x86_64/graphos-hybrid.iso
+Final tested image: build/x86_64/yuanxiangos-hybrid.iso
 - Size: 58,808,320 bytes.
 - SHA256: 27F5A3C67C669CE5ECB6F3D04BA44979A2F6B5A12B0A146A87E63571C0BBB62D
 - Kernel: ELF64, AMD64, ET_EXEC, entry address 0x101000, no undefined symbols reported by nm.
@@ -322,14 +322,14 @@ Final runtime logs: final-qemu-standard.log, final-qemu-no-i8042.log, final-vbox
 
 ### Legacy i386 compatibility
 
-`build.bat grubiso32` successfully rebuilt the legacy i386 kernel and all four applications and verified `build/graphos.iso`. The x86-64 hybrid image remains separate under `build/x86_64/`.
+`build.bat grubiso32` successfully rebuilt the legacy i386 kernel and all four applications and verified `build/yuanxiangos.iso`. The x86-64 hybrid image remains separate under `build/x86_64/`.
 
 The physical hardware boot procedure, Rufus DD-mode recommendation, troubleshooting steps and current hardware limitations are documented in `docs/LATTEPANDA_BOOT_GUIDE.md`.
 
 ### Compatibility and launcher verification
 
 - Legacy i386 ISO: QEMU with qemu32 CPU and 128 MiB RAM successfully reached the Pacific desktop, passed all boot self-tests and UserProbe execution, and registered both user GUI applications using ABI 0x00030000.
-- `run-vbox64.bat`: successfully created and launched the independent GraphOS64-Desktop VM after correcting Windows command quoting in the VM state check.
+- `run-vbox64.bat`: successfully created and launched the independent YuanxiangOS64-Desktop VM after correcting Windows command quoting in the VM state check.
 - The existing legacy test VM remains unchanged.
 
 ### Native x86-64 interactive GUI regression
@@ -364,9 +364,9 @@ Evidence: build/x86_64/final-gui-interaction.log and build/x86_64/final-gui-recl
 
 ### Migration completion
 
-GraphOS now has a native AMD64 production kernel and independent ELF64 application toolchain. The x86-64 hybrid ISO is the default output of build.bat grubiso. BIOS, UEFI x64 and UEFI IA32 startup have passed QEMU and VirtualBox validation. Legacy i386 remains buildable and bootable using grubiso32.
+YuanxiangOS now has a native AMD64 production kernel and independent ELF64 application toolchain. The x86-64 hybrid ISO is the default output of build.bat grubiso. BIOS, UEFI x64 and UEFI IA32 startup have passed QEMU and VirtualBox validation. Legacy i386 remains buildable and bootable using grubiso32.
 
-Final image: build/x86_64/graphos-hybrid.iso (58,808,320 bytes).
+Final image: build/x86_64/yuanxiangos-hybrid.iso (58,808,320 bytes).
 SHA256: 27F5A3C67C669CE5ECB6F3D04BA44979A2F6B5A12B0A146A87E63571C0BBB62D
 
 Physical LattePanda boot, native USB drivers, physical memory above 4 GiB, Intel GPU acceleration and eMMC installation remain future hardware milestones. They are not claimed as completed by this architecture migration.

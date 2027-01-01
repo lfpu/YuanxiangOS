@@ -1,9 +1,9 @@
-# GraphOS 图形架构与 GUI 性能优化报告
+# YuanxiangOS 图形架构与 GUI 性能优化报告
 
 - 日期：2026-12-18
 - 平台：32-bit x86，GRUB Multiboot，freestanding C++
 - 验收环境：Windows QEMU + WSL Ubuntu 构建环境
-- 生产镜像：`build/graphos.iso`，约 5.6 MiB
+- 生产镜像：`build/yuanxiangos.iso`，约 5.6 MiB
 - 本阶段状态：字体更新、软件渲染优化、VirtIO GPU 2D 显示后端和相关测试已完成。
 
 ## 1. 字体系统
@@ -157,19 +157,19 @@ grub-file --is-x86-multiboot build/kernel.bin
 普通软件 framebuffer：
 
 ```bash
-qemu-system-i386 -m 128 -cdrom build/graphos.iso -vga std
+qemu-system-i386 -m 128 -cdrom build/yuanxiangos.iso -vga std
 ```
 
 VirtIO GPU 2D：
 
 ```bash
-qemu-system-i386 -m 128 -cdrom build/graphos.iso -vga none -device virtio-vga,disable-legacy=on
+qemu-system-i386 -m 128 -cdrom build/yuanxiangos.iso -vga none -device virtio-vga,disable-legacy=on
 ```
 
 VMware 兼容显示设备：
 
 ```bash
-qemu-system-i386 -m 128 -cdrom build/graphos.iso -vga vmware
+qemu-system-i386 -m 128 -cdrom build/yuanxiangos.iso -vga vmware
 ```
 
 Windows 项目根目录测试命令：
@@ -205,7 +205,7 @@ SDK acceptance 脚本当前没有 --help 参数，直接运行即可。最终完
 
 ## 9. 结论
 
-本阶段完成了 GraphOS 从基础软件 GUI 向可切换显示后端、局部合成、字形抗锯齿和像素批处理的图形架构升级。1920x1080 下软件渲染已经达到约60次每秒的代表性连续窗口拖动更新率，VirtIO GPU 2D 也具备正常可用的显示呈现和应用交互能力。所有最终执行的多分辨率及 Ring 3 应用回归通过。后续 GPU 合成能力应在保留当前软件渲染兼容性和性能基线的基础上继续开发。
+本阶段完成了 YuanxiangOS 从基础软件 GUI 向可切换显示后端、局部合成、字形抗锯齿和像素批处理的图形架构升级。1920x1080 下软件渲染已经达到约60次每秒的代表性连续窗口拖动更新率，VirtIO GPU 2D 也具备正常可用的显示呈现和应用交互能力。所有最终执行的多分辨率及 Ring 3 应用回归通过。后续 GPU 合成能力应在保留当前软件渲染兼容性和性能基线的基础上继续开发。
 
 ## 10. VirtualBox 实际运行专项优化（第二阶段）
 
@@ -215,7 +215,7 @@ SDK acceptance 脚本当前没有 --help 参数，直接运行即可。最终完
 
 实际环境：VirtualBox 7.2.8r173730、VBoxVGA、32MB RAM、128MB VRAM、单核、PS/2 鼠标、1920x1080x32bpp、3D 加速关闭。宿主采用 Hyper-V NEM 执行模式，日志报告 Snail execution mode。VBoxVGA 调试接口报告显示刷新间隔20ms，约50Hz刷新周期。
 
-建立独立测试机 GraphOS-VBox-Performance，以真实 VirtualBox COM 接口进行输入注入和截图采集。原 test 虚拟机及其虚拟硬盘配置保持不变，未修改 Windows、Hyper-V 或 WSL2 配置。
+建立独立测试机 YuanxiangOS-VBox-Performance，以真实 VirtualBox COM 接口进行输入注入和截图采集。原 test 虚拟机及其虚拟硬盘配置保持不变，未修改 Windows、Hyper-V 或 WSL2 配置。
 
 ### 10.2 图形显示修复
 
@@ -297,7 +297,7 @@ CPU合成在多数稳定采样区间内低于10ms系统计时粒度，显存呈�
 
 ### 10.7 推荐 VirtualBox 配置
 
-建议将GraphOS虚拟机系统内存从32MB提高至128MB，显存保持128MB，显卡控制器保持VBoxVGA，以启用当前已实际验证的RAM镜像差分呈现。无需开启3D加速，也无需关闭Hyper-V或影响WSL2。
+建议将YuanxiangOS虚拟机系统内存从32MB提高至128MB，显存保持128MB，显卡控制器保持VBoxVGA，以启用当前已实际验证的RAM镜像差分呈现。无需开启3D加速，也无需关闭Hyper-V或影响WSL2。
 
 如果必须使用32MB RAM，系统仍支持双页面呈现，但快速拖动时可能受显存传输耗时及宿主虚拟化性能限制。目前尚未实现低内存压缩镜像、VMMDev独立设备光标、原生VMSVGA FIFO加速和设备刷新同步。这些是后续继续改善低内存显示流畅度的方向。
 

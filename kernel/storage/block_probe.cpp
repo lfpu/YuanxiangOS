@@ -1,7 +1,7 @@
 #include "block_probe.h"
 #include "block_device.h"
 #include "virtio_blk.h"
-#if defined(__x86_64__) && defined(GRAPHOS_SERVICE_MANAGER) && defined(GRAPHOS_STORAGE_WAIT_FIXTURE)
+#if defined(__x86_64__) && defined(YUANXIANGOS_SERVICE_MANAGER) && defined(YUANXIANGOS_STORAGE_WAIT_FIXTURE)
 #include "../process/storage_wait_probe.h"
 #endif
 #include "../boot/boot_info.h"
@@ -9,7 +9,7 @@
 #include "../platform/device_registry.h"
 #include "../port.h"
 
-namespace GraphOS::Storage::Probe {
+namespace YuanxiangOS::Storage::Probe {
 namespace {
 constexpr uint64_t FixtureSectors = 8192;
 uint8_t buffer[MaxTransferSectors * SectorBytes];
@@ -27,7 +27,7 @@ bool requested() {
     const auto* info = Boot::info();
     if (!info || !(info->flags & (1u << 2)) || !info->cmdline) return false;
     const char* cursor = reinterpret_cast<const char*>(static_cast<uintptr_t>(info->cmdline));
-    constexpr char option[] = "graphos.block_probe=1";
+    constexpr char option[] = "yuanxiangos.block_probe=1";
     unsigned matches = 0;
     const auto space = [](char c) { return c == ' ' || c == '\t' || c == '\r' || c == '\n'; };
     while (*cursor) {
@@ -59,7 +59,7 @@ bool verify_read(DeviceId id, uint64_t lba, uint32_t count) {
     return true;
 }
 
-#if defined(__x86_64__) && !defined(GRAPHOS_VIRTIO_RESET_FAULT_FIXTURE)
+#if defined(__x86_64__) && !defined(YUANXIANGOS_VIRTIO_RESET_FAULT_FIXTURE)
 uint32_t read_notifications = 0;
 VirtioBlk::ReadTicket notified_ticket{};
 
@@ -144,7 +144,7 @@ bool inspect_binding(Platform::DeviceRecord& record) {
     return matches == 1;
 }
 
-#if defined(GRAPHOS_VIRTIO_RESET_FAULT_FIXTURE)
+#if defined(YUANXIANGOS_VIRTIO_RESET_FAULT_FIXTURE)
 bool reset_fault_test(DeviceId id) {
     const uint32_t registered = BlockDevice::count();
     Platform::DeviceRecord original{};
@@ -185,7 +185,7 @@ bool reset_fault_test(DeviceId id) {
 #endif
 
 bool lifecycle_test(DeviceId id) {
-#if defined(GRAPHOS_VIRTIO_RESET_FAULT_FIXTURE)
+#if defined(YUANXIANGOS_VIRTIO_RESET_FAULT_FIXTURE)
     return reset_fault_test(id);
 #else
     const uint32_t registered = BlockDevice::count();
@@ -258,8 +258,8 @@ bool test() {
         if (!verify_read(id, lba, 8)) return false;
     }
     log("[BLOCK-PROBE] 160 REPEATED REQUESTS PASS\r\n");
-#if defined(__x86_64__) && !defined(GRAPHOS_VIRTIO_RESET_FAULT_FIXTURE)
-#if defined(GRAPHOS_STORAGE_IRQ_FIXTURE)
+#if defined(__x86_64__) && !defined(YUANXIANGOS_VIRTIO_RESET_FAULT_FIXTURE)
+#if defined(YUANXIANGOS_STORAGE_IRQ_FIXTURE)
     if (!VirtioBlk::configure_completion_irq_from_boot() ||
         !VirtioBlk::fixture_suppress_next_completion_irq()) return false;
 #endif
@@ -268,16 +268,16 @@ bool test() {
         return false;
     }
     log("[STORAGE-WAIT] 160 ASYNC READS CANCELLATION AND GENERATION PASS\r\n");
-#if defined(GRAPHOS_STORAGE_IRQ_FIXTURE)
+#if defined(YUANXIANGOS_STORAGE_IRQ_FIXTURE)
     if (!VirtioBlk::fixture_verify_completion_irq()) return false;
 #endif
 #endif
-#if defined(__x86_64__) && defined(GRAPHOS_SERVICE_MANAGER) && defined(GRAPHOS_STORAGE_WAIT_FIXTURE) && !defined(GRAPHOS_VIRTIO_RESET_FAULT_FIXTURE)
+#if defined(__x86_64__) && defined(YUANXIANGOS_SERVICE_MANAGER) && defined(YUANXIANGOS_STORAGE_WAIT_FIXTURE) && !defined(YUANXIANGOS_VIRTIO_RESET_FAULT_FIXTURE)
     log("[STORAGE-WAIT-FIXTURE] INTERNAL DIAGNOSTIC ONLY\r\n");
     if (!Process::StorageWaitProbe::run(id,info.generation)) return false;
 #endif
     if (!lifecycle_test(id)) return false;
-#if defined(__x86_64__) && defined(GRAPHOS_SERVICE_MANAGER) && defined(GRAPHOS_STORAGE_WAIT_FIXTURE)
+#if defined(__x86_64__) && defined(YUANXIANGOS_SERVICE_MANAGER) && defined(YUANXIANGOS_STORAGE_WAIT_FIXTURE)
     if (!BlockDevice::inspect(id,info)) return false;
     const auto media_before=info.generation;
     const auto baseline=Memory::PhysicalMemory::stats();

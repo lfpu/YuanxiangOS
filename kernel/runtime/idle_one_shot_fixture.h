@@ -1,5 +1,5 @@
-#ifndef GRAPHOS_RUNTIME_IDLE_ONE_SHOT_FIXTURE_H
-#define GRAPHOS_RUNTIME_IDLE_ONE_SHOT_FIXTURE_H
+#ifndef YUANXIANGOS_RUNTIME_IDLE_ONE_SHOT_FIXTURE_H
+#define YUANXIANGOS_RUNTIME_IDLE_ONE_SHOT_FIXTURE_H
 
 #include "idle_one_shot_authorization.h"
 #include "idle_one_shot_policy.h"
@@ -9,7 +9,7 @@
 #include "../platform/clock_event.h"
 #include "../platform/clock_source.h"
 
-namespace GraphOS::Runtime {
+namespace YuanxiangOS::Runtime {
 
 // Experimental BSP-only idle event. All arm/finish operations require
 // local IRQ exclusion. PIT retains scheduler and reference ownership.

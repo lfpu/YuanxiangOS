@@ -1,8 +1,8 @@
-#ifndef GRAPHOS_PLATFORM_CLOCK_SOURCE_H
-#define GRAPHOS_PLATFORM_CLOCK_SOURCE_H
+#ifndef YUANXIANGOS_PLATFORM_CLOCK_SOURCE_H
+#define YUANXIANGOS_PLATFORM_CLOCK_SOURCE_H
 #include <stdint.h>
 
-namespace GraphOS::Platform::ClockSource {
+namespace YuanxiangOS::Platform::ClockSource {
 
 // ClockSource provides elapsed monotonic time. It does not generate
 // interrupts and does not control process scheduling or the existing ticks ABI.
@@ -19,7 +19,7 @@ void configure_from_boot();
 // Boot-time cross-check against independent PIT interrupt ticks.
 bool verify();
 Backend backend();
-#if defined(GRAPHOS_CLOCK_SOURCE_FAULT_FIXTURE)
+#if defined(YUANXIANGOS_CLOCK_SOURCE_FAULT_FIXTURE)
 void fault_test_poll();
 #endif
 uint64_t nanoseconds();

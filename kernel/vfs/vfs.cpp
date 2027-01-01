@@ -2,7 +2,7 @@
 #include "path.h"
 #include "page_cache.h"
 
-namespace GraphOS::Vfs {
+namespace YuanxiangOS::Vfs {
 namespace {
 
 struct MountSlot {

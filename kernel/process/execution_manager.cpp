@@ -3,7 +3,7 @@
 #include "standard_streams.h"
 #include "../loader/application_execution_policy.h"
 
-namespace GraphOS::Process {
+namespace YuanxiangOS::Process {
 namespace {
 using Info = ExecutionManager::ExecutionInfo;
 using Phase = ExecutionManager::Phase;

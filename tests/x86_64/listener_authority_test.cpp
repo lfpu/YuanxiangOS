@@ -2,7 +2,7 @@
 #include <cassert>
 #include <cstdio>
 
-using GraphOS::Net::Sockets::ListenerAuthority;
+using YuanxiangOS::Net::Sockets::ListenerAuthority;
 
 int main() {
     ListenerAuthority authority;

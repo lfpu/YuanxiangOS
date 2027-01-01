@@ -3,7 +3,7 @@
 #include <cstdio>
 #include <cstring>
 
-using GraphOS::SSH::TerminalQueue;
+using YuanxiangOS::SSH::TerminalQueue;
 
 int main() {
     TerminalQueue<8> queue;

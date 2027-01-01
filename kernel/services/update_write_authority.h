@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_UPDATE_WRITE_AUTHORITY_H
-#define GRAPHOS_UPDATE_WRITE_AUTHORITY_H
+#ifndef YUANXIANGOS_UPDATE_WRITE_AUTHORITY_H
+#define YUANXIANGOS_UPDATE_WRITE_AUTHORITY_H
 
 #include "update_fixture_layout.h"
 #include "update_boot_policy.h"
 
-namespace GraphOS::Services::Update {
+namespace YuanxiangOS::Services::Update {
 
 // Trusted serialized main context only. A write lease is tied to a
 // particular media attachment and a durable Writing journal revision.

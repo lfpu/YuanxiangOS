@@ -20,9 +20,9 @@ def digest(path):
 
 def main():
     protected = [NORMAL, FIXTURE, ROOT / 'build/x86_64/kernel.bin',
-                 ROOT / 'build/x86_64/graphos-hybrid.iso']
+                 ROOT / 'build/x86_64/yuanxiangos-hybrid.iso']
     protected.extend(sorted((ROOT / 'build/runtime-acceptance').rglob('*.iso')))
-    protected.extend(sorted((ROOT / 'build/applications/x86_64').glob('*.gapp')))
+    protected.extend(sorted((ROOT / 'build/applications/x86_64').glob('*.xap')))
     protected = list(dict.fromkeys(protected))
     before = {path: digest(path) for path in protected}
     assert MARKER not in NORMAL.read_bytes()
@@ -62,28 +62,28 @@ def main():
                 ('copied fixture', copied, CONFIG, TARGET, flag, 'Invalid isolated Storage wait'),
                 ('wrong output directory', FIXTURE, CONFIG, wrong_output, flag, 'Invalid isolated Storage wait'),
                 ('wrong output filename', FIXTURE, CONFIG, WORK / 'invalid.iso', flag, 'Invalid isolated Storage wait'),
-                ('production output', FIXTURE, CONFIG, ROOT / 'build/x86_64/graphos-hybrid.iso', flag, 'Invalid isolated Storage wait'),
+                ('production output', FIXTURE, CONFIG, ROOT / 'build/x86_64/yuanxiangos-hybrid.iso', flag, 'Invalid isolated Storage wait'),
                 ('conflicting block write', FIXTURE, CONFIG, TARGET, flag + ['--allow-block-write'], 'Invalid isolated Storage wait'),
                 ('conflicting watchdog', FIXTURE, CONFIG, TARGET, flag + ['--allow-watchdog-fault'], 'Invalid isolated Storage wait'),
                 ('wrong architecture', FIXTURE, CONFIG, TARGET, flag + ['--arch', 'i386'], 'Invalid isolated Storage wait'),
             ]
             source = CONFIG.read_text(encoding='utf-8')
-            block = 'graphos.block_probe=1'
-            runtime = 'graphos.runtime_probe=1'
+            block = 'yuanxiangos.block_probe=1'
+            runtime = 'yuanxiangos.runtime_probe=1'
             assert source.count(block) == source.count(runtime) == 2
             mutations = [
                 ('missing block authorization', source.replace(block, '')),
                 ('partial block authorization', source.replace(block, '', 1)),
                 ('duplicate block authorization', source.replace(block, block + ' ' + block, 1)),
-                ('disabled block authorization', source.replace(block, 'graphos.block_probe=0')),
+                ('disabled block authorization', source.replace(block, 'yuanxiangos.block_probe=0')),
                 ('malformed block authorization', source.replace(block, block + '-invalid')),
-                ('conflicting block authorization', source.replace(block, block + ' graphos.block_probe=0', 1)),
+                ('conflicting block authorization', source.replace(block, block + ' yuanxiangos.block_probe=0', 1)),
                 ('missing runtime authorization', source.replace(runtime, '')),
                 ('partial runtime authorization', source.replace(runtime, '', 1)),
                 ('duplicate runtime authorization', source.replace(runtime, runtime + ' ' + runtime, 1)),
-                ('conflicting boot write', source.replace(block, block + ' graphos.block_write=1', 1)),
-                ('conflicting SMP boot', source.replace(block, block + ' graphos.smp_acceptance=1', 1)),
-                ('conflicting watchdog boot', source.replace(block, block + ' graphos.watchdogfault=stall', 1)),
+                ('conflicting boot write', source.replace(block, block + ' yuanxiangos.block_write=1', 1)),
+                ('conflicting SMP boot', source.replace(block, block + ' yuanxiangos.smp_acceptance=1', 1)),
+                ('conflicting watchdog boot', source.replace(block, block + ' yuanxiangos.watchdogfault=stall', 1)),
             ]
             for index, (name, text) in enumerate(mutations):
                 changed = temporary / ('case-%d.cfg' % index)

@@ -16,10 +16,10 @@ def digest(path):
 
 def main():
     protected = [KERNEL, ROOT / 'build/x86_64/kernel.bin',
-                 ROOT / 'build/x86_64/graphos-hybrid.iso']
+                 ROOT / 'build/x86_64/yuanxiangos-hybrid.iso']
     protected.extend(path for path in (ROOT / 'build/runtime-acceptance').rglob('*.iso')
                      if WORK not in path.parents)
-    applications = tuple((ROOT / 'build/applications/x86_64' / (name + '.gapp'))
+    applications = tuple((ROOT / 'build/applications/x86_64' / (name + '.xap'))
                          for name in ('Counter', 'UserProbe', 'CounterUser', 'ColorDemo',
                                       'Terminal', 'SSHService', 'ShellWorker'))
     protected.extend(applications)
@@ -32,11 +32,11 @@ def main():
     try:
         for mode in ('desktop', 'headless'):
             source = (BASE / (mode + '.cfg')).read_text(encoding='utf-8')
-            assert source.count('graphos.irq=apic;') == 2
-            assert 'graphos.netirq' not in source
+            assert source.count('yuanxiangos.irq=apic;') == 2
+            assert 'yuanxiangos.netirq' not in source
             config = WORK / (mode + '.cfg')
-            config.write_text(source.replace('graphos.irq=apic;',
-                              'graphos.irq=apic graphos.netirq=msix;'), encoding='utf-8')
+            config.write_text(source.replace('yuanxiangos.irq=apic;',
+                              'yuanxiangos.irq=apic yuanxiangos.netirq=msix;'), encoding='utf-8')
             subprocess.run([sys.executable, 'sdk/build/package_iso.py', '--arch', 'x86_64',
                             '--kernel', str(KERNEL), '--grub', str(config),
                             '--efi-image', 'build/toolchain/efi.img',

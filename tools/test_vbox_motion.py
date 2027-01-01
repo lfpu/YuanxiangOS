@@ -7,7 +7,7 @@ from PIL import Image, ImageChops
 import win32com.client
 
 ROOT = Path(__file__).resolve().parents[1]
-VM = 'GraphOS-VBox-Performance'
+VM = 'YuanxiangOS-VBox-Performance'
 
 
 def main():

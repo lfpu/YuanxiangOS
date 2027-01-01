@@ -3,7 +3,7 @@ import win32com.client
 
 def main():
     vbox = win32com.client.Dispatch('VirtualBox.VirtualBox')
-    machine = vbox.FindMachine('GraphOS-VBox-Performance')
+    machine = vbox.FindMachine('YuanxiangOS-VBox-Performance')
     session = win32com.client.Dispatch('VirtualBox.Session')
     machine.LockMachine(session, 1)
     try:

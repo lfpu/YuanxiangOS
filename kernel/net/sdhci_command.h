@@ -1,8 +1,8 @@
-#ifndef GRAPHOS_SDHCI_COMMAND_H
-#define GRAPHOS_SDHCI_COMMAND_H
+#ifndef YUANXIANGOS_SDHCI_COMMAND_H
+#define YUANXIANGOS_SDHCI_COMMAND_H
 #include <stdint.h>
 
-namespace GraphOS::Net::SDHCI {
+namespace YuanxiangOS::Net::SDHCI {
 
 // Register abstraction allows the command engine to be tested without
 // touching physical storage controllers.

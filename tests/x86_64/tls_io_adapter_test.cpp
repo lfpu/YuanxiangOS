@@ -2,9 +2,9 @@
 #include <stdio.h>
 #include "../../apps/web_management/tls/io_adapter.h"
 
-using Adapter = GraphOS::Web::TLS::IoAdapter;
-namespace U = GraphOS::UserABI;
-namespace N = GraphOS::UserABI::Network;
+using Adapter = YuanxiangOS::Web::TLS::IoAdapter;
+namespace U = YuanxiangOS::UserABI;
+namespace N = YuanxiangOS::UserABI::Network;
 
 struct Fixture {
     int32_t result = 0;

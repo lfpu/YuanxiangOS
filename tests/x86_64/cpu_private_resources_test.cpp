@@ -2,7 +2,7 @@
 #include <cassert>
 #include <cstdio>
 
-using namespace GraphOS::Platform::CpuRuntime;
+using namespace YuanxiangOS::Platform::CpuRuntime;
 
 namespace {
 uintptr_t next_address = 0x200000;

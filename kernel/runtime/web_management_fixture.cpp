@@ -1,5 +1,5 @@
 #include "web_management_fixture.h"
-#if !defined(GRAPHOS_WEB_MANAGEMENT_FIXTURE)
+#if !defined(YUANXIANGOS_WEB_MANAGEMENT_FIXTURE)
 #error WebManagement fixture must not enter normal kernels
 #endif
 
@@ -17,10 +17,10 @@
 #include "web_fixture_configuration.h"
 #include "web_ownership_probe.h"
 #include "web_peer_ownership_probe.h"
-#include "../../sdk/include/graphos/service.h"
-#include "../../sdk/include/graphos/web_management.h"
+#include "../../sdk/include/yuanxiangos/service.h"
+#include "../../sdk/include/yuanxiangos/web_management.h"
 
-namespace GraphOS::Runtime::WebManagementFixture {
+namespace YuanxiangOS::Runtime::WebManagementFixture {
 namespace {
 using Process::Manager;
 namespace D = Services::WebDeployment;
@@ -102,7 +102,7 @@ void poll() {
         attempted = true;
         log("[WEB-MANAGEMENT-FIXTURE] START\r\n");
         FS::Handle file{};
-        if (!FS::open("/Applications/WebManagement.gapp", &file) || !file.entry || !file.entry->data) {
+        if (!FS::open("/Applications/WebManagement.xap", &file) || !file.entry || !file.entry->data) {
             fail(); return;
         }
         const auto capability = Security::web_management_capabilities(file.entry->data,

@@ -4,7 +4,7 @@
 #include <thread>
 #include <atomic>
 
-using namespace GraphOS::X86::ProcessReturnSlots64;
+using namespace YuanxiangOS::X86::ProcessReturnSlots64;
 
 static void lifecycle() {
     Slot slot;

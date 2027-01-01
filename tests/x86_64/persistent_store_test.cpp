@@ -5,7 +5,7 @@
 #include <cstring>
 #include <vector>
 
-namespace S = GraphOS::Storage;
+namespace S = YuanxiangOS::Storage;
 namespace P = S::Persistent;
 namespace B = S::BlockDevice;
 namespace W = S::WritePolicy;

@@ -1,8 +1,8 @@
-#ifndef GRAPHOS_WEB_CONFIGURATION_SLOT_H
-#define GRAPHOS_WEB_CONFIGURATION_SLOT_H
-#include "../../sdk/include/graphos/web_configuration.h"
+#ifndef YUANXIANGOS_WEB_CONFIGURATION_SLOT_H
+#define YUANXIANGOS_WEB_CONFIGURATION_SLOT_H
+#include "../../sdk/include/yuanxiangos/web_configuration.h"
 
-namespace GraphOS::Services {
+namespace YuanxiangOS::Services {
 
 // Serialized kernel-owned one-shot delivery. No filesystem publication.
 // Only the trusted service launcher may provision and bind this slot.

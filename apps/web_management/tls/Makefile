@@ -13,7 +13,7 @@ CXXFLAGS := $(COMMON) $(PLATFORM) -std=c++17 -Wall -Wextra -Werror -fno-exceptio
 
 CRYPTO := sha256 random memory aes hmac wc_port ecc asn coding sp_int sp_c32 hash wolfmath kdf wc_encrypt pwdbased
 OBJECTS := $(addprefix $(OUT)/,$(addsuffix .o,$(CRYPTO)))
-OBJECTS += $(OUT)/graphos_random.o $(OUT)/allocator.o $(OUT)/runtime.o $(OUT)/string_runtime.o $(OUT)/time_runtime.o
+OBJECTS += $(OUT)/yuanxiangos_random.o $(OUT)/allocator.o $(OUT)/runtime.o $(OUT)/string_runtime.o $(OUT)/time_runtime.o
 
 # Incremental TLS protocol compilation, separate from crypto objects.
 PROTOCOL := ssl internal tls tls13 wolfio keys
@@ -33,7 +33,7 @@ $(OUT)/%.o: $(VENDOR)/wolfcrypt/src/%.c user_settings.h Makefile
 	mkdir -p $(OUT)
 	$(CC) $(CFLAGS) -MMD -MP -c $< -o $@
 
-$(OUT)/graphos_random.o: random.cpp user_settings.h Makefile
+$(OUT)/yuanxiangos_random.o: random.cpp user_settings.h Makefile
 	mkdir -p $(OUT)
 	$(CXX) $(CXXFLAGS) -MMD -MP -c $< -o $@
 
@@ -64,17 +64,17 @@ PROBE_FLAGS := $(CXXFLAGS) -DWOLFSSL_USER_SETTINGS -I. -I$(VENDOR) -fno-unwind-t
 
 .PHONY: combined probe
 combined: $(WORK)/combined.o
-probe: $(WORK)/TLSProbe.gapp
+probe: $(WORK)/TLSProbe.xap
 
 $(WORK)/combined.o: $(OBJECTS) $(PROTOCOL_OBJECTS) Makefile
 	$(LD) -r -o $@ $(OBJECTS) $(PROTOCOL_OBJECTS)
 	@test -z "$$($(NM) -u $@)" || { $(NM) -u $@; rm -f $@; exit 1; }
 
-$(WORK)/probe.o: probe.cpp user_settings.h Makefile $(wildcard $(ROOT)/sdk/include/graphos/*.h)
+$(WORK)/probe.o: probe.cpp user_settings.h Makefile $(wildcard $(ROOT)/sdk/include/yuanxiangos/*.h)
 	mkdir -p $(WORK)
 	$(CXX) $(PROBE_FLAGS) -MMD -MP -c $< -o $@
 
-$(WORK)/TLSProbe.gapp: $(WORK)/probe.o $(WORK)/combined.o $(USER_LINKER) Makefile
+$(WORK)/TLSProbe.xap: $(WORK)/probe.o $(WORK)/combined.o $(USER_LINKER) Makefile
 	$(LD) -m elf_x86_64 -nostdlib -static --no-undefined --gc-sections --build-id=none -z noexecstack -z max-page-size=4096 -T $(USER_LINKER) -o $@ $(WORK)/probe.o $(WORK)/combined.o
 	@test -z "$$($(NM) -u $@)" || { $(NM) -u $@; rm -f $@; exit 1; }
 
@@ -83,7 +83,7 @@ $(WORK)/TLSProbe.gapp: $(WORK)/probe.o $(WORK)/combined.o $(USER_LINKER) Makefil
 # Isolated WebManagement network acceptance application.
 # Never included in the normal application inventory.
 WEB_WORK := $(ROOT)/build/phase73-web-fixture
-WEB_FLAGS := $(PROBE_FLAGS) -DGRAPHOS_WEB_MANAGEMENT_FIXTURE=1 -Wall -Wextra -Werror
+WEB_FLAGS := $(PROBE_FLAGS) -DYUANXIANGOS_WEB_MANAGEMENT_FIXTURE=1 -Wall -Wextra -Werror
 WEB_LOCAL := service service_time_fixture server_context certificate_validity connection connection_driver request_driver
 WEB_COMMON := credential request_parser request_dispatch response status_json
 WEB_OBJECTS := $(addprefix $(WEB_WORK)/objects/,$(addsuffix .o,$(WEB_LOCAL)))
@@ -92,7 +92,7 @@ WEB_OBJECTS += $(WEB_WORK)/objects/time_runtime.o
 WEB_LIBRARY := $(filter-out $(OUT)/time_runtime.o,$(OBJECTS)) $(PROTOCOL_OBJECTS)
 
 .PHONY: web-fixture
-web-fixture: $(WEB_WORK)/WebManagement.gapp
+web-fixture: $(WEB_WORK)/WebManagement.xap
 
 $(WEB_WORK)/objects/%.o: %.cpp Makefile
 	mkdir -p $(@D)
@@ -104,9 +104,9 @@ $(WEB_WORK)/objects/web-%.o: ../%.cpp Makefile
 
 $(WEB_WORK)/objects/time_runtime.o: time_runtime.c user_settings.h Makefile
 	mkdir -p $(@D)
-	$(CC) $(CFLAGS) -D_DEFAULT_SOURCE -DGRAPHOS_WEB_MANAGEMENT_FIXTURE=1 -Wall -Wextra -Werror -MMD -MP -c $< -o $@
+	$(CC) $(CFLAGS) -D_DEFAULT_SOURCE -DYUANXIANGOS_WEB_MANAGEMENT_FIXTURE=1 -Wall -Wextra -Werror -MMD -MP -c $< -o $@
 
-$(WEB_WORK)/WebManagement.gapp: $(WEB_OBJECTS) $(WEB_LIBRARY) $(USER_LINKER) Makefile
+$(WEB_WORK)/WebManagement.xap: $(WEB_OBJECTS) $(WEB_LIBRARY) $(USER_LINKER) Makefile
 	$(LD) -m elf_x86_64 -nostdlib -static --no-undefined --gc-sections --build-id=none -z noexecstack -z max-page-size=4096 -T $(USER_LINKER) -o $@ $(WEB_OBJECTS) $(WEB_LIBRARY)
 	@test -z "$$($(NM) -u $@)" || { $(NM) -u $@; exit 1; }
 

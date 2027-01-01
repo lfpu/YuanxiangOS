@@ -1,8 +1,8 @@
 @echo off
 setlocal
 set "VB=C:\Program Files\Oracle\VirtualBox\VBoxManage.exe"
-set "VM=GraphOS64-Desktop"
-set "ISO=%~dp0build\x86_64\graphos-hybrid.iso"
+set "VM=YuanxiangOS64-Desktop"
+set "ISO=%~dp0build\x86_64\yuanxiangos-hybrid.iso"
 
 if not exist "%VB%" (
     echo ERROR: VirtualBox not found.

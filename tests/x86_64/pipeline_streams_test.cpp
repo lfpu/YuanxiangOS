@@ -2,9 +2,9 @@
 #include <cassert>
 #include <cstring>
 #include <cstdio>
-using namespace GraphOS::Process;
-namespace T = GraphOS::Process::Tty;
-namespace S = GraphOS::UserABI::Stdio;
+using namespace YuanxiangOS::Process;
+namespace T = YuanxiangOS::Process::Tty;
+namespace S = YuanxiangOS::UserABI::Stdio;
 
 int main() {
     constexpr uint32_t producer = 100, consumer = 101;

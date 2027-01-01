@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_BOOT_MODULES_H
-#define GRAPHOS_BOOT_MODULES_H
+#ifndef YUANXIANGOS_BOOT_MODULES_H
+#define YUANXIANGOS_BOOT_MODULES_H
 
 #include <stdint.h>
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Loader {
 
 constexpr uint32_t MaxBootApplications = 16;
@@ -18,7 +18,7 @@ struct BootApplication {
 class BootModules {
 public:
     // Import trusted application files supplied by GRUB Multiboot modules.
-    // Module command lines must contain a single basename ending in .gapp.
+    // Module command lines must contain a single basename ending in .xap.
     // PMM must retain all module payload pages for the lifetime of the FS.
     static bool init();
     // Private deployment configuration; never exported as a filesystem entry.
@@ -29,6 +29,6 @@ public:
 };
 
 } // namespace Loader
-} // namespace GraphOS
+} // namespace YuanxiangOS
 
 #endif

@@ -3,7 +3,7 @@
 #include "../../kernel/sync/irq_spinlock.h"
 #include "../../kernel/sync/lock_order.h"
 
-using namespace GraphOS::Sync;
+using namespace YuanxiangOS::Sync;
 
 // Compile-only probe. Never execute this object in a hosted process:
 // irq_spinlock uses privileged interrupt-control instructions.
@@ -42,22 +42,22 @@ extern "C" bool smp_lock_order_probe(LockOrderTracker& tracker, const void* iden
 
 #include "../../kernel/platform/cpu_local_access64.h"
 
-extern "C" GraphOS::Platform::CpuLocal::Context* smp_cpu_local_probe(
-    GraphOS::Platform::CpuLocal::Storage& storage) {
-    return GraphOS::Platform::CpuLocal::current(storage);
+extern "C" YuanxiangOS::Platform::CpuLocal::Context* smp_cpu_local_probe(
+    YuanxiangOS::Platform::CpuLocal::Storage& storage) {
+    return YuanxiangOS::Platform::CpuLocal::current(storage);
 }
 
 #include "../../kernel/memory/address_space_activity.h"
 
 extern "C" bool smp_address_space_probe(
-    GraphOS::Memory::Smp::AddressSpaceActivity& activity,
-    GraphOS::Memory::Smp::AddressSpaceActivity::Invalidation& request) {
+    YuanxiangOS::Memory::Smp::AddressSpaceActivity& activity,
+    YuanxiangOS::Memory::Smp::AddressSpaceActivity::Invalidation& request) {
     return activity.begin_invalidation(request);
 }
 
 #include "../../kernel/platform/smp_work_gate.h"
 
-extern "C" bool smp_work_gate_probe(GraphOS::Platform::SmpFixture::WorkGate& gate,
+extern "C" bool smp_work_gate_probe(YuanxiangOS::Platform::SmpFixture::WorkGate& gate,
                                     uint32_t id) {
     if (!gate.permitted(id)) return false;
     return gate.complete(id);
@@ -65,13 +65,13 @@ extern "C" bool smp_work_gate_probe(GraphOS::Platform::SmpFixture::WorkGate& gat
 
 #include "../../kernel/platform/runtime_ipi_mailbox.h"
 
-extern "C" bool smp_ipi_publish_probe(GraphOS::Platform::RuntimeIpi::Mailbox& mailbox, uint64_t& generation) {
-    return mailbox.publish(GraphOS::Platform::RuntimeIpi::ProbeVector, 0, 0, generation);
+extern "C" bool smp_ipi_publish_probe(YuanxiangOS::Platform::RuntimeIpi::Mailbox& mailbox, uint64_t& generation) {
+    return mailbox.publish(YuanxiangOS::Platform::RuntimeIpi::ProbeVector, 0, 0, generation);
 }
 
-extern "C" bool smp_ipi_receive_probe(GraphOS::Platform::RuntimeIpi::Mailbox& mailbox) {
-    GraphOS::Platform::RuntimeIpi::Request request{};
-    if (!mailbox.receive(GraphOS::Platform::RuntimeIpi::ProbeVector, request)) return false;
+extern "C" bool smp_ipi_receive_probe(YuanxiangOS::Platform::RuntimeIpi::Mailbox& mailbox) {
+    YuanxiangOS::Platform::RuntimeIpi::Request request{};
+    if (!mailbox.receive(YuanxiangOS::Platform::RuntimeIpi::ProbeVector, request)) return false;
     return mailbox.acknowledge(request.vector, request.generation);
 }
 
@@ -79,13 +79,13 @@ extern "C" bool smp_ipi_receive_probe(GraphOS::Platform::RuntimeIpi::Mailbox& ma
 
 extern "C" bool smp_replace_leaf_probe(uint64_t* entry, uint64_t expected,
                                        uintptr_t old_frame, uintptr_t new_frame) {
-    return GraphOS::Memory::Smp::replace_leaf(entry, expected, old_frame, new_frame);
+    return YuanxiangOS::Memory::Smp::replace_leaf(entry, expected, old_frame, new_frame);
 }
 
 #include "../../kernel/process/smp_scheduler.h"
 
-extern "C" bool smp_scheduler_probe(GraphOS::Process::Smp::Scheduler& scheduler) {
-    using namespace GraphOS::Process::Smp;
+extern "C" bool smp_scheduler_probe(YuanxiangOS::Process::Smp::Scheduler& scheduler) {
+    using namespace YuanxiangOS::Process::Smp;
     TaskHandle task{};
     DispatchTicket run{};
     WaitTicket wait{};

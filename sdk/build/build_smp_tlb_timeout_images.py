@@ -8,7 +8,7 @@ def main():
     output = WORK / 'tlb-timeout'
     protected = [ROOT / path for path in (
         'build/x86_64/kernel.bin',
-        'build/x86_64/graphos-hybrid.iso',
+        'build/x86_64/yuanxiangos-hybrid.iso',
         'build/ap-startup/x86_64/kernel.bin',
         'build/ap-multi/x86_64/kernel.bin')]
     protected.extend(sorted((ROOT / 'build/runtime-acceptance/ap-startup').rglob('*.iso')))
@@ -24,7 +24,7 @@ def main():
         assert b'[SMP-MANAGER-AP] NON-YIELDING PROCESS HARDWARE PREEMPTION PASS' in binary
         assert b'[SMP-MANAGER-AP] PERSISTENT X87 SSE CONTEXT AND SOURCE CPU RESTORATION PASS' in binary
         template = (ROOT / 'bootloader/grub64.cfg').read_text(encoding='utf-8')
-        applications = ['build/applications/x86_64/' + name + '.gapp' for name in
+        applications = ['build/applications/x86_64/' + name + '.xap' for name in
                         ('Counter', 'UserProbe', 'CounterUser', 'ColorDemo',
                          'Terminal', 'SSHService', 'ShellWorker')]
         for mode, entry in (('desktop', 0), ('headless', 5)):
@@ -35,7 +35,7 @@ def main():
             for index, line in enumerate(lines):
                 if 'multiboot2 /boot/kernel.bin' in line and ';' in line:
                     lines[index] = line.replace(';', ' ' + BOOT_OPTION +
-                                                ' graphos.smp_tlb_timeout=1;', 1)
+                                                ' yuanxiangos.smp_tlb_timeout=1;', 1)
                     modified += 1
             assert modified == 2
             config = output / (mode + '.cfg')

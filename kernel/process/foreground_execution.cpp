@@ -6,10 +6,10 @@
 #include "../loader/shell_command_resolver.h"
 #include "../apps/application_manager.h"
 #include "../fs.h"
-#include "../../sdk/include/graphos/shell_pipeline.h"
+#include "../../sdk/include/yuanxiangos/shell_pipeline.h"
 #include "redirect_store.h"
 
-namespace GraphOS::Process::Foreground {
+namespace YuanxiangOS::Process::Foreground {
 namespace {
 struct Record {
     uint32_t owner;

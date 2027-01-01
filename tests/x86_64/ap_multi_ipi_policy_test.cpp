@@ -3,13 +3,13 @@
 #include <cstdio>
 #include <type_traits>
 
-using namespace GraphOS::Platform;
-using namespace GraphOS::Platform::ApStartup;
+using namespace YuanxiangOS::Platform;
+using namespace YuanxiangOS::Platform::ApStartup;
 
 int main() {
     static_assert(!std::is_copy_constructible<MultiIpi::Policy>::value);
     for (uint32_t count = 1; count <= 8; ++count) {
-        GraphOS::Boot::ACPI::InterruptTopology topology{};
+        YuanxiangOS::Boot::ACPI::InterruptTopology topology{};
         topology.cpu_count = topology.enabled_cpu_count = count;
         for (uint32_t i = 0; i < count; ++i) {
             topology.cpus[i].apic_id = 3 + i * 4;

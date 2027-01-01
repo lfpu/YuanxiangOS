@@ -1,14 +1,14 @@
-#ifndef GRAPHOS_KERNEL_GUI_IPC_H
-#define GRAPHOS_KERNEL_GUI_IPC_H
+#ifndef YUANXIANGOS_KERNEL_GUI_IPC_H
+#define YUANXIANGOS_KERNEL_GUI_IPC_H
 
 #include "../idt.h"
 #include "../apps/application.h"
 #include "../apps/app_event.h"
 #include "../apps/app_services.h"
 #include "../memory/virtual_memory.h"
-#include "../../sdk/include/graphos/gui_ipc.h"
+#include "../../sdk/include/yuanxiangos/gui_ipc.h"
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Process {
 
 class GuiIPC {

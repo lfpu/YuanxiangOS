@@ -1,12 +1,12 @@
-#ifndef GRAPHOS_UPDATE_SLOT_STORAGE_H
-#define GRAPHOS_UPDATE_SLOT_STORAGE_H
+#ifndef YUANXIANGOS_UPDATE_SLOT_STORAGE_H
+#define YUANXIANGOS_UPDATE_SLOT_STORAGE_H
 
-#if defined(GRAPHOS_UPDATE_STORAGE_FIXTURE)
+#if defined(YUANXIANGOS_UPDATE_STORAGE_FIXTURE)
 #include "../services/update_transaction.h"
 #include "../services/update_fixture_layout.h"
 #include "virtio_blk.h"
 
-namespace GraphOS::Storage::UpdateSlotStorage {
+namespace YuanxiangOS::Storage::UpdateSlotStorage {
 
 namespace U = Services::Update;
 namespace L = U::FixtureLayout;

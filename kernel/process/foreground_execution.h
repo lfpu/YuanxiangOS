@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_FOREGROUND_EXECUTION_H
-#define GRAPHOS_FOREGROUND_EXECUTION_H
+#ifndef YUANXIANGOS_FOREGROUND_EXECUTION_H
+#define YUANXIANGOS_FOREGROUND_EXECUTION_H
 
-#include "../../sdk/include/graphos/process.h"
+#include "../../sdk/include/yuanxiangos/process.h"
 
-namespace GraphOS::Process::Foreground {
+namespace YuanxiangOS::Process::Foreground {
 
 namespace ABI = UserABI::Process;
 

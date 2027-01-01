@@ -1,5 +1,5 @@
 param(
-    [string]$InstallBase = (Join-Path $env:LOCALAPPDATA 'GraphOS/SDK'),
+    [string]$InstallBase = (Join-Path $env:LOCALAPPDATA 'YuanxiangOS/SDK'),
     [switch]$NoEnvironment,
     [switch]$InstallExtension
 )
@@ -25,27 +25,27 @@ try {
         Copy-Item -LiteralPath $from -Destination $to
     }
     Copy-Item (Join-Path $source 'distribution-files.json') $stage
-    $oldRoot = $env:GRAPHOS_SDK_ROOT
+    $oldRoot = $env:YUANXIANGOS_SDK_ROOT
     try {
-        $env:GRAPHOS_SDK_ROOT = $stage
-        & (Join-Path $stage 'bin/graphos.exe') doctor
+        $env:YUANXIANGOS_SDK_ROOT = $stage
+        & (Join-Path $stage 'bin/yuanxiangos.exe') doctor
         if ($LASTEXITCODE -ne 0) { throw 'Installed SDK doctor failed' }
-    } finally { $env:GRAPHOS_SDK_ROOT = $oldRoot }
-    @{ product = 'GraphOS Developer SDK'; version = $metadata.version; installRoot = $destination } | ConvertTo-Json | Set-Content (Join-Path $stage '.graphos-install.json') -Encoding UTF8
+    } finally { $env:YUANXIANGOS_SDK_ROOT = $oldRoot }
+    @{ product = 'YuanxiangOS Developer SDK'; version = $metadata.version; installRoot = $destination } | ConvertTo-Json | Set-Content (Join-Path $stage '.yuanxiangos-install.json') -Encoding UTF8
     Move-Item -LiteralPath $stage -Destination $destination
 } finally {
     if (Test-Path $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
 }
 if (!$NoEnvironment) {
     . (Join-Path $destination 'environment.ps1')
-    $next = Get-GraphOSEnvironment -CurrentRoot ([Environment]::GetEnvironmentVariable('GRAPHOS_SDK_ROOT','User')) -CurrentPath ([Environment]::GetEnvironmentVariable('Path','User')) -InstallRoot $destination -Operation Install
-    [Environment]::SetEnvironmentVariable('GRAPHOS_SDK_ROOT', $next.Root, 'User')
+    $next = Get-YuanxiangOSEnvironment -CurrentRoot ([Environment]::GetEnvironmentVariable('YUANXIANGOS_SDK_ROOT','User')) -CurrentPath ([Environment]::GetEnvironmentVariable('Path','User')) -InstallRoot $destination -Operation Install
+    [Environment]::SetEnvironmentVariable('YUANXIANGOS_SDK_ROOT', $next.Root, 'User')
     [Environment]::SetEnvironmentVariable('Path', $next.Path, 'User')
 }
 if ($InstallExtension) {
     $code = Get-Command code.cmd -ErrorAction Stop
-    & $code.Source --install-extension (Join-Path $destination 'extensions/graphos-developer-1.0.0.vsix')
+    & $code.Source --install-extension (Join-Path $destination 'extensions/yuanxiangos-developer-1.0.0.vsix')
     if ($LASTEXITCODE -ne 0) { Write-Warning 'SDK installed, but VS Code extension installation failed.' }
 }
-Write-Host "[PASS] GraphOS SDK installed: $destination"
+Write-Host "[PASS] YuanxiangOS SDK installed: $destination"
 Write-Host 'Restart terminals and VS Code to pick up environment changes.'

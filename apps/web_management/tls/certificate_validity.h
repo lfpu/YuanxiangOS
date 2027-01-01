@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_TLS_CERTIFICATE_VALIDITY_H
-#define GRAPHOS_TLS_CERTIFICATE_VALIDITY_H
+#ifndef YUANXIANGOS_TLS_CERTIFICATE_VALIDITY_H
+#define YUANXIANGOS_TLS_CERTIFICATE_VALIDITY_H
 
 #include <stdint.h>
 
-namespace GraphOS::Web::TLS {
+namespace YuanxiangOS::Web::TLS {
 
 // UTC must originate from an independently authorized time provider.
 // This checks certificate validity dates, not certificate-chain trust.

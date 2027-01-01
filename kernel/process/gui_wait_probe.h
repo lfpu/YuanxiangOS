@@ -1,15 +1,15 @@
-#ifndef GRAPHOS_GUI_WAIT_PROBE_H
-#define GRAPHOS_GUI_WAIT_PROBE_H
+#ifndef YUANXIANGOS_GUI_WAIT_PROBE_H
+#define YUANXIANGOS_GUI_WAIT_PROBE_H
 
-#if defined(__x86_64__) && defined(GRAPHOS_SERVICE_MANAGER)
+#if defined(__x86_64__) && defined(YUANXIANGOS_SERVICE_MANAGER)
 #include "process.h"
 #include "gui_ipc.h"
 #include "tty_probe.h"
 #include "../memory/physical_memory.h"
 
-namespace GraphOS::Process::GuiWaitProbe {
+namespace YuanxiangOS::Process::GuiWaitProbe {
 namespace {
-namespace U=GraphOS::UserABI;
+namespace U=YuanxiangOS::UserABI;
 using TtyProbe::Program;
 
 inline Result query_window(const ApplicationContext& context,WindowInfo* info) {

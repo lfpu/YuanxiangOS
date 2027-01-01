@@ -12,7 +12,7 @@ def main():
     parser.add_argument('--application', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
-    if args.application.resolve() != WORK / 'WebManagement.gapp':
+    if args.application.resolve() != WORK / 'WebManagement.xap':
         parser.error('WebManagement executable must be the isolated build artifact')
     if args.output.resolve() != WORK / 'kernel/generated/web_management_digest.h':
         parser.error('WebManagement digest must remain inside the isolated kernel build')
@@ -24,10 +24,10 @@ def main():
     digest = hashlib.sha256(image).digest()
     values = ', '.join(f'0x{value:02x}u' for value in digest)
     content = (
-        '#ifndef GRAPHOS_GENERATED_WEB_MANAGEMENT_DIGEST_H\n'
-        '#define GRAPHOS_GENERATED_WEB_MANAGEMENT_DIGEST_H\n'
+        '#ifndef YUANXIANGOS_GENERATED_WEB_MANAGEMENT_DIGEST_H\n'
+        '#define YUANXIANGOS_GENERATED_WEB_MANAGEMENT_DIGEST_H\n'
         '#include <stdint.h>\n'
-        'namespace GraphOS::Security::TrustedApp {\n'
+        'namespace YuanxiangOS::Security::TrustedApp {\n'
         f'constexpr uint32_t WebManagementBytes = {len(image)}u;\n'
         f'constexpr uint8_t WebManagementDigest[32] = {{{values}}};\n'
         '}\n#endif\n'

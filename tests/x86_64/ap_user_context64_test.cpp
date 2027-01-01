@@ -3,9 +3,9 @@
 #include <cstdio>
 #include <cstring>
 
-namespace X = GraphOS::X86;
+namespace X = YuanxiangOS::X86;
 namespace C = X::ApUserContext64;
-namespace P = GraphOS::Memory::Paging64;
+namespace P = YuanxiangOS::Memory::Paging64;
 constexpr uintptr_t Code = P::UserStart;
 constexpr uintptr_t Stack = Code + 8192;
 constexpr uintptr_t Top = Stack + 4096;

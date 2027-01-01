@@ -1,14 +1,14 @@
-#ifndef GRAPHOS_X86_SCHEDULER_FPU_SWITCH64_H
-#define GRAPHOS_X86_SCHEDULER_FPU_SWITCH64_H
+#ifndef YUANXIANGOS_X86_SCHEDULER_FPU_SWITCH64_H
+#define YUANXIANGOS_X86_SCHEDULER_FPU_SWITCH64_H
 
 #include "scheduler_context64.h"
 #include "fpu_context64.h"
 
 extern "C" void scheduler_fpu_switch64(uintptr_t* outgoing_rsp,
-    uintptr_t incoming_rsp, GraphOS::X86::FpuContext64::Image* outgoing_fpu,
-    const GraphOS::X86::FpuContext64::Image* incoming_fpu);
+    uintptr_t incoming_rsp, YuanxiangOS::X86::FpuContext64::Image* outgoing_fpu,
+    const YuanxiangOS::X86::FpuContext64::Image* incoming_fpu);
 
-namespace GraphOS::X86::SchedulerFpu64 {
+namespace YuanxiangOS::X86::SchedulerFpu64 {
 namespace F = FpuContext64;
 namespace C = SchedulerContext64;
 

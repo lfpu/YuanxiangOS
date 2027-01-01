@@ -1,7 +1,7 @@
 #include "response.h"
 #include "management_page.h"
 
-namespace GraphOS::Web {
+namespace YuanxiangOS::Web {
 
 bool encode_response(const RequestDispatcher::Response& response,
                      const BodyBuffer* authorized_status,

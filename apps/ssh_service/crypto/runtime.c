@@ -35,7 +35,7 @@ int mem_neq(const void* left, const void* right, size_t bytes) {
     return difference != 0;
 }
 
-void graphos_secure_zero(void* buffer, size_t bytes) {
+void yuanxiangos_secure_zero(void* buffer, size_t bytes) {
     volatile unsigned char* p = buffer;
     for (size_t i = 0; i != bytes; ++i) p[i] = 0;
 }

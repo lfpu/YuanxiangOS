@@ -3,8 +3,8 @@
 #include <cstdio>
 #include <cstring>
 
-using namespace GraphOS::Process;
-using namespace GraphOS::UserABI;
+using namespace YuanxiangOS::Process;
+using namespace YuanxiangOS::UserABI;
 constexpr uint64_t Base = 0x70000000u;
 
 static StartupContext context(const StartupImage& image) {

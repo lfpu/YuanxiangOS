@@ -2,8 +2,8 @@
 #include <cassert>
 #include <cstdio>
 
-using namespace GraphOS::Services;
-using namespace GraphOS::Services::Network;
+using namespace YuanxiangOS::Services;
+using namespace YuanxiangOS::Services::Network;
 
 int main() {
     constexpr uint32_t IP = 0x0a00020fu;

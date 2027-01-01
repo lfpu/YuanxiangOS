@@ -1,7 +1,7 @@
-#ifndef GRAPHOS_LOADER_TEST_H
-#define GRAPHOS_LOADER_TEST_H
+#ifndef YUANXIANGOS_LOADER_TEST_H
+#define YUANXIANGOS_LOADER_TEST_H
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Loader {
 
 // Structural validation, segment loading, relocation and rollback tests.
@@ -9,6 +9,6 @@ namespace Loader {
 bool self_test();
 
 } // namespace Loader
-} // namespace GraphOS
+} // namespace YuanxiangOS
 
 #endif

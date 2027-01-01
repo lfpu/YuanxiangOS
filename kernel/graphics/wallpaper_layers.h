@@ -1,7 +1,7 @@
 // Generated alpha masks from the original v0.4 wallpaper prototype.
 #pragma once
 #include <stdint.h>
-namespace GraphOS::BrandAssets {
+namespace YuanxiangOS::BrandAssets {
 inline constexpr int LayerWidth=1536, LayerHeight=960, LayerPadX=48, LayerPadY=30;
 inline constexpr uint8_t FarMountainMask[] = {
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,

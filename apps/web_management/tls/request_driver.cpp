@@ -1,11 +1,11 @@
 #include "request_driver.h"
-#if defined(GRAPHOS_WEB_MANAGEMENT_FIXTURE)
-#include <graphos/syscall.h>
+#if defined(YUANXIANGOS_WEB_MANAGEMENT_FIXTURE)
+#include <yuanxiangos/syscall.h>
 namespace {
 void request_trace(const char* text) {
     uint32_t length = 0;
     while (text[length]) ++length;
-    GraphOS::UserABI::write_log(text, length);
+    YuanxiangOS::UserABI::write_log(text, length);
 }
 }
 #define WEB_TRACE(text) request_trace(text)
@@ -13,7 +13,7 @@ void request_trace(const char* text) {
 #define WEB_TRACE(text) ((void)0)
 #endif
 
-namespace GraphOS::Web::TLS {
+namespace YuanxiangOS::Web::TLS {
 
 bool RequestDriver::observe(TransportContext& transport) {
     transport = {};

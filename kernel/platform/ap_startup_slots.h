@@ -1,11 +1,11 @@
-#ifndef GRAPHOS_PLATFORM_AP_STARTUP_SLOTS_H
-#define GRAPHOS_PLATFORM_AP_STARTUP_SLOTS_H
+#ifndef YUANXIANGOS_PLATFORM_AP_STARTUP_SLOTS_H
+#define YUANXIANGOS_PLATFORM_AP_STARTUP_SLOTS_H
 
 #include <stdint.h>
 #include "cpu_runtime_table.h"
 #include "ap_trampoline_memory.h"
 
-namespace GraphOS::Platform::ApStartup {
+namespace YuanxiangOS::Platform::ApStartup {
 
 // Planning only: no physical memory ownership is granted by this class.
 // A future isolated ELF image must deliver each selected page separately.

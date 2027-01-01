@@ -1,4 +1,4 @@
-# 🎯 GraphOS 编译修复完成报告
+# 🎯 YuanxiangOS 编译修复完成报告
 
 ## 编译错误已修复 ✅
 
@@ -96,10 +96,10 @@ build.bat grubiso
 
 ```bash
 # QEMU 基础版
-qemu-system-i386 -cdrom build/graphos.iso
+qemu-system-i386 -cdrom build/yuanxiangos.iso
 
 # QEMU 完整版
-qemu-system-i386 -cdrom build/graphos.iso -m 512M -display gtk
+qemu-system-i386 -cdrom build/yuanxiangos.iso -m 512M -display gtk
 
 # VirtualBox
 build.bat vbox-floppy
@@ -132,7 +132,7 @@ build.bat vbox-floppy
 ## ✅ 下一步
 
 1. **运行编译** (选择上面的方法之一)
-2. **验证成功** (应该看到 `build/graphos.iso`)
+2. **验证成功** (应该看到 `build/yuanxiangos.iso`)
 3. **在 QEMU/VirtualBox 中运行**
 4. **验证 UI 改进** (圆角、投影、现代图标)
 
@@ -140,7 +140,7 @@ build.bat vbox-floppy
 
 编译完成后，您将获得：
 
-- ✅ 可启动的 ISO 镜像 (`build/graphos.iso`)
+- ✅ 可启动的 ISO 镜像 (`build/yuanxiangos.iso`)
 - ✅ 支持多分辨率启动
 - ✅ macOS 风格的现代 UI
 - ✅ 圆形图标和渐变效果

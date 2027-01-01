@@ -1,17 +1,17 @@
-#ifndef GRAPHOS_PROCESS_STORAGE_WAIT_PROBE_H
-#define GRAPHOS_PROCESS_STORAGE_WAIT_PROBE_H
+#ifndef YUANXIANGOS_PROCESS_STORAGE_WAIT_PROBE_H
+#define YUANXIANGOS_PROCESS_STORAGE_WAIT_PROBE_H
 
-#if defined(__x86_64__) && defined(GRAPHOS_SERVICE_MANAGER) && defined(GRAPHOS_STORAGE_WAIT_FIXTURE)
+#if defined(__x86_64__) && defined(YUANXIANGOS_SERVICE_MANAGER) && defined(YUANXIANGOS_STORAGE_WAIT_FIXTURE)
 #include "tty_probe.h"
 #include "../storage/virtio_blk.h"
 #include "../memory/physical_memory.h"
 #include "../platform/clock.h"
 
-namespace GraphOS::Process::StorageWaitProbe {
+namespace YuanxiangOS::Process::StorageWaitProbe {
 namespace {
-namespace B = GraphOS::Storage::VirtioBlk;
-namespace S = GraphOS::Storage;
-namespace U = GraphOS::UserABI;
+namespace B = YuanxiangOS::Storage::VirtioBlk;
+namespace S = YuanxiangOS::Storage;
+namespace U = YuanxiangOS::UserABI;
 using TtyProbe::Program;
 constexpr auto ReadCall = static_cast<U::Call>(0x7fff0001u);
 

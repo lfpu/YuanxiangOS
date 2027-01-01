@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include "../../apps/web_management/rate_limit.h"
 
-using Limit = GraphOS::Web::LoginRateLimit;
+using Limit = YuanxiangOS::Web::LoginRateLimit;
 using Result = Limit::Result;
 
 int main() {

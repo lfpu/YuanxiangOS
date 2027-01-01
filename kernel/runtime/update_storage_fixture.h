@@ -1,8 +1,8 @@
-#ifndef GRAPHOS_UPDATE_STORAGE_FIXTURE_H
-#define GRAPHOS_UPDATE_STORAGE_FIXTURE_H
+#ifndef YUANXIANGOS_UPDATE_STORAGE_FIXTURE_H
+#define YUANXIANGOS_UPDATE_STORAGE_FIXTURE_H
 
-#if defined(GRAPHOS_UPDATE_STORAGE_FIXTURE)
-namespace GraphOS::Runtime::UpdateStorageFixture {
+#if defined(YUANXIANGOS_UPDATE_STORAGE_FIXTURE)
+namespace YuanxiangOS::Runtime::UpdateStorageFixture {
 void run();
 }
 #endif

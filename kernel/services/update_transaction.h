@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_UPDATE_TRANSACTION_H
-#define GRAPHOS_UPDATE_TRANSACTION_H
+#ifndef YUANXIANGOS_UPDATE_TRANSACTION_H
+#define YUANXIANGOS_UPDATE_TRANSACTION_H
 
 #include "update_journal.h"
 #include "../security/update_ed25519.h"
 
-namespace GraphOS::Services::Update {
+namespace YuanxiangOS::Services::Update {
 
 constexpr uint32_t TransferBytes = 4096;
 
@@ -169,5 +169,5 @@ private:
     uint8_t scratch_[TransferBytes]{};
 };
 
-} // namespace GraphOS::Services::Update
+} // namespace YuanxiangOS::Services::Update
 #endif

@@ -1,4 +1,4 @@
-# GraphOS V3 User Mode Architecture
+# YuanxiangOS V3 User Mode Architecture
 
 ## 1. Objective
 
@@ -46,7 +46,7 @@ Standard non-PAE i386 paging has no NX bit. Read/write and user/supervisor permi
 
 ## 4. Verification gates
 
-1. Existing GraphOS desktop boots after GDT/TSS changes.
+1. Existing YuanxiangOS desktop boots after GDT/TSS changes.
 2. Paging initialization succeeds without corrupting framebuffer or allocator memory.
 3. Mapping, translation, permission validation and page-table reclamation tests pass.
 4. A minimal user program successfully enters CPL3 and invokes a syscall.
@@ -160,4 +160,4 @@ CPU exception entry stubs cover vectors 0–31. The integer-only user ABI restri
 
 All five RAM configurations passed. Counter and Colors concurrent execution, independent application state, window lifecycle, syscall permissions and physical memory reclamation passed automated QEMU testing. The SDK GUI lifecycle also passed at 1920x1080, 1280x720, 1024x768 and 640x480.
 
-Refer to GRAPHOS_SDK.md for the public development workflow, acceptance results and remaining architectural limitations.
+Refer to YUANXIANGOS_SDK.md for the public development workflow, acceptance results and remaining architectural limitations.

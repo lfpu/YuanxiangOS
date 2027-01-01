@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_PLATFORM_MSI_VECTOR_REGISTRY_H
-#define GRAPHOS_PLATFORM_MSI_VECTOR_REGISTRY_H
+#ifndef YUANXIANGOS_PLATFORM_MSI_VECTOR_REGISTRY_H
+#define YUANXIANGOS_PLATFORM_MSI_VECTOR_REGISTRY_H
 
 #include "msi_message.h"
 #include "device_irq_registry.h"
 
-namespace GraphOS::Platform::Msi {
+namespace YuanxiangOS::Platform::Msi {
 
 constexpr uint8_t InvalidVector = 0;
 enum class VectorState : uint8_t { Free, Reserved, Active, Retired, Quarantined };

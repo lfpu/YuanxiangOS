@@ -1,9 +1,9 @@
-#include <graphos/shell_worker.h>
-#include <graphos/shell_worker_frame.h>
+#include <yuanxiangos/shell_worker.h>
+#include <yuanxiangos/shell_worker_frame.h>
 #include <cassert>
 #include <cstdio>
 
-namespace W = GraphOS::ShellWorker;
+namespace W = YuanxiangOS::ShellWorker;
 
 static void test_incremental_frames() {
     using R = W::FrameReader::Result;

@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_PROCESS_TTY_H
-#define GRAPHOS_PROCESS_TTY_H
+#ifndef YUANXIANGOS_PROCESS_TTY_H
+#define YUANXIANGOS_PROCESS_TTY_H
 
 #include <stdint.h>
 
-namespace GraphOS::Process::Tty {
+namespace YuanxiangOS::Process::Tty {
 
 // Three-stage pipeline: seven transports, one stderr aggregator,
 // and one SSH ShellWorker control transport. Keep three spare slots
@@ -110,5 +110,5 @@ void release_owner(uint32_t owner);
 uint32_t owner_endpoint_count(uint32_t owner);
 Statistics statistics();
 
-} // namespace GraphOS::Process::Tty
+} // namespace YuanxiangOS::Process::Tty
 #endif

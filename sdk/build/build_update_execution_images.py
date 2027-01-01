@@ -26,7 +26,7 @@ def main():
             modified = 0
             for line in text.splitlines(keepends=True):
                 if 'multiboot2 /boot/kernel.bin' in line and ';' in line:
-                    line = line.replace(';', ' graphos.update_execution=' + stage + ';', 1)
+                    line = line.replace(';', ' yuanxiangos.update_execution=' + stage + ';', 1)
                     modified += 1
                 lines.append(line)
             if modified != 2:

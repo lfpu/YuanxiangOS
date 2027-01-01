@@ -5,7 +5,7 @@ from test_apic_input_qemu import Qmp, wait_marker, capture
 
 
 def inventory(ssh, client):
-    result = ssh(client, 'graphos', 'ps')
+    result = ssh(client, 'yuanxiangos', 'ps')
     assert result.returncode == 0, result.stderr
     rows = result.stdout.strip().splitlines()
     assert rows and rows[0].split() == ['PID', 'STATE', 'CPU', 'TICKS'], repr(rows)
@@ -68,7 +68,7 @@ def exercise_service_control(port, serial, process, ssh, client):
             wait_marker(serial, '[SERVICE-ABI] AUTHORIZED ARGUMENT VALIDATION PASS', process, baseline=baseline)
             assert '[SERVICE-ABI] AUTHORIZED ARGUMENT VALIDATION FAILED' not in serial.read_text(errors='replace')[baseline:]
             assert inventory(ssh, client) == opened, 'Invalid service requests changed process inventory'
-            assert ssh(client, 'graphos', 'version').returncode == 0
+            assert ssh(client, 'yuanxiangos', 'version').returncode == 0
             print('[PASS] Authorized service ABI argument and pointer validation without service mutation', flush=True)
             baseline = len(serial.read_text(errors='replace'))
             qmp.command('sshd stop')
@@ -78,14 +78,14 @@ def exercise_service_control(port, serial, process, ssh, client):
             deadline = time.monotonic() + 25
             while time.monotonic() < deadline:
                 assert process.poll() is None
-                result = ssh(client, 'graphos', 'version')
+                result = ssh(client, 'yuanxiangos', 'version')
                 if result.returncode != 0:
                     break
                 time.sleep(0.5)
             else:
                 raise RuntimeError('SSH remained accessible after stop')
             for _ in range(2):
-                result = ssh(client, 'graphos', 'version')
+                result = ssh(client, 'yuanxiangos', 'version')
                 assert result.returncode != 0, 'SSH unexpectedly restarted while disabled'
                 assert process.poll() is None
             baseline = len(serial.read_text(errors='replace'))
@@ -94,8 +94,8 @@ def exercise_service_control(port, serial, process, ssh, client):
             deadline = time.monotonic() + 30
             while time.monotonic() < deadline:
                 assert process.poll() is None
-                result = ssh(client, 'graphos', 'version')
-                if result.returncode == 0 and 'GraphOS' in result.stdout:
+                result = ssh(client, 'yuanxiangos', 'version')
+                if result.returncode == 0 and 'YuanxiangOS' in result.stdout:
                     break
                 time.sleep(0.5)
             else:
@@ -114,14 +114,14 @@ def exercise_service_control(port, serial, process, ssh, client):
             deadline = time.monotonic() + 25
             while time.monotonic() < deadline:
                 assert process.poll() is None
-                result = ssh(client, 'graphos', 'version')
+                result = ssh(client, 'yuanxiangos', 'version')
                 if result.returncode != 0:
                     break
                 time.sleep(0.5)
             else:
                 raise RuntimeError('Generic service control did not stop SSH')
             for _ in range(2):
-                assert ssh(client, 'graphos', 'version').returncode != 0
+                assert ssh(client, 'yuanxiangos', 'version').returncode != 0
                 assert process.poll() is None
             baseline = len(serial.read_text(errors='replace'))
             qmp.command('service status ssh')
@@ -132,8 +132,8 @@ def exercise_service_control(port, serial, process, ssh, client):
             deadline = time.monotonic() + 30
             while time.monotonic() < deadline:
                 assert process.poll() is None
-                result = ssh(client, 'graphos', 'version')
-                if result.returncode == 0 and 'GraphOS' in result.stdout:
+                result = ssh(client, 'yuanxiangos', 'version')
+                if result.returncode == 0 and 'YuanxiangOS' in result.stdout:
                     break
                 time.sleep(0.5)
             else:

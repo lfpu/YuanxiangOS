@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_PLATFORM_AP_STARTUP_IPI_H
-#define GRAPHOS_PLATFORM_AP_STARTUP_IPI_H
+#ifndef YUANXIANGOS_PLATFORM_AP_STARTUP_IPI_H
+#define YUANXIANGOS_PLATFORM_AP_STARTUP_IPI_H
 
 #include <stdint.h>
 
-namespace GraphOS::Platform::ApStartup::Ipi {
+namespace YuanxiangOS::Platform::ApStartup::Ipi {
 
 constexpr uint32_t IcrLow = 0x300;
 constexpr uint32_t IcrHigh = 0x310;

@@ -1,4 +1,4 @@
-"""Verify or restore the pinned GraphOS lwIP source dependency."""
+"""Verify or restore the pinned YuanxiangOS lwIP source dependency."""
 import shutil
 import subprocess
 import tempfile

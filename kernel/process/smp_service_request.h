@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_PROCESS_SMP_SERVICE_REQUEST_H
-#define GRAPHOS_PROCESS_SMP_SERVICE_REQUEST_H
+#ifndef YUANXIANGOS_PROCESS_SMP_SERVICE_REQUEST_H
+#define YUANXIANGOS_PROCESS_SMP_SERVICE_REQUEST_H
 
 #include "smp_scheduler.h"
 
-namespace GraphOS::Process::Smp {
+namespace YuanxiangOS::Process::Smp {
 
 // Fixed-capacity transport for explicitly authorized BSP service operations.
 // This component grants no syscall authority and never accesses user memory.

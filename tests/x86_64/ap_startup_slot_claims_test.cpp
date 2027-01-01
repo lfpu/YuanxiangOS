@@ -3,8 +3,8 @@
 #include <cstdio>
 #include <type_traits>
 
-using namespace GraphOS::Platform;
-using namespace GraphOS::Platform::ApStartup;
+using namespace YuanxiangOS::Platform;
+using namespace YuanxiangOS::Platform::ApStartup;
 
 int main() {
     static_assert(!std::is_copy_constructible<StartupSlotClaims>::value);
@@ -12,7 +12,7 @@ int main() {
     MultibootMemoryMapEntry map[] = {{20, 0, 0x9f000, 1}};
     MemoryView view{reinterpret_cast<const uint8_t*>(map), sizeof(map), nullptr, 0, 0x9f000, 0x9e000};
     for (uint32_t count = 1; count <= 8; ++count) {
-        GraphOS::Boot::ACPI::InterruptTopology topology{};
+        YuanxiangOS::Boot::ACPI::InterruptTopology topology{};
         topology.cpu_count = topology.enabled_cpu_count = count;
         for (uint32_t i = 0; i < count; ++i) {
             topology.cpus[i].apic_id = 3 + i * 4;

@@ -22,14 +22,14 @@ def run_case(qemu, mode, fault=None, storage=False):
         label += '-storage'
     config = (WORK / (mode + ('-storage' if storage else '') + '.cfg')).read_text(encoding='utf-8')
     if storage:
-        assert config.count('graphos.storage_removal=1') == 2
-        assert 'graphos.block_probe=' not in config
+        assert config.count('yuanxiangos.storage_removal=1') == 2
+        assert 'yuanxiangos.block_probe=' not in config
     else:
-        assert 'graphos.storage_removal=' not in config
+        assert 'yuanxiangos.storage_removal=' not in config
     if fault:
-        assert config.count('graphos.pcifault=' + fault) == 2
+        assert config.count('yuanxiangos.pcifault=' + fault) == 2
     else:
-        assert 'graphos.pcifault=' not in config
+        assert 'yuanxiangos.pcifault=' not in config
     serial = WORK / (label + '.log')
     serial.write_bytes(b'')
     with tempfile.TemporaryDirectory(prefix='active-removal-', dir=WORK) as directory:

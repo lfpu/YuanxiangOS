@@ -2,7 +2,7 @@
 #include <cassert>
 #include <cstdio>
 
-using namespace GraphOS::Runtime;
+using namespace YuanxiangOS::Runtime;
 
 int main() {
     IdleInputs input{true,true,true,false,100,100};

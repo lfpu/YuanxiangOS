@@ -26,7 +26,7 @@ ap_activate_private_descriptors64:
     ; immediately after the new TSS is active.
     lgdt [rdi]
     ; Refresh CS because the trampoline uses selector 0x18 for long mode,
-    ; while the permanent GraphOS GDT uses selector 0x08.
+    ; while the permanent YuanxiangOS GDT uses selector 0x08.
     push qword 0x08
     lea rax, [rel .reload_cs]
     push rax

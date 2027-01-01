@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace GraphOS.Developer;
+namespace YuanxiangOS.Developer;
 
 internal static class ProcessRunner
 {

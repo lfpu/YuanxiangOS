@@ -3,8 +3,8 @@
 #include <cstring>
 #include <cstdio>
 
-using GraphOS::SSH::TerminalInput;
-using GraphOS::SSH::TerminalAction;
+using YuanxiangOS::SSH::TerminalInput;
+using YuanxiangOS::SSH::TerminalAction;
 
 int main() {
     TerminalInput input;

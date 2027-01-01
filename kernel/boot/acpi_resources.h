@@ -1,8 +1,8 @@
-#ifndef GRAPHOS_ACPI_RESOURCES_H
-#define GRAPHOS_ACPI_RESOURCES_H
+#ifndef YUANXIANGOS_ACPI_RESOURCES_H
+#define YUANXIANGOS_ACPI_RESOURCES_H
 #include <stdint.h>
 
-namespace GraphOS::Boot::ACPI {
+namespace YuanxiangOS::Boot::ACPI {
 struct MemoryResource {
     uint64_t base;
     uint64_t length;

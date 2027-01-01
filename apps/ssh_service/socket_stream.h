@@ -1,8 +1,8 @@
-#ifndef GRAPHOS_SSH_SOCKET_STREAM_H
-#define GRAPHOS_SSH_SOCKET_STREAM_H
+#ifndef YUANXIANGOS_SSH_SOCKET_STREAM_H
+#define YUANXIANGOS_SSH_SOCKET_STREAM_H
 #include "transport.h"
 
-namespace GraphOS::SSH {
+namespace YuanxiangOS::SSH {
 
 // Bounded TCP stream adapter for one SSH session.
 // Timeout values are absolute kernel tick deadlines.

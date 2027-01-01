@@ -6,7 +6,7 @@
 #include "../memory/device_mmio.h"
 #include "../port.h"
 
-namespace GraphOS::Platform::HpetProbe {
+namespace YuanxiangOS::Platform::HpetProbe {
 namespace {
 Status current_status = Status::Uninitialized;
 Info discovered = {};

@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_SECURITY_UPDATE_ED25519_H
-#define GRAPHOS_SECURITY_UPDATE_ED25519_H
+#ifndef YUANXIANGOS_SECURITY_UPDATE_ED25519_H
+#define YUANXIANGOS_SECURITY_UPDATE_ED25519_H
 
 #include <stdint.h>
 #include <stddef.h>
 
-namespace GraphOS::Security::Update {
+namespace YuanxiangOS::Security::Update {
 
 // Ed25519 scalar order L in canonical little-endian representation.
 // The upstream Dropbear verifier does not itself reject S >= L.
@@ -42,7 +42,7 @@ inline bool canonical_signature(const uint8_t* signature, size_t length) {
 }
 
 // Linked only with the independently staged, pinned upstream verifier.
-extern "C" int graphos_update_ed25519_verify(const uint8_t* key,
+extern "C" int yuanxiangos_update_ed25519_verify(const uint8_t* key,
                                              const uint8_t* message,
                                              unsigned long length,
                                              const uint8_t* signature);
@@ -51,8 +51,8 @@ inline bool verify_ed25519(const uint8_t* key, const uint8_t* message,
                            size_t length, const uint8_t* signature) {
     if (!key || !message || length != 80 || !canonical_point_encoding(key) ||
         !canonical_signature(signature, 64)) return false;
-    return graphos_update_ed25519_verify(key, message, length, signature) == 1;
+    return yuanxiangos_update_ed25519_verify(key, message, length, signature) == 1;
 }
 
-} // namespace GraphOS::Security::Update
+} // namespace YuanxiangOS::Security::Update
 #endif

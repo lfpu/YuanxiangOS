@@ -22,9 +22,9 @@ def main():
     args = parser.parse_args()
     kernel = ROOT / 'build/x86_64/kernel.bin'
     efi = ROOT / 'build/toolchain/efi.img'
-    production = [ROOT / 'build/applications/x86_64' / (name + '.gapp') for name in BASE_APPS]
-    native = [args.native_apps.resolve() / (name + '.gapp') for name in THIRD_PARTY]
-    protected = [kernel, efi, ROOT / 'build/x86_64/graphos-hybrid.iso', ROOT / 'build/ssh-deployment/test/graphos-hybrid-private.iso', *production, *native]
+    production = [ROOT / 'build/applications/x86_64' / (name + '.xap') for name in BASE_APPS]
+    native = [args.native_apps.resolve() / (name + '.xap') for name in THIRD_PARTY]
+    protected = [kernel, efi, ROOT / 'build/x86_64/yuanxiangos-hybrid.iso', ROOT / 'build/ssh-deployment/test/yuanxiangos-hybrid-private.iso', *production, *native]
     before = {path: digest(path) for path in protected}
     WORK.mkdir(parents=True, exist_ok=True)
     template = (ROOT / 'bootloader/grub64.cfg').read_text(encoding='utf-8')

@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_X86_FPU_CONTEXT64_H
-#define GRAPHOS_X86_FPU_CONTEXT64_H
+#ifndef YUANXIANGOS_X86_FPU_CONTEXT64_H
+#define YUANXIANGOS_X86_FPU_CONTEXT64_H
 
 #include <stdint.h>
 #include <stddef.h>
 
-namespace GraphOS::X86::FpuContext64 {
+namespace YuanxiangOS::X86::FpuContext64 {
 
 constexpr uint32_t FeatureMask = (1u << 0) | (1u << 24) | (1u << 25) | (1u << 26);
 constexpr uint64_t Cr0MP = 1ULL << 1;

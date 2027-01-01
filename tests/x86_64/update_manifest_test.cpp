@@ -5,7 +5,7 @@
 #include <cstdio>
 #include <cstring>
 
-namespace U = GraphOS::Security::Update;
+namespace U = YuanxiangOS::Security::Update;
 namespace V = UpdateVectors;
 using U::Result;
 

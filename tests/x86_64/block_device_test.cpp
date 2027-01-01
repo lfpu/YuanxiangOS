@@ -2,8 +2,8 @@
 #include <assert.h>
 #include <stdint.h>
 
-using namespace GraphOS::Storage;
-namespace B = GraphOS::Storage::BlockDevice;
+using namespace YuanxiangOS::Storage;
+namespace B = YuanxiangOS::Storage::BlockDevice;
 
 struct FakeDisk {
     bool online = true;

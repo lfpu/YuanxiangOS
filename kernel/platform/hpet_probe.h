@@ -1,8 +1,8 @@
-#ifndef GRAPHOS_PLATFORM_HPET_PROBE_H
-#define GRAPHOS_PLATFORM_HPET_PROBE_H
+#ifndef YUANXIANGOS_PLATFORM_HPET_PROBE_H
+#define YUANXIANGOS_PLATFORM_HPET_PROBE_H
 #include <stdint.h>
 
-namespace GraphOS::Platform::HpetProbe {
+namespace YuanxiangOS::Platform::HpetProbe {
 
 enum class Status : uint8_t {
     Uninitialized,

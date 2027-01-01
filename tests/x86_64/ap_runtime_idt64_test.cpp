@@ -3,8 +3,8 @@
 #include <cstdio>
 #include <type_traits>
 
-using namespace GraphOS::X86;
-using namespace GraphOS::Platform::RuntimeIpi;
+using namespace YuanxiangOS::X86;
+using namespace YuanxiangOS::Platform::RuntimeIpi;
 
 static_assert(!std::is_copy_constructible_v<ApRuntimeIdt64>);
 static_assert(!std::is_move_constructible_v<ApRuntimeIdt64>);

@@ -1,8 +1,8 @@
 // Generated from original Yuanxiang v0.4 wallpaper resources.
-#ifndef GRAPHOS_YUANXIANG_WALLPAPERS_H
-#define GRAPHOS_YUANXIANG_WALLPAPERS_H
+#ifndef YUANXIANGOS_YUANXIANG_WALLPAPERS_H
+#define YUANXIANGOS_YUANXIANG_WALLPAPERS_H
 #include <stdint.h>
-namespace GraphOS::BrandAssets {
+namespace YuanxiangOS::BrandAssets {
 inline constexpr int WallpaperWidth = 1440;
 inline constexpr int WallpaperHeight = 900;
 // Source SHA256: 9628b939e27817aa4a253d590cdca1b5dfb2e143c3f5469c3d165be73f6efa79
@@ -216011,5 +216011,5 @@ inline constexpr uint32_t WallpaperInkNight[] = {
     0x28332du, 0x28332du, 0x28332du, 0x28332du, 0x28332du, 0x28332du, 0x28332du, 0x28332du, 0x28332du, 0x28332du, 0x28332du, 0x28332du,
     0x28332du, 0x28332du, 0x28332du, 0x28332du, 0x28332du, 0x28332du, 0x28332du, 0x28332du, 0x28332du, 0x28332du, 0x28332du, 0x28332du,
 };
-} // namespace GraphOS::BrandAssets
+} // namespace YuanxiangOS::BrandAssets
 #endif

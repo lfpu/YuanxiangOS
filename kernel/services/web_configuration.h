@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_KERNEL_WEB_CONFIGURATION_H
-#define GRAPHOS_KERNEL_WEB_CONFIGURATION_H
+#ifndef YUANXIANGOS_KERNEL_WEB_CONFIGURATION_H
+#define YUANXIANGOS_KERNEL_WEB_CONFIGURATION_H
 
 #include "web_configuration_slot.h"
 
-#if defined(GRAPHOS_WEB_MANAGEMENT_FIXTURE)
-namespace GraphOS::Services::WebDeployment {
+#if defined(YUANXIANGOS_WEB_MANAGEMENT_FIXTURE)
+namespace YuanxiangOS::Services::WebDeployment {
 inline WebConfigurationSlot configuration_slot{};
 }
 #endif

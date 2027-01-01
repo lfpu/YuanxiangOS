@@ -1,12 +1,12 @@
-#ifndef GRAPHOS_PLATFORM_PCI_INVENTORY_PROBE_H
-#define GRAPHOS_PLATFORM_PCI_INVENTORY_PROBE_H
+#ifndef YUANXIANGOS_PLATFORM_PCI_INVENTORY_PROBE_H
+#define YUANXIANGOS_PLATFORM_PCI_INVENTORY_PROBE_H
 
 #if defined(__x86_64__)
 #include "pci.h"
 #include "device_registry.h"
 #include "../memory/physical_memory.h"
 
-namespace GraphOS::Platform::PCIInventoryProbe {
+namespace YuanxiangOS::Platform::PCIInventoryProbe {
 namespace Detail {
 struct Snapshot {
     DeviceRecord record;

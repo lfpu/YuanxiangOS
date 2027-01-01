@@ -1,4 +1,4 @@
-# GraphOS 快速编译指南
+# YuanxiangOS 快速编译指南
 
 ## ✅ 已修复的问题
 
@@ -45,16 +45,16 @@ build.bat grubiso
 
 ```bash
 # 基础运行
-qemu-system-i386 -cdrom build/graphos.iso -m 512M
+qemu-system-i386 -cdrom build/yuanxiangos.iso -m 512M
 
 # 带 GUI 窗口
-qemu-system-i386 -cdrom build/graphos.iso -m 512M -display gtk
+qemu-system-i386 -cdrom build/yuanxiangos.iso -m 512M -display gtk
 
 # 更多选项
 qemu-system-i386 \
-  -cdrom build/graphos.iso \
+  -cdrom build/yuanxiangos.iso \
   -m 512M \
-  -name "GraphOS" \
+  -name "YuanxiangOS" \
   -display gtk \
   -monitor stdio
 ```
@@ -71,7 +71,7 @@ build.bat vbox-floppy
 
 1. 打开 VirtualBox
 2. 创建新虚拟机
-3. 选择 ISO: `c:\Users\lfpu\Projects\CPPs\GraphOS\build\graphos.iso`
+3. 选择 ISO: `c:\Users\lfpu\Projects\CPPs\GraphOS\build\yuanxiangos.iso`
 4. 启动
 
 ## 📊 编译成功的标志
@@ -79,13 +79,13 @@ build.bat vbox-floppy
 看到以下输出表示成功：
 
 ```
-✓ GraphOS 已成功编译
+✓ YuanxiangOS 已成功编译
   Boot 部分: build/boot.bin
   内核: build/kernel.bin
   磁盘镜像: build/os-image.bin
 
 ✓ ISO 光盘镜像已生成！
-  文件: build/graphos.iso
+  文件: build/yuanxiangos.iso
   大小: ~1.4MB
 ```
 
@@ -94,9 +94,9 @@ build.bat vbox-floppy
 ### 在 QEMU 中启动时
 1. 会看到 GRUB 菜单
 2. 选择分辨率:
-   - GraphOS - 640x480 (默认)
-   - GraphOS - 800x600 (新增)
-   - GraphOS - 1024x768 (新增)
+   - YuanxiangOS - 640x480 (默认)
+   - YuanxiangOS - 800x600 (新增)
+   - YuanxiangOS - 1024x768 (新增)
 3. 按 Enter 启动
 
 ### 应该看到的 UI 改进
@@ -155,7 +155,7 @@ build/
 ├── boot.bin          # 引导程序
 ├── kernel.bin        # 内核
 ├── os-image.bin      # 完整磁盘镜像
-└── graphos.iso       # 可启动 ISO (推荐用这个)
+└── yuanxiangos.iso       # 可启动 ISO (推荐用这个)
 ```
 
 ## 📚 相关文档

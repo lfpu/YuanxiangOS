@@ -2,7 +2,7 @@
 
 extern "C" {
 #include "tomcrypt.h"
-void graphos_secure_zero(void*, size_t);
+void yuanxiangos_secure_zero(void*, size_t);
 }
 
 // LibTomCrypt's function-like byte macro conflicts with SSH Writer::byte.
@@ -10,7 +10,7 @@ void graphos_secure_zero(void*, size_t);
 #undef byte
 #endif
 
-namespace GraphOS::SSH {
+namespace YuanxiangOS::SSH {
 namespace {
 constexpr uint32_t PacketLimit = 1u << 20;
 
@@ -26,7 +26,7 @@ bool crypt(const uint8_t* key, uint32_t sequence, uint64_t counter, const uint8_
     const bool ok = chacha_setup(&state, key, 32, 20) == CRYPT_OK &&
         chacha_ivctr64(&state, nonce, sizeof(nonce), counter) == CRYPT_OK &&
         chacha_crypt(&state, input, length, output) == CRYPT_OK;
-    graphos_secure_zero(&state, sizeof(state));
+    yuanxiangos_secure_zero(&state, sizeof(state));
     return ok;
 }
 
@@ -38,8 +38,8 @@ bool authenticate(const uint8_t* key, uint32_t sequence, View ciphertext, uint8_
         poly1305_init(&state, poly_key, sizeof(poly_key)) == CRYPT_OK &&
         poly1305_process(&state, ciphertext.data, ciphertext.size) == CRYPT_OK &&
         poly1305_done(&state, tag, &length) == CRYPT_OK && length == sizeof(tag);
-    graphos_secure_zero(poly_key, sizeof(poly_key));
-    graphos_secure_zero(&state, sizeof(state));
+    yuanxiangos_secure_zero(poly_key, sizeof(poly_key));
+    yuanxiangos_secure_zero(&state, sizeof(state));
     return ok;
 }
 
@@ -53,7 +53,7 @@ bool tag_matches(const uint8_t* a, const uint8_t* b) {
 PacketCipher::~PacketCipher() { clear(); }
 
 void PacketCipher::clear() {
-    graphos_secure_zero(key_, sizeof(key_));
+    yuanxiangos_secure_zero(key_, sizeof(key_));
     active_ = false;
     sequence_ = packets_ = 0;
 }
@@ -86,7 +86,7 @@ bool PacketCipher::seal(View payload, uint8_t* output, uint32_t capacity, Random
         crypt(key_, sequence_, 1, output + 4, output + 4, body) &&
         authenticate(key_, sequence_, {output, total}, tag);
     if (!ok) {
-        graphos_secure_zero(output, total + AuthenticationTagBytes);
+        yuanxiangos_secure_zero(output, total + AuthenticationTagBytes);
         clear();
         return false;
     }
@@ -124,12 +124,12 @@ PacketResult PacketCipher::open(View input, uint8_t* plaintext, uint32_t capacit
         clear(); return PacketResult::Invalid;
     }
     if (!crypt(key_, sequence_, 1, input.data + 4, plaintext, body)) {
-        graphos_secure_zero(plaintext, body);
+        yuanxiangos_secure_zero(plaintext, body);
         clear(); return PacketResult::Invalid;
     }
     const uint32_t padding = plaintext[0];
     if (padding < 4 || padding + 1u >= body) {
-        graphos_secure_zero(plaintext, body);
+        yuanxiangos_secure_zero(plaintext, body);
         clear(); return PacketResult::Invalid;
     }
     payload = {plaintext + 1, body - padding - 1u};

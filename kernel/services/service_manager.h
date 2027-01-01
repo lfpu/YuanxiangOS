@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_SERVICE_MANAGER_H
-#define GRAPHOS_SERVICE_MANAGER_H
+#ifndef YUANXIANGOS_SERVICE_MANAGER_H
+#define YUANXIANGOS_SERVICE_MANAGER_H
 
 #include "service_registry.h"
 
-namespace GraphOS::Services::Manager {
+namespace YuanxiangOS::Services::Manager {
 
 constexpr ServiceId SSH = 1;
 constexpr ServiceId NetworkService = 2;

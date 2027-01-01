@@ -2,7 +2,7 @@
 #include "idt.h"
 #include "platform/clock_event.h"
 #include "platform/apic_timer.h"
-#if defined(GRAPHOS_SERVICE_MANAGER)
+#if defined(YUANXIANGOS_SERVICE_MANAGER)
 #include "services/watchdog_service.h"
 #endif
 #include "platform/irq.h"
@@ -14,25 +14,25 @@
 
 extern "C" void apic_spurious_entry();
 extern "C" void apic_timer_entry();
-extern "C" const uintptr_t msi_entry_table[GraphOS::Platform::Msi::VectorCount];
+extern "C" const uintptr_t msi_entry_table[YuanxiangOS::Platform::Msi::VectorCount];
 
 IDTEntry IDT::entries[256];
 IDTDescriptor IDT::descriptor;
 IRQHandler irq_handlers[16] = {0};
 
 void register_irq_handler(uint8_t irq, IRQHandler handler) {
-    using GraphOS::Platform::IrqController;
+    using YuanxiangOS::Platform::IrqController;
     if (irq >= IrqController::LegacyCount || irq == IrqController::Cascade) return;
-    const auto flags = GraphOS::X86::save_and_disable_interrupts();
+    const auto flags = YuanxiangOS::X86::save_and_disable_interrupts();
     // Dedicated legacy handlers must not replace a shared device route.
-    if (GraphOS::Platform::DeviceIrq::subscribers(irq) ||
-        GraphOS::Platform::DeviceIrq::fault(irq) != GraphOS::Platform::DeviceIrqFault::None) {
-        GraphOS::X86::restore_interrupts(flags);
+    if (YuanxiangOS::Platform::DeviceIrq::subscribers(irq) ||
+        YuanxiangOS::Platform::DeviceIrq::fault(irq) != YuanxiangOS::Platform::DeviceIrqFault::None) {
+        YuanxiangOS::X86::restore_interrupts(flags);
         return;
     }
     irq_handlers[irq] = handler;
     IrqController::set_enabled(irq, handler != nullptr);
-    GraphOS::X86::restore_interrupts(flags);
+    YuanxiangOS::X86::restore_interrupts(flags);
 }
 
 void IDT::set_gate(uint8_t num, uintptr_t handler, uint16_t selector, uint8_t flags) {
@@ -47,7 +47,7 @@ void IDT::set_gate(uint8_t num, uintptr_t handler, uint16_t selector, uint8_t fl
 }
 
 void IDT::remap_pic() {
-    GraphOS::Platform::IrqController::initialize(true);
+    YuanxiangOS::Platform::IrqController::initialize(true);
 }
 
 void IDT::init() {
@@ -117,15 +117,15 @@ void IDT::init() {
 
     // Message interrupt gates are kernel-only and never overlap legacy
     // IRQs, CPU exceptions, Local APIC timer or the user syscall gate.
-    for (uint8_t i = 0; i < GraphOS::Platform::Msi::VectorCount; ++i)
-        set_gate(GraphOS::Platform::Msi::FirstVector + i,
+    for (uint8_t i = 0; i < YuanxiangOS::Platform::Msi::VectorCount; ++i)
+        set_gate(YuanxiangOS::Platform::Msi::FirstVector + i,
                  reinterpret_cast<uintptr_t>(msi_entry_table) + msi_entry_table[i],
                  0x08, 0x8E);
 
     // Ring 3 control/syscall interrupt gate.
     set_gate(128, (uintptr_t)isr128, 0x08, 0xEE);
     set_gate(255, (uintptr_t)apic_spurious_entry, 0x08, 0x8E);
-    set_gate(GraphOS::Platform::ClockEvent::LocalApicVector, (uintptr_t)apic_timer_entry, 0x08, 0x8E);
+    set_gate(YuanxiangOS::Platform::ClockEvent::LocalApicVector, (uintptr_t)apic_timer_entry, 0x08, 0x8E);
 
     // 加载 IDT
     asm volatile("lidt %0" : : "m"(descriptor));
@@ -142,9 +142,9 @@ void IDT::disable_interrupts() {
 // ★ ISR 处理函数
 extern "C" uint32_t isr_common_handler(Registers* regs) {
     if (regs->int_no == 128) {
-        return GraphOS::Process::Manager::handle_control_call(regs) ? 1u : 0u;
+        return YuanxiangOS::Process::Manager::handle_control_call(regs) ? 1u : 0u;
     }
-    if ((regs->cs & 3u) == 3u && GraphOS::Process::Manager::handle_user_fault(regs)) return 1u;
+    if ((regs->cs & 3u) == 3u && YuanxiangOS::Process::Manager::handle_user_fault(regs)) return 1u;
     // Until process isolation is available, CPU exceptions are fatal.
     // Returning to a faulting instruction can otherwise cause an infinite loop.
     auto serial = [](const char* text) {
@@ -188,18 +188,18 @@ extern "C" uint32_t isr_common_handler(Registers* regs) {
 extern "C" uint32_t irq_common_handler(Registers* regs) {
     // 调用注册的处理函数
     const uint32_t irq_no = regs->int_no;
-    using GraphOS::Platform::IrqController;
-    namespace ClockEvent = GraphOS::Platform::ClockEvent;
+    using YuanxiangOS::Platform::IrqController;
+    namespace ClockEvent = YuanxiangOS::Platform::ClockEvent;
     if (irq_no == ClockEvent::LocalApicVector) {
         // Acknowledge a genuine Local APIC timer interrupt before any
         // scheduler context transition. Never dispatch a legacy IRQ handler.
-        if (!GraphOS::Platform::ApicIrq::handle_timer_interrupt()) return 0u;
+        if (!YuanxiangOS::Platform::ApicIrq::handle_timer_interrupt()) return 0u;
         if (ClockEvent::on_interrupt(ClockEvent::Backend::LocalApic) &&
-            GraphOS::Process::Manager::handle_timer(regs)) return 1u;
+            YuanxiangOS::Process::Manager::handle_timer(regs)) return 1u;
         return 0u;
     }
-    if (GraphOS::Platform::Msi::valid_vector(irq_no)) {
-        GraphOS::Platform::MsiIrq::dispatch(static_cast<uint8_t>(irq_no));
+    if (YuanxiangOS::Platform::Msi::valid_vector(irq_no)) {
+        YuanxiangOS::Platform::MsiIrq::dispatch(static_cast<uint8_t>(irq_no));
         return 0u;
     }
     if (!IrqController::begin(irq_no)) return 0u;
@@ -207,16 +207,16 @@ extern "C" uint32_t irq_common_handler(Registers* regs) {
         ClockEvent::on_interrupt(ClockEvent::Backend::Pit);
     const uint32_t previous_packet=irq_no==IrqController::Mouse?Mouse::packet_sequence():0;
     if (irq_handlers[irq_no]) irq_handlers[irq_no]();
-    GraphOS::Platform::DeviceIrq::dispatch(static_cast<uint8_t>(irq_no));
+    YuanxiangOS::Platform::DeviceIrq::dispatch(static_cast<uint8_t>(irq_no));
     IrqController::acknowledge(irq_no);
     if (irq_no == IrqController::Timer) {
-        GraphOS::Platform::ApicTimer::on_pit_watchdog();
-#if defined(GRAPHOS_SERVICE_MANAGER)
-        GraphOS::Services::Watchdog::on_pit_interrupt();
+        YuanxiangOS::Platform::ApicTimer::on_pit_watchdog();
+#if defined(YUANXIANGOS_SERVICE_MANAGER)
+        YuanxiangOS::Services::Watchdog::on_pit_interrupt();
 #endif
     }
     // One-shot diagnostics prove real input IRQ delivery through Local APIC.
-    if (GraphOS::Platform::ApicIrq::active() && (irq_no == 1 || irq_no == 12)) {
+    if (YuanxiangOS::Platform::ApicIrq::active() && (irq_no == 1 || irq_no == 12)) {
         static bool keyboard_reported = false;
         static bool mouse_reported = false;
         bool& reported = irq_no == 1 ? keyboard_reported : mouse_reported;
@@ -232,9 +232,9 @@ extern "C" uint32_t irq_common_handler(Registers* regs) {
             }
         }
     }
-    if (scheduler_tick && GraphOS::Process::Manager::handle_timer(regs)) return 1u;
+    if (scheduler_tick && YuanxiangOS::Process::Manager::handle_timer(regs)) return 1u;
     // Return to the compositor only after a complete mouse packet and PIC EOI.
     if ((irq_no==1||(irq_no==12&&Mouse::packet_sequence()!=previous_packet)) &&
-        GraphOS::Process::Manager::handle_input_preemption(regs)) return 1u;
+        YuanxiangOS::Process::Manager::handle_input_preemption(regs)) return 1u;
     return 0u;
 }

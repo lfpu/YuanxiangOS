@@ -1,6 +1,6 @@
 #include "link.h"
 
-namespace GraphOS::Net::Link {
+namespace YuanxiangOS::Net::Link {
 namespace {
 Driver active = {};
 bool registered = false;

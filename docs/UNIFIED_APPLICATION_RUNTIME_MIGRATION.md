@@ -7,8 +7,8 @@ Recorded on 2026-12-30 before implementation. Existing working tree contains ext
 | Artifact | SHA256 |
 |---|---|
 | build/x86_64/kernel.bin | BBAB6FDCD24E4A60BC5BD71DC7D810D164216B223E01154234DDA65CA2F44814 |
-| build/x86_64/graphos-hybrid.iso | C2378AE396779A1944489D9900EE1876EAA38FB1B361D4E4F93642E6395608E5 |
-| build/ssh-deployment/test/graphos-hybrid-private.iso | FA1C618F434BACD225A895530EFA45BD780C85D7F4C8311251924FF881ADDCCA |
+| build/x86_64/yuanxiangos-hybrid.iso | C2378AE396779A1944489D9900EE1876EAA38FB1B361D4E4F93642E6395608E5 |
+| build/ssh-deployment/test/yuanxiangos-hybrid-private.iso | FA1C618F434BACD225A895530EFA45BD780C85D7F4C8311251924FF881ADDCCA |
 
 Do not overwrite these artifacts during migration acceptance. Do not invoke the legacy clean target, which deletes the entire build directory. Keep SSH identity material private and unchanged. Isolated builds must account for application outputs and generated trusted digests as well as kernel OUT; overriding kernel OUT alone is insufficient.
 
@@ -78,7 +78,7 @@ Source reconnaissance and pre-migration compilation baseline are complete. Runti
 - Preserved AMD64 locked user-memory transfers, ELF rejection tests and trusted native Counter module compatibility.
 - Windows and Linux build entry points now select AMD64. Global destructive cleanup is disabled.
 - Isolated clean compilation and BIOS ISO packaging passed in 34.7 seconds, with eight verified application payloads.
-- Acceptance image: build/unified-runtime/compile-verification/graphos.iso.
+- Acceptance image: build/unified-runtime/compile-verification/yuanxiangos.iso.
 - Remaining gates: architecture branch inventory cleanup, negative architecture validation and QEMU runtime regression. Final deployment packaging acceptance remains a separate milestone.
 
 ### Architecture migration protection gates
@@ -270,7 +270,7 @@ Acceptance summary:
 - Signed Ring3 update execution: 60/60 real boot stages; full-disk comparisons passed.
 - Update execution packaging policy: 15/15.
 - WebManagement packaging policy: 8/8.
-- Original kernel.bin, graphos-hybrid.iso and SSH private deployment ISO SHA256 baselines verified unchanged.
+- Original kernel.bin, yuanxiangos-hybrid.iso and SSH private deployment ISO SHA256 baselines verified unchanged.
 
 All planned Manifest V2 migration gates have passed. Production update and WebManagement deployment authority remain unchanged. Acceptance fixtures must never be distributed.
 
@@ -469,7 +469,7 @@ WebManagement post-migration Desktop/Headless BIOS acceptance: 2/2 PASS, includi
 ### Milestone 9: bounded jobs, pipelines, redirection and DualMode
 Initial source audit: TTY supports eight sessions, eight endpoints per owner, 2048-byte queues and 512-byte transfers. StandardStreams currently accepts only child-owned slave endpoints. Existing three-session-per-process provisioning cannot support arbitrary pipeline depth within these limits. Investigate transactional stream topology before changing capacities. VFS currently exposes read-only backend operations; output redirection must use an explicitly bounded writable storage scope without granting persistent-device authority or modifying protected mounts. Preserve existing parser behavior for ordinary commands; introduce a separate compound-command parser with transactional validation. DualMode requires explicit execution-mode selection and a compatible startup entry contract. Implementation and acceptance remain pending.
 
-- Compound-command parser implemented in sdk/include/graphos/shell_pipeline.h. Host acceptance 4/4 PASS with -Wall -Wextra -Werror. Supports up to three stages within the existing 128-byte command limit, quoted operators, input/output/append redirection and trailing background marker. Invalid syntax is rejected without retaining a partial execution plan. Runtime integration remains pending.
+- Compound-command parser implemented in sdk/include/yuanxiangos/shell_pipeline.h. Host acceptance 4/4 PASS with -Wall -Wextra -Werror. Supports up to three stages within the existing 128-byte command limit, quoted operators, input/output/append redirection and trailing background marker. Invalid syntax is rejected without retaining a partial execution plan. Runtime integration remains pending.
 
 - Direct pipeline stream transport host acceptance 3/3 PASS; existing standard-stream acceptance 3/3 PASS. Prepared-only trusted binding permits a producer-owned master endpoint exclusively for stdout. Ordinary binding remains slave-only. Verified foreign ownership rejection, descriptor direction isolation, bounded backpressure, EOF, queued data preservation and exact endpoint reclamation.
 
@@ -564,7 +564,7 @@ Implement input redirection through the caller's existing read-only file view, n
 - Native AMD64 ABI and executable-format documentation synchronized with Manifest V2, StartupContext V1, standard descriptors and execution management syscalls 71-79. Historical i386 documentation clearly identified.
 - Official build.bat all64 completed successfully in 38.6s. Production application packaging retains its explicit nine-application list; StartupProbe, StdioProbe and DualModeProbe remain independent acceptance payloads.
 
-- Official build.bat grubiso PASS in 110.2s. New public hybrid ISO size: 59,762,688 bytes, with Multiboot2, BIOS and UEFI El Torito entries and appended GPT EFI system partition. Final kernel SHA256: 2C861BB2CA601B264622670EDAC59B90AA3CD27EEA016B9B2251350CB248CCB3. Public hybrid ISO SHA256: 2092EE225D20EF7142731AEF4176FA83876955F950BF5B926BE42C6A0085F138. Historical graphos.iso is not the newly built hybrid deliverable. Actual final firmware boot and application regression remain pending.
+- Official build.bat grubiso PASS in 110.2s. New public hybrid ISO size: 59,762,688 bytes, with Multiboot2, BIOS and UEFI El Torito entries and appended GPT EFI system partition. Final kernel SHA256: 2C861BB2CA601B264622670EDAC59B90AA3CD27EEA016B9B2251350CB248CCB3. Public hybrid ISO SHA256: 2092EE225D20EF7142731AEF4176FA83876955F950BF5B926BE42C6A0085F138. Historical yuanxiangos.iso is not the newly built hybrid deliverable. Actual final firmware boot and application regression remain pending.
 
 - Independent xorriso inspection of the final public hybrid ISO: exactly nine production application files present (ColorDemo, Counter, CounterUser, HTTPService, LogViewer, SSHService, ShellWorker, Terminal and UserProbe). No StartupProbe, StdioProbe or DualModeProbe payloads. The /boot directory contains only apps, grub and kernel.bin; no private SSH configuration directory. Production payload isolation PASS.
 
@@ -595,10 +595,21 @@ Status: COMPLETE (12/12 milestones).
 
 Final public deliverables:
 - build/x86_64/kernel.bin
-- build/x86_64/graphos-hybrid.iso (59,762,688 bytes)
+- build/x86_64/yuanxiangos-hybrid.iso (59,762,688 bytes)
 - Kernel SHA256: 2C861BB2CA601B264622670EDAC59B90AA3CD27EEA016B9B2251350CB248CCB3
 - Hybrid ISO SHA256: 2092EE225D20EF7142731AEF4176FA83876955F950BF5B926BE42C6A0085F138
 
 Acceptance evidence: build/unified-runtime/final and the independently retained milestone acceptance directories. Previous public production artifacts are preserved under build/unified-runtime/final/previous-production.
 
 Scope limitations: physical LattePanda hardware and VirtualBox validation are not established by these QEMU results. Concurrent authenticated SSH connections remain unsupported by the current sequential SSH service. The bounded temporary-file facility is not a general persistent writable filesystem. Reference and diagnostic applications are excluded from automatic production packaging. The existing private deployment ISO was intentionally preserved; rebuilding it with build.bat sshhybridiso is a separate deployment operation using the existing authorized configuration. Private images contain host key material and must never be distributed or committed. This acceptance is not comprehensive production security certification.
+
+### SSH management and YuanxiangOS integration
+
+- Added deployment-specific SSH management policies: off, inspect and on. Remote ShellWorker capabilities are assigned before execution; ordinary child applications receive no management authority. HTTP lifecycle control is available under on; SSH and other critical services remain protected.
+- Shared ShellSession now dispatches logs. Remote help distinguishes an empty CLI catalog from a catalog access failure. Production applications remain separate from diagnostic probes.
+- Production SSH username is yuanxiang; protocol identification is SSH-2.0-YuanxiangOS_1.0. Existing key material and configuration ABI are unchanged.
+- Isolated AMD64 kernel and application builds succeeded. Python syntax checks and C++17 management policy static assertions passed.
+- QEMU acceptance: BIOS Desktop and Headless with off, inspect and on (six cases); BIOS Desktop and Headless with additional CLI applications (two cases); UEFI x64 Desktop and Headless with on plus CLI applications and off with production applications (four cases). All twelve cases passed.
+- Verified CLI catalog enumeration, DualMode execution by command, alias and explicit executable path, exit status propagation, strict host identity, rejected unauthorized credentials, PTY operation and protected service isolation.
+- Original production kernel, public and private hybrid ISO, and sixteen existing application binaries retained identical SHA256 values following isolated runtime acceptance.
+- Acceptance artifacts are under build/ssh-management-acceptance. The new provisioned private image is build/ssh-deployment/test/yuanxiang-hybrid-private.iso. No acceptance probes are included in this deployment image.

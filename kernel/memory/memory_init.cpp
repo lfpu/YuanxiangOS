@@ -19,7 +19,7 @@
 
 extern "C" uint8_t stack_top[];
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Memory {
 namespace {
 
@@ -91,12 +91,12 @@ bool initialize(bool graphical) {
     metric("[PMM] free_pages_after_heap=", PhysicalMemory::stats().free_pages);
     serial_text("[HEAP] SELF TEST PASS\r\n");
     // Validate the loader before enabling trusted executable modules.
-    if (!GraphOS::Loader::self_test()) {
+    if (!YuanxiangOS::Loader::self_test()) {
         serial_text("[ELF] SELF TEST FAILED\r\n");
         return false;
     }
     serial_text("[ELF] SELF TEST PASS\r\n");
-    if (!GraphOS::X86::GDT::initialize(reinterpret_cast<uintptr_t>(stack_top))) {
+    if (!YuanxiangOS::X86::GDT::initialize(reinterpret_cast<uintptr_t>(stack_top))) {
         serial_text("[GDT] SELF TEST FAILED\r\n");
         while (true) asm volatile("cli; hlt");
     }
@@ -116,18 +116,18 @@ bool initialize(bool graphical) {
     metric("[VMM] paging_pages=", pages_before_vmm - PhysicalMemory::stats().free_pages);
     serial_text("[VMM] SELF TEST PASS\r\n");
 #if defined(__x86_64__)
-    if (!GraphOS::Platform::dma_self_test()) {
+    if (!YuanxiangOS::Platform::dma_self_test()) {
         serial_text("[DMA] SELF TEST FAILED\r\n");
         while (true) asm volatile("cli; hlt");
     }
     serial_text("[DMA] SELF TEST PASS\r\n");
-    if (!GraphOS::Virtio::split_queue_self_test()) {
+    if (!YuanxiangOS::Virtio::split_queue_self_test()) {
         serial_text("[VIRTQUEUE] SELF TEST FAILED\r\n");
         while (true) asm volatile("cli; hlt");
     }
     serial_text("[VIRTQUEUE] SELF TEST PASS\r\n");
 #endif
-    if (!GraphOS::Process::Manager::initialize()) {
+    if (!YuanxiangOS::Process::Manager::initialize()) {
         serial_text("[PROC] INIT FAILED\r\n");
         while (true) asm volatile("cli; hlt");
     }
@@ -144,18 +144,18 @@ bool initialize(bool graphical) {
     serial_text("[IRQ] PIC READY\r\n");
     const uint64_t clock_before_process_test = Platform::Clock::ticks64();
 #endif
-    if (!GraphOS::Process::UserMemory::self_test()) {
+    if (!YuanxiangOS::Process::UserMemory::self_test()) {
         serial_text("[USERMEM] SELF TEST FAILED\r\n");
         while (true) asm volatile("cli; hlt");
     }
     serial_text("[USERMEM] SELF TEST PASS\r\n");
-    if (!GraphOS::Loader::UserElfLoader::self_test()) {
+    if (!YuanxiangOS::Loader::UserElfLoader::self_test()) {
         serial_text("[USERELF] SELF TEST FAILED\r\n");
         while (true) asm volatile("cli; hlt");
     }
     serial_text("[USERELF] SELF TEST PASS\r\n");
     if (graphical) {
-        if (!GraphOS::Process::GuiIPC::self_test()) {
+        if (!YuanxiangOS::Process::GuiIPC::self_test()) {
             serial_text("[GUIIPC] SELF TEST FAILED\r\n");
             while (true) asm volatile("cli; hlt");
         }
@@ -164,7 +164,7 @@ bool initialize(bool graphical) {
         serial_text("[GUIIPC] SELF TEST SKIPPED HEADLESS\r\n");
     }
     BootPresentation::checkpoint("Checking user-mode execution");
-    if (!GraphOS::Process::Manager::self_test()) {
+    if (!YuanxiangOS::Process::Manager::self_test()) {
         serial_text("[PROC] SELF TEST FAILED\r\n");
         while (true) asm volatile("cli; hlt");
     }
@@ -181,7 +181,7 @@ bool initialize(bool graphical) {
     const bool clock_ok = clock_after_process_test > clock_before_process_test &&
         Platform::Clock::ticks() == static_cast<uint32_t>(clock_after_process_test) &&
         Platform::Clock::milliseconds64() == clock_after_process_test * Platform::Clock::TickMilliseconds &&
-        GraphOS::Process::Manager::ticks() == Platform::Clock::ticks() &&
+        YuanxiangOS::Process::Manager::ticks() == Platform::Clock::ticks() &&
         Platform::IrqController::enabled(Platform::IrqController::Timer);
     X86::restore_interrupts(clock_flags);
     if (!clock_ok) {
@@ -198,4 +198,4 @@ bool initialize(bool graphical) {
 bool ready() { return memory_ready; }
 
 } // namespace Memory
-} // namespace GraphOS
+} // namespace YuanxiangOS

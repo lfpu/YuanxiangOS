@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_PLATFORM_AP_TRAMPOLINE_MEMORY_H
-#define GRAPHOS_PLATFORM_AP_TRAMPOLINE_MEMORY_H
+#ifndef YUANXIANGOS_PLATFORM_AP_TRAMPOLINE_MEMORY_H
+#define YUANXIANGOS_PLATFORM_AP_TRAMPOLINE_MEMORY_H
 
 #include <stdint.h>
 #include "../multiboot.h"
 
-namespace GraphOS::Platform::ApStartup {
+namespace YuanxiangOS::Platform::ApStartup {
 
 constexpr uint32_t TrampolinePageBytes = 4096;
 constexpr uint32_t LowMemoryStart = 0x10000;

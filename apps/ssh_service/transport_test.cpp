@@ -1,6 +1,6 @@
 #include "transport.h"
 
-namespace S = GraphOS::SSH;
+namespace S = YuanxiangOS::SSH;
 namespace {
 bool fixture_random(uint8_t* output, uint32_t bytes) {
     for (uint32_t i = 0; i != bytes; ++i) output[i] = static_cast<uint8_t>(i + 1);
@@ -8,7 +8,7 @@ bool fixture_random(uint8_t* output, uint32_t bytes) {
 }
 }
 
-extern "C" int graphos_ssh_transport_self_test() {
+extern "C" int yuanxiangos_ssh_transport_self_test() {
     S::SessionKeys keys = {};
     for (unsigned i = 0; i != 64; ++i) {
         keys.client_to_server[i] = static_cast<uint8_t>(i);

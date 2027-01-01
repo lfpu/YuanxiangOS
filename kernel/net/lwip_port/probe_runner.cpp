@@ -1,9 +1,9 @@
 #include "../../loader/supervised_manifest.h"
 #include "ssh_manager_fixture.h"
 #include "ssh_service_manager.h"
-#if defined(GRAPHOS_SSH_SERVICE_FIXTURE)
+#if defined(YUANXIANGOS_SSH_SERVICE_FIXTURE)
 #include "service_fixture.h"
-extern "C" __attribute__((used, section(".rodata"))) const char graphos_fixture_marker[] = "GRAPHOS_TEST_ONLY_SSH_PRIVATE_KEY_V1";
+extern "C" __attribute__((used, section(".rodata"))) const char yuanxiangos_fixture_marker[] = "GRAPHOS_TEST_ONLY_SSH_PRIVATE_KEY_V1";
 #endif
 #include "../ssh_config.h"
 #include "probe_runner.h"
@@ -15,7 +15,7 @@ extern "C" __attribute__((used, section(".rodata"))) const char graphos_fixture_
 #include "../../process/execution_manager.h"
 #include "../../port.h"
 
-namespace GraphOS::Net::Lwip {
+namespace YuanxiangOS::Net::Lwip {
 namespace {
 using Process::Manager;
 using Process::ProcessInfo;
@@ -24,7 +24,7 @@ uint32_t pid = 0;
 uint32_t started_at = 0;
 bool attempted = false;
 bool finished = false;
-#if defined(GRAPHOS_SSH_CONFIG_PROBE)
+#if defined(YUANXIANGOS_SSH_CONFIG_PROBE)
 uint32_t config_phase = 0;
 #endif
 
@@ -48,14 +48,14 @@ void hex(uint32_t value) {
 }
 
 void poll_network_probe() {
-#if defined(GRAPHOS_SSH_SERVICE_FIXTURE)
+#if defined(YUANXIANGOS_SSH_SERVICE_FIXTURE)
     SSHService::poll_fixture();
     return;
 #endif
     if (finished || !ready() || !address()) return;
     if (!attempted) {
         attempted = true;
-#if defined(GRAPHOS_SERVICE_MANAGER) && !defined(GRAPHOS_SSH_LOGIN_PROBE) && !defined(GRAPHOS_SSH_HANDSHAKE_PROBE) && !defined(GRAPHOS_SSH_MULTI_PROBE) && !defined(GRAPHOS_SSH_CONFIG_PROBE) && !defined(GRAPHOS_SSH_UNPROVISIONED_PROBE) && !defined(GRAPHOS_SSH_SERVICE_FIXTURE) && !defined(GRAPHOS_CRYPTO_PROBE)
+#if defined(YUANXIANGOS_SERVICE_MANAGER) && !defined(YUANXIANGOS_SSH_LOGIN_PROBE) && !defined(YUANXIANGOS_SSH_HANDSHAKE_PROBE) && !defined(YUANXIANGOS_SSH_MULTI_PROBE) && !defined(YUANXIANGOS_SSH_CONFIG_PROBE) && !defined(YUANXIANGOS_SSH_UNPROVISIONED_PROBE) && !defined(YUANXIANGOS_SSH_SERVICE_FIXTURE) && !defined(YUANXIANGOS_CRYPTO_PROBE)
         if (!Process::SocketWaitProbe::run()) {
             log("[SOCKET-WAIT] INTEGRATION TEST FAILED\r\n");
             finished=true;
@@ -64,24 +64,24 @@ void poll_network_probe() {
         log("[SOCKET-WAIT] RING3 CLOSE CANCELLATION AND RECLAIM PASS\r\n");
 #endif
         FS::Handle file = {};
-#if defined(GRAPHOS_SSH_SERVICE_FIXTURE)
-        constexpr const char* ProbePath = "/Applications/SSHService.gapp";
-#elif defined(GRAPHOS_SSH_UNPROVISIONED_PROBE)
-        constexpr const char* ProbePath = "/Applications/SSHServiceConfigTest.gapp";
-#elif defined(GRAPHOS_SSH_CONFIG_PROBE)
-        constexpr const char* ProbePath = "/Applications/SSHConfigProbe.gapp";
-#elif defined(GRAPHOS_SSH_MULTI_PROBE)
-        constexpr const char* ProbePath = "/Applications/SSHMultiSessionProbe.gapp";
-#elif defined(GRAPHOS_SSH_LOGIN_PROBE)
-        constexpr const char* ProbePath = "/Applications/SSHLoginProbe.gapp";
-#elif defined(GRAPHOS_SSH_HANDSHAKE_PROBE)
-        constexpr const char* ProbePath = "/Applications/SSHHandshakeProbe.gapp";
-#elif defined(GRAPHOS_CRYPTO_PROBE)
-        constexpr const char* ProbePath = "/Applications/CryptoProbe.gapp";
-#elif defined(GRAPHOS_LWIP_SERVER_PROBE)
-        constexpr const char* ProbePath = "/Applications/NetworkServerProbe.gapp";
+#if defined(YUANXIANGOS_SSH_SERVICE_FIXTURE)
+        constexpr const char* ProbePath = "/Applications/SSHService.xap";
+#elif defined(YUANXIANGOS_SSH_UNPROVISIONED_PROBE)
+        constexpr const char* ProbePath = "/Applications/SSHServiceConfigTest.xap";
+#elif defined(YUANXIANGOS_SSH_CONFIG_PROBE)
+        constexpr const char* ProbePath = "/Applications/SSHConfigProbe.xap";
+#elif defined(YUANXIANGOS_SSH_MULTI_PROBE)
+        constexpr const char* ProbePath = "/Applications/SSHMultiSessionProbe.xap";
+#elif defined(YUANXIANGOS_SSH_LOGIN_PROBE)
+        constexpr const char* ProbePath = "/Applications/SSHLoginProbe.xap";
+#elif defined(YUANXIANGOS_SSH_HANDSHAKE_PROBE)
+        constexpr const char* ProbePath = "/Applications/SSHHandshakeProbe.xap";
+#elif defined(YUANXIANGOS_CRYPTO_PROBE)
+        constexpr const char* ProbePath = "/Applications/CryptoProbe.xap";
+#elif defined(YUANXIANGOS_LWIP_SERVER_PROBE)
+        constexpr const char* ProbePath = "/Applications/NetworkServerProbe.xap";
 #else
-        constexpr const char* ProbePath = "/Applications/NetworkProbe.gapp";
+        constexpr const char* ProbePath = "/Applications/NetworkProbe.xap";
 #endif
         if (!FS::open(ProbePath, &file) || !file.entry || !file.entry->data) {
             log("[NET-PROBE-RUNNER] SKIPPED: application absent\r\n");
@@ -89,24 +89,24 @@ void poll_network_probe() {
             return;
         }
         // Match the explicitly selected supervisor fixture, not metadata alone.
-#if defined(GRAPHOS_SSH_SERVICE_FIXTURE)
+#if defined(YUANXIANGOS_SSH_SERVICE_FIXTURE)
         constexpr uint32_t ExpectedId = 101;
         constexpr auto ExpectedType = UserABI::ApplicationType::Service;
 #else
         constexpr auto ExpectedType = UserABI::ApplicationType::Diagnostic;
-#if defined(GRAPHOS_SSH_UNPROVISIONED_PROBE)
+#if defined(YUANXIANGOS_SSH_UNPROVISIONED_PROBE)
         constexpr uint32_t ExpectedId = 208;
-#elif defined(GRAPHOS_SSH_CONFIG_PROBE)
+#elif defined(YUANXIANGOS_SSH_CONFIG_PROBE)
         constexpr uint32_t ExpectedId = 207;
-#elif defined(GRAPHOS_SSH_MULTI_PROBE)
+#elif defined(YUANXIANGOS_SSH_MULTI_PROBE)
         constexpr uint32_t ExpectedId = 206;
-#elif defined(GRAPHOS_SSH_LOGIN_PROBE)
+#elif defined(YUANXIANGOS_SSH_LOGIN_PROBE)
         constexpr uint32_t ExpectedId = 205;
-#elif defined(GRAPHOS_SSH_HANDSHAKE_PROBE)
+#elif defined(YUANXIANGOS_SSH_HANDSHAKE_PROBE)
         constexpr uint32_t ExpectedId = 204;
-#elif defined(GRAPHOS_CRYPTO_PROBE)
+#elif defined(YUANXIANGOS_CRYPTO_PROBE)
         constexpr uint32_t ExpectedId = 203;
-#elif defined(GRAPHOS_LWIP_SERVER_PROBE)
+#elif defined(YUANXIANGOS_LWIP_SERVER_PROBE)
         constexpr uint32_t ExpectedId = 202;
 #else
         constexpr uint32_t ExpectedId = 201;
@@ -124,9 +124,9 @@ void poll_network_probe() {
             finished = true;
             return;
         }
-#if defined(GRAPHOS_LWIP_SERVER_PROBE) || defined(GRAPHOS_SSH_HANDSHAKE_PROBE) || defined(GRAPHOS_SSH_LOGIN_PROBE) || defined(GRAPHOS_SSH_MULTI_PROBE)
+#if defined(YUANXIANGOS_LWIP_SERVER_PROBE) || defined(YUANXIANGOS_SSH_HANDSHAKE_PROBE) || defined(YUANXIANGOS_SSH_LOGIN_PROBE) || defined(YUANXIANGOS_SSH_MULTI_PROBE)
         // Only this explicitly selected development fixture is authorized.
-#if defined(GRAPHOS_LWIP_SERVER_PROBE)
+#if defined(YUANXIANGOS_LWIP_SERVER_PROBE)
         constexpr uint16_t AuthorizedPort = 18082;
 #else
         constexpr uint16_t AuthorizedPort = 2222;
@@ -138,7 +138,7 @@ void poll_network_probe() {
             return;
         }
 #endif
-#if defined(GRAPHOS_SSH_CONFIG_PROBE)
+#if defined(YUANXIANGOS_SSH_CONFIG_PROBE)
         if (config_phase == 1) {
             SSHConfig::Configuration fixture = {};
             fixture.version = SSHConfig::Version;
@@ -155,7 +155,7 @@ void poll_network_probe() {
             }
         }
 #endif
-#if defined(GRAPHOS_SSH_SERVICE_FIXTURE)
+#if defined(YUANXIANGOS_SSH_SERVICE_FIXTURE)
         SSHConfig::Configuration configuration = {};
         configuration.version = SSHConfig::Version;
         configuration.port = 2222;
@@ -194,7 +194,7 @@ void poll_network_probe() {
         return;
     }
     const bool exited = info.state == State::Exited || info.state == State::Faulted;
-#if defined(GRAPHOS_SSH_MULTI_PROBE) || defined(GRAPHOS_SSH_SERVICE_FIXTURE)
+#if defined(YUANXIANGOS_SSH_MULTI_PROBE) || defined(YUANXIANGOS_SSH_SERVICE_FIXTURE)
     constexpr uint32_t ProbeTimeout = 18000u;
 #else
     constexpr uint32_t ProbeTimeout = 3000u;
@@ -206,7 +206,7 @@ void poll_network_probe() {
     log(" fault="); hex(info.fault_vector);
     log(" dispatches="); hex(info.dispatches);
     log("\r\n");
-#if defined(GRAPHOS_SSH_CONFIG_PROBE)
+#if defined(YUANXIANGOS_SSH_CONFIG_PROBE)
     if (success && reaped && config_phase == 0) {
         config_phase = 1;
         attempted = false;

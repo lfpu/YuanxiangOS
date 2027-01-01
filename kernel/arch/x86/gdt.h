@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_X86_GDT_H
-#define GRAPHOS_X86_GDT_H
+#ifndef YUANXIANGOS_X86_GDT_H
+#define YUANXIANGOS_X86_GDT_H
 
 #include <stdint.h>
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace X86 {
 
 constexpr uint16_t KernelCodeSelector = 0x08;

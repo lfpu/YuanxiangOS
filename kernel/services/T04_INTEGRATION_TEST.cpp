@@ -4,7 +4,7 @@
 #include "../vga.h"
 #include <assert.h>
 #include <stdio.h>
-using namespace GraphOS;
+using namespace YuanxiangOS;
 using AM=ApplicationManager;
 using WM=WindowManager;
 static unsigned creates,starts,destroys,inputs;

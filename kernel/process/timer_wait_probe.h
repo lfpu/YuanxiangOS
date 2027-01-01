@@ -1,14 +1,14 @@
 #include "../graphics/boot_presentation_checkpoint.h"
-#ifndef GRAPHOS_PROCESS_TIMER_WAIT_PROBE_H
-#define GRAPHOS_PROCESS_TIMER_WAIT_PROBE_H
+#ifndef YUANXIANGOS_PROCESS_TIMER_WAIT_PROBE_H
+#define YUANXIANGOS_PROCESS_TIMER_WAIT_PROBE_H
 
-#if defined(__x86_64__) && defined(GRAPHOS_SERVICE_MANAGER)
+#if defined(__x86_64__) && defined(YUANXIANGOS_SERVICE_MANAGER)
 #include "tty_probe.h"
 #include "../memory/physical_memory.h"
 
-namespace GraphOS::Process::TimerWaitProbe {
+namespace YuanxiangOS::Process::TimerWaitProbe {
 namespace {
-namespace U=GraphOS::UserABI;
+namespace U=YuanxiangOS::UserABI;
 using TtyProbe::Program;
 
 inline void sleep(Program& program,uint64_t duration,uint32_t extra=0) {
@@ -105,7 +105,7 @@ inline bool run() {
             return false;
         }
         // Observe completed boot-test work without changing timer semantics.
-        GraphOS::BootPresentation::checkpoint();
+        YuanxiangOS::BootPresentation::checkpoint();
     }
     return true;
 }

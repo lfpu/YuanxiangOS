@@ -1,6 +1,6 @@
 #include "packet.h"
 
-namespace S = GraphOS::SSH;
+namespace S = YuanxiangOS::SSH;
 namespace {
 // Deterministic padding is restricted to this test translation unit.
 bool fixture_random(uint8_t* output, uint32_t bytes) {
@@ -10,7 +10,7 @@ bool fixture_random(uint8_t* output, uint32_t bytes) {
 bool failing_random(uint8_t*, uint32_t) { return false; }
 }
 
-extern "C" int graphos_ssh_packet_self_test() {
+extern "C" int yuanxiangos_ssh_packet_self_test() {
     uint8_t buffer[256] = {};
     const uint8_t message[] = {20, 1, 2, 3, 4, 5, 6, 7};
     uint32_t written = 0, consumed = 0;

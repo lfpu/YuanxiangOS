@@ -1,6 +1,6 @@
-# GraphOS V3 User Application and System Call ABI
+# YuanxiangOS V3 User Application and System Call ABI
 
-Status: historical V3 i386 design and acceptance record. The current native AMD64 ABI is 0x00040000; the obsolete i386 ABI is not supported. See the current AMD64 ABI section at the end of this document and GRAPHOS_SDK.md for application development. Historical statements below do not describe current production support.
+Status: historical V3 i386 design and acceptance record. The current native AMD64 ABI is 0x00040000; the obsolete i386 ABI is not supported. See the current AMD64 ABI section at the end of this document and YUANXIANGOS_SDK.md for application development. Historical statements below do not describe current production support.
 
 ## 1. Execution boundary
 
@@ -79,7 +79,7 @@ The initial Counter migration must preserve increment, decrement, reset, hover, 
 
 ## 7. Required acceptance tests
 
-1. Load and execute a genuinely independent ELF32 user application from the GraphOS filesystem.
+1. Load and execute a genuinely independent ELF32 user application from the YuanxiangOS filesystem.
 2. Verify ABI negotiation, PID query and syscall return values.
 3. Reject malformed ELF files without physical memory leakage.
 4. Reject invalid, overflowing, unmapped and supervisor pointers.
@@ -154,7 +154,7 @@ Additional hardening is still required for general applications, including compr
 
 ## Current native AMD64 syscall ABI
 
-The normative public declarations are in sdk/include/graphos/syscall.h. ABI version is 0x00040000. INT 0x80 uses RAX for the call number and signed result, with RBX, RCX, RDX, RSI and RDI supplying up to five full-width arguments. Pointer accessibility, scalar bounds, capability checks and resource ownership are enforced at the kernel boundary.
+The normative public declarations are in sdk/include/yuanxiangos/syscall.h. ABI version is 0x00040000. INT 0x80 uses RAX for the call number and signed result, with RBX, RCX, RDX, RSI and RDI supplying up to five full-width arguments. Pointer accessibility, scalar bounds, capability checks and resource ownership are enforced at the kernel boundary.
 
 ### Unified runtime syscall additions
 
@@ -176,4 +176,4 @@ Application management calls require a kernel-granted ApplicationLaunch or CliAp
 
 Execution requests are copied before returning; kernel resource mutations are performed in trusted main context. Cancellation and release are requests rather than synchronous destruction. Output redirection uses bounded session-owned transactions and rolls back on faults, cancellation or failed publication. Existing syscall numbers and ABI version remain unchanged.
 
-See GRAPHOS_SDK.md and UNIFIED_APPLICATION_RUNTIME_MIGRATION.md for implementation and acceptance evidence. These bounded QEMU and host tests do not constitute comprehensive production security certification.
+See YUANXIANGOS_SDK.md and UNIFIED_APPLICATION_RUNTIME_MIGRATION.md for implementation and acceptance evidence. These bounded QEMU and host tests do not constitute comprehensive production security certification.

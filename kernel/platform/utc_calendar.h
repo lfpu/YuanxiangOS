@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_PLATFORM_UTC_CALENDAR_H
-#define GRAPHOS_PLATFORM_UTC_CALENDAR_H
+#ifndef YUANXIANGOS_PLATFORM_UTC_CALENDAR_H
+#define YUANXIANGOS_PLATFORM_UTC_CALENDAR_H
 
 #include <stdint.h>
 
-namespace GraphOS::Platform::UtcCalendar {
+namespace YuanxiangOS::Platform::UtcCalendar {
 
 struct DateTime {
     uint32_t year;

@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_LISTENER_AUTHORITY_H
-#define GRAPHOS_LISTENER_AUTHORITY_H
+#ifndef YUANXIANGOS_LISTENER_AUTHORITY_H
+#define YUANXIANGOS_LISTENER_AUTHORITY_H
 
 #include <stdint.h>
 
-namespace GraphOS::Net::Sockets {
+namespace YuanxiangOS::Net::Sockets {
 
 // Trusted BSP-owned listener authorization. User requests cannot create grants.
 // One fixed port per owner, exclusive port ownership, bounded capacity.

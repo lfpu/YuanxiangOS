@@ -62,7 +62,7 @@ for i,(tag,t,ms,st) in enumerate(stages):
  elif i==5:sub='30 s / turn · calm clockwise rotation'
  else:sub=['Pure black','Ink wash brightens','Complete bi fades and rises','Logo rests at center','English motto appears'][i] if i<5 else ''
  txt(im,(x+16,y+336),sub,13,'#B3C6B6')
- txt(im,(x+16,y+374),'Yuanxiang OS · Song visual language',12,'#85998B')
+ txt(im,(x+16,y+374),'YuanxiangOS · Song visual language',12,'#85998B')
 txt(im,(38,987),'STORYBOARD  ·  VISUAL TARGET ONLY  ·  HEADLESS USES EXISTING ENGLISH TTY/SERIAL',12,'#A4BBAA')
 im.save(OUT/'boot-storyboard.png')
 print('Generated',len(stages)+2,'Boot v0.4 preview images')

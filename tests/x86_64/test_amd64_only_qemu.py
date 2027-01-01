@@ -19,7 +19,7 @@ def package(mode, hybrid):
     modified = 0
     for i, line in enumerate(lines):
         if 'multiboot2 /boot/kernel.bin' in line and ';' in line:
-            lines[i] = line.replace(';', ' graphos.runtime_probe=1;', 1)
+            lines[i] = line.replace(';', ' yuanxiangos.runtime_probe=1;', 1)
             modified += 1
     assert modified == 2
     config = WORK / (mode + '.cfg')
@@ -28,7 +28,7 @@ def package(mode, hybrid):
     command = ['wsl', '-d', 'Ubuntu', '-e', 'python3', 'sdk/build/package_iso.py', '--arch', 'x86_64', '--kernel', relative + '/kernel/kernel.bin', '--grub', relative + '/' + config.name, '--output', relative + '/' + mode + '.iso']
     if hybrid:
         command += ['--efi-image', 'build/toolchain/efi.img']
-    command += [relative + '/applications/' + name + '.gapp' for name in APPLICATIONS]
+    command += [relative + '/applications/' + name + '.xap' for name in APPLICATIONS]
     subprocess.run(command, cwd=ROOT, check=True, timeout=240)
 
 

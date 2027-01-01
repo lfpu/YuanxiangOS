@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_PLATFORM_IRQ_AFFINITY_POLICY_H
-#define GRAPHOS_PLATFORM_IRQ_AFFINITY_POLICY_H
+#ifndef YUANXIANGOS_PLATFORM_IRQ_AFFINITY_POLICY_H
+#define YUANXIANGOS_PLATFORM_IRQ_AFFINITY_POLICY_H
 
 #include "cpu_runtime_table.h"
 
-namespace GraphOS::Platform::IrqAffinity {
+namespace YuanxiangOS::Platform::IrqAffinity {
 
 // External interrupt ownership remains on the BSP until the destination
 // CPU has an independently validated interrupt and driver service context.

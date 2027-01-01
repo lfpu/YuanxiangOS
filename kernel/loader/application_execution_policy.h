@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_APPLICATION_EXECUTION_POLICY_H
-#define GRAPHOS_APPLICATION_EXECUTION_POLICY_H
+#ifndef YUANXIANGOS_APPLICATION_EXECUTION_POLICY_H
+#define YUANXIANGOS_APPLICATION_EXECUTION_POLICY_H
 
 #include "application_registry.h"
 
-namespace GraphOS::Loader {
+namespace YuanxiangOS::Loader {
 
 // Ordinary launch paths never acquire supervisor authority from metadata.
 // Privileged supervisors retain their independent executable identity checks

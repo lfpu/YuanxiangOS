@@ -1,4 +1,4 @@
-# GraphOS V2.2 Memory Architecture
+# YuanxiangOS V2.2 Memory Architecture
 
 ## 1. Scope
 

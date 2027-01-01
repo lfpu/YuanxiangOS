@@ -1,12 +1,12 @@
-#include <graphos/user_gui.h>
-#include <graphos/startup_view.h>
-#include <graphos/stdio_stream.h>
+#include <yuanxiangos/user_gui.h>
+#include <yuanxiangos/startup_view.h>
+#include <yuanxiangos/stdio_stream.h>
 
-namespace U = GraphOS::UserABI;
-namespace G = GraphOS::UserGUI;
+namespace U = YuanxiangOS::UserABI;
+namespace G = YuanxiangOS::UserGUI;
 namespace S = U::Stdio;
 
-GRAPHOS_USER_MANIFEST static const U::Manifest manifest = {
+YUANXIANGOS_USER_MANIFEST static const U::Manifest manifest = {
     U::ManifestMagic, U::ManifestVersion, sizeof(U::Manifest), U::Version,
     302, U::ShowInLauncher | U::Minimizable,
     360, 260, 280, 220, "Dual Mode Probe", "Dual Mode Probe",

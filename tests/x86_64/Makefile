@@ -43,7 +43,7 @@ inspect: all
 iso: all
 	mkdir -p $(OUT)/iso-root/boot/grub
 	cp $(OUT)/probe.elf $(OUT)/iso-root/boot/probe.elf
-	printf '%s\n' 'set timeout=0' 'set default=0' 'menuentry "GraphOS x86-64 Bootstrap Probe" {' '  multiboot2 /boot/probe.elf' '  boot' '}' > $(OUT)/iso-root/boot/grub/grub.cfg
+	printf '%s\n' 'set timeout=0' 'set default=0' 'menuentry "YuanxiangOS x86-64 Bootstrap Probe" {' '  multiboot2 /boot/probe.elf' '  boot' '}' > $(OUT)/iso-root/boot/grub/grub.cfg
 	grub-script-check $(OUT)/iso-root/boot/grub/grub.cfg
 	grub-mkrescue -o $(OUT)/probe.iso $(OUT)/iso-root
 
@@ -56,7 +56,7 @@ $(OUT)/interrupt_entry64.o: ../../kernel/arch/x86/interrupt_entry64.asm Makefile
 $(OUT)/idt64.o: ../../kernel/idt64.cpp ../../kernel/idt.h ../../kernel/arch/x86/interrupt_frame64.h Makefile | $(OUT)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
-$(OUT)/process64.o: ../../kernel/process/process64.cpp ../../kernel/process/smp_execution_authority.h ../../kernel/process/smp_process_lifetime.h ../../kernel/process/smp_process_registry.h ../../kernel/process/smp_scheduler.h ../../kernel/process/wait_registry.h ../../kernel/process/tty.h ../../kernel/process/process.h ../../kernel/process/capabilities.h ../../kernel/idt.h ../../sdk/include/graphos/syscall.h Makefile | $(OUT)
+$(OUT)/process64.o: ../../kernel/process/process64.cpp ../../kernel/process/smp_execution_authority.h ../../kernel/process/smp_process_lifetime.h ../../kernel/process/smp_process_registry.h ../../kernel/process/smp_scheduler.h ../../kernel/process/wait_registry.h ../../kernel/process/tty.h ../../kernel/process/process.h ../../kernel/process/capabilities.h ../../kernel/idt.h ../../sdk/include/yuanxiangos/syscall.h Makefile | $(OUT)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 $(OUT)/gui_ipc64.o: ../../kernel/process/gui_ipc64.cpp ../../kernel/process/gui_ipc.h Makefile | $(OUT)
@@ -74,12 +74,12 @@ $(OUT)/mouse.o: ../../kernel/mouse.cpp ../../kernel/mouse.h Makefile | $(OUT)
 .PHONY: FORCE_USER_PROBE
 FORCE_USER_PROBE:
 
-$(OUT)/user_probe.gapp: FORCE_USER_PROBE | $(OUT)
+$(OUT)/user_probe.xap: FORCE_USER_PROBE | $(OUT)
 	$(MAKE) -C ../../apps/user_probe ARCH=x86_64
-	cp ../../build/applications/x86_64/UserProbe.gapp $@
+	cp ../../build/applications/x86_64/UserProbe.xap $@
 
-$(OUT)/user_probe_image.o: $(OUT)/user_probe.gapp
-	cd $(OUT) && $(LD) -m elf_x86_64 -r -b binary user_probe.gapp -o user_probe_image.o
+$(OUT)/user_probe_image.o: $(OUT)/user_probe.xap
+	cd $(OUT) && $(LD) -m elf_x86_64 -r -b binary user_probe.xap -o user_probe_image.o
 
 $(OUT)/probe.elf: $(OUT)/user_probe_image.o
 
@@ -92,28 +92,28 @@ $(OUT)/user_manifest64.o: ../../kernel/loader/user_manifest64.cpp ../../kernel/l
 $(OUT)/relocation_probe.o: relocation_probe.asm Makefile | $(OUT)
 	$(ASM) -f elf64 -Wall -Werror -w-reloc-rel-dword -w-reloc-abs-qword $< -o $@
 
-$(OUT)/relocation_probe.gapp: $(OUT)/relocation_probe.o
+$(OUT)/relocation_probe.xap: $(OUT)/relocation_probe.o
 	$(LD) -m elf_x86_64 -shared -Bsymbolic --no-undefined -z noexecstack -z separate-code -z max-page-size=4096 --hash-style=sysv --build-id=none -e relocation_probe_entry -o $@ $<
 
-$(OUT)/relocation_probe_image.o: $(OUT)/relocation_probe.gapp
-	cd $(OUT) && $(LD) -m elf_x86_64 -r -b binary relocation_probe.gapp -o relocation_probe_image.o
+$(OUT)/relocation_probe_image.o: $(OUT)/relocation_probe.xap
+	cd $(OUT) && $(LD) -m elf_x86_64 -r -b binary relocation_probe.xap -o relocation_probe_image.o
 
 .PHONY: FORCE_COUNTER_IMAGES
 FORCE_COUNTER_IMAGES:
 
-$(OUT)/counter_module.gapp: FORCE_COUNTER_IMAGES | $(OUT)
+$(OUT)/counter_module.xap: FORCE_COUNTER_IMAGES | $(OUT)
 	$(MAKE) -C ../../apps/counter ARCH=x86_64
-	cp ../../build/applications/x86_64/Counter.gapp $@
+	cp ../../build/applications/x86_64/Counter.xap $@
 
-$(OUT)/counter_user.gapp: FORCE_COUNTER_IMAGES | $(OUT)
+$(OUT)/counter_user.xap: FORCE_COUNTER_IMAGES | $(OUT)
 	$(MAKE) -C ../../apps/counter_user ARCH=x86_64
-	cp ../../build/applications/x86_64/CounterUser.gapp $@
+	cp ../../build/applications/x86_64/CounterUser.xap $@
 
-$(OUT)/counter_module_image.o: $(OUT)/counter_module.gapp
-	cd $(OUT) && $(LD) -m elf_x86_64 -r -b binary counter_module.gapp -o counter_module_image.o
+$(OUT)/counter_module_image.o: $(OUT)/counter_module.xap
+	cd $(OUT) && $(LD) -m elf_x86_64 -r -b binary counter_module.xap -o counter_module_image.o
 
-$(OUT)/counter_user_image.o: $(OUT)/counter_user.gapp
-	cd $(OUT) && $(LD) -m elf_x86_64 -r -b binary counter_user.gapp -o counter_user_image.o
+$(OUT)/counter_user_image.o: $(OUT)/counter_user.xap
+	cd $(OUT) && $(LD) -m elf_x86_64 -r -b binary counter_user.xap -o counter_user_image.o
 
 $(OUT)/probe.elf: $(OUT)/elf_loader64.o $(OUT)/user_manifest64.o $(OUT)/relocation_probe_image.o $(OUT)/counter_module_image.o $(OUT)/counter_user_image.o
 
@@ -503,7 +503,7 @@ http-parser-test: | $(OUT)
 
 .PHONY: http-response-test
 http-response-test: | $(OUT)
-	$(CXX) -std=c++17 -O2 -Wall -Wextra -Werror http_response_test.cpp -o $(OUT)/http_response_test
+	$(CXX) -std=c++17 -O2 -Wall -Wextra -Werror -I../../sdk/include http_response_test.cpp -o $(OUT)/http_response_test
 	$(OUT)/http_response_test
 
 .PHONY: http-boot-policy-test
@@ -572,11 +572,11 @@ REGISTRY_HOST_SOURCES := ../../kernel/loader/application_registry.cpp ../../kern
 .PHONY: application-registry-test execution-manager-test unified-application-runtime-test
 application-registry-test: | $(OUT)
 	$(CXX) -std=c++17 -O2 -Wall -Wextra -Werror application_registry_test.cpp $(REGISTRY_HOST_SOURCES) -o $(OUT)/application_registry_test
-	$(OUT)/application_registry_test $(REGISTRY_APPS)/Terminal.gapp $(REGISTRY_APPS)/SSHService.gapp
+	$(OUT)/application_registry_test $(REGISTRY_APPS)/Terminal.xap $(REGISTRY_APPS)/SSHService.xap
 
 execution-manager-test: | $(OUT)
 	$(CXX) -std=c++17 -O2 -Wall -Wextra -Werror execution_manager_test.cpp ../../kernel/process/execution_manager.cpp ../../kernel/process/tty.cpp $(REGISTRY_HOST_SOURCES) -o $(OUT)/execution_manager_test
-	$(OUT)/execution_manager_test $(REGISTRY_APPS)/Terminal.gapp $(REGISTRY_APPS)/SSHService.gapp $(STARTUP_PROBE_APP)
+	$(OUT)/execution_manager_test $(REGISTRY_APPS)/Terminal.xap $(REGISTRY_APPS)/SSHService.xap $(STARTUP_PROBE_APP)
 
 unified-application-runtime-test: application-registry-test execution-manager-test
 
@@ -594,7 +594,7 @@ standard-streams-test: | $(OUT)
 
 unified-application-runtime-test: standard-streams-test
 
-STARTUP_PROBE_APP ?= ../../build/unified-runtime/startup/probe/x86_64/StartupProbe.gapp
+STARTUP_PROBE_APP ?= ../../build/unified-runtime/startup/probe/x86_64/StartupProbe.xap
 
 .PHONY: shell-arguments-test
 shell-arguments-test: | $(OUT)

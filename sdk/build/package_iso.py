@@ -1,4 +1,4 @@
-"""Package GraphOS applications into a GRUB ISO without rebuilding the kernel.
+"""Package YuanxiangOS applications into a GRUB ISO without rebuilding the kernel.
 Run under Linux/WSL with grub-mkrescue, grub-script-check and xorriso installed.
 """
 import argparse
@@ -24,6 +24,8 @@ def main():
     parser.add_argument('applications', nargs='*', type=Path)
     parser.add_argument('--allow-test-fixture', action='store_true', help='Allow disposable SSH integration-test kernels only; never use for distribution')
     parser.add_argument('--ssh-config', type=Path, help='Explicit private SSH deployment configuration; never use for distributable images')
+    parser.add_argument('--ssh-management', choices=('off', 'inspect', 'on'), default=None,
+                        help='Explicit management authorization for a private SSH deployment only')
     parser.add_argument('--allow-netirq-fault', choices=('loss', 'unclaimed', 'claimed'), help='Allow only an isolated network IRQ acceptance image')
     parser.add_argument('--allow-virtio-net-irq-loss', action='store_true', help='Allow only an isolated VirtIO-net notification loss acceptance image')
     parser.add_argument('--allow-device-lifecycle', choices=('normal', 'fault'), help='Allow an isolated device lifecycle acceptance image only')
@@ -47,6 +49,8 @@ def main():
     parser.add_argument('--allow-web-management-fixture', action='store_true', help='Authorize isolated WebManagement network acceptance only')
     parser.add_argument('--allow-update-fixture', action='store_true', help='Authorize isolated update verification acceptance only')
     args = parser.parse_args()
+    if args.ssh_management is not None and not args.ssh_config:
+        parser.error('SSH management policy requires a private SSH deployment')
     ssh_payload = None
     if args.ssh_config:
         deployment_root = Path('build/ssh-deployment').resolve()
@@ -60,8 +64,8 @@ def main():
             parser.error('Configuration and private ISO must belong to the same deployment')
         if not output_path.name.endswith('-private.iso'):
             parser.error('Private deployment ISO filename must end with -private.iso')
-        if not any(app.name == 'SSHService.gapp' for app in args.applications):
-            parser.error('SSH deployment requires SSHService.gapp')
+        if not any(app.name == 'SSHService.xap' for app in args.applications):
+            parser.error('SSH deployment requires SSHService.xap')
         ssh_payload = config_path.read_bytes()
         if len(ssh_payload) != 104:
             parser.error('Invalid SSH deployment configuration size')
@@ -71,8 +75,8 @@ def main():
         print('WARNING: private SSH deployment image contains host key material; never distribute or commit', flush=True)
     if not args.kernel.is_file() or not args.kernel.stat().st_size:
         parser.error('Missing kernel image')
-    if len(args.applications) > 16:
-        parser.error('At most 16 boot applications are supported')
+    if len(args.applications) + (1 if ssh_payload is not None else 0) > 16:
+        parser.error('At most 16 boot modules are supported, including private SSH configuration')
     elf_class, elf_machine = 2, 62
     module_command = 'module2'
     multiboot_check = '--is-x86-multiboot2'
@@ -129,7 +133,7 @@ def main():
             parser.error('Incomplete update verification fixture')
         print('WARNING: disposable update verification fixture; never distribute or deploy', flush=True)
     is_web_fixture = b'[WEB-MANAGEMENT-FIXTURE]' in kernel_data
-    has_web_application = any(app.name.lower() == 'webmanagement.gapp' for app in args.applications)
+    has_web_application = any(app.name.lower() == 'webmanagement.xap' for app in args.applications)
     if is_web_fixture != args.allow_web_management_fixture or has_web_application != args.allow_web_management_fixture:
         parser.error('WebManagement fixture requires matching kernel, application and explicit authorization')
     if args.allow_web_management_fixture:
@@ -141,11 +145,11 @@ def main():
                 args.output.resolve().parent != web_root or
                 args.output.name not in ('desktop.iso', 'headless.iso') or
                 len(args.applications) != 1 or
-                args.applications[0].resolve() != web_root / 'WebManagement.gapp'):
+                args.applications[0].resolve() != web_root / 'WebManagement.xap'):
             parser.error('Invalid isolated WebManagement paths or conflicting authorization')
         print('WARNING: disposable WebManagement fixture contains test credentials and synthetic UTC; never distribute or deploy', flush=True)
     is_tls_runtime_probe = b'[TLS-RUNTIME-FIXTURE]' in kernel_data
-    has_tls_probe = any(app.name.lower() == 'tlsprobe.gapp' for app in args.applications)
+    has_tls_probe = any(app.name.lower() == 'tlsprobe.xap' for app in args.applications)
     if is_tls_runtime_probe != args.allow_tls_runtime_probe or has_tls_probe != args.allow_tls_runtime_probe:
         parser.error('TLS runtime probe requires matching kernel, application and explicit authorization')
     if args.allow_tls_runtime_probe:
@@ -157,7 +161,7 @@ def main():
                 args.output.resolve().parent != tls_root or
                 args.output.name not in ('desktop.iso', 'headless.iso') or
                 len(args.applications) != 1 or
-                args.applications[0].resolve() != tls_root / 'TLSProbe.gapp'):
+                args.applications[0].resolve() != tls_root / 'TLSProbe.xap'):
             parser.error('Invalid isolated TLS runtime paths or conflicting authorization')
     is_idle_one_shot = b'[IDLE-ONE-SHOT-FIXTURE]' in kernel_data
     if is_idle_one_shot != args.allow_idle_one_shot:
@@ -390,13 +394,13 @@ def main():
             entries = [line.split(';', 1)[0].split() for line in grub_text.splitlines()
                        if 'multiboot2 /boot/kernel.bin' in line and ';' in line]
             if (len(entries) != 2 or any(
-                    tokens.count('graphos.storage_removal=1') != 1 or
-                    sum(token.startswith('graphos.storage_removal') for token in tokens) != 1 or
-                    tokens.count('graphos.runtime_probe=1') != 1 for tokens in entries) or
-                    'graphos.block_probe' in grub_text or 'graphos.pcifault' in grub_text or
-                    'graphos.block_write' in grub_text):
+                    tokens.count('yuanxiangos.storage_removal=1') != 1 or
+                    sum(token.startswith('yuanxiangos.storage_removal') for token in tokens) != 1 or
+                    tokens.count('yuanxiangos.runtime_probe=1') != 1 for tokens in entries) or
+                    'yuanxiangos.block_probe' in grub_text or 'yuanxiangos.pcifault' in grub_text or
+                    'yuanxiangos.block_write' in grub_text):
                 parser.error('Storage removal images require explicit isolated authorization in both boot entries')
-        elif 'graphos.storage_removal' in grub_text:
+        elif 'yuanxiangos.storage_removal' in grub_text:
             parser.error('Storage removal authorization requires a dedicated storage removal image')
         print('WARNING: isolated PCI change acceptance image; never distribute or deploy', flush=True)
     lifecycle_normal = (b'[VIRTIO-LIFECYCLE]' in kernel_data or b'[E1000-LIFECYCLE]' in kernel_data)
@@ -493,7 +497,7 @@ def main():
             parser.error('EFI image must be aligned to 512-byte sectors')
     names = set()
     for app in args.applications:
-        if not re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_.-]{0,25}\.gapp', app.name):
+        if not re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_.-]{0,25}\.xap', app.name):
             parser.error(f'Invalid application filename: {app.name}')
         if app.name.lower() in names:
             parser.error(f'Duplicate application: {app.name}')
@@ -508,15 +512,15 @@ def main():
     boot_lines = [line for line in config.splitlines()
                   if line.strip().startswith(('multiboot2 ', 'if multiboot2 '))]
     idle_options = tuple(token.rstrip(';') for line in boot_lines
-                         for token in line.split() if token.startswith('graphos.idle_one_shot'))
+                         for token in line.split() if token.startswith('yuanxiangos.idle_one_shot'))
     if args.allow_idle_one_shot:
-        required_idle = ('graphos.idle_one_shot=1', 'graphos.irq=apic',
-                         'graphos.clocksource=hpet', 'graphos.clockevent=calibrate',
-                         'graphos.runtime_probe=1')
-        forbidden_idle = ('graphos.block_', 'graphos.ap_', 'graphos.smp_',
-                          'graphos.clockfault', 'graphos.watchdogfault',
-                          'graphos.pcifault', 'graphos.storage_removal',
-                          'graphos.persistent_probe', 'graphos.netirq', 'graphos.netstopfault')
+        required_idle = ('yuanxiangos.idle_one_shot=1', 'yuanxiangos.irq=apic',
+                         'yuanxiangos.clocksource=hpet', 'yuanxiangos.clockevent=calibrate',
+                         'yuanxiangos.runtime_probe=1')
+        forbidden_idle = ('yuanxiangos.block_', 'yuanxiangos.ap_', 'yuanxiangos.smp_',
+                          'yuanxiangos.clockfault', 'yuanxiangos.watchdogfault',
+                          'yuanxiangos.pcifault', 'yuanxiangos.storage_removal',
+                          'yuanxiangos.persistent_probe', 'yuanxiangos.netirq', 'yuanxiangos.netstopfault')
         if len(boot_lines) != 2:
             parser.error('Runtime idle one-shot requires both boot entries')
         for line in boot_lines:
@@ -529,130 +533,150 @@ def main():
     elif idle_options:
         parser.error('Runtime idle one-shot authorization is forbidden in normal images')
     storage_irq_options = [[token.rstrip(';') for token in line.split()
-                            if token.startswith('graphos.storage_irq')] for line in boot_lines]
+                            if token.startswith('yuanxiangos.storage_irq')] for line in boot_lines]
     if is_storage_irq:
-        if (len(boot_lines) != 2 or any(options != ['graphos.storage_irq=msix']
+        if (len(boot_lines) != 2 or any(options != ['yuanxiangos.storage_irq=msix']
                                         for options in storage_irq_options) or
-                any([token.rstrip(';') for token in line.split() if token.startswith('graphos.irq=')]
-                    != ['graphos.irq=apic'] for line in boot_lines)):
+                any([token.rstrip(';') for token in line.split() if token.startswith('yuanxiangos.irq=')]
+                    != ['yuanxiangos.irq=apic'] for line in boot_lines)):
             parser.error('Invalid Storage IRQ boot authorization')
     elif any(storage_irq_options):
         parser.error('Storage IRQ authorization is forbidden outside its isolated fixture')
     if args.allow_storage_wait:
         for line in boot_lines:
             tokens = [token.rstrip(';') for token in line.split()]
-            block_options = [token for token in tokens if token.startswith('graphos.block_probe')]
-            runtime_options = [token for token in tokens if token.startswith('graphos.runtime_probe')]
-            if (block_options != ['graphos.block_probe=1'] or
-                    runtime_options != ['graphos.runtime_probe=1'] or
-                    any(token.startswith(('graphos.block_write', 'graphos.persistent_probe',
-                                          'graphos.ap_startup', 'graphos.smp_',
-                                          'graphos.pcifault', 'graphos.storage_removal',
-                                          'graphos.watchdogfault')) for token in tokens)):
+            block_options = [token for token in tokens if token.startswith('yuanxiangos.block_probe')]
+            runtime_options = [token for token in tokens if token.startswith('yuanxiangos.runtime_probe')]
+            if (block_options != ['yuanxiangos.block_probe=1'] or
+                    runtime_options != ['yuanxiangos.runtime_probe=1'] or
+                    any(token.startswith(('yuanxiangos.block_write', 'yuanxiangos.persistent_probe',
+                                          'yuanxiangos.ap_startup', 'yuanxiangos.smp_',
+                                          'yuanxiangos.pcifault', 'yuanxiangos.storage_removal',
+                                          'yuanxiangos.watchdogfault')) for token in tokens)):
                 parser.error('Invalid Storage wait boot authorization')
         if len(boot_lines) != 2:
             parser.error('Storage wait requires explicit authorization in both boot entries')
     ap_options = [[token.rstrip(';') for token in line.split()
-                   if token.startswith('graphos.ap_startup')] for line in boot_lines]
+                   if token.startswith('yuanxiangos.ap_startup')] for line in boot_lines]
     smp_options = [[token.rstrip(';') for token in line.split()
-                    if token.startswith('graphos.smp_acceptance')] for line in boot_lines]
+                    if token.startswith('yuanxiangos.smp_acceptance')] for line in boot_lines]
     tlb_timeout_options = [[token.rstrip(';') for token in line.split()
-                            if token.startswith('graphos.smp_tlb_timeout')] for line in boot_lines]
+                            if token.startswith('yuanxiangos.smp_tlb_timeout')] for line in boot_lines]
     if args.allow_smp_tlb_timeout:
-        if len(boot_lines) != 2 or tlb_timeout_options != [['graphos.smp_tlb_timeout=1']] * 2:
+        if len(boot_lines) != 2 or tlb_timeout_options != [['yuanxiangos.smp_tlb_timeout=1']] * 2:
             parser.error('TLB timeout requires explicit authorization in both boot entries')
     elif any(tlb_timeout_options):
         parser.error('TLB timeout boot authorization is forbidden outside dedicated timeout images')
     if args.allow_smp_sync:
-        if len(boot_lines) != 2 or smp_options != [['graphos.smp_acceptance=1']] * 2:
+        if len(boot_lines) != 2 or smp_options != [['yuanxiangos.smp_acceptance=1']] * 2:
             parser.error('SMP synchronization requires explicit authorization in both boot entries')
     elif any(smp_options):
         parser.error('SMP boot authorization is forbidden outside isolated SMP images')
     if args.allow_ap_startup:
-        required_ap_option = ('graphos.ap_startup=smp-sync' if args.allow_smp_sync else
-                              'graphos.ap_startup=multi-timeout' if args.allow_ap_multi_timeout else
-                              'graphos.ap_startup=multi-execute' if args.allow_ap_multi_execute else
-                              'graphos.ap_startup=multi-context' if args.allow_ap_multi_context else
-                              'graphos.ap_startup=multi-memory' if args.allow_ap_multi_memory else
-                              'graphos.ap_startup=multi-prepare' if args.allow_ap_multi_prepare else
-                              'graphos.ap_startup=timeout' if args.allow_ap_timeout else
-                              'graphos.ap_startup=execute' if args.allow_ap_execute else
-                              'graphos.ap_startup=fixture')
+        required_ap_option = ('yuanxiangos.ap_startup=smp-sync' if args.allow_smp_sync else
+                              'yuanxiangos.ap_startup=multi-timeout' if args.allow_ap_multi_timeout else
+                              'yuanxiangos.ap_startup=multi-execute' if args.allow_ap_multi_execute else
+                              'yuanxiangos.ap_startup=multi-context' if args.allow_ap_multi_context else
+                              'yuanxiangos.ap_startup=multi-memory' if args.allow_ap_multi_memory else
+                              'yuanxiangos.ap_startup=multi-prepare' if args.allow_ap_multi_prepare else
+                              'yuanxiangos.ap_startup=timeout' if args.allow_ap_timeout else
+                              'yuanxiangos.ap_startup=execute' if args.allow_ap_execute else
+                              'yuanxiangos.ap_startup=fixture')
         if len(boot_lines) != 2 or ap_options != [[required_ap_option]] * 2:
             parser.error('AP startup fixture requires explicit authorization in both boot entries')
-        if any(token.startswith(('graphos.block_write', 'graphos.persistent_probe',
-                                 'graphos.pcifault', 'graphos.storage_removal',
-                                 'graphos.watchdogfault', 'graphos.clockfault',
-                                 'graphos.netstopfault', 'graphos.netirq',
-                                 'graphos.clockevent', 'graphos.clocksource'))
+        if any(token.startswith(('yuanxiangos.block_write', 'yuanxiangos.persistent_probe',
+                                 'yuanxiangos.pcifault', 'yuanxiangos.storage_removal',
+                                 'yuanxiangos.watchdogfault', 'yuanxiangos.clockfault',
+                                 'yuanxiangos.netstopfault', 'yuanxiangos.netirq',
+                                 'yuanxiangos.clockevent', 'yuanxiangos.clocksource'))
                for line in boot_lines for token in line.split()):
             parser.error('Conflicting AP startup boot authorization')
-        if any('graphos.irq=apic' not in line.split(';', 1)[0].split()
-               or 'graphos.runtime_probe=1' not in line.split(';', 1)[0].split()
+        if any('yuanxiangos.irq=apic' not in line.split(';', 1)[0].split()
+               or 'yuanxiangos.runtime_probe=1' not in line.split(';', 1)[0].split()
                for line in boot_lines):
             parser.error('AP startup fixture requires APIC and runtime probe in both boot entries')
     elif any(ap_options):
         parser.error('AP startup authorization is forbidden in normal images')
     watchdog_options = [token.rstrip(';') for line in boot_lines
-                        for token in line.split() if token.startswith('graphos.watchdogfault')]
+                        for token in line.split() if token.startswith('yuanxiangos.watchdogfault')]
     if args.allow_watchdog_fault:
-        if len(boot_lines) != 2 or watchdog_options != ['graphos.watchdogfault=stall'] * 2:
+        if len(boot_lines) != 2 or watchdog_options != ['yuanxiangos.watchdogfault=stall'] * 2:
             parser.error('Watchdog fixture requires explicit stall authorization in both boot entries')
         for line in boot_lines:
             options = [token.rstrip(';') for token in line.split()
-                       if token.startswith('graphos.watchdogfault')]
-            if options != ['graphos.watchdogfault=stall']:
+                       if token.startswith('yuanxiangos.watchdogfault')]
+            if options != ['yuanxiangos.watchdogfault=stall']:
                 parser.error('Invalid or duplicate watchdog boot authorization')
     elif watchdog_options:
         parser.error('Watchdog fault boot authorization is forbidden in normal images')
     block_write_options = [token.rstrip(';') for line in boot_lines
-                           for token in line.split() if token.startswith('graphos.block_write')]
+                           for token in line.split() if token.startswith('yuanxiangos.block_write')]
     if args.allow_block_write:
-        if len(boot_lines) != 2 or block_write_options != ['graphos.block_write=fixture'] * 2:
+        if len(boot_lines) != 2 or block_write_options != ['yuanxiangos.block_write=fixture'] * 2:
             parser.error('Block write fixture requires explicit authorization in both boot entries')
         for line in boot_lines:
-            options = [token.rstrip(';') for token in line.split() if token.startswith('graphos.block_write')]
-            if options != ['graphos.block_write=fixture']:
+            options = [token.rstrip(';') for token in line.split() if token.startswith('yuanxiangos.block_write')]
+            if options != ['yuanxiangos.block_write=fixture']:
                 parser.error('Invalid or duplicate block write authorization')
     elif block_write_options:
         parser.error('Block write authorization is forbidden in normal images')
     persistent_options = [token.rstrip(';') for line in boot_lines
-                          for token in line.split() if token.startswith('graphos.persistent_probe')]
+                          for token in line.split() if token.startswith('yuanxiangos.persistent_probe')]
     persistent_image = args.allow_block_write and args.output.name in persistent_names
     if persistent_image:
         stage = args.output.stem.split('-persistent-', 1)[1]
-        expected = 'graphos.persistent_probe=' + stage
+        expected = 'yuanxiangos.persistent_probe=' + stage
         if len(boot_lines) != 2 or persistent_options != [expected] * 2:
             parser.error('Persistent transaction fixture requires explicit authorization in both boot entries')
         for line in boot_lines:
             tokens = [token.rstrip(';') for token in line.split()]
-            options = [token for token in tokens if token.startswith('graphos.persistent_probe')]
-            if (options != [expected] or tokens.count('graphos.runtime_probe=1') != 1 or
-                    any(token.startswith(('graphos.block_probe', 'graphos.partition_probe',
-                                          'graphos.fat32_probe', 'graphos.storage_removal',
-                                          'graphos.pcifault', 'graphos.watchdogfault')) for token in tokens)):
+            options = [token for token in tokens if token.startswith('yuanxiangos.persistent_probe')]
+            if (options != [expected] or tokens.count('yuanxiangos.runtime_probe=1') != 1 or
+                    any(token.startswith(('yuanxiangos.block_probe', 'yuanxiangos.partition_probe',
+                                          'yuanxiangos.fat32_probe', 'yuanxiangos.storage_removal',
+                                          'yuanxiangos.pcifault', 'yuanxiangos.watchdogfault')) for token in tokens)):
                 parser.error('Invalid or conflicting persistent transaction authorization')
     elif persistent_options:
         parser.error('Persistent transaction authorization is forbidden outside dedicated acceptance images')
     update_options = [token.rstrip(';') for line in boot_lines
-                      for token in line.split() if token.startswith(('graphos.update_storage', 'graphos.update_execution'))]
+                      for token in line.split() if token.startswith(('yuanxiangos.update_storage', 'yuanxiangos.update_execution'))]
     if args.allow_update_fixture and (is_update_execution or is_update_storage):
         profile = 'execution' if is_update_execution else 'storage'
         stage = args.output.stem.split('-' + profile + '-', 1)[1]
-        expected = 'graphos.update_' + profile + '=' + stage
+        expected = 'yuanxiangos.update_' + profile + '=' + stage
         if len(boot_lines) != 2 or update_options != [expected] * 2:
             parser.error('Update storage requires exact operation authorization in both boot entries')
         for line in boot_lines:
             tokens = line.split(';', 1)[0].split()
-            options = [token for token in tokens if token.startswith(('graphos.update_storage', 'graphos.update_execution'))]
+            options = [token for token in tokens if token.startswith(('yuanxiangos.update_storage', 'yuanxiangos.update_execution'))]
             if options != [expected] or any(token.startswith((
-                    'graphos.block_write', 'graphos.persistent_probe', 'graphos.block_probe',
-                    'graphos.storage_removal', 'graphos.serial_management=local')) for token in tokens):
+                    'yuanxiangos.block_write', 'yuanxiangos.persistent_probe', 'yuanxiangos.block_probe',
+                    'yuanxiangos.storage_removal', 'yuanxiangos.serial_management=local')) for token in tokens):
                 parser.error('Conflicting update storage boot authorization')
     elif update_options:
         parser.error('Update storage authorization forbidden outside dedicated fixture images')
-    begin = '# GRAPHOS_MODULES_BEGIN'
-    end = '# GRAPHOS_MODULES_END'
+    # Keep remote management opt-in and private. Templates cannot silently
+    # enable it, and public images must never receive the authorization.
+    for line in boot_lines:
+        tokens = line.split(';', 1)[0].split()
+        if any(token == 'yuanxiangos.ssh.management' or token.startswith('yuanxiangos.ssh.management=') for token in tokens):
+            parser.error('SSH management must be selected through --ssh-management, not the GRUB template')
+    if args.ssh_management is not None:
+        lines = config.splitlines(keepends=True)
+        modified = 0
+        for index, line in enumerate(lines):
+            if line.strip().startswith(('multiboot2 ', 'if multiboot2 ')):
+                option = ' yuanxiangos.ssh.management=' + args.ssh_management
+                if ';' in line:
+                    lines[index] = line.replace(';', option + ';', 1)
+                else:
+                    lines[index] = line.rstrip('\r\n') + option + '\n'
+                modified += 1
+        if not modified or modified != len(boot_lines):
+            parser.error('Cannot apply SSH management authorization to all boot entries')
+        config = ''.join(lines)
+    begin = '# YUANXIANGOS_MODULES_BEGIN'
+    end = '# YUANXIANGOS_MODULES_END'
     if config.count(begin) != 1 or config.count(end) != 1:
         parser.error('Invalid GRUB template markers')
     start = config.index(begin) + len(begin)
@@ -680,7 +704,7 @@ def main():
     output = args.output.resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
     run('grub-file', multiboot_check, args.kernel)
-    with tempfile.TemporaryDirectory(prefix='graphos-package-', dir=output.parent) as tmp:
+    with tempfile.TemporaryDirectory(prefix='yuanxiangos-package-', dir=output.parent) as tmp:
         work = Path(tmp)
         stage = work / 'iso'
         boot = stage / 'boot'
@@ -703,7 +727,7 @@ def main():
             license_target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(license_source, license_target)
             files['/licenses/LWIP_LICENSE.txt'] = license_target
-        if 'sshservice.gapp' in names or args.allow_update_fixture:
+        if 'sshservice.xap' in names or args.allow_update_fixture:
             for name in ('DROPBEAR_LICENSE.txt', 'LIBTOMCRYPT_LICENSE.txt'):
                 source = Path(__file__).resolve().parents[2] / 'docs' / name
                 target = stage / 'licenses' / name
@@ -742,7 +766,7 @@ def main():
                         if copied.read_bytes() != module.read_bytes():
                             raise RuntimeError(f'GRUB module copy verification failed: {module}')
         run('grub-script-check', boot / 'grub/grub.cfg')
-        image = work / 'graphos.iso'
+        image = work / 'yuanxiangos.iso'
         if args.efi_image:
             # Preserve GRUB's BIOS boot code and append a real EFI partition.
             # Both EFI firmware architectures share the same FAT image.

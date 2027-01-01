@@ -1,6 +1,6 @@
 #include "request_dispatch.h"
 
-namespace GraphOS::Web {
+namespace YuanxiangOS::Web {
 
 RequestDispatcher::Result RequestDispatcher::dispatch(
     const Request& request, const TransportContext& transport,

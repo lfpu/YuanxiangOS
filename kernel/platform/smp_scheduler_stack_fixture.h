@@ -1,7 +1,7 @@
-#ifndef GRAPHOS_PLATFORM_SMP_SCHEDULER_STACK_FIXTURE_H
-#define GRAPHOS_PLATFORM_SMP_SCHEDULER_STACK_FIXTURE_H
+#ifndef YUANXIANGOS_PLATFORM_SMP_SCHEDULER_STACK_FIXTURE_H
+#define YUANXIANGOS_PLATFORM_SMP_SCHEDULER_STACK_FIXTURE_H
 
-#if !defined(GRAPHOS_SMP_FIXTURE)
+#if !defined(YUANXIANGOS_SMP_FIXTURE)
 #error Scheduler stack execution is acceptance-only
 #endif
 
@@ -13,7 +13,7 @@
 extern "C" uint64_t scheduler_stack_call64(uintptr_t stack_top,
     uint64_t (*entry)(void*, uintptr_t), void* argument);
 
-namespace GraphOS::Platform::SmpFixture::StackAcceptance {
+namespace YuanxiangOS::Platform::SmpFixture::StackAcceptance {
 
 namespace S = Process::Smp;
 namespace R = X86::SchedulerReturn64;

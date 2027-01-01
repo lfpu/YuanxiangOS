@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_WEB_STATUS_PROVIDER_H
-#define GRAPHOS_WEB_STATUS_PROVIDER_H
+#ifndef YUANXIANGOS_WEB_STATUS_PROVIDER_H
+#define YUANXIANGOS_WEB_STATUS_PROVIDER_H
 
 #include "status_json.h"
 
-namespace GraphOS::Web {
+namespace YuanxiangOS::Web {
 
 // Read-only bridge to the existing Server Manager snapshot interface.
 // Both principal authorization and the underlying transport authorization

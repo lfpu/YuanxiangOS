@@ -2,7 +2,7 @@
 #include <cassert>
 #include <cstdio>
 
-using namespace GraphOS::Platform::RuntimeIpi;
+using namespace YuanxiangOS::Platform::RuntimeIpi;
 
 int main() {
     Command command{};

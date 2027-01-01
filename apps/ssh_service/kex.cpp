@@ -1,6 +1,6 @@
 #include "kex.h"
 
-namespace GraphOS::SSH {
+namespace YuanxiangOS::SSH {
 namespace {
 const char* const supported[10] = {
     "curve25519-sha256",

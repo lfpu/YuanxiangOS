@@ -1,11 +1,11 @@
 @echo off
-REM GraphOS VirtualBox 启动脚本 (Windows)
-REM 用途: 在 VirtualBox 中快速启动 GraphOS
+REM YuanxiangOS VirtualBox 启动脚本 (Windows)
+REM 用途: 在 VirtualBox 中快速启动 YuanxiangOS
 
 setlocal enabledelayedexpansion
 
-set ISO_FILE=build\graphos.iso
-set VM_NAME=GraphOS-Test
+set ISO_FILE=build\yuanxiangos.iso
+set VM_NAME=YuanxiangOS-Test
 set VB_PATH=C:\Program Files\Oracle\VirtualBox\VBoxManage.exe
 
 if not exist "%VB_PATH%" (
@@ -23,7 +23,7 @@ if not exist %ISO_FILE% (
 )
 
 echo.
-echo [INFO] GraphOS VirtualBox 启动程序
+echo [INFO] YuanxiangOS VirtualBox 启动程序
 echo ========================================
 echo ISO 文件: %ISO_FILE%
 echo VirtualBox: "%VB_PATH%"

@@ -1,17 +1,17 @@
-#ifndef GRAPHOS_PROCESS_SOCKET_WAIT_PROBE_H
-#define GRAPHOS_PROCESS_SOCKET_WAIT_PROBE_H
+#ifndef YUANXIANGOS_PROCESS_SOCKET_WAIT_PROBE_H
+#define YUANXIANGOS_PROCESS_SOCKET_WAIT_PROBE_H
 
-#if defined(__x86_64__) && defined(GRAPHOS_SERVICE_MANAGER) && defined(GRAPHOS_USE_LWIP)
+#if defined(__x86_64__) && defined(YUANXIANGOS_SERVICE_MANAGER) && defined(YUANXIANGOS_USE_LWIP)
 #include "tty_probe.h"
 #include "../net/lwip_port/socket_service.h"
 #include "../memory/physical_memory.h"
-#include "../../sdk/include/graphos/network.h"
+#include "../../sdk/include/yuanxiangos/network.h"
 
-namespace GraphOS::Process::SocketWaitProbe {
+namespace YuanxiangOS::Process::SocketWaitProbe {
 namespace {
-namespace U=GraphOS::UserABI;
+namespace U=YuanxiangOS::UserABI;
 namespace N=U::Network;
-namespace S=GraphOS::Net::Sockets;
+namespace S=YuanxiangOS::Net::Sockets;
 using TtyProbe::Program;
 
 inline void socket_wait(Program& program,uint32_t duration) {

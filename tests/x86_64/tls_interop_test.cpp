@@ -8,8 +8,8 @@
 #include "../../apps/web_management/tls/bounded_heap.h"
 #include "../../apps/web_management/tls/wait_policy.h"
 
-using namespace GraphOS::Web::TLS;
-namespace ABI = GraphOS::UserABI;
+using namespace YuanxiangOS::Web::TLS;
+namespace ABI = YuanxiangOS::UserABI;
 using Result = Connection::Result;
 
 namespace {
@@ -19,8 +19,8 @@ void release(void* pointer) { assert(heap.release(pointer)); }
 void* resize(void* pointer, size_t bytes) { return heap.resize(pointer, bytes); }
 }
 
-// Host-only entropy provider. Never linked into GraphOS images.
-extern "C" int graphos_tls_random(unsigned char* output, unsigned int size) {
+// Host-only entropy provider. Never linked into YuanxiangOS images.
+extern "C" int yuanxiangos_tls_random(unsigned char* output, unsigned int size) {
     if (!size) return 0;
     if (!output) return -1;
     unsigned int offset = 0;
@@ -67,10 +67,10 @@ static long read_fixture(const char* path, unsigned char* buffer, size_t capacit
 #include <stdlib.h>
 #include <string.h>
 
-extern "C" uint32_t graphos_tls_host_monotonic_ticks(void);
+extern "C" uint32_t yuanxiangos_tls_host_monotonic_ticks(void);
 
 static uint32_t ticks(void*) {
-    return graphos_tls_host_monotonic_ticks();
+    return yuanxiangos_tls_host_monotonic_ticks();
 }
 
 static int32_t wait_event(void* context, uint32_t mask, uint32_t timeout) {
@@ -96,8 +96,8 @@ static bool handshake(Connection& connection, const WaitPolicy& wait) {
 
 static bool exchange(Connection& connection, const WaitPolicy& wait) {
     ConnectionDriver driver(connection, wait, ticks, nullptr);
-    const char expected[] = "graphos-tls-ping";
-    const char response[] = "graphos-tls-pong";
+    const char expected[] = "yuanxiangos-tls-ping";
+    const char response[] = "yuanxiangos-tls-pong";
     char input[sizeof(expected) - 1]{};
     uint32_t offset = 0;
     const auto limit = driver.deadline(5000);

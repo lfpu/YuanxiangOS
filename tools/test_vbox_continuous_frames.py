@@ -11,7 +11,7 @@ import numpy as np
 from PIL import Image
 
 ROOT=Path(__file__).resolve().parents[1]
-VM='GraphOS-VBox-Performance'
+VM='YuanxiangOS-VBox-Performance'
 
 
 def connect():

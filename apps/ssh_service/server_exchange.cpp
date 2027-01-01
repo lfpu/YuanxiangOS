@@ -2,16 +2,16 @@
 
 extern "C" {
 #include "curve25519.h"
-void graphos_secure_zero(void*, size_t);
+void yuanxiangos_secure_zero(void*, size_t);
 }
 
-namespace GraphOS::SSH {
+namespace YuanxiangOS::SSH {
 namespace {
 struct TemporarySecrets {
     uint8_t ephemeral[32] = {};
     uint8_t shared[32] = {};
     uint8_t hash[32] = {};
-    ~TemporarySecrets() { graphos_secure_zero(this, sizeof(*this)); }
+    ~TemporarySecrets() { yuanxiangos_secure_zero(this, sizeof(*this)); }
 };
 }
 
@@ -20,8 +20,8 @@ bool server_exchange(const ExchangeTranscript& transcript,
                      uint8_t* output, uint32_t capacity, uint32_t& written,
                      uint8_t (&session_id)[32], SessionKeys& keys) {
     written = 0;
-    graphos_secure_zero(session_id, sizeof(session_id));
-    graphos_secure_zero(&keys, sizeof(keys));
+    yuanxiangos_secure_zero(session_id, sizeof(session_id));
+    yuanxiangos_secure_zero(&keys, sizeof(keys));
     if (!random || !output || capacity < 179 ||
         !transcript.client_public.data || transcript.client_public.size != 32) return false;
 
@@ -70,7 +70,7 @@ bool server_exchange(const ExchangeTranscript& transcript,
 
 }
 
-namespace GraphOS::SSH {
+namespace YuanxiangOS::SSH {
 bool validate_host_identity(const HostIdentity& identity) {
     uint8_t secret_bits = 0, public_bits = 0;
     for (unsigned i = 0; i != 32; ++i) {
@@ -78,12 +78,12 @@ bool validate_host_identity(const HostIdentity& identity) {
         public_bits |= identity.public_key[i];
     }
     if (!secret_bits || !public_bits) return false;
-    const uint8_t challenge[] = "GraphOS SSH host identity validation v1";
+    const uint8_t challenge[] = "YuanxiangOS SSH host identity validation v1";
     uint8_t signature[64] = {};
     unsigned long length = sizeof(signature);
     dropbear_ed25519_sign(challenge, sizeof(challenge) - 1, signature, &length, identity.secret, identity.public_key);
     const bool valid = length == sizeof(signature) && dropbear_ed25519_verify(challenge, sizeof(challenge) - 1, signature, sizeof(signature), identity.public_key) == 0;
-    graphos_secure_zero(signature, sizeof(signature));
+    yuanxiangos_secure_zero(signature, sizeof(signature));
     return valid;
 }
 }

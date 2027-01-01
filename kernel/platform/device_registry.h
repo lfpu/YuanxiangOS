@@ -1,11 +1,11 @@
-#ifndef GRAPHOS_PLATFORM_DEVICE_REGISTRY_H
-#define GRAPHOS_PLATFORM_DEVICE_REGISTRY_H
+#ifndef YUANXIANGOS_PLATFORM_DEVICE_REGISTRY_H
+#define YUANXIANGOS_PLATFORM_DEVICE_REGISTRY_H
 
 #include <stdint.h>
 #include "pci.h"
 #include "device_event_queue.h"
 
-namespace GraphOS::Platform {
+namespace YuanxiangOS::Platform {
 
 using DeviceId = uint32_t;
 constexpr DeviceId InvalidDeviceId = 0;

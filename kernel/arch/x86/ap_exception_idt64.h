@@ -1,11 +1,11 @@
-#ifndef GRAPHOS_X86_AP_EXCEPTION_IDT64_H
-#define GRAPHOS_X86_AP_EXCEPTION_IDT64_H
+#ifndef YUANXIANGOS_X86_AP_EXCEPTION_IDT64_H
+#define YUANXIANGOS_X86_AP_EXCEPTION_IDT64_H
 
 #include <stdint.h>
 #include <stddef.h>
 #include "cpu_descriptors64.h"
 
-namespace GraphOS::X86 {
+namespace YuanxiangOS::X86 {
 
 struct __attribute__((packed)) ApInterruptGate64 {
     uint16_t offset_low;

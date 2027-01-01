@@ -57,8 +57,8 @@ def image_for(mode, stage):
     config = WORK / (stem + '.cfg')
     assert image.is_file() and config.is_file()
     text = config.read_text(encoding='utf-8')
-    assert text.count('graphos.persistent_probe=' + stage) == 2
-    assert text.count('graphos.block_write=fixture') == 2
+    assert text.count('yuanxiangos.persistent_probe=' + stage) == 2
+    assert text.count('yuanxiangos.block_write=fixture') == 2
     return image
 
 

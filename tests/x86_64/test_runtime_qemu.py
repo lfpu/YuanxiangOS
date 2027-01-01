@@ -295,7 +295,7 @@ def run_case(qemu, mode, network, firmware=None, runtime_probe=False, virtio_gpu
                 client.settimeout(3)
                 try:
                     client.connect(('127.0.0.1', port))
-                    client.sendall(b'SSH-2.0-GraphOSAcceptance\r\n')
+                    client.sendall(b'SSH-2.0-YuanxiangOSAcceptance\r\n')
                     data = client.recv(256)
                     assert b'SSH-' not in data, 'Unprovisioned SSH responded'
                 except (ConnectionRefusedError, ConnectionResetError, ConnectionAbortedError, TimeoutError):

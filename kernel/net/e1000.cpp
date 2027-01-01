@@ -16,7 +16,7 @@
 #include "../boot/boot_info.h"
 #endif
 
-namespace GraphOS::Net::E1000 {
+namespace YuanxiangOS::Net::E1000 {
 namespace {
 using Platform::PCI;
 using Platform::PCIDevice;
@@ -84,7 +84,7 @@ uint32_t idle_scans_skipped = 0;
 uint32_t interrupt_scans = 0;
 uint32_t watchdog_scans = 0;
 uint32_t watchdog_missed_events = 0;
-#if defined(GRAPHOS_NETIRQ_LOSS_FIXTURE) || defined(GRAPHOS_NETIRQ_UNCLAIMED_FIXTURE) || defined(GRAPHOS_NETIRQ_CLAIMED_FIXTURE)
+#if defined(YUANXIANGOS_NETIRQ_LOSS_FIXTURE) || defined(YUANXIANGOS_NETIRQ_UNCLAIMED_FIXTURE) || defined(YUANXIANGOS_NETIRQ_CLAIMED_FIXTURE)
 bool irq_fixture_armed = false;
 uint32_t fixture_recovered_frames = 0;
 #endif
@@ -181,7 +181,7 @@ void report_bar(const PCIDevice& dev) {
     field(" BAR1=", PCI::read32(dev, 0x14));
     field(" command=", PCI::read16(dev, 4));
     const uintptr_t base = bar & 0xfffffff0u;
-    field(" supervisor_mmio=", GraphOS::Memory::VirtualMemory::mmio_mapping(base) ? 1u : 0u);
+    field(" supervisor_mmio=", YuanxiangOS::Memory::VirtualMemory::mmio_mapping(base) ? 1u : 0u);
     serial_text("\r\n");
 }
 }
@@ -337,11 +337,11 @@ namespace {
 
 bool handle_rx_interrupt(void*) {
     if (!active || !interrupt_mode || !registers) return false;
-#if defined(GRAPHOS_NETIRQ_UNCLAIMED_FIXTURE)
+#if defined(YUANXIANGOS_NETIRQ_UNCLAIMED_FIXTURE)
     // Deliberately retain the asserted hardware source. The production
     // shared IRQ guard must bound repeated unclaimed PIC delivery.
     if (irq_fixture_armed) return false;
-#elif defined(GRAPHOS_NETIRQ_CLAIMED_FIXTURE)
+#elif defined(YUANXIANGOS_NETIRQ_CLAIMED_FIXTURE)
     // Claim without acknowledging the source to exercise the independent
     // dispatch budget, not the consecutive-unclaimed threshold.
     if (irq_fixture_armed) return true;
@@ -372,11 +372,11 @@ void retain_polling() {
             PCI::write16(interrupt_device, 4, uint16_t(command | 0x400u));
         (void)read(Status);
         const bool detached = Platform::DeviceIrq::unsubscribe(binding.id(), interrupt_line);
-#if defined(GRAPHOS_NETIRQ_UNCLAIMED_FIXTURE) || defined(GRAPHOS_NETIRQ_CLAIMED_FIXTURE)
+#if defined(YUANXIANGOS_NETIRQ_UNCLAIMED_FIXTURE) || defined(YUANXIANGOS_NETIRQ_CLAIMED_FIXTURE)
         if (irq_fixture_armed) {
             const auto stats = Platform::DeviceIrq::stats(interrupt_line);
             const auto reason = Platform::DeviceIrq::fault(interrupt_line);
-#if defined(GRAPHOS_NETIRQ_UNCLAIMED_FIXTURE)
+#if defined(YUANXIANGOS_NETIRQ_UNCLAIMED_FIXTURE)
             const bool expected = reason == Platform::DeviceIrqFault::UnclaimedStorm &&
                 stats.unclaimed >= Platform::DeviceIrqUnclaimedLimit;
 #else
@@ -462,7 +462,7 @@ void configure_interrupts_from_boot() {
 // Controlled lifecycle operation: only before upper-layer Link attachment.
 // Active network stacks must not call this until an explicit detach protocol exists.
 bool stop_before_attach() {
-    if (GraphOS::Net::Link::ready() || polling) return false;
+    if (YuanxiangOS::Net::Link::ready() || polling) return false;
     if (!active) return !dma_quarantined && !binding.held();
     if (!lifecycle_device_valid || !binding.held()) return false;
 #if defined(__x86_64__)
@@ -504,7 +504,7 @@ bool stop_before_attach() {
     const uint16_t final_command = PCI::read16(lifecycle_device, 4);
     confirmed = confirmed && final_command != UINT16_MAX &&
                 (final_command & 0x404u) == 0x400u;
-#if defined(GRAPHOS_VIRTIO_LIFECYCLE_FAULT_FIXTURE)
+#if defined(YUANXIANGOS_VIRTIO_LIFECYCLE_FAULT_FIXTURE)
     if (confirmed) {
         serial_text("[E1000-LIFECYCLE-FAULT] RESET CONFIRMATION WITHHELD\r\n");
         confirmed = false;
@@ -536,10 +536,10 @@ bool stop_before_attach() {
     return true;
 }
 
-#if defined(GRAPHOS_VIRTIO_LIFECYCLE_FIXTURE)
+#if defined(YUANXIANGOS_VIRTIO_LIFECYCLE_FIXTURE)
 bool lifecycle_test() {
-    namespace Probe = GraphOS::Virtio::LifecycleProbe;
-#if defined(GRAPHOS_VIRTIO_LIFECYCLE_FAULT_FIXTURE)
+    namespace Probe = YuanxiangOS::Virtio::LifecycleProbe;
+#if defined(YUANXIANGOS_VIRTIO_LIFECYCLE_FAULT_FIXTURE)
     const auto ring_address = ring_storage.cpu_address();
     const auto data_address = data_storage.cpu_address();
     const bool ok = Probe::quarantine(Platform::DriverKind::E1000,
@@ -669,7 +669,7 @@ void poll(Receive receive, uint32_t budget) {
         const bool missed = !from_interrupt && !notified_by_hardware && ready_before_mask;
         if (missed) {
             ++watchdog_missed_events;
-#if defined(GRAPHOS_NETIRQ_LOSS_FIXTURE)
+#if defined(YUANXIANGOS_NETIRQ_LOSS_FIXTURE)
             if (irq_fixture_armed)
                 serial_text("[NETIRQ-FAULT] REAL RX WATCHDOG MISS\r\n");
 #endif
@@ -693,7 +693,7 @@ void poll(Receive receive, uint32_t budget) {
         if (!dropping && eop && !d.errors && length >= 14 && length <= MaxFrameBytes) {
             const auto* frame = reinterpret_cast<const uint8_t*>(buffers + next_rx * BufferBytes);
             receive(frame, length);
-#if defined(__x86_64__) && (defined(GRAPHOS_NETIRQ_LOSS_FIXTURE) || defined(GRAPHOS_NETIRQ_UNCLAIMED_FIXTURE) || defined(GRAPHOS_NETIRQ_CLAIMED_FIXTURE))
+#if defined(__x86_64__) && (defined(YUANXIANGOS_NETIRQ_LOSS_FIXTURE) || defined(YUANXIANGOS_NETIRQ_UNCLAIMED_FIXTURE) || defined(YUANXIANGOS_NETIRQ_CLAIMED_FIXTURE))
             if (irq_fixture_armed && !interrupt_mode && ++fixture_recovered_frames == 4u)
                 serial_text("[NETIRQ-FAULT] POST FALLBACK RX PASS\r\n");
 #endif
@@ -713,7 +713,7 @@ void poll(Receive receive, uint32_t budget) {
         if (cause == UINT32_MAX) irq_fault_pending = true;
         else if (pending) rx_pending = true;
         else {
-#if defined(GRAPHOS_NETIRQ_LOSS_FIXTURE)
+#if defined(YUANXIANGOS_NETIRQ_LOSS_FIXTURE)
             if (!irq_fixture_armed)
 #endif
                 write(Ims, RxInterrupts);
@@ -721,7 +721,7 @@ void poll(Receive receive, uint32_t budget) {
         }
         X86::restore_interrupts(flags);
         report_irq_progress();
-#if defined(GRAPHOS_NETIRQ_LOSS_FIXTURE) || defined(GRAPHOS_NETIRQ_UNCLAIMED_FIXTURE) || defined(GRAPHOS_NETIRQ_CLAIMED_FIXTURE)
+#if defined(YUANXIANGOS_NETIRQ_LOSS_FIXTURE) || defined(YUANXIANGOS_NETIRQ_UNCLAIMED_FIXTURE) || defined(YUANXIANGOS_NETIRQ_CLAIMED_FIXTURE)
         // Arm only after normal hardware delivery and an empty drain.
         // Do not alter descriptor contents, guard counters or watchdog counters.
         if (!irq_fixture_armed && interrupt_scans && idle_scans_skipped &&
@@ -730,7 +730,7 @@ void poll(Receive receive, uint32_t budget) {
             if (!rx_pending && !(rx[next_rx].status & 1u) &&
                 (read(Ims) & RxInterrupts) == RxInterrupts) {
                 irq_fixture_armed = true;
-#if defined(GRAPHOS_NETIRQ_LOSS_FIXTURE)
+#if defined(YUANXIANGOS_NETIRQ_LOSS_FIXTURE)
                 write(Imc, UINT32_MAX);
                 (void)read(Status);
                 serial_text("[NETIRQ-FAULT] RX NOTIFICATION MASKED\r\n");

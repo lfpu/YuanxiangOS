@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 WORK = ROOT / 'build/runtime-acceptance/block-write'
 FIXTURE = ROOT / 'build/block-write/x86_64/kernel.bin'
 NORMAL = ROOT / 'build/x86_64/kernel.bin'
-TOKEN = 'graphos.persistent_probe=initialize'
+TOKEN = 'yuanxiangos.persistent_probe=initialize'
 AUTH = ['--allow-block-write']
 
 
@@ -35,26 +35,26 @@ def main():
             'missing': original.replace(TOKEN, ''),
             'partial': original.replace(TOKEN, '', 1),
             'duplicate': original.replace(TOKEN, TOKEN + ' ' + TOKEN, 1),
-            'invalid': original.replace(TOKEN, 'graphos.persistent_probe=invalid'),
-            'wrong stage': original.replace(TOKEN, 'graphos.persistent_probe=update'),
-            'conflicting stage': original.replace(TOKEN, TOKEN + ' graphos.persistent_probe=verify', 1),
+            'invalid': original.replace(TOKEN, 'yuanxiangos.persistent_probe=invalid'),
+            'wrong stage': original.replace(TOKEN, 'yuanxiangos.persistent_probe=update'),
+            'conflicting stage': original.replace(TOKEN, TOKEN + ' yuanxiangos.persistent_probe=verify', 1),
         }
         cases = []
         for index, (label, text) in enumerate(variants.items()):
             cfg = temporary / (str(index) + '.cfg')
             cfg.write_text(text, encoding='utf-8')
             cases.append((label, FIXTURE, cfg, target, AUTH, 'explicit authorization in both boot entries'))
-        conflicts = ('graphos.block_probe=1', 'graphos.partition_probe=1',
-                     'graphos.fat32_probe=valid', 'graphos.storage_removal=1',
-                     'graphos.pcifault=reset', 'graphos.watchdogfault=stall')
+        conflicts = ('yuanxiangos.block_probe=1', 'yuanxiangos.partition_probe=1',
+                     'yuanxiangos.fat32_probe=valid', 'yuanxiangos.storage_removal=1',
+                     'yuanxiangos.pcifault=reset', 'yuanxiangos.watchdogfault=stall')
         for index, option in enumerate(conflicts):
             cfg = temporary / ('conflict-' + str(index) + '.cfg')
             cfg.write_text(original.replace(TOKEN, TOKEN + ' ' + option, 1), encoding='utf-8')
             expected = ('Watchdog fault boot authorization is forbidden in normal images'
-                        if option == 'graphos.watchdogfault=stall' else 'conflicting persistent transaction authorization')
+                        if option == 'yuanxiangos.watchdogfault=stall' else 'conflicting persistent transaction authorization')
             cases.append((option, FIXTURE, cfg, target, AUTH, expected))
         missing_runtime = temporary / 'missing-runtime.cfg'
-        missing_runtime.write_text(original.replace('graphos.runtime_probe=1', '', 1), encoding='utf-8')
+        missing_runtime.write_text(original.replace('yuanxiangos.runtime_probe=1', '', 1), encoding='utf-8')
         cases.append(('missing runtime authorization', FIXTURE, missing_runtime, target, AUTH,
                       'conflicting persistent transaction authorization'))
         cases.extend([

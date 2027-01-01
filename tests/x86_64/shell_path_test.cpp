@@ -1,9 +1,9 @@
-#include <graphos/shell_path.h>
+#include <yuanxiangos/shell_path.h>
 #include <cassert>
 #include <cstring>
 #include <cstdio>
 
-using GraphOS::Shell::normalize_path;
+using YuanxiangOS::Shell::normalize_path;
 
 int main() {
     char path[128] = {};

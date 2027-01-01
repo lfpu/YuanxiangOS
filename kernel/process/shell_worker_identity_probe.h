@@ -1,20 +1,20 @@
-#ifndef GRAPHOS_SHELL_WORKER_IDENTITY_PROBE_H
-#define GRAPHOS_SHELL_WORKER_IDENTITY_PROBE_H
+#ifndef YUANXIANGOS_SHELL_WORKER_IDENTITY_PROBE_H
+#define YUANXIANGOS_SHELL_WORKER_IDENTITY_PROBE_H
 
-#if defined(__x86_64__) && defined(GRAPHOS_SERVICE_MANAGER)
+#if defined(__x86_64__) && defined(YUANXIANGOS_SERVICE_MANAGER)
 #include "shell_worker.h"
 #include "process.h"
 #include "tty.h"
-#include "../../sdk/include/graphos/syscall.h"
+#include "../../sdk/include/yuanxiangos/syscall.h"
 #include "../fs.h"
 #include "../loader/user_elf_loader.h"
 #include "../memory/physical_memory.h"
 
-namespace GraphOS::Process::ShellWorkerIdentityProbe {
+namespace YuanxiangOS::Process::ShellWorkerIdentityProbe {
 
 inline bool run() {
     FS::Handle file{};
-    if (!FS::open("/Applications/ShellWorker.gapp", &file) ||
+    if (!FS::open("/Applications/ShellWorker.xap", &file) ||
         !file.entry || !file.entry->data || file.entry->size < 64) return false;
     const auto* source = file.entry->data;
     const uint32_t bytes = file.entry->size;
@@ -67,6 +67,6 @@ inline bool run() {
         before.free_pages == after.free_pages;
 }
 
-} // namespace GraphOS::Process::ShellWorkerIdentityProbe
+} // namespace YuanxiangOS::Process::ShellWorkerIdentityProbe
 #endif
 #endif

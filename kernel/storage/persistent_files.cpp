@@ -1,6 +1,6 @@
 #include "persistent_files.h"
 
-namespace GraphOS::Storage::PersistentFiles {
+namespace YuanxiangOS::Storage::PersistentFiles {
 namespace {
 
 struct Guard {
@@ -279,4 +279,4 @@ Status remove(Volume& volume, const char* name) {
     return mutate(volume, Mutation::Remove, name, nullptr, 0);
 }
 
-} // namespace GraphOS::Storage::PersistentFiles
+} // namespace YuanxiangOS::Storage::PersistentFiles

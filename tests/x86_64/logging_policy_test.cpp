@@ -3,7 +3,7 @@
 #include <cstdio>
 #include <cstring>
 
-using namespace GraphOS::Services::Logging;
+using namespace YuanxiangOS::Services::Logging;
 
 struct Sink {
     uint8_t output[32]{};

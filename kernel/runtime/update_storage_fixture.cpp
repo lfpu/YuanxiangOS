@@ -5,11 +5,11 @@
 #include "../port.h"
 #include "update_vectors.h"
 
-#if !defined(GRAPHOS_UPDATE_STORAGE_FIXTURE)
+#if !defined(YUANXIANGOS_UPDATE_STORAGE_FIXTURE)
 #error Dedicated update storage fixture required
 #endif
 
-namespace GraphOS::Runtime::UpdateStorageFixture {
+namespace YuanxiangOS::Runtime::UpdateStorageFixture {
 namespace {
 namespace U = Services::Update;
 namespace M = Security::Update;

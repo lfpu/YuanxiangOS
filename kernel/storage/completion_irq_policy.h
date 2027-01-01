@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_STORAGE_COMPLETION_IRQ_POLICY_H
-#define GRAPHOS_STORAGE_COMPLETION_IRQ_POLICY_H
+#ifndef YUANXIANGOS_STORAGE_COMPLETION_IRQ_POLICY_H
+#define YUANXIANGOS_STORAGE_COMPLETION_IRQ_POLICY_H
 
 #include <stdint.h>
 
-namespace GraphOS::Storage::CompletionIrq {
+namespace YuanxiangOS::Storage::CompletionIrq {
 
 // IRQ notification is advisory. Only the BSP main context may consume a
 // used descriptor, publish terminal completion or retire DMA ownership.

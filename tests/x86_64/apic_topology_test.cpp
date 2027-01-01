@@ -1,8 +1,8 @@
 #include "../../kernel/platform/apic_topology.h"
 #include <assert.h>
 
-using namespace GraphOS::Platform;
-using GraphOS::Boot::ACPI::InterruptTopology;
+using namespace YuanxiangOS::Platform;
+using YuanxiangOS::Boot::ACPI::InterruptTopology;
 
 int main() {
     InterruptTopology topology{};

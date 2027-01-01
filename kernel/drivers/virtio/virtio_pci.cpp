@@ -8,7 +8,7 @@
 #include "../../memory/virtual_memory.h"
 #include "../../platform/monotonic_deadline.h"
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Virtio {
 using Platform::PCI;
 using Platform::supported_mmio_range;

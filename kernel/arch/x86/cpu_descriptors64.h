@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_X86_CPU_DESCRIPTORS64_H
-#define GRAPHOS_X86_CPU_DESCRIPTORS64_H
+#ifndef YUANXIANGOS_X86_CPU_DESCRIPTORS64_H
+#define YUANXIANGOS_X86_CPU_DESCRIPTORS64_H
 
 #include <stdint.h>
 #include <stddef.h>
 
-namespace GraphOS::X86 {
+namespace YuanxiangOS::X86 {
 
 struct __attribute__((packed)) DescriptorTablePointer64 {
     uint16_t limit;

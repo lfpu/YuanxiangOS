@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_PLATFORM_DEVICE_IRQ_H
-#define GRAPHOS_PLATFORM_DEVICE_IRQ_H
+#ifndef YUANXIANGOS_PLATFORM_DEVICE_IRQ_H
+#define YUANXIANGOS_PLATFORM_DEVICE_IRQ_H
 
 #include "device_irq_registry.h"
 #include "device_registry.h"
 
-namespace GraphOS::Platform::DeviceIrq {
+namespace YuanxiangOS::Platform::DeviceIrq {
 
 // Trusted BSP main-context operations. Initially restricted to verified
 // legacy PIC level-triggered PCI routes. APIC PCI routing requires separate

@@ -17,7 +17,7 @@ import publish_sdk as publisher
 
 class ReleaseGateTests(unittest.TestCase):
     def setUp(self):
-        self.directory = tempfile.TemporaryDirectory(prefix='graphos-release-test-')
+        self.directory = tempfile.TemporaryDirectory(prefix='yuanxiangos-release-test-')
         self.addCleanup(self.directory.cleanup)
         self.base = Path(self.directory.name)
         self.root = self.base / 'synthetic-candidate'
@@ -114,7 +114,7 @@ class ReleaseGateTests(unittest.TestCase):
                 gate.safe_name(name)
 
     def test_forbidden_sensitive_files(self):
-        for name in ('tools/cmake/share/Templates/Windows/Windows_TemporaryKey.pfx', 'docs/.env', 'ssh/id_ed25519', 'system/private.iso', 'bin/debug.pdb', '.git/config'):
+        for name in ('tools/cmake/share/Templates/Windows/Windows_TemporaryKey.pfx', 'docs/.env', 'ssh/id_ed25519', 'system/private.iso', 'bin/debug.pdb', '.git/config', 'apps/Example.xap', 'apps/Example.XAP', 'apps/Legacy.gapp', 'apps/Legacy.GAPP'):
             self.assertTrue(content.forbidden(name), name)
 
     def test_publisher_rejects_unapproved_fixture(self):

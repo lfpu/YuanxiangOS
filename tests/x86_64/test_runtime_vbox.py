@@ -11,7 +11,7 @@ WORK = ROOT / 'build/runtime-acceptance'
 
 def run_case(vbox, mode, efi):
     label = mode + '-' + ('uefi' if efi else 'bios')
-    vm = 'GraphOS-Runtime-' + uuid.uuid4().hex[:12]
+    vm = 'YuanxiangOS-Runtime-' + uuid.uuid4().hex[:12]
     serial = WORK / ('vbox-' + label + '.log')
     serial.write_bytes(b'')
     image = WORK / (mode + '.iso')

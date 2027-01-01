@@ -1,4 +1,4 @@
-"""Export the canonical public GraphOS ABI without copying kernel sources."""
+"""Export the canonical public YuanxiangOS ABI without copying kernel sources."""
 import argparse
 import hashlib
 import json
@@ -15,7 +15,7 @@ def export(destination):
     destination = destination.resolve()
     if destination.exists():
         raise ValueError('Export destination already exists: ' + str(destination))
-    source = ROOT / 'sdk/include/graphos'
+    source = ROOT / 'sdk/include/yuanxiangos'
     names = [line.strip() for line in (HERE / 'public-headers.txt').read_text(encoding='utf-8').splitlines() if line.strip() and not line.startswith('#')]
     if len(names) != len(set(names)):
         raise ValueError('Duplicate public header')
@@ -27,9 +27,9 @@ def export(destination):
             if dependency not in names:
                 raise ValueError(f'Public header dependency missing: {name} -> {dependency}')
     destination.parent.mkdir(parents=True, exist_ok=True)
-    stage = Path(tempfile.mkdtemp(prefix='.graphos-sdk-', dir=destination.parent))
+    stage = Path(tempfile.mkdtemp(prefix='.yuanxiangos-sdk-', dir=destination.parent))
     try:
-        headers = stage / 'sysroot/include/graphos'
+        headers = stage / 'sysroot/include/yuanxiangos'
         headers.mkdir(parents=True)
         for name in names:
             shutil.copyfile(source / name, headers / name)
@@ -46,9 +46,9 @@ def export(destination):
         shutil.copyfile(HERE / 'ACCEPTANCE.md', stage / 'docs/ACCEPTANCE.md')
         shutil.copyfile(ROOT / 'docs/LICENSING_POLICY.md', stage / 'docs/LICENSING_POLICY.md')
         shutil.copyfile(HERE / 'licensing/COMPONENT_REVIEW.md', stage / 'docs/COMPONENT_REVIEW.md')
-        (stage / 'licenses/graphos').mkdir(parents=True)
+        (stage / 'licenses/yuanxiangos').mkdir(parents=True)
         for name in ('LICENSE-MIT.txt', 'LICENSE-SDK.txt', 'license-map.json'):
-            shutil.copyfile(HERE / 'licensing' / name, stage / 'licenses/graphos' / name)
+            shutil.copyfile(HERE / 'licensing' / name, stage / 'licenses/yuanxiangos' / name)
         files = {p.relative_to(stage).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(stage.rglob('*')) if p.is_file()}
         (stage / 'api-files.json').write_text(json.dumps(files, indent=2) + '\n', encoding='utf-8')
         stage.rename(destination)

@@ -1,6 +1,6 @@
 // kernel/vga.cpp
 #include "graphics/jade_bi_assets.h"
-#include "../sdk/include/graphos/system_brand.h"
+#include "../sdk/include/yuanxiangos/system_brand.h"
 #include "vga.h"
 #include "port.h"
 #include "multiboot.h"
@@ -455,7 +455,7 @@ void VGA::fill_circle(int cx, int cy, int r, uint8_t color) {
 int VGA::ui_char_width(char c,bool mono){
     const unsigned ch=static_cast<unsigned char>(c);
     if(!direct_color||mono)return 8;
-    return GraphOS::Fonts::SansAdvance[(ch>=32&&ch<=126?ch:63)-32];
+    return YuanxiangOS::Fonts::SansAdvance[(ch>=32&&ch<=126?ch:63)-32];
 }
 
 int VGA::ui_text_width(const char* text,bool mono){
@@ -466,7 +466,7 @@ int VGA::ui_text_width(const char* text,bool mono){
 }
 
 int VGA::ui_font_height(bool mono){
-    return !direct_color?8:mono?GraphOS::Fonts::MonoHeight:GraphOS::Fonts::SansHeight;
+    return !direct_color?8:mono?YuanxiangOS::Fonts::MonoHeight:YuanxiangOS::Fonts::SansHeight;
 }
 
 void VGA::draw_ui_char_rgb(int x,int y,char c,uint32_t rgb,bool mono,int max_width,int max_height){
@@ -481,9 +481,9 @@ void VGA::draw_ui_char_rgb(int x,int y,char c,uint32_t rgb,bool mono,int max_wid
         }
         return;
     }
-    const int width=mono?GraphOS::Fonts::MonoWidth:GraphOS::Fonts::SansWidth;
+    const int width=mono?YuanxiangOS::Fonts::MonoWidth:YuanxiangOS::Fonts::SansWidth;
     const int height=ui_font_height(mono);
-    const uint8_t* glyph=mono?GraphOS::Fonts::MonoCoverage[ch-32]:GraphOS::Fonts::SansCoverage[ch-32];
+    const uint8_t* glyph=mono?YuanxiangOS::Fonts::MonoCoverage[ch-32]:YuanxiangOS::Fonts::SansCoverage[ch-32];
     for(int py=0;py<height&&py<max_height;++py){
         for(int px=0;px<width&&px<max_width;++px){
             const uint8_t a=glyph[py*width+px];
@@ -580,7 +580,7 @@ void VGA::present_rect(int rx,int ry,int rw,int rh){
     stats_pixels+=pixels;
     stats_bytes+=pixels*uint32_t(bytes);
     ++stats_calls;
-    if(GraphOS::Graphics::GraphicsBackend::present(back_buffer,fb_width,x1,y1,count,y2-y1))return;
+    if(YuanxiangOS::Graphics::GraphicsBackend::present(back_buffer,fb_width,x1,y1,count,y2-y1))return;
     const bool native32=direct_color&&fb_bpp==32&&red_pos==16&&green_pos==8&&blue_pos==0&&red_bits==8&&green_bits==8&&blue_bits==8;
     for(int y=y1;y<y2;++y){
         volatile uint8_t* dst=fb+uint32_t(y)*fb_pitch+x1*bytes;
@@ -794,12 +794,12 @@ void VGA::blend_rounded_rect(int x,int y,int w,int h,int radius,uint32_t rgb,uin
         if(edgeRow){
             for(int px=x1;px<min_int(x2,x+radius);++px){
                 const int cy=ly<radius?radius:h-radius;
-                const int covered=GraphOS::Graphics::CornerCache::get(radius,px-x-radius,ly-cy);
+                const int covered=YuanxiangOS::Graphics::CornerCache::get(radius,px-x-radius,ly-cy);
                 if(covered)blend_pixel(px,py,rgb,static_cast<uint8_t>((alpha*covered+8)/16));
             }
             for(int px=max_int(x1,x+w-radius);px<x2;++px){
                 const int cy=ly<radius?radius:h-radius;
-                const int covered=GraphOS::Graphics::CornerCache::get(radius,px-x-w+radius,ly-cy);
+                const int covered=YuanxiangOS::Graphics::CornerCache::get(radius,px-x-w+radius,ly-cy);
                 if(covered)blend_pixel(px,py,rgb,static_cast<uint8_t>((alpha*covered+8)/16));
             }
         }
@@ -809,7 +809,7 @@ void VGA::blend_rounded_rect(int x,int y,int w,int h,int radius,uint32_t rgb,uin
 // Yuanxiang v0.4 Jade Bi presentation. Existing framebuffer API is unchanged.
 void VGA::draw_logo(int x,int y,int size,uint32_t rgb){
     if(!framebuffer_ready||size<8)return;
-    using namespace GraphOS::BrandAssets;
+    using namespace YuanxiangOS::BrandAssets;
     const uint32_t* asset=JadeBiJade;
     if(rgb==0x97b19fu)asset=JadeBiJade;
     else if((((rgb>>16)&255u)+((rgb>>8)&255u)+(rgb&255u))<384u)asset=JadeBiInk;
@@ -829,7 +829,7 @@ void VGA::show_boot_logo(){
     const int size=min_int(256,min_int(fb_width/3,fb_height/3));
     const int logo_y=(fb_height-size)/2;
     draw_logo((fb_width-size)/2,logo_y,size,0x97b19f);
-    const char* slogan=GRAPHOS_PRODUCT_SLOGAN;
+    const char* slogan=YUANXIANGOS_PRODUCT_SLOGAN;
     int x=(fb_width-ui_text_width(slogan))/2;
     const int y=logo_y+size+12;
     for(unsigned i=0;slogan[i];++i){
@@ -854,7 +854,7 @@ void VGA::reset_clip(){
 }
 
 bool VGA::cache_wallpaper(){
-    using namespace GraphOS::Memory;
+    using namespace YuanxiangOS::Memory;
     if(!framebuffer_ready||!PhysicalMemory::ready())return false;
     if(wallpaper_cache){
         copy_pixels(wallpaper_cache,back_buffer,uint32_t(fb_width)*fb_height);
@@ -922,7 +922,7 @@ void VGA::move_cursor(int x,int y){
     // Draw the new cursor before presenting either region, so overlapping
     // old and new rectangles contain the final composed pixels.
     show_cursor(x,y);
-    if(had&&GraphOS::Graphics::GraphicsBackend::info().kind==GraphOS::Graphics::BackendKind::VBEPageFlip){
+    if(had&&YuanxiangOS::Graphics::GraphicsBackend::info().kind==YuanxiangOS::Graphics::BackendKind::VBEPageFlip){
         // One page flip per cursor update: both old and new cursor regions
         // must become visible together rather than as two separate frames.
         const int left=min_int(old_x,x),top=min_int(old_y,y);

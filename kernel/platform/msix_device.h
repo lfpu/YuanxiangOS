@@ -1,11 +1,11 @@
-#ifndef GRAPHOS_PLATFORM_MSIX_DEVICE_H
-#define GRAPHOS_PLATFORM_MSIX_DEVICE_H
+#ifndef YUANXIANGOS_PLATFORM_MSIX_DEVICE_H
+#define YUANXIANGOS_PLATFORM_MSIX_DEVICE_H
 
 #include "msix_table.h"
 #include "msi_irq.h"
 #include "pci.h"
 
-namespace GraphOS::Platform::Msi {
+namespace YuanxiangOS::Platform::Msi {
 
 // One exclusively owned MSI-X table entry per device. No dynamic BAR
 // assignment, shared vectors, MSI fallback or interrupt remapping.

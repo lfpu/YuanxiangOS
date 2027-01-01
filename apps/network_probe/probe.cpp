@@ -1,10 +1,10 @@
-#include <graphos/user_manifest.h>
-GRAPHOS_SUPERVISED_MANIFEST(201, "Network Probe", Diagnostic, DiagnosticMode);
-#include <graphos/network.h>
-#include <graphos/random.h>
+#include <yuanxiangos/user_manifest.h>
+YUANXIANGOS_SUPERVISED_MANIFEST(201, "Network Probe", Diagnostic, DiagnosticMode);
+#include <yuanxiangos/network.h>
+#include <yuanxiangos/random.h>
 
-namespace U = GraphOS::UserABI;
-namespace N = GraphOS::UserABI::Network;
+namespace U = YuanxiangOS::UserABI;
+namespace N = YuanxiangOS::UserABI::Network;
 
 static void log(const char* text, uint32_t length) {
     uint32_t sent = 0;
@@ -63,7 +63,7 @@ extern "C" [[noreturn]] __attribute__((section(".text.start"))) void _start() {
     if (U::invoke(U::Call::SocketPeer, handle, 0, sizeof(peer)) != U::BadAddress) U::exit(33);
     if (U::invoke(U::Call::SocketPeer, handle, reinterpret_cast<uintptr_t>(&peer), sizeof(peer) - 1) != U::InvalidArgument) U::exit(34);
     if (U::invoke(U::Call::SocketPeer, handle, reinterpret_cast<uintptr_t>(&peer), sizeof(peer), 1) != U::InvalidArgument) U::exit(35);
-    const char payload[] = "GraphOS Ring3 network probe";
+    const char payload[] = "YuanxiangOS Ring3 network probe";
     const uint32_t length = sizeof(payload) - 1;
     if (U::invoke(U::Call::SocketWrite, handle, 0, length) != U::BadAddress) U::exit(12);
     if (N::write(handle, payload, length) != static_cast<int32_t>(length)) U::exit(13);

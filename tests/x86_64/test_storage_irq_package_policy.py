@@ -28,9 +28,9 @@ def reject(command, expected):
 
 
 def main():
-    protected = [FIXTURE, WAIT, NORMAL, ROOT / 'build/x86_64/graphos-hybrid.iso']
+    protected = [FIXTURE, WAIT, NORMAL, ROOT / 'build/x86_64/yuanxiangos-hybrid.iso']
     protected += list((ROOT / 'build/runtime-acceptance').rglob('*.iso'))
-    protected += list((ROOT / 'build/applications/x86_64').glob('*.gapp'))
+    protected += list((ROOT / 'build/applications/x86_64').glob('*.xap'))
     before = {path: digest(path) for path in protected}
     assert MARKER in FIXTURE.read_bytes()
     assert MARKER not in WAIT.read_bytes()
@@ -54,21 +54,21 @@ def main():
                 (WAIT, CONFIG, TARGET, flag, 'Invalid isolated Storage wait'),
                 (copied, CONFIG, TARGET, flag, 'Invalid isolated Storage wait'),
                 (FIXTURE, CONFIG, WORK.parent / 'storage-wait/desktop.iso', flag, 'Invalid isolated Storage wait'),
-                (FIXTURE, CONFIG, ROOT / 'build/x86_64/graphos-hybrid.iso', flag, 'Invalid isolated Storage wait'),
+                (FIXTURE, CONFIG, ROOT / 'build/x86_64/yuanxiangos-hybrid.iso', flag, 'Invalid isolated Storage wait'),
                 (FIXTURE, CONFIG, temp / 'desktop.iso', flag, 'Invalid isolated Storage wait'),
                 (FIXTURE, CONFIG, TARGET, flag + ['--allow-idle-one-shot'], 'matching explicit authorization'),
             ]
             source = CONFIG.read_text(encoding='utf-8')
-            irq = 'graphos.storage_irq=msix'
-            apic = 'graphos.irq=apic'
+            irq = 'yuanxiangos.storage_irq=msix'
+            apic = 'yuanxiangos.irq=apic'
             assert source.count(irq) == source.count(apic) == 2
             variants = [source.replace(irq, ''), source.replace(irq, '', 1),
                         source.replace(irq, irq + ' ' + irq, 1),
-                        source.replace(irq, 'graphos.storage_irq=poll'),
-                        source.replace(irq, irq + ' graphos.storage_irq=poll', 1),
+                        source.replace(irq, 'yuanxiangos.storage_irq=poll'),
+                        source.replace(irq, irq + ' yuanxiangos.storage_irq=poll', 1),
                         source.replace(irq, irq + '-invalid'), source.replace(apic, ''),
-                        source.replace(apic, '', 1), source.replace(apic, 'graphos.irq=pic'),
-                        source.replace(apic, apic + ' graphos.irq=pic', 1)]
+                        source.replace(apic, '', 1), source.replace(apic, 'yuanxiangos.irq=pic'),
+                        source.replace(apic, apic + ' yuanxiangos.irq=pic', 1)]
             for index, content in enumerate(variants):
                 config = temp / ('case-%d.cfg' % index)
                 config.write_text(content, encoding='utf-8')

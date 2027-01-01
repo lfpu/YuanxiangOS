@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_X86_AP_RUNTIME_IDT64_H
-#define GRAPHOS_X86_AP_RUNTIME_IDT64_H
+#ifndef YUANXIANGOS_X86_AP_RUNTIME_IDT64_H
+#define YUANXIANGOS_X86_AP_RUNTIME_IDT64_H
 
 #include "ap_exception_idt64.h"
 #include "../../platform/runtime_ipi.h"
 
-namespace GraphOS::X86 {
+namespace YuanxiangOS::X86 {
 
 // Independent runtime IDT for the restricted AP acceptance environment.
 // Preserve terminal handling for every vector except the two explicitly

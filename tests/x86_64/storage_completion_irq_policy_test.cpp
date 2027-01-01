@@ -2,7 +2,7 @@
 #include <cassert>
 #include <cstdio>
 
-using namespace GraphOS::Storage::CompletionIrq;
+using namespace YuanxiangOS::Storage::CompletionIrq;
 
 int main() {
     Hint hint;

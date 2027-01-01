@@ -4,7 +4,7 @@
 #include <cstdio>
 #include <cstring>
 
-namespace T = GraphOS::Process::Tty;
+namespace T = YuanxiangOS::Process::Tty;
 using T::Result;
 constexpr uint32_t MasterOwner = 101;
 constexpr uint32_t SlaveOwner = 202;

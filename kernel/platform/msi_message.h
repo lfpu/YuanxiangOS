@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_PLATFORM_MSI_MESSAGE_H
-#define GRAPHOS_PLATFORM_MSI_MESSAGE_H
+#ifndef YUANXIANGOS_PLATFORM_MSI_MESSAGE_H
+#define YUANXIANGOS_PLATFORM_MSI_MESSAGE_H
 
 #include <stdint.h>
 
-namespace GraphOS::Platform::Msi {
+namespace YuanxiangOS::Platform::Msi {
 
 constexpr uint8_t FirstVector = 0x50;
 constexpr uint8_t LastVector = 0x5f;

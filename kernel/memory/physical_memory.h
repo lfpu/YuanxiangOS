@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_PHYSICAL_MEMORY_H
-#define GRAPHOS_PHYSICAL_MEMORY_H
+#ifndef YUANXIANGOS_PHYSICAL_MEMORY_H
+#define YUANXIANGOS_PHYSICAL_MEMORY_H
 
 #include <stdint.h>
 #include "../multiboot.h"
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Memory {
 
 constexpr uint32_t PageSize = 4096;
@@ -40,6 +40,6 @@ public:
 };
 
 } // namespace Memory
-} // namespace GraphOS
+} // namespace YuanxiangOS
 
 #endif

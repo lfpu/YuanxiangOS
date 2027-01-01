@@ -27,7 +27,7 @@ def create_public_archive(root, review_path, output):
     approved_metadata['redistributionApproved'] = True
     approved_metadata['approvedCandidateManifestSha256'] = report['candidateManifestSha256']
     metadata_bytes = (json.dumps(approved_metadata, indent=2) + '\n').encode('utf-8')
-    notice_bytes = b'GraphOS Developer SDK: free development, no application royalties, developer-controlled application licensing. See licenses/graphos for first-party terms. Third-party components retain their respective licenses. Public release review applies to the identified candidate manifest.\n'
+    notice_bytes = b'YuanxiangOS Developer SDK: free development, no application royalties, developer-controlled application licensing. See licenses/yuanxiangos for first-party terms. Third-party components retain their respective licenses. Public release review applies to the identified candidate manifest.\n'
     replacements = {'sdk.json': metadata_bytes, 'licenses/NOTICE.txt': notice_bytes}
     require(set(replacements) <= set(original), 'Required release metadata missing')
     expected = dict(original)

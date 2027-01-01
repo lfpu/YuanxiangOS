@@ -2,7 +2,7 @@
 #include <cassert>
 #include <cstdio>
 
-using namespace GraphOS::Platform::CpuLocal;
+using namespace YuanxiangOS::Platform::CpuLocal;
 
 // Hosted tests intentionally exercise only the identity lookup policy.
 // current_identity() may execute privileged RDMSR and is kernel-only.

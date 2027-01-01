@@ -9,7 +9,7 @@
 #include "../arch/x86/interrupt_state.h"
 #include "../port.h"
 
-namespace GraphOS::Platform::ClockSource {
+namespace YuanxiangOS::Platform::ClockSource {
 namespace {
 constexpr uint32_t GeneralConfig = 0x10;
 constexpr uint32_t MainCounter = 0xf0;
@@ -37,7 +37,7 @@ uint64_t reference_ticks() {
 }
 uint64_t pit_fallback_epoch = 0;
 uint64_t pit_fallback_tick = 0;
-#if defined(GRAPHOS_CLOCK_SOURCE_FAULT_FIXTURE)
+#if defined(YUANXIANGOS_CLOCK_SOURCE_FAULT_FIXTURE)
 enum class Fault { None, Stall, Regression, Configuration };
 Fault injected_fault = Fault::None;
 uint64_t frozen_counter = 0;
@@ -183,7 +183,7 @@ void configure_from_boot() {
 
 Backend backend() { return selected; }
 
-#if defined(GRAPHOS_CLOCK_SOURCE_FAULT_FIXTURE)
+#if defined(YUANXIANGOS_CLOCK_SOURCE_FAULT_FIXTURE)
 void fault_test_poll() {
     enum class Stage { Waiting, Injected, Recovering, Finished };
     static Stage stage = Stage::Waiting;
@@ -211,11 +211,11 @@ void fault_test_poll() {
             while (whitespace(*cursor)) ++cursor;
             const char* begin = cursor;
             while (*cursor && !whitespace(*cursor)) ++cursor;
-            if (token_equals(begin, cursor, "graphos.clockfault=stall")) {
+            if (token_equals(begin, cursor, "yuanxiangos.clockfault=stall")) {
                 requested_fault = Fault::Stall; ++matches;
-            } else if (token_equals(begin, cursor, "graphos.clockfault=regression")) {
+            } else if (token_equals(begin, cursor, "yuanxiangos.clockfault=regression")) {
                 requested_fault = Fault::Regression; ++matches;
-            } else if (token_equals(begin, cursor, "graphos.clockfault=configuration")) {
+            } else if (token_equals(begin, cursor, "yuanxiangos.clockfault=configuration")) {
                 requested_fault = Fault::Configuration; ++matches;
             }
         }
@@ -349,7 +349,7 @@ uint64_t nanoseconds() {
     if (selected == Backend::Hpet) {
         uint64_t current = read64(hpet_base, MainCounter);
         uint64_t configuration = read64(hpet_base, GeneralConfig);
-#if defined(GRAPHOS_CLOCK_SOURCE_FAULT_FIXTURE)
+#if defined(YUANXIANGOS_CLOCK_SOURCE_FAULT_FIXTURE)
         // Inject read-side faults only. Physical HPET registers are unchanged.
         if (injected_fault == Fault::Stall) current = frozen_counter;
         if (injected_fault == Fault::Regression) current = previous_counter - 1ULL;

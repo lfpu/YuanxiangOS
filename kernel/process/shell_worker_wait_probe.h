@@ -1,15 +1,15 @@
-#ifndef GRAPHOS_SHELL_WORKER_WAIT_PROBE_H
-#define GRAPHOS_SHELL_WORKER_WAIT_PROBE_H
+#ifndef YUANXIANGOS_SHELL_WORKER_WAIT_PROBE_H
+#define YUANXIANGOS_SHELL_WORKER_WAIT_PROBE_H
 
-#if defined(__x86_64__) && defined(GRAPHOS_SERVICE_MANAGER)
+#if defined(__x86_64__) && defined(YUANXIANGOS_SERVICE_MANAGER)
 #include "shell_worker.h"
 #include "capabilities.h"
 #include "tty_probe.h"
 #include "../memory/physical_memory.h"
 
-namespace GraphOS::Process::ShellWorkerWaitProbe {
+namespace YuanxiangOS::Process::ShellWorkerWaitProbe {
 namespace {
-namespace U=GraphOS::UserABI;
+namespace U=YuanxiangOS::UserABI;
 using TtyProbe::Program;
 
 inline void open(Program& program) {
@@ -46,7 +46,7 @@ inline bool scenario(uint32_t mode) {
     if (!program.valid) return false;
     const uint32_t pid=Manager::create_test_process(program.image,sizeof(program.image));
     if (!pid) return false;
-    bool ok=mode==2 || Manager::grant_capabilities(pid,Capability::ServiceInspect);
+    bool ok=mode==2 || Manager::grant_capabilities(pid,Capability::ServiceInspect | Capability::ApplicationLaunch);
     ProcessInfo info{};
     if (ok && mode!=2) {
         bool blocked=false;

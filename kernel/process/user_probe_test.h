@@ -1,7 +1,7 @@
-#ifndef GRAPHOS_USER_PROBE_TEST_H
-#define GRAPHOS_USER_PROBE_TEST_H
+#ifndef YUANXIANGOS_USER_PROBE_TEST_H
+#define YUANXIANGOS_USER_PROBE_TEST_H
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Process {
 
 bool run_user_probe_test();

@@ -5,16 +5,16 @@
 #endif
 #include "../arch/x86/interrupt_state.h"
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Platform {
 uint32_t PCI::read32(uint8_t bus,uint8_t slot,uint8_t function,uint8_t offset){
     if(slot>=32||function>=8)return 0xffffffffu;
     const uint32_t address=0x80000000u|(uint32_t(bus)<<16)|(uint32_t(slot)<<11)|(uint32_t(function)<<8)|(offset&0xfcu);
     uint32_t value;
-    const auto flags = GraphOS::X86::save_and_disable_interrupts();
+    const auto flags = YuanxiangOS::X86::save_and_disable_interrupts();
     asm volatile("outl %0,%1"::"a"(address),"Nd"(uint16_t(0xCF8)));
     asm volatile("inl %1,%0":"=a"(value):"Nd"(uint16_t(0xCFC)));
-    GraphOS::X86::restore_interrupts(flags);
+    YuanxiangOS::X86::restore_interrupts(flags);
     return value;
 }
 
@@ -154,7 +154,7 @@ uint32_t PCI::find_class_devices(uint8_t class_code,PCIDevice* output,uint32_t c
 }
 }
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Platform {
 uint32_t PCI::read32(const PCIDevice& d,uint8_t offset){
     return read32(d.bus,d.slot,d.function,offset);
@@ -170,15 +170,15 @@ void PCI::write16(const PCIDevice& d,uint8_t offset,uint16_t value){
     if(d.slot>=32||d.function>=8||(offset&1u))return;
     const uint32_t address=0x80000000u|(uint32_t(d.bus)<<16)|(uint32_t(d.slot)<<11)|(uint32_t(d.function)<<8)|(offset&0xfcu);
     const uint16_t port=uint16_t(0xCFC+(offset&2u));
-    const auto flags = GraphOS::X86::save_and_disable_interrupts();
+    const auto flags = YuanxiangOS::X86::save_and_disable_interrupts();
     asm volatile("outl %0,%1"::"a"(address),"Nd"(uint16_t(0xCF8)));
     asm volatile("outw %0,%1"::"a"(value),"Nd"(port):"memory");
-    GraphOS::X86::restore_interrupts(flags);
+    YuanxiangOS::X86::restore_interrupts(flags);
 }
 }
 }
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Platform {
 
 void PCI::write32(const PCIDevice& d,uint8_t offset,uint32_t value) {

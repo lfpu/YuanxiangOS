@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_IDENTITY_SERVICE_H
-#define GRAPHOS_IDENTITY_SERVICE_H
+#ifndef YUANXIANGOS_IDENTITY_SERVICE_H
+#define YUANXIANGOS_IDENTITY_SERVICE_H
 
 #include "service_registry.h"
 #include "../process/capabilities.h"
 
-namespace GraphOS::Services::Identity {
+namespace YuanxiangOS::Services::Identity {
 
 struct Statistics {
     uint64_t verified;

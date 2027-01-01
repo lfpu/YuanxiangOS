@@ -1,4 +1,4 @@
-# Yuanxiang OS 1.0 Taichu - Visual Migration
+# YuanxiangOS 1.0 Taichu - Visual Migration
 
 ## Architecture protection contract
 
@@ -10,9 +10,9 @@ Completed. Existing source, design v0.4, runtime acceptance and production artif
 
 ## Phase B and C1 - Initial implementation
 
-- Added shared product presentation metadata in sdk/include/graphos/system_brand.h: Yuanxiang OS 1.0 Taichu.
+- Added shared product presentation metadata in sdk/include/yuanxiangos/system_brand.h: YuanxiangOS 1.0 Taichu.
 - Updated desktop branding, About, Terminal and SSH welcome text, shell version output, GRUB menu labels and corresponding visible-label test expectation.
-- Preserved internal GraphOS identifiers, graphos prompts, boot parameters, SSH identification, application IDs and ABI versions.
+- Preserved internal YuanxiangOS identifiers, yuanxiangos prompts, boot parameters, SSH identification, application IDs and ABI versions.
 - Converted the original v0.4 transparent Jade Bi preview assets into three 128x128 ARGB resources using a host-only generator. No runtime image decoder or new library dependency.
 - Replaced only the existing logo drawing and static boot presentation functions in kernel/vga.cpp. The Jade disc, Ink Night background and exact English slogan are now used by the static boot presentation.
 
@@ -30,8 +30,8 @@ Completed. Existing source, design v0.4, runtime acceptance and production artif
 | Artifact | SHA256 |
 |---|---|
 | build/x86_64/kernel.bin | 2C861BB2CA601B264622670EDAC59B90AA3CD27EEA016B9B2251350CB248CCB3 |
-| build/x86_64/graphos.iso | FAABFB6914C32BA05A5E4C708A1C56F52BB7FE91D667647677526B3E2491E772 |
-| build/x86_64/graphos-hybrid.iso | 2092EE225D20EF7142731AEF4176FA83876955F950BF5B926BE42C6A0085F138 |
+| build/x86_64/yuanxiangos.iso | FAABFB6914C32BA05A5E4C708A1C56F52BB7FE91D667647677526B3E2491E772 |
+| build/x86_64/yuanxiangos-hybrid.iso | 2092EE225D20EF7142731AEF4176FA83876955F950BF5B926BE42C6A0085F138 |
 | build/toolchain/efi.img | 16FE4943FE2DE16477A5312D84ECA689D16625D0A1DF0FD9B422034FF4A6867D |
 
 ## Phase C2 - Boot animation feasibility boundary
@@ -72,7 +72,7 @@ All remaining runtime and visual acceptance must be demonstrated independently. 
 - Files interactive acceptance: FAIL in 39.1 seconds. Missing required runtime-probe background execution marker before GUI interaction. Evidence: build/yuanxiang-v1/files-input-_x6mw9b9/serial.log. Investigate fixture prerequisites before attributing this failure to the visual implementation. No assertion relaxation authorized.
 
 - x64 UEFI ordinary runtime matrix: 4/4 PASS in 61.2 seconds. Cumulative ordinary runtime matrix: 8/12 PASS.
-- Files failure investigation confirmed that the guest reached READY DESKTOP, registered all four GUI applications and passed existing Ring3, TTY, manifest and authorization checks. The ordinary image does not request graphos.runtime_probe=1, which the existing Files fixture explicitly requires. The failed invocation is retained as evidence. Rebuild a dedicated fixture image without changing production boot parameters or test assertions.
+- Files failure investigation confirmed that the guest reached READY DESKTOP, registered all four GUI applications and passed existing Ring3, TTY, manifest and authorization checks. The ordinary image does not request yuanxiangos.runtime_probe=1, which the existing Files fixture explicitly requires. The failed invocation is retained as evidence. Rebuild a dedicated fixture image without changing production boot parameters or test assertions.
 
 - Dedicated GUI fixture ISO packaging: PASS in 100.8 seconds, nine production applications, existing RuntimeProbe explicitly authorized only in the test configuration.
 - Files interactive regression: PASS in 66.5 seconds. All four desktop applications, trusted capabilities, single-instance activation, non-desktop rejection and resource reclamation passed. Evidence: build/yuanxiang-v1/gui-acceptance/files-input-vfepjxe9. This successful run supersedes the earlier missing-fixture-prerequisite failure.
@@ -81,17 +81,17 @@ All remaining runtime and visual acceptance must be demonstrated independently. 
 
 ### Native screenshot review
 
-- Actual QEMU Desktop, Files and Terminal screenshots reviewed at 1920x1080. Rice Paper palette, Song-inspired wallpaper, Jade Bi marks and Yuanxiang OS branding are visible.
-- Terminal correctly displays Welcome to Yuanxiang OS 1.0 Taichu and retains the compatible graphos prompt.
+- Actual QEMU Desktop, Files and Terminal screenshots reviewed at 1920x1080. Rice Paper palette, Song-inspired wallpaper, Jade Bi marks and YuanxiangOS branding are visible.
+- Terminal correctly displays Welcome to YuanxiangOS 1.0 Taichu and retains the compatible yuanxiangos prompt.
 - Existing application windows and bottom Dock remain functional. The current layout is intentionally retained to protect established application behavior; it is not the complete v0.4 left-Dock layout.
 - Ink Night interaction and early static boot screenshots still require dedicated acceptance.
 
 - Initial branded SSH runtime acceptance: FAIL in 49.9 seconds at the existing authorized SSH result check. Disposable private ISO packaging passed with nine applications. The reported error contained empty stderr; the root cause has not yet been established. Inspect the actual result condition and serial evidence before altering any code. SSH authentication, transport, authorization and protocol changes remain prohibited.
 
-- SSH failure investigation identified obsolete brand-dependent assertions: the existing test requires GraphOS in version output and GraphOS AMD64 in interactive output. Serial evidence confirms SSH listener startup and repeated completed sessions. The command_session.cpp diff contains presentation text changes only. The test now accepts an explicitly configured expected version, preserving exit-status, authentication, identity, permissions and session-recovery assertions. Original failure evidence retained. Retest required.
+- SSH failure investigation identified obsolete brand-dependent assertions: the existing test requires YuanxiangOS in version output and YuanxiangOS AMD64 in interactive output. Serial evidence confirms SSH listener startup and repeated completed sessions. The command_session.cpp diff contains presentation text changes only. The test now accepts an explicitly configured expected version, preserving exit-status, authentication, identity, permissions and session-recovery assertions. Original failure evidence retained. Retest required.
 - HTTP BIOS functional regression: 2/2 PASS in 65.6 seconds, Desktop and Headless. Verified GET/HEAD, fragmented requests, malformed requests, timeout, management isolation and repeated connections. HTTP protocol and response content unchanged.
 
-- Branded BIOS SSH acceptance: 2/2 PASS in 60.1 seconds after correcting the obsolete version expectation. Verified explicit Yuanxiang OS 1.0 Taichu (AMD64) output, authorized authentication, strict host identity, rejected keys/users, remote management denial, interactive PTY and session recovery. No SSH implementation changes were required to resolve the test failure.
+- Branded BIOS SSH acceptance: 2/2 PASS in 60.1 seconds after correcting the obsolete version expectation. Verified explicit YuanxiangOS 1.0 Taichu (AMD64) output, authorized authentication, strict host identity, rejected keys/users, remote management denial, interactive PTY and session recovery. No SSH implementation changes were required to resolve the test failure.
 
 - Native dual-theme interaction: PASS in 27.0 seconds. Real pointer input switched Rice Paper to Ink Night and back, with exact wallpaper-region pixel restoration. Evidence: build/yuanxiang-v1/visual-lz5ec88v.
 - x64 UEFI SSH acceptance: 2/2 PASS in 284.8 seconds.
@@ -100,7 +100,7 @@ All remaining runtime and visual acceptance must be demonstrated independently. 
 - Protected production kernel, BIOS ISO, hybrid ISO and EFI image: SHA256 comparison 4/4 PASS after all current runtime and SSH tests.
 
 - Native Ink Night screenshot reviewed: dark ink-green palette, celadon Jade Bi, Song-inspired wallpaper and matching Dock are visible. Both native themes have now been visually reviewed.
-- Embedded README, ABOUT and LICENSE documents retain historical GraphOS content intentionally. Their byte contents are used by existing filesystem and redirection acceptance tests; this migration does not alter embedded filesystem payload contracts or licensing statements.
+- Embedded README, ABOUT and LICENSE documents retain historical YuanxiangOS content intentionally. Their byte contents are used by existing filesystem and redirection acceptance tests; this migration does not alter embedded filesystem payload contracts or licensing statements.
 
 ### Reproducible delivery baseline
 
@@ -127,7 +127,7 @@ All remaining runtime and visual acceptance must be demonstrated independently. 
 - Remaining TLS scenarios: NOT RUN.
 - The fixture reused an existing TLSProbe.gapp from before the unified Manifest V2 migration. Its actual manifest version and compatibility must be inspected before concluding that this is a visual regression. Do not relax manifest validation, change the loader or change authorization policies.
 
-- TLS failure root cause investigation: readelf confirms the existing TLSProbe.gapp has no .graphos.manifest section. Current probe.cpp already declares GRAPHOS_SUPERVISED_MANIFEST(210, "TLS Probe", Diagnostic, DiagnosticMode), compatible with Manifest V2. Rebuild the existing diagnostic application using its original build target before retesting. No source change to the TLS implementation or protected runtime is required.
+- TLS failure root cause investigation: readelf confirms the existing TLSProbe.gapp has no .yuanxiangos.manifest section. Current probe.cpp already declares YUANXIANGOS_SUPERVISED_MANIFEST(210, "TLS Probe", Diagnostic, DiagnosticMode), compatible with Manifest V2. Rebuild the existing diagnostic application using its original build target before retesting. No source change to the TLS implementation or protected runtime is required.
 - Final artifact comparison after failed TLS invocation: all four protected production artifacts and both accepted Yuanxiang ISO hashes unchanged (6/6 PASS).
 
 ### TLS regression resolved
@@ -393,7 +393,7 @@ Boot-only implementation and scoped acceptance are complete. Physical hardware v
 - BIOS Desktop/Headless SSH interactive prompt and security regression: PASS.
 - Native HTTP Desktop/Headless regression: 2/2 PASS.
 - Host Web response encoder: 6/6 PASS.
-- Terminal and SSHService candidate binaries contain the new yuanxiang prompt and no legacy graphos prompt.
+- Terminal and SSHService candidate binaries contain the new yuanxiang prompt and no legacy yuanxiangos prompt.
 - All ten protected artifact SHA256 values match the desktop refinement starting baseline.
 - Source diff validation: PASS. Runtime changes are limited to the read-only BSP idle-accounting accessor. Existing scheduling, interrupt delivery, networking and idle decisions remain unchanged.
 - Dedicated native CPU-load test: idle motion PASS; workload launch observation unresolved. GUI registration rejection of a CLI-only executable is expected under the existing GUI registration contract and does not establish failure of the independent CLI registry. Further investigation is required before claiming native high-load suspension and recovery PASS.
@@ -416,13 +416,13 @@ Final desktop refinement candidate SHA256:
 - Wallpaper low-power mode controls decoration only; it does not change hardware power states. Automatic load protection uses measured BSP idle accounting, not whole-machine CPU utilization.
 - Physical hardware power consumption, battery-state integration and remote/locked graphical session integration: NOT RUN or unavailable through current presentation interfaces.
 - Native Web Management browser acceptance: NOT RUN. Host response encoder and updated page branding assertions: 6/6 PASS.
-- Existing internal GraphOS namespaces, SDK include paths, protocol identifiers, authentication usernames and ABI contracts remain unchanged.
+- Existing internal YuanxiangOS namespaces, SDK include paths, protocol identifiers, authentication usernames and ABI contracts remain unchanged.
 
 All three requested desktop refinement features have passed their scoped implementation checks. Native wallpaper motion and real high-load suspension/recovery are verified. Existing L0-L6 architecture is preserved. No production artifact promotion, Git commit or public distribution was performed.
 
 ### VirtualBox low-memory boot regression
 
-User deployment: build.bat sshhybridiso, graphos-hybrid-private.iso, VirtualBox 7.2.8, BIOS, PIIX3, one CPU, 32 MiB guest RAM and 128 MiB video RAM.
+User deployment: build.bat sshhybridiso, yuanxiangos-hybrid-private.iso, VirtualBox 7.2.8, BIOS, PIIX3, one CPU, 32 MiB guest RAM and 128 MiB video RAM.
 
 The production kernel is byte-identical to the previously accepted desktop refinement kernel. Multiboot2 header validation passes, but VirtualBox at 32 MiB fails before kernel serial output. Disposable VirtualBox tests with the exact same private ISO reproduce the failure at 32 MiB and reach Desktop readiness at both 64 and 128 MiB. The kernel file grew from 2229648 to 17353064 bytes after wallpaper resources were expanded. The physical kernel end moved from 0x00d4e000 to 0x01bcc000.
 

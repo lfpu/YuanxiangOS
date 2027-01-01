@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_SYNC_IRQ_SPINLOCK_H
-#define GRAPHOS_SYNC_IRQ_SPINLOCK_H
+#ifndef YUANXIANGOS_SYNC_IRQ_SPINLOCK_H
+#define YUANXIANGOS_SYNC_IRQ_SPINLOCK_H
 
 #include "spinlock.h"
 #include "../arch/x86/interrupt_state.h"
 
-namespace GraphOS::Sync {
+namespace YuanxiangOS::Sync {
 
 // Disable local maskable interrupts before acquiring the shared lock.
 // Release the lock before restoring the original interrupt state.

@@ -1,7 +1,7 @@
 #include "user_memory.h"
 #include "../memory/physical_memory.h"
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Process {
 
 using Memory::VirtualMemory;

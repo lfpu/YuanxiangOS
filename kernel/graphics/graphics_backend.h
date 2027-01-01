@@ -1,8 +1,8 @@
-#ifndef GRAPHOS_GRAPHICS_BACKEND_H
-#define GRAPHOS_GRAPHICS_BACKEND_H
+#ifndef YUANXIANGOS_GRAPHICS_BACKEND_H
+#define YUANXIANGOS_GRAPHICS_BACKEND_H
 #include <stdint.h>
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Graphics {
 
 enum class BackendKind : uint8_t {

@@ -2,7 +2,7 @@
 #include <cassert>
 #include <cstdio>
 
-using namespace GraphOS::Services::Watchdog;
+using namespace YuanxiangOS::Services::Watchdog;
 
 int main() {
     Progress progress;

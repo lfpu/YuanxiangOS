@@ -3,7 +3,7 @@
 #include "persistent_files_test.cpp"
 #undef main
 
-namespace PS = GraphOS::Services::PersistentState;
+namespace PS = YuanxiangOS::Services::PersistentState;
 static PS::State state{};
 static uint8_t batch[PS::LogCapacity + 1];
 

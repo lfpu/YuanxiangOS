@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_WEB_REQUEST_PARSER_H
-#define GRAPHOS_WEB_REQUEST_PARSER_H
+#ifndef YUANXIANGOS_WEB_REQUEST_PARSER_H
+#define YUANXIANGOS_WEB_REQUEST_PARSER_H
 
 #include "request.h"
 #include "../http_service/http_parser.h"
 
-namespace GraphOS::Web {
+namespace YuanxiangOS::Web {
 
 // One HTTP/1.1 request per TLS connection. No pipelining or chunked bodies.
 class RequestParser {

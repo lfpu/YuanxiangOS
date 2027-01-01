@@ -1,8 +1,8 @@
-#ifndef GRAPHOS_ACPI_RTC_CAPABILITIES_H
-#define GRAPHOS_ACPI_RTC_CAPABILITIES_H
+#ifndef YUANXIANGOS_ACPI_RTC_CAPABILITIES_H
+#define YUANXIANGOS_ACPI_RTC_CAPABILITIES_H
 #include "acpi_tables.h"
 
-namespace GraphOS::Boot::ACPI {
+namespace YuanxiangOS::Boot::ACPI {
 
 struct RtcCapabilities {
     bool valid = false;

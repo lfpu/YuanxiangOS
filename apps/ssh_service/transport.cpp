@@ -1,8 +1,8 @@
 #include "transport.h"
 
-extern "C" void graphos_secure_zero(void*, size_t);
+extern "C" void yuanxiangos_secure_zero(void*, size_t);
 
-namespace GraphOS::SSH {
+namespace YuanxiangOS::SSH {
 namespace {
 constexpr uint8_t NewKeys = 21;
 }
@@ -13,7 +13,7 @@ void Transport::fail() {
     failed_ = true;
     tx_.clear();
     rx_.clear();
-    graphos_secure_zero(&pending_, sizeof(pending_));
+    yuanxiangos_secure_zero(&pending_, sizeof(pending_));
     prepared_ = false;
 }
 
@@ -39,12 +39,12 @@ bool Transport::encode(View payload, uint8_t* output, uint32_t capacity, RandomF
     ++tx_sequence_;
     if (newkeys) {
         if (!tx_.initialize({pending_.server_to_client, 64}, tx_sequence_)) {
-            graphos_secure_zero(output, written);
+            yuanxiangos_secure_zero(output, written);
             written = 0;
             fail(); return false;
         }
         tx_encrypted_ = true;
-        graphos_secure_zero(pending_.server_to_client, 64);
+        yuanxiangos_secure_zero(pending_.server_to_client, 64);
     }
     return true;
 }
@@ -65,7 +65,7 @@ PacketResult Transport::decode(View input, uint8_t* plaintext, uint32_t capacity
             fail(); return PacketResult::Invalid;
         }
         rx_encrypted_ = true;
-        graphos_secure_zero(pending_.client_to_server, 64);
+        yuanxiangos_secure_zero(pending_.client_to_server, 64);
     }
     return PacketResult::Complete;
 }

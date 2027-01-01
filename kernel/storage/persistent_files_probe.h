@@ -1,13 +1,13 @@
-#ifndef GRAPHOS_PERSISTENT_FILES_PROBE_H
-#define GRAPHOS_PERSISTENT_FILES_PROBE_H
+#ifndef YUANXIANGOS_PERSISTENT_FILES_PROBE_H
+#define YUANXIANGOS_PERSISTENT_FILES_PROBE_H
 
-#if defined(GRAPHOS_BLOCK_WRITE_FIXTURE)
+#if defined(YUANXIANGOS_BLOCK_WRITE_FIXTURE)
 #include "persistent_files.h"
 #include "block_write_policy.h"
 #include "virtio_blk.h"
 #include "../port.h"
 
-namespace GraphOS::Storage::PersistentFilesProbe {
+namespace YuanxiangOS::Storage::PersistentFilesProbe {
 namespace {
 namespace F = PersistentFiles;
 namespace W = WritePolicy;
@@ -120,6 +120,6 @@ inline void run(uint32_t stage) {
     log(passed ? "[PERSISTENT-FILES] PASS\r\n" : "[PERSISTENT-FILES] TEST FAILED\r\n");
 }
 
-} // namespace GraphOS::Storage::PersistentFilesProbe
+} // namespace YuanxiangOS::Storage::PersistentFilesProbe
 #endif
 #endif

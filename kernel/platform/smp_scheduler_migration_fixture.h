@@ -1,7 +1,7 @@
-#ifndef GRAPHOS_PLATFORM_SMP_SCHEDULER_MIGRATION_FIXTURE_H
-#define GRAPHOS_PLATFORM_SMP_SCHEDULER_MIGRATION_FIXTURE_H
+#ifndef YUANXIANGOS_PLATFORM_SMP_SCHEDULER_MIGRATION_FIXTURE_H
+#define YUANXIANGOS_PLATFORM_SMP_SCHEDULER_MIGRATION_FIXTURE_H
 
-#if !defined(GRAPHOS_SMP_FIXTURE)
+#if !defined(YUANXIANGOS_SMP_FIXTURE)
 #error Scheduler migration is acceptance-only
 #endif
 
@@ -11,7 +11,7 @@
 #include "../arch/x86/scheduler_context64.h"
 #include "../sync/atomic.h"
 
-namespace GraphOS::Platform::SmpFixture::MigrationAcceptance {
+namespace YuanxiangOS::Platform::SmpFixture::MigrationAcceptance {
 namespace S = Process::Smp;
 namespace C = X86::SchedulerContext64;
 namespace R = X86::SchedulerReturn64;

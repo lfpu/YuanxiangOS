@@ -94,7 +94,7 @@ def verify_policy(root):
     require(metadata.get('applicationLicenseChoice') == 'developer-controlled', 'Application licensing must remain developer-controlled')
     require(metadata.get('publicReleaseReviewRequired') is True, 'Release review must remain enabled')
     for name in ('LICENSE-MIT.txt', 'LICENSE-SDK.txt', 'license-map.json'):
-        path = root / 'licenses/graphos' / name
+        path = root / 'licenses/yuanxiangos' / name
         require(path.is_file() and path.stat().st_size > 0, 'Missing first-party licensing file: ' + name)
         require(digest(path) == digest(HERE / 'licensing' / name), 'First-party licensing file differs from project policy: ' + name)
     return metadata

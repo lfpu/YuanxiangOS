@@ -1,13 +1,13 @@
-#ifndef GRAPHOS_WALLPAPER_SCENE_H
-#define GRAPHOS_WALLPAPER_SCENE_H
+#ifndef YUANXIANGOS_WALLPAPER_SCENE_H
+#define YUANXIANGOS_WALLPAPER_SCENE_H
 #include "wallpaper_sampling.h"
 #include "wallpaper_motion.h"
 #include "wallpaper_layers.h"
 
-namespace GraphOS::Graphics::Wallpaper {
+namespace YuanxiangOS::Graphics::Wallpaper {
 
 inline unsigned sample_alpha(const uint8_t* mask,int32_t x,int32_t y) {
-    using namespace GraphOS::BrandAssets;
+    using namespace YuanxiangOS::BrandAssets;
     if(x<0 || y<0 || x>((LayerWidth-1)<<8) || y>((LayerHeight-1)<<8))return 0;
     const unsigned ix=unsigned(x)>>8, iy=unsigned(y)>>8;
     const unsigned fx=unsigned(x)&255u, fy=unsigned(y)&255u;
@@ -33,7 +33,7 @@ inline uint32_t layer(uint32_t background,uint32_t color,const uint8_t* mask,int
 // Original 1440x900 scene coordinates mapped into padded masks.
 // The four masks are shared by both themes; no runtime texture allocation.
 inline uint32_t scene_pixel(bool ink,int32_t x,int32_t y,const MotionFrame& frame) {
-    using namespace GraphOS::BrandAssets;
+    using namespace YuanxiangOS::BrandAssets;
     x+=LayerPadX*256;
     y+=LayerPadY*256;
     const uint32_t mountain=ink?0x718c78u:0x9ead9bu;

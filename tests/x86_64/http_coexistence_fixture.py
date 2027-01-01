@@ -31,7 +31,7 @@ def no_http(port):
 
 def exercise_http_coexistence(console, process, ssh, client, port):
     console.wait('[SERIAL-MGMT] LOCAL ADMIN ENABLED')
-    console.wait('graphos-admin> ')
+    console.wait('yuanxiangos-admin> ')
     original_ssh = wait_state(console, 'ssh', 'Running')
     original_http = wait_state(console, 'http', 'Running')
     assert original_ssh != original_http
@@ -41,7 +41,7 @@ def exercise_http_coexistence(console, process, ssh, client, port):
     assert 'ssh: Running configured enabled' in status, status
     health(port)
     for command in ('service stop http', 'service start http', 'service status http', 'server status'):
-        result = ssh(client, 'graphos', command)
+        result = ssh(client, 'yuanxiangos', command)
         assert result.returncode != 0 and 'permission denied' in result.stdout, result.stdout
     assert wait_state(console, 'http', 'Running') == original_http
     assert wait_state(console, 'ssh', 'Running') == original_ssh
@@ -50,7 +50,7 @@ def exercise_http_coexistence(console, process, ssh, client, port):
         assert 'Service stop requested.' in result, result
         wait_state(console, 'http', 'Stopped')
         no_http(port)
-        assert ssh(client, 'graphos', 'version').returncode == 0
+        assert ssh(client, 'yuanxiangos', 'version').returncode == 0
         assert wait_state(console, 'ssh', 'Running') == original_ssh
         result = console.command('service start http')
         assert 'Service start requested.' in result, result
@@ -62,7 +62,7 @@ def exercise_http_coexistence(console, process, ssh, client, port):
     result = console.command('service stop ssh')
     assert 'Service stop requested.' in result, result
     wait_state(console, 'ssh', 'Stopped')
-    assert ssh(client, 'graphos', 'version').returncode != 0
+    assert ssh(client, 'yuanxiangos', 'version').returncode != 0
     for _ in range(8):
         health(port)
     assert wait_state(console, 'http', 'Running') == original_http
@@ -71,8 +71,8 @@ def exercise_http_coexistence(console, process, ssh, client, port):
     assert wait_state(console, 'ssh', 'Running') != original_ssh
     deadline = time.monotonic() + 30
     while time.monotonic() < deadline:
-        result = ssh(client, 'graphos', 'version')
-        if result.returncode == 0 and 'GraphOS' in result.stdout:
+        result = ssh(client, 'yuanxiangos', 'version')
+        if result.returncode == 0 and 'YuanxiangOS' in result.stdout:
             break
         time.sleep(0.3)
     else:

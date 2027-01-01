@@ -1,7 +1,7 @@
-#ifndef GRAPHOS_PLATFORM_CLOCK_EVENT_MODE_H
-#define GRAPHOS_PLATFORM_CLOCK_EVENT_MODE_H
+#ifndef YUANXIANGOS_PLATFORM_CLOCK_EVENT_MODE_H
+#define YUANXIANGOS_PLATFORM_CLOCK_EVENT_MODE_H
 
-namespace GraphOS::Platform::ClockEvent {
+namespace YuanxiangOS::Platform::ClockEvent {
 
 enum class Request { Pit, LocalApic, Calibrate, Invalid };
 
@@ -27,7 +27,7 @@ constexpr Request parse_event_request(const char* line) {
         const char* begin = line;
         while (*line && !event_whitespace(*line)) ++line;
         const char* end = line;
-        constexpr char prefix[] = "graphos.clockevent";
+        constexpr char prefix[] = "yuanxiangos.clockevent";
         const char* current = begin;
         unsigned index = 0;
         while (current != end && prefix[index] && *current == prefix[index]) {
@@ -49,21 +49,21 @@ constexpr Request parse_event_request(const char* line) {
 static_assert(parse_event_request(nullptr) == Request::Pit);
 static_assert(parse_event_request("") == Request::Pit);
 static_assert(parse_event_request(" \t\r\n") == Request::Pit);
-static_assert(parse_event_request("graphos.irq=apic graphos.clocksource=hpet") == Request::Pit);
-static_assert(parse_event_request("graphos.clockevent=pit") == Request::Pit);
-static_assert(parse_event_request("graphos.clockevent=lapic") == Request::LocalApic);
-static_assert(parse_event_request("graphos.clockevent=calibrate") == Request::Calibrate);
-static_assert(parse_event_request("graphos.irq=apic graphos.clockevent=calibrate graphos.clocksource=hpet") == Request::Calibrate);
-static_assert(parse_event_request("\tgraphos.clockevent=lapic\r\n") == Request::LocalApic);
-static_assert(parse_event_request("graphos.clockevent") == Request::Invalid);
-static_assert(parse_event_request("graphos.clockevent=") == Request::Invalid);
-static_assert(parse_event_request("graphos.clockevent=hpet") == Request::Invalid);
-static_assert(parse_event_request("graphos.clockevent=LAPIC") == Request::Invalid);
-static_assert(parse_event_request("graphos.clockevent=lapicx") == Request::Invalid);
-static_assert(parse_event_request("graphos.clockevent=pit graphos.clockevent=lapic") == Request::Invalid);
-static_assert(parse_event_request("graphos.clockevent=calibrate graphos.clockevent=calibrate") == Request::Invalid);
-static_assert(parse_event_request("graphos.clockevent_extra=lapic") == Request::Pit);
-static_assert(parse_event_request("other=graphos.clockevent=lapic") == Request::Pit);
+static_assert(parse_event_request("yuanxiangos.irq=apic yuanxiangos.clocksource=hpet") == Request::Pit);
+static_assert(parse_event_request("yuanxiangos.clockevent=pit") == Request::Pit);
+static_assert(parse_event_request("yuanxiangos.clockevent=lapic") == Request::LocalApic);
+static_assert(parse_event_request("yuanxiangos.clockevent=calibrate") == Request::Calibrate);
+static_assert(parse_event_request("yuanxiangos.irq=apic yuanxiangos.clockevent=calibrate yuanxiangos.clocksource=hpet") == Request::Calibrate);
+static_assert(parse_event_request("\tyuanxiangos.clockevent=lapic\r\n") == Request::LocalApic);
+static_assert(parse_event_request("yuanxiangos.clockevent") == Request::Invalid);
+static_assert(parse_event_request("yuanxiangos.clockevent=") == Request::Invalid);
+static_assert(parse_event_request("yuanxiangos.clockevent=hpet") == Request::Invalid);
+static_assert(parse_event_request("yuanxiangos.clockevent=LAPIC") == Request::Invalid);
+static_assert(parse_event_request("yuanxiangos.clockevent=lapicx") == Request::Invalid);
+static_assert(parse_event_request("yuanxiangos.clockevent=pit yuanxiangos.clockevent=lapic") == Request::Invalid);
+static_assert(parse_event_request("yuanxiangos.clockevent=calibrate yuanxiangos.clockevent=calibrate") == Request::Invalid);
+static_assert(parse_event_request("yuanxiangos.clockevent_extra=lapic") == Request::Pit);
+static_assert(parse_event_request("other=yuanxiangos.clockevent=lapic") == Request::Pit);
 
 }
 #endif

@@ -1,7 +1,7 @@
 #include "sdio_cis.h"
 #include "sdio_bus.h"
 
-namespace GraphOS::Net::SDIO {
+namespace YuanxiangOS::Net::SDIO {
 namespace {
 constexpr uint8_t TupleNull = 0x00;
 constexpr uint8_t TupleEnd = 0xff;

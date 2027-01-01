@@ -2,10 +2,10 @@
 
 extern "C" {
 #include "curve25519.h"
-void graphos_secure_zero(void*, size_t);
+void yuanxiangos_secure_zero(void*, size_t);
 }
 
-namespace GraphOS::SSH {
+namespace YuanxiangOS::SSH {
 namespace {
 constexpr uint32_t MaxAuthRequest = 1024;
 
@@ -97,7 +97,7 @@ AuthResult authenticate_public_key(View request, View session_id,
     if (!signed_writer.string(session_id) || !signed_writer.bytes({request.data, signed_length})) return AuthResult::Malformed;
     const View data = signed_writer.result();
     const bool valid = dropbear_ed25519_verify(data.data, data.size, signature.data, signature.size, authorized.public_key) == 0;
-    graphos_secure_zero(signed_data, sizeof(signed_data));
+    yuanxiangos_secure_zero(signed_data, sizeof(signed_data));
     if (!valid) return reject(response);
     if (!response.byte(52)) return AuthResult::Malformed;
     return AuthResult::Authenticated;

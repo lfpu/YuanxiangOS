@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_NET_SDIO_BUS_H
-#define GRAPHOS_NET_SDIO_BUS_H
+#ifndef YUANXIANGOS_NET_SDIO_BUS_H
+#define YUANXIANGOS_NET_SDIO_BUS_H
 #include "sdio.h"
 #include "sdhci_command.h"
 
-namespace GraphOS::Net::SDIO {
+namespace YuanxiangOS::Net::SDIO {
 
 struct CardInfo {
     uint16_t rca;

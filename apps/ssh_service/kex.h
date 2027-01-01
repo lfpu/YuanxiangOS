@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_SSH_KEX_H
-#define GRAPHOS_SSH_KEX_H
+#ifndef YUANXIANGOS_SSH_KEX_H
+#define YUANXIANGOS_SSH_KEX_H
 
 #include "wire.h"
 
-namespace GraphOS::SSH {
+namespace YuanxiangOS::SSH {
 
 struct KexProposal {
     View algorithms[10];

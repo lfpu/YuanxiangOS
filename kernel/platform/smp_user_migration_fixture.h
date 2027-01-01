@@ -1,7 +1,7 @@
-#ifndef GRAPHOS_PLATFORM_SMP_USER_MIGRATION_FIXTURE_H
-#define GRAPHOS_PLATFORM_SMP_USER_MIGRATION_FIXTURE_H
+#ifndef YUANXIANGOS_PLATFORM_SMP_USER_MIGRATION_FIXTURE_H
+#define YUANXIANGOS_PLATFORM_SMP_USER_MIGRATION_FIXTURE_H
 
-#if !defined(GRAPHOS_SMP_FIXTURE)
+#if !defined(YUANXIANGOS_SMP_FIXTURE)
 #error User migration is acceptance-only
 #endif
 
@@ -14,7 +14,7 @@ extern "C" const uint8_t ap_user_migration_program_end[];
 extern "C" const uint8_t ap_user_migration_resume[];
 extern "C" const uint8_t ap_user_migration_terminal[];
 
-namespace GraphOS::Platform::SmpFixture::UserMigrationAcceptance {
+namespace YuanxiangOS::Platform::SmpFixture::UserMigrationAcceptance {
 namespace M = Memory;
 namespace S = Process::Smp;
 namespace R = X86::SchedulerReturn64;

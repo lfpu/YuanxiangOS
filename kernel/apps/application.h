@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_APPLICATION_H
-#define GRAPHOS_APPLICATION_H
+#ifndef YUANXIANGOS_APPLICATION_H
+#define YUANXIANGOS_APPLICATION_H
 
 #include <stdint.h>
 
-namespace GraphOS {
+namespace YuanxiangOS {
 
 using AppId = uint32_t;
 using AppInstanceHandle = uint32_t;
@@ -69,6 +69,6 @@ struct ApplicationDescriptor {
     void (*on_destroy)(Application&, ApplicationContext&);
 };
 
-} // namespace GraphOS
+} // namespace YuanxiangOS
 
 #endif

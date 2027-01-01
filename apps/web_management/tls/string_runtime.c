@@ -60,26 +60,26 @@ char* strstr(const char* haystack, const char* needle) {
 }
 
 /* Locale-independent ASCII conversion for certificate names. */
-int graphos_tls_tolower(int value) {
+int yuanxiangos_tls_tolower(int value) {
     if (value >= 'A' && value <= 'Z') return value + ('a' - 'A');
     return value;
 }
 
-int graphos_tls_toupper(int value) {
+int yuanxiangos_tls_toupper(int value) {
     if (value >= 'a' && value <= 'z') return value - ('a' - 'A');
     return value;
 }
 
-int graphos_tls_isalnum(int value) {
+int yuanxiangos_tls_isalnum(int value) {
     return (value >= '0' && value <= '9') ||
            (value >= 'A' && value <= 'Z') ||
            (value >= 'a' && value <= 'z');
 }
 
-int graphos_tls_isascii(int value) {
+int yuanxiangos_tls_isascii(int value) {
     return value >= 0 && value <= 127;
 }
 
-int graphos_tls_isspace(int value) {
+int yuanxiangos_tls_isspace(int value) {
     return value == ' ' || (value >= '\t' && value <= '\r');
 }

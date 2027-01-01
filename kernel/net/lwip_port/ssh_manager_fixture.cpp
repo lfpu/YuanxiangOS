@@ -5,12 +5,12 @@
 #include "../../process/process.h"
 #include "../../port.h"
 
-#if defined(GRAPHOS_SSH_SERVICE_FIXTURE)
+#if defined(YUANXIANGOS_SSH_SERVICE_FIXTURE)
 #include "service_fixture.h"
 #endif
 
-namespace GraphOS::Net::SSHService {
-#if defined(GRAPHOS_SSH_SERVICE_FIXTURE)
+namespace YuanxiangOS::Net::SSHService {
+#if defined(YUANXIANGOS_SSH_SERVICE_FIXTURE)
 namespace {
 unsigned phase = 0;
 uint32_t first_pid = 0;
@@ -47,7 +47,7 @@ void fail() {
 #endif
 
 void poll_fixture() {
-#if defined(GRAPHOS_SSH_SERVICE_FIXTURE)
+#if defined(YUANXIANGOS_SSH_SERVICE_FIXTURE)
     poll();
     if (phase == 255 || phase == 4) return;
     if (!Lwip::ready() || !Lwip::connected() || !Lwip::address()) return;

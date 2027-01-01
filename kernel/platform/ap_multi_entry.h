@@ -1,18 +1,18 @@
-#ifndef GRAPHOS_PLATFORM_AP_MULTI_ENTRY_H
-#define GRAPHOS_PLATFORM_AP_MULTI_ENTRY_H
+#ifndef YUANXIANGOS_PLATFORM_AP_MULTI_ENTRY_H
+#define YUANXIANGOS_PLATFORM_AP_MULTI_ENTRY_H
 
-#if !defined(GRAPHOS_AP_MULTI_FIXTURE)
+#if !defined(YUANXIANGOS_AP_MULTI_FIXTURE)
 #error Multi-AP execution entry is acceptance-only
 #endif
 
 #include "ap_startup_prepare.h"
 #include "ap_startup_slots.h"
-#if defined(GRAPHOS_SMP_FIXTURE)
+#if defined(YUANXIANGOS_SMP_FIXTURE)
 #include "smp_sync_worker.h"
 #include "smp_runtime_ipi.h"
 #endif
 
-namespace GraphOS::Platform::ApStartup::MultiEntry {
+namespace YuanxiangOS::Platform::ApStartup::MultiEntry {
 
 // Permanent, independent launch resources. Never use preparation-test
 // descriptors here: those objects are single-use and have been retired.
@@ -73,7 +73,7 @@ inline StartupContext* context(uint32_t id) {
     }
     publish_stage(ctx, StartupStage::PrivateDescriptorsActive);
     publish_stage(ctx, StartupStage::Parked);
-#if defined(GRAPHOS_SMP_FIXTURE)
+#if defined(YUANXIANGOS_SMP_FIXTURE)
     // In the SMP fixture the startup handshake is only a descriptor-ready
     // acknowledgment. An independent work gate controls actual execution.
     // The AP never becomes scheduler-online and retains IF=0.

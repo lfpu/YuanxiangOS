@@ -1,6 +1,6 @@
 #include "tcp.h"
 
-namespace GraphOS::Net::TCP {
+namespace YuanxiangOS::Net::TCP {
 namespace {
 uint16_t get16(const uint8_t* p) {
     return static_cast<uint16_t>((uint16_t(p[0]) << 8) | p[1]);

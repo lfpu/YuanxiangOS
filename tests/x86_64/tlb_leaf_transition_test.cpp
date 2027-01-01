@@ -3,9 +3,9 @@
 #include <cstdio>
 #include <initializer_list>
 
-using namespace GraphOS::Memory;
-using namespace GraphOS::Memory::Smp;
-using namespace GraphOS::Memory::Paging64;
+using namespace YuanxiangOS::Memory;
+using namespace YuanxiangOS::Memory::Smp;
+using namespace YuanxiangOS::Memory::Paging64;
 
 int main() {
     constexpr uintptr_t a = 0x200000;

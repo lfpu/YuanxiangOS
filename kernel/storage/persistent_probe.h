@@ -1,7 +1,7 @@
-#ifndef GRAPHOS_PERSISTENT_PROBE_H
-#define GRAPHOS_PERSISTENT_PROBE_H
+#ifndef YUANXIANGOS_PERSISTENT_PROBE_H
+#define YUANXIANGOS_PERSISTENT_PROBE_H
 
-#if defined(GRAPHOS_BLOCK_WRITE_FIXTURE)
+#if defined(YUANXIANGOS_BLOCK_WRITE_FIXTURE)
 #include "persistent_store.h"
 #include "persistent_files_probe.h"
 #include "../services/persistent_state_probe.h"
@@ -11,7 +11,7 @@
 #include "../services/serial_management_policy.h"
 #include "../port.h"
 
-namespace GraphOS::Storage::PersistentProbe {
+namespace YuanxiangOS::Storage::PersistentProbe {
 namespace {
 namespace P = Persistent;
 namespace W = WritePolicy;
@@ -34,21 +34,21 @@ Mode requested() {
         if (!*cursor) break;
         const char* begin = cursor;
         while (*cursor && !Policy::whitespace(*cursor)) ++cursor;
-        if (!Policy::prefix(begin, cursor, "graphos.persistent_probe")) continue;
+        if (!Policy::prefix(begin, cursor, "yuanxiangos.persistent_probe")) continue;
         if (mode != Mode::Off) return Mode::Invalid;
-        if (Policy::equals(begin, cursor, "graphos.persistent_probe=initialize")) mode = Mode::Initialize;
-        else if (Policy::equals(begin, cursor, "graphos.persistent_probe=update")) mode = Mode::Update;
-        else if (Policy::equals(begin, cursor, "graphos.persistent_probe=verify")) mode = Mode::Verify;
-        else if (Policy::equals(begin, cursor, "graphos.persistent_probe=interrupt1")) mode = Mode::Interrupt1;
-        else if (Policy::equals(begin, cursor, "graphos.persistent_probe=interrupt2")) mode = Mode::Interrupt2;
-        else if (Policy::equals(begin, cursor, "graphos.persistent_probe=interrupt3")) mode = Mode::Interrupt3;
-        else if (Policy::equals(begin, cursor, "graphos.persistent_probe=verify-previous")) mode = Mode::VerifyPrevious;
-        else if (Policy::equals(begin, cursor, "graphos.persistent_probe=files-initialize")) mode = Mode::FilesInitialize;
-        else if (Policy::equals(begin, cursor, "graphos.persistent_probe=files-update")) mode = Mode::FilesUpdate;
-        else if (Policy::equals(begin, cursor, "graphos.persistent_probe=files-verify")) mode = Mode::FilesVerify;
-        else if (Policy::equals(begin, cursor, "graphos.persistent_probe=state-initialize")) mode = Mode::StateInitialize;
-        else if (Policy::equals(begin, cursor, "graphos.persistent_probe=state-update")) mode = Mode::StateUpdate;
-        else if (Policy::equals(begin, cursor, "graphos.persistent_probe=state-verify")) mode = Mode::StateVerify;
+        if (Policy::equals(begin, cursor, "yuanxiangos.persistent_probe=initialize")) mode = Mode::Initialize;
+        else if (Policy::equals(begin, cursor, "yuanxiangos.persistent_probe=update")) mode = Mode::Update;
+        else if (Policy::equals(begin, cursor, "yuanxiangos.persistent_probe=verify")) mode = Mode::Verify;
+        else if (Policy::equals(begin, cursor, "yuanxiangos.persistent_probe=interrupt1")) mode = Mode::Interrupt1;
+        else if (Policy::equals(begin, cursor, "yuanxiangos.persistent_probe=interrupt2")) mode = Mode::Interrupt2;
+        else if (Policy::equals(begin, cursor, "yuanxiangos.persistent_probe=interrupt3")) mode = Mode::Interrupt3;
+        else if (Policy::equals(begin, cursor, "yuanxiangos.persistent_probe=verify-previous")) mode = Mode::VerifyPrevious;
+        else if (Policy::equals(begin, cursor, "yuanxiangos.persistent_probe=files-initialize")) mode = Mode::FilesInitialize;
+        else if (Policy::equals(begin, cursor, "yuanxiangos.persistent_probe=files-update")) mode = Mode::FilesUpdate;
+        else if (Policy::equals(begin, cursor, "yuanxiangos.persistent_probe=files-verify")) mode = Mode::FilesVerify;
+        else if (Policy::equals(begin, cursor, "yuanxiangos.persistent_probe=state-initialize")) mode = Mode::StateInitialize;
+        else if (Policy::equals(begin, cursor, "yuanxiangos.persistent_probe=state-update")) mode = Mode::StateUpdate;
+        else if (Policy::equals(begin, cursor, "yuanxiangos.persistent_probe=state-verify")) mode = Mode::StateVerify;
         else return Mode::Invalid;
     }
     if (mode != Mode::Off && !W::requested(text)) return Mode::Invalid;
@@ -189,6 +189,6 @@ inline bool run_if_requested() {
     return true;
 }
 
-} // namespace GraphOS::Storage::PersistentProbe
+} // namespace YuanxiangOS::Storage::PersistentProbe
 #endif
 #endif

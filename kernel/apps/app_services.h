@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_APP_SERVICES_H
-#define GRAPHOS_APP_SERVICES_H
+#ifndef YUANXIANGOS_APP_SERVICES_H
+#define YUANXIANGOS_APP_SERVICES_H
 
 #include "application.h"
 
-namespace GraphOS {
+namespace YuanxiangOS {
 
 struct WindowInfo {
     WindowHandle handle;
@@ -53,6 +53,6 @@ struct AppServices {
     Result (*close_file)(const ApplicationContext&, FileHandle);
 };
 
-} // namespace GraphOS
+} // namespace YuanxiangOS
 
 #endif

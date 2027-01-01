@@ -1,8 +1,8 @@
-#ifndef GRAPHOS_SOCKET_SERVICE_H
-#define GRAPHOS_SOCKET_SERVICE_H
+#ifndef YUANXIANGOS_SOCKET_SERVICE_H
+#define YUANXIANGOS_SOCKET_SERVICE_H
 #include <stdint.h>
 
-namespace GraphOS::Net::Sockets {
+namespace YuanxiangOS::Net::Sockets {
 
 // Main-context TCP endpoint service. Handles are owned by a process.
 // A positive handle includes a generation to reject stale descriptors.
@@ -37,7 +37,7 @@ int32_t peer(uint32_t owner, uint32_t handle, uint32_t& address, uint32_t& port)
 unsigned active_count(uint32_t owner);
 void release_owner(uint32_t owner);
 
-#if defined(GRAPHOS_WEB_MANAGEMENT_FIXTURE)
+#if defined(YUANXIANGOS_WEB_MANAGEMENT_FIXTURE)
 // Supervisor-only diagnostic. Never published through a userspace syscall.
 // Observe an already accepted connected socket without altering its state.
 uint32_t fixture_connected_handle(uint32_t owner);

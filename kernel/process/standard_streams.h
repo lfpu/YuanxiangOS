@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_PROCESS_STANDARD_STREAMS_H
-#define GRAPHOS_PROCESS_STANDARD_STREAMS_H
+#ifndef YUANXIANGOS_PROCESS_STANDARD_STREAMS_H
+#define YUANXIANGOS_PROCESS_STANDARD_STREAMS_H
 
 #include "tty.h"
-#include "../../sdk/include/graphos/stdio.h"
+#include "../../sdk/include/yuanxiangos/stdio.h"
 
-namespace GraphOS::Process {
+namespace YuanxiangOS::Process {
 
 // Zero-initializable process-local descriptor bindings. TTY remains the
 // authoritative owner of endpoint resources and readiness notifications.

@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_SSH_TRANSPORT_H
-#define GRAPHOS_SSH_TRANSPORT_H
+#ifndef YUANXIANGOS_SSH_TRANSPORT_H
+#define YUANXIANGOS_SSH_TRANSPORT_H
 #include "encrypted_packet.h"
 #include "key_exchange.h"
 
-namespace GraphOS::SSH {
+namespace YuanxiangOS::SSH {
 
 // Server-side transport for the initial key exchange.
 // A failed transport must be destroyed, never restarted with the same keys.

@@ -1,7 +1,7 @@
 #include "embedded_fs.h"
 #include "../fs.h"
 
-namespace GraphOS::Vfs::EmbeddedFs {
+namespace YuanxiangOS::Vfs::EmbeddedFs {
 namespace {
 MountId root_mount = InvalidMount;
 

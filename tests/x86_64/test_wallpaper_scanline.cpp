@@ -1,8 +1,8 @@
 #include "../../kernel/graphics/wallpaper_scanline.h"
 #include <cassert>
 #include <cstdio>
-using namespace GraphOS::Graphics::Wallpaper;
-using namespace GraphOS::BrandAssets;
+using namespace YuanxiangOS::Graphics::Wallpaper;
+using namespace YuanxiangOS::BrandAssets;
 
 static void verify(const uint8_t* mask){
     RidgeBounds bounds;

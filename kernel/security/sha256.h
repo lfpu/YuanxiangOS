@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_SECURITY_SHA256_H
-#define GRAPHOS_SECURITY_SHA256_H
+#ifndef YUANXIANGOS_SECURITY_SHA256_H
+#define YUANXIANGOS_SECURITY_SHA256_H
 
 #include <stdint.h>
 #include <stddef.h>
 
-namespace GraphOS::Security {
+namespace YuanxiangOS::Security {
 
 // Allocation-free SHA-256 for immutable executable identity verification.
 // This implementation does not provide signature verification or Secure Boot.

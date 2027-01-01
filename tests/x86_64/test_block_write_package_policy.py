@@ -14,7 +14,7 @@ def main():
     work = ROOT / 'build/runtime-acceptance/block-write'
     grub = work / 'desktop.cfg'
     protected = work / 'desktop.iso'
-    token = 'graphos.block_write=fixture'
+    token = 'yuanxiangos.block_write=fixture'
     auth = ['--allow-block-write']
     assert b'[BLOCK-WRITE-FIXTURE]' not in normal.read_bytes()
     binary = fixture.read_bytes()
@@ -54,8 +54,8 @@ def main():
             'missing': original.replace(token, ''),
             'partial': original.replace(token, '', 1),
             'duplicate': original.replace(token, token + ' ' + token, 1),
-            'conflict': original.replace(token, token + ' graphos.block_write=off', 1),
-            'invalid': original.replace(token, 'graphos.block_write=invalid'),
+            'conflict': original.replace(token, token + ' yuanxiangos.block_write=off', 1),
+            'invalid': original.replace(token, 'yuanxiangos.block_write=invalid'),
         }
         for name, text in variants.items():
             config = temporary / (name + '.cfg')

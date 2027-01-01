@@ -3,7 +3,7 @@
 #include "../platform/clock_source.h"
 #include "../arch/x86/interrupt_state.h"
 
-namespace GraphOS::Services::Logging {
+namespace YuanxiangOS::Services::Logging {
 namespace {
 Statistics counters{};
 LogBuffer history;

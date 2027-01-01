@@ -1,8 +1,8 @@
-#ifndef GRAPHOS_SSH_SHELL_INPUT_H
-#define GRAPHOS_SSH_SHELL_INPUT_H
+#ifndef YUANXIANGOS_SSH_SHELL_INPUT_H
+#define YUANXIANGOS_SSH_SHELL_INPUT_H
 #include <stdint.h>
 
-namespace GraphOS::SSH {
+namespace YuanxiangOS::SSH {
 
 enum class InputResult { Pending, Command, Overflow, Exit, Invalid };
 

@@ -1,4 +1,4 @@
-# GraphOS Application Framework V1
+# YuanxiangOS Application Framework V1
 
 版本：1.0
 日期：2026-12-18
@@ -75,7 +75,7 @@ ApplicationManager 不负责像素绘制、硬件输入解析或具体应用业�
 
 ## 4. 公共类型契约
 
-以下接口均为待实施的源码契约，建议统一使用 namespace GraphOS。
+以下接口均为待实施的源码契约，建议统一使用 namespace YuanxiangOS。
 
     using AppId = uint32_t;
     using AppInstanceHandle = uint32_t;
@@ -472,13 +472,13 @@ on_start 进入根目录；最小化和恢复保留当前位置及预览；关�
 
 将 AppServices 转换为系统调用封装，实现用户指针校验、安全数据复制和按进程所有权验证的资源句柄。应用绘图迁移至独立窗口表面，由系统合成最终桌面。
 
-### 阶段四：完整 GraphOS SDK
+### 阶段四：完整 YuanxiangOS SDK
 
 提供 C/C++ 头文件、crt0、静态运行库、i686-elf 交叉编译工具链、应用链接脚本、GUI Framework、应用打包工具、开发模板及 API/ABI 文档。
 
 保留当前接口中的稳定应用 ID、逻辑句柄、错误码及事件语义。未来 ABI 使用固定宽度字段、明确版本及长度的可序列化数据结构，不直接暴露 C++ 对象、函数指针或内核地址。
 
-SDK 初期运行在 Windows 或 WSL Ubuntu 环境，无需在 GraphOS 内实现编译器和 IDE。
+SDK 初期运行在 Windows 或 WSL Ubuntu 环境，无需在 YuanxiangOS 内实现编译器和 IDE。
 
 ## 15. 当前设计任务结论
 

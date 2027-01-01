@@ -2,8 +2,8 @@
 #include <cassert>
 #include <cstdio>
 
-using namespace GraphOS::Platform::CpuRuntime;
-using GraphOS::Boot::ACPI::InterruptTopology;
+using namespace YuanxiangOS::Platform::CpuRuntime;
+using YuanxiangOS::Boot::ACPI::InterruptTopology;
 
 int main() {
     {
@@ -69,7 +69,7 @@ int main() {
         topology.cpus[1].apic_id = 8;
         topology.enabled_cpu_count = 1;
         assert(!table.initialize(4, &topology));
-        topology.cpu_count = GraphOS::Boot::ACPI::MaxLocalControllers + 1;
+        topology.cpu_count = YuanxiangOS::Boot::ACPI::MaxLocalControllers + 1;
         assert(!table.initialize(4, &topology));
         topology.cpu_count = 0;
         assert(!table.initialize(4, &topology));

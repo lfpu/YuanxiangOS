@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_SERIAL_MANAGEMENT_LINE_H
-#define GRAPHOS_SERIAL_MANAGEMENT_LINE_H
+#ifndef YUANXIANGOS_SERIAL_MANAGEMENT_LINE_H
+#define YUANXIANGOS_SERIAL_MANAGEMENT_LINE_H
 
 #include <stdint.h>
 
-namespace GraphOS::Services {
+namespace YuanxiangOS::Services {
 
 // Bounded ASCII command receiver. A malformed or overflowing line is
 // discarded as a whole; it must never execute a valid-looking prefix.

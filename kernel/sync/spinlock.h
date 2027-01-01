@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_SYNC_SPINLOCK_H
-#define GRAPHOS_SYNC_SPINLOCK_H
+#ifndef YUANXIANGOS_SYNC_SPINLOCK_H
+#define YUANXIANGOS_SYNC_SPINLOCK_H
 
 #include "atomic.h"
 
-namespace GraphOS::Sync {
+namespace YuanxiangOS::Sync {
 
 // Non-recursive test-and-test-and-set lock. Acquire/release protects ordinary
 // shared memory. Interrupt exclusion and lock ordering are caller obligations.

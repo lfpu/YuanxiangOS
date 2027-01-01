@@ -1,7 +1,7 @@
-#ifndef GRAPHOS_SERIAL_MANAGEMENT_POLICY_H
-#define GRAPHOS_SERIAL_MANAGEMENT_POLICY_H
+#ifndef YUANXIANGOS_SERIAL_MANAGEMENT_POLICY_H
+#define YUANXIANGOS_SERIAL_MANAGEMENT_POLICY_H
 
-namespace GraphOS::Services::SerialPolicy {
+namespace YuanxiangOS::Services::SerialPolicy {
 
 enum class Mode { Disabled, Local, Invalid };
 
@@ -34,11 +34,11 @@ constexpr Mode parse(const char* command_line) {
         const char* begin = command_line;
         while (*command_line && !whitespace(*command_line)) ++command_line;
         const char* end = command_line;
-        if (!prefix(begin, end, "graphos.serial_management")) continue;
+        if (!prefix(begin, end, "yuanxiangos.serial_management")) continue;
         if (seen) return Mode::Invalid;
         seen = true;
-        if (equals(begin, end, "graphos.serial_management=local")) result = Mode::Local;
-        else if (equals(begin, end, "graphos.serial_management=off")) result = Mode::Disabled;
+        if (equals(begin, end, "yuanxiangos.serial_management=local")) result = Mode::Local;
+        else if (equals(begin, end, "yuanxiangos.serial_management=off")) result = Mode::Disabled;
         else return Mode::Invalid;
     }
     return result;

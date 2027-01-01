@@ -1,11 +1,11 @@
-#ifndef GRAPHOS_X86_AP_USER_RETURN64_H
-#define GRAPHOS_X86_AP_USER_RETURN64_H
+#ifndef YUANXIANGOS_X86_AP_USER_RETURN64_H
+#define YUANXIANGOS_X86_AP_USER_RETURN64_H
 
 #include "interrupt_frame64.h"
 #include "scheduler_return64.h"
 #include "../../memory/paging64.h"
 
-namespace GraphOS::X86::ApUserReturn64 {
+namespace YuanxiangOS::X86::ApUserReturn64 {
 
 constexpr uint64_t UserCodeSelector = 0x1b;
 constexpr uint64_t UserDataSelector = 0x23;

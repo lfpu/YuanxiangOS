@@ -18,9 +18,9 @@ SECTIONS
         *(.rodata .rodata.*)
     } :text
 
-    .graphos.manifest ALIGN(4) :
+    .yuanxiangos.manifest ALIGN(4) :
     {
-        KEEP(*(.graphos.manifest))
+        KEEP(*(.yuanxiangos.manifest))
     } :text
 
     . = ALIGN(4096);

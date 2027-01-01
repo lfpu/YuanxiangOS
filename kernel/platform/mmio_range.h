@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_PLATFORM_MMIO_RANGE_H
-#define GRAPHOS_PLATFORM_MMIO_RANGE_H
+#ifndef YUANXIANGOS_PLATFORM_MMIO_RANGE_H
+#define YUANXIANGOS_PLATFORM_MMIO_RANGE_H
 
 #include <stdint.h>
 #include "../memory/virtual_memory.h"
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Platform {
 
 // The current native bootstrap and permanent kernel mapping support

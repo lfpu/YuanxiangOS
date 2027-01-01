@@ -1,9 +1,9 @@
 #include "wire.h"
 #include "kex.h"
 
-namespace S = GraphOS::SSH;
+namespace S = YuanxiangOS::SSH;
 
-extern "C" int graphos_ssh_wire_self_test() {
+extern "C" int yuanxiangos_ssh_wire_self_test() {
     uint8_t buffer[1024] = {};
     uint8_t cookie[16] = {};
     S::Writer writer(buffer, sizeof(buffer));

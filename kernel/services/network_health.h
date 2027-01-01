@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_NETWORK_HEALTH_H
-#define GRAPHOS_NETWORK_HEALTH_H
+#ifndef YUANXIANGOS_NETWORK_HEALTH_H
+#define YUANXIANGOS_NETWORK_HEALTH_H
 
 #include "network_manager.h"
 
-namespace GraphOS::Services::Network {
+namespace YuanxiangOS::Services::Network {
 
 constexpr Health classify(bool adapter, bool stack, bool connected, uint32_t address) {
     if (!adapter) return Health::NoAdapter;

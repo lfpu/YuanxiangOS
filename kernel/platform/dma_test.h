@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_PLATFORM_DMA_TEST_H
-#define GRAPHOS_PLATFORM_DMA_TEST_H
+#ifndef YUANXIANGOS_PLATFORM_DMA_TEST_H
+#define YUANXIANGOS_PLATFORM_DMA_TEST_H
 
 #include "dma.h"
 
-namespace GraphOS::Platform {
+namespace YuanxiangOS::Platform {
 
 inline bool dma_self_test() {
     const auto before = Memory::PhysicalMemory::stats();

@@ -6,10 +6,10 @@
 #include <cstring>
 #include <initializer_list>
 
-using namespace GraphOS::Process;
-namespace U = GraphOS::UserABI;
+using namespace YuanxiangOS::Process;
+namespace U = YuanxiangOS::UserABI;
 namespace A = U::Process;
-namespace F = GraphOS::Process::Foreground;
+namespace F = YuanxiangOS::Process::Foreground;
 
 // Link the real Foreground implementation. Only capability provisioning
 // is simulated; lookup, request copying, handles and quotas are production code.

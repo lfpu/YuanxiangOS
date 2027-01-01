@@ -3,7 +3,7 @@
 #include "dma.h"
 #include "../arch/x86/interrupt_state.h"
 
-namespace GraphOS::Platform::Msi {
+namespace YuanxiangOS::Platform::Msi {
 
 bool MsiDevice::identity_present() const {
     DeviceRecord record{};

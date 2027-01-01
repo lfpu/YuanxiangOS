@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_TLS_SOCKET_IO_H
-#define GRAPHOS_TLS_SOCKET_IO_H
+#ifndef YUANXIANGOS_TLS_SOCKET_IO_H
+#define YUANXIANGOS_TLS_SOCKET_IO_H
 
 #include "io_adapter.h"
 
-namespace GraphOS::Web::TLS {
+namespace YuanxiangOS::Web::TLS {
 
 // Borrowed socket handle. Ownership remains with the connection driver.
 class SocketIo {

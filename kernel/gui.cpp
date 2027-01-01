@@ -1,4 +1,4 @@
-#include "../sdk/include/graphos/system_brand.h"
+#include "../sdk/include/yuanxiangos/system_brand.h"
 #include "graphics/yuanxiang_theme.h"
 #include "graphics/yuanxiang_wallpapers.h"
 #include "graphics/wallpaper_sampling.h"
@@ -9,15 +9,15 @@
 #endif
 #if defined(__x86_64__)
 #include "net/ipv4.h"
-#if defined(GRAPHOS_USE_LWIP)
+#if defined(YUANXIANGOS_USE_LWIP)
 #include "net/lwip_port/adapter.h"
-#if defined(GRAPHOS_LWIP_USER_PROBE)
+#if defined(YUANXIANGOS_LWIP_USER_PROBE)
 #include "net/lwip_port/probe_runner.h"
 #endif
 #endif
 #endif
 #include "arch/x86/interrupt_state.h"
-// GraphOS Pacific: indexed-colour desktop and window manager.
+// YuanxiangOS Pacific: indexed-colour desktop and window manager.
 #include "gui.h"
 #include "port.h"
 #include "graphics/graphics_backend.h"
@@ -41,14 +41,14 @@
 namespace {
 static constexpr uint8_t NAVY=56, BLUE_DARK=57, TEAL=58, SURFACE=59, MUTED=60, TEXT=61, SUBTEXT=62, BORDER=63, STRONG=64, ACCENT=65, HOVER=66, PRESSED=67, SOFT=68, SUCCESS=69, WARNING=70, DANGER=71, DISABLED=72, DISABLED_TEXT=73, SHADOW=74, BAR=75, ACTIVE=76, FOCUS=77, SEPARATOR=78, GOLD=79;
 static bool inkNight=false;
-static const GraphOS::BrandAssets::Theme& theme(){
-    return inkNight?GraphOS::BrandAssets::InkNightTheme:GraphOS::BrandAssets::RicePaperTheme;
+static const YuanxiangOS::BrandAssets::Theme& theme(){
+    return inkNight?YuanxiangOS::BrandAssets::InkNightTheme:YuanxiangOS::BrandAssets::RicePaperTheme;
 }
 static constexpr uint8_t WHITE=15;
 struct Rect { int x,y,w,h; };
 enum State { Closed, Normal, Minimized, Maximized };
 struct Window { Rect r; State state; const char* title; };
-static Window windows[GraphOS::ApplicationManager::RegistryCapacity];
+static Window windows[YuanxiangOS::ApplicationManager::RegistryCapacity];
 // Z order is owned exclusively by WindowManager.
 static int focused=-1, mx=0, my=0;
 static bool left=false, right=false, dirty=true;
@@ -102,20 +102,20 @@ static void label(int x,int y,int width,const char* s,uint8_t color,bool mono=fa
     }
 }
 static void number(uint32_t v,char* out){char rev[11];int n=0;do{rev[n++]=char('0'+v%10);v/=10;}while(v);int i=0;while(n)out[i++]=rev[--n];out[i]=0;}
-using AM=GraphOS::ApplicationManager;
-using WM=GraphOS::WindowManager;
-static const GraphOS::ApplicationDescriptor* descriptor(int id){return id>=0?AM::descriptor_at(static_cast<uint32_t>(id)):nullptr;}
+using AM=YuanxiangOS::ApplicationManager;
+using WM=YuanxiangOS::WindowManager;
+static const YuanxiangOS::ApplicationDescriptor* descriptor(int id){return id>=0?AM::descriptor_at(static_cast<uint32_t>(id)):nullptr;}
 static int appCount(){return static_cast<int>(AM::registered_count());}
-static int indexForApp(GraphOS::AppId app){for(int i=0;i<appCount();++i){const auto* d=descriptor(i);if(d&&d->id==app)return i;}return -1;}
-static GraphOS::AppInstanceHandle instanceHandle(int id){const auto* d=descriptor(id);return d?AM::find_instance(d->id):0;}
-static GraphOS::WindowHandle windowHandle(int id){GraphOS::ApplicationContext c={};return AM::query_context(instanceHandle(id),&c)==GraphOS::Result::Ok?c.window:0;}
-static int viewId(GraphOS::WindowHandle h){GraphOS::WindowInfo q={};GraphOS::ApplicationContext c={};if(!h||WM::query(h,&q)!=GraphOS::Result::Ok||AM::query_context(q.owner,&c)!=GraphOS::Result::Ok)return -1;return indexForApp(c.app_id);}
+static int indexForApp(YuanxiangOS::AppId app){for(int i=0;i<appCount();++i){const auto* d=descriptor(i);if(d&&d->id==app)return i;}return -1;}
+static YuanxiangOS::AppInstanceHandle instanceHandle(int id){const auto* d=descriptor(id);return d?AM::find_instance(d->id):0;}
+static YuanxiangOS::WindowHandle windowHandle(int id){YuanxiangOS::ApplicationContext c={};return AM::query_context(instanceHandle(id),&c)==YuanxiangOS::Result::Ok?c.window:0;}
+static int viewId(YuanxiangOS::WindowHandle h){YuanxiangOS::WindowInfo q={};YuanxiangOS::ApplicationContext c={};if(!h||WM::query(h,&q)!=YuanxiangOS::Result::Ok||AM::query_context(q.owner,&c)!=YuanxiangOS::Result::Ok)return -1;return indexForApp(c.app_id);}
 // Presentation snapshots only; WindowManager owns geometry and state.
 static void syncWindows(){
-    for(int i=0;i<appCount();++i){auto h=windowHandle(i);GraphOS::WindowInfo q={};auto& w=windows[i];
-        if(WM::query(h,&q)!=GraphOS::Result::Ok){w={{0,0,0,0},Closed,descriptor(i)->window_title};continue;}
+    for(int i=0;i<appCount();++i){auto h=windowHandle(i);YuanxiangOS::WindowInfo q={};auto& w=windows[i];
+        if(WM::query(h,&q)!=YuanxiangOS::Result::Ok){w={{0,0,0,0},Closed,descriptor(i)->window_title};continue;}
         w.r={q.frame.x,q.frame.y,q.frame.width,q.frame.height};w.title=WM::title(h);
-        w.state=q.state==GraphOS::WindowState::Normal?Normal:q.state==GraphOS::WindowState::Maximized?Maximized:q.state==GraphOS::WindowState::Minimized?Minimized:Closed;
+        w.state=q.state==YuanxiangOS::WindowState::Normal?Normal:q.state==YuanxiangOS::WindowState::Maximized?Maximized:q.state==YuanxiangOS::WindowState::Minimized?Minimized:Closed;
     }
     focused=viewId(WM::focused());aboutOpen=WM::modal()!=0;dirty=true;
 }
@@ -123,16 +123,16 @@ static bool visible(int id){return WM::visible(windowHandle(id));}
 static int topAt(){return viewId(WM::hit_test(mx,my));}
 static void focus(int id){WM::focus(windowHandle(id));syncWindows();}
 static Rect centered(int w,int h){w=minv(w,W()-16);h=minv(h,workH()-topHeight()-12);return {(W()-w)/2,topHeight()+(workH()-topHeight()-h)/2,w,h};}
-static GraphOS::WindowHandle pointerTarget=0;
-static GraphOS::WindowHandle hoverTarget=0;
-static void sendPointer(GraphOS::WindowHandle h,GraphOS::AppEventType type,uint32_t buttons){if(!h)return;GraphOS::AppEvent e={};e.type=type;e.x=mx;e.y=my;e.buttons=buttons;WM::dispatch(h,e);}
-static void cancelAppInput(GraphOS::WindowHandle h){if(!h)return;if(pointerTarget==h){sendPointer(h,GraphOS::AppEventType::PointerCancel,0);pointerTarget=0;}if(windowHandle(pressedApp)==h||WM::focused()==h)pressedId=0;if(windowHandle(drag)==h)drag=-1;}
-static void sendAction(GraphOS::WindowHandle h,uint32_t action,int arg){GraphOS::AppEvent e={};e.type=GraphOS::AppEventType::ContextAction;e.action_id=action;e.x=arg;WM::dispatch(h,e);}
+static YuanxiangOS::WindowHandle pointerTarget=0;
+static YuanxiangOS::WindowHandle hoverTarget=0;
+static void sendPointer(YuanxiangOS::WindowHandle h,YuanxiangOS::AppEventType type,uint32_t buttons){if(!h)return;YuanxiangOS::AppEvent e={};e.type=type;e.x=mx;e.y=my;e.buttons=buttons;WM::dispatch(h,e);}
+static void cancelAppInput(YuanxiangOS::WindowHandle h){if(!h)return;if(pointerTarget==h){sendPointer(h,YuanxiangOS::AppEventType::PointerCancel,0);pointerTarget=0;}if(windowHandle(pressedApp)==h||WM::focused()==h)pressedId=0;if(windowHandle(drag)==h)drag=-1;}
+static void sendAction(YuanxiangOS::WindowHandle h,uint32_t action,int arg){YuanxiangOS::AppEvent e={};e.type=YuanxiangOS::AppEventType::ContextAction;e.action_id=action;e.x=arg;WM::dispatch(h,e);}
 static void reload(){count=depth?FS::list(path[depth-1],entries,32):0;selected=-1;scroll=0;opened=nullptr;status="Ready";dirty=true;}
 static void root(){depth=1;path[0]=FS::root();reload();}
 static void enter(const FS::Entry* e){
-    using namespace GraphOS::FileOpenPolicy;
-    const auto decision=decide(e,GraphOS::Process::UserApplication::registered_id_for);
+    using namespace YuanxiangOS::FileOpenPolicy;
+    const auto decision=decide(e,YuanxiangOS::Process::UserApplication::registered_id_for);
     switch(decision.action){
     case Action::Directory:
         if(depth>=8){status="Path limit";dirty=true;return;}
@@ -140,10 +140,10 @@ static void enter(const FS::Entry* e){
     case Action::Launch:{
         // ApplicationManager defers launch until the current input callback
         // returns, and activates an existing instance instead of duplicating it.
-        GraphOS::AppInstanceHandle instance=0;
+        YuanxiangOS::AppInstanceHandle instance=0;
         const auto result=AM::launch(decision.app_id,&instance);
         opened=nullptr;
-        status=result==GraphOS::Result::Ok?"Application launch requested":"Application unavailable";
+        status=result==YuanxiangOS::Result::Ok?"Application launch requested":"Application unavailable";
         break;
     }
     case Action::NotLaunchable:
@@ -156,10 +156,10 @@ static void enter(const FS::Entry* e){
     dirty=true;
 }
 static void back(){if(opened){opened=nullptr;dirty=true;}else if(depth>1){--depth;reload();}}
-static void openApp(int id){cancelAppInput(pointerTarget);GraphOS::AppInstanceHandle h=0;const auto* d=descriptor(id);if(d)AM::launch(d->id,&h);startOpen=false;context=0;syncWindows();}
-static void closeApp(int id){GraphOS::WindowManager::request_close(windowHandle(id));syncWindows();}
-static void minimize(int id){GraphOS::ApplicationManager::minimize(instanceHandle(id));syncWindows();}
-static void maximize(int id){GraphOS::WindowManager::toggle_maximize(windowHandle(id));syncWindows();}
+static void openApp(int id){cancelAppInput(pointerTarget);YuanxiangOS::AppInstanceHandle h=0;const auto* d=descriptor(id);if(d)AM::launch(d->id,&h);startOpen=false;context=0;syncWindows();}
+static void closeApp(int id){YuanxiangOS::WindowManager::request_close(windowHandle(id));syncWindows();}
+static void minimize(int id){YuanxiangOS::ApplicationManager::minimize(instanceHandle(id));syncWindows();}
+static void maximize(int id){YuanxiangOS::WindowManager::toggle_maximize(windowHandle(id));syncWindows();}
 static Rect startButton(){return {0,0,152,topHeight()};}
 // Enumerate registered applications by descriptor flags, not fixed application IDs.
 // Normal windows precede modal utilities in both launch surfaces.
@@ -174,7 +174,7 @@ static int eligibleIndex(int slot,bool dock){
         for(int i=0;i<appCount();++i){
             const auto* d=descriptor(i);
             if(!d||!(dock?d->show_in_dock:d->show_in_launcher))continue;
-            if((d->kind==GraphOS::AppKind::ModalDialog)!=(pass==1))continue;
+            if((d->kind==YuanxiangOS::AppKind::ModalDialog)!=(pass==1))continue;
             if(slot--==0)return i;
         }
     }
@@ -209,9 +209,9 @@ static Rect taskButton(int slot){
 }
 static Rect desktopIcon(int){return {-1,-1,0,0};}
 static Rect control(int id,int i){Rect r=windows[id].r;int s=compact()?18:22;int slot=i==2?0:i==0?1:2;return {r.x+6+slot*s,r.y+(titleH()-s)/2,s,s};}
-static Rect fileBack(){Rect r=windows[indexForApp(GraphOS::FilesAppId)].r;return {r.x+12,r.y+titleH()+6,64,28};}
-static Rect fileArea(){Rect r=windows[indexForApp(GraphOS::FilesAppId)].r;int y=r.y+titleH()+(compact()?38:50);return {r.x+12,y,r.w-24,maxv(0,r.y+r.h-26-y)};}
-static int navWidth(){return compact()?72:(windows[indexForApp(GraphOS::FilesAppId)].r.w>=640?160:120);}
+static Rect fileBack(){Rect r=windows[indexForApp(YuanxiangOS::FilesAppId)].r;return {r.x+12,r.y+titleH()+6,64,28};}
+static Rect fileArea(){Rect r=windows[indexForApp(YuanxiangOS::FilesAppId)].r;int y=r.y+titleH()+(compact()?38:50);return {r.x+12,y,r.w-24,maxv(0,r.y+r.h-26-y)};}
+static int navWidth(){return compact()?72:(windows[indexForApp(YuanxiangOS::FilesAppId)].r.w>=640?160:120);}
 static Rect fileList(){Rect a=fileArea();int n=navWidth()+12;return {a.x+n,a.y,a.w-n,a.h};}
 static int listHeight(){Rect l=fileList();return l.h;}
 static int rowCount(){return maxv(0,(listHeight()-(compact()?36:48))/(compact()?16:24));}
@@ -265,8 +265,8 @@ static void icon(int x,int y,int size,int type,bool enabled=true){
 }
 
 // Native Pacific file icons, independent of font glyph availability.
-static void fileIcon(int x,int y,int s,GraphOS::FileDisplayPolicy::Kind kind){
-    using Kind=GraphOS::FileDisplayPolicy::Kind;
+static void fileIcon(int x,int y,int s,YuanxiangOS::FileDisplayPolicy::Kind kind){
+    using Kind=YuanxiangOS::FileDisplayPolicy::Kind;
     const int m=s/2;
     switch(kind){
     case Kind::Folder:
@@ -321,7 +321,7 @@ static void fileIcon(int x,int y,int s,GraphOS::FileDisplayPolicy::Kind kind){
 // Yuanxiang v0.4 high-resolution Song-inspired wallpapers.
 static bool wallpaperThemeValid=false;
 static bool wallpaperThemeInk=false;
-namespace Wallpaper=GraphOS::Graphics::Wallpaper;
+namespace Wallpaper=YuanxiangOS::Graphics::Wallpaper;
 static Wallpaper::MotionPolicy wallpaperPolicy;
 static Wallpaper::FrameCache wallpaperFrames;
 static bool wallpaperAllocationFailed=false;
@@ -333,8 +333,8 @@ static void drawDesktop(){
         return;
     }
     if(wallpaperThemeValid&&wallpaperThemeInk==inkNight&&VGA::restore_wallpaper())return;
-    using namespace GraphOS::BrandAssets;
-    namespace Sampling=GraphOS::Graphics::Wallpaper;
+    using namespace YuanxiangOS::BrandAssets;
+    namespace Sampling=YuanxiangOS::Graphics::Wallpaper;
     const uint32_t* image=inkNight?WallpaperInkNight:WallpaperRicePaper;
     int clipX,clipY,clipW,clipH;
     VGA::get_clip(clipX,clipY,clipW,clipH);
@@ -366,7 +366,7 @@ static void drawDockIcon(Rect r,int type){
         VGA::blend_rounded_rect(x+s/6,y+s/4,s*2/3,s/2,4,0xe7e2d4,255);
         VGA::blend_rounded_rect(x+s/6,y+s/5,s/3,s/5,3,0xe7e2d4,255);
         VGA::fill_rgb(x+s/6,y+s/2,s*2/3,s/12,0x97b19f);
-    }else if(type==static_cast<int>(GraphOS::IconId::LogViewer)){
+    }else if(type==static_cast<int>(YuanxiangOS::IconId::LogViewer)){
         const int left=x+s/4;
         const int width=maxv(6,s/2);
         VGA::draw_hline(left,y+s/4,width,ACCENT);
@@ -374,7 +374,7 @@ static void drawDockIcon(Rect r,int type){
         VGA::draw_hline(left,y+s/2,width,SUCCESS);
         VGA::draw_hline(left,y+s*5/8,width,TEXT);
         VGA::draw_hline(left,y+s*3/4,width,DANGER);
-    }else if(type==static_cast<int>(GraphOS::IconId::Generic)){
+    }else if(type==static_cast<int>(YuanxiangOS::IconId::Generic)){
         const int k=maxv(8,s/3);
         VGA::draw_char(x+(s-8)/2,y+(s-8)/2,'+',TEXT);
         VGA::draw_hline(x+(s-k)/2,y+s/4,k,TEXT);
@@ -384,7 +384,7 @@ static void drawDockIcon(Rect r,int type){
 static void drawTaskbar(){
     VGA::blend_rounded_rect(0,0,W(),topHeight(),0,theme().panel,245);
     VGA::draw_logo(8,2,topHeight()-4,inkNight?0x97b19fu:0x30493du);
-    label(36,(topHeight()-8)/2,112,GRAPHOS_PRODUCT_NAME,TEXT);
+    label(36,(topHeight()-8)/2,112,YUANXIANGOS_PRODUCT_NAME,TEXT);
     if(!compact()){
         label(160,(topHeight()-8)/2,146,focused>=0&&descriptor(focused)?descriptor(focused)->name:"Desktop",TEXT);
         char resolution[32],a[11],b[11];number(W(),a);number(H(),b);int p=0;
@@ -403,12 +403,12 @@ static void drawTaskbar(){
         const int id=dockIndex(slot);
         const auto* d=descriptor(id);if(!d)continue;
         Rect r=taskButton(slot);drawDockIcon(r,static_cast<int>(d->icon));
-        if(d->kind==GraphOS::AppKind::NormalWindow&&instanceHandle(id))VGA::fill_circle(r.x+r.w/2,dockRect().y+dockRect().h-7,2,TEXT);
+        if(d->kind==YuanxiangOS::AppKind::NormalWindow&&instanceHandle(id))VGA::fill_circle(r.x+r.w/2,dockRect().y+dockRect().h-7,2,TEXT);
     }
 }
 static void drawStartMenu(){
     Rect r=startMenu();panel(r,6);
-    label(r.x+12,r.y+(compact()?8:18),r.w-24,GRAPHOS_PRODUCT_NAME,TEXT);
+    label(r.x+12,r.y+(compact()?8:18),r.w-24,YUANXIANGOS_PRODUCT_NAME,TEXT);
     for(int i=0;i<menuRows();++i){
         Rect a=menuRow(i);
         const auto* d=descriptor(launcherIndex(i));
@@ -472,7 +472,7 @@ static void drawPreview(Rect r){
     }
 }
 static void drawFiles(){
-    Rect r=windows[indexForApp(GraphOS::FilesAppId)].r,a=fileArea(),l=fileList();
+    Rect r=windows[indexForApp(YuanxiangOS::FilesAppId)].r,a=fileArea(),l=fileList();
     button(fileBack(),"Back",false,depth>1||opened);
     Rect p={r.x+84,fileBack().y,r.w-96,28};
     rounded(p,4,BORDER);
@@ -502,14 +502,14 @@ static void drawFiles(){
             if(k==selected||hit(row))rounded({row.x+2,row.y+2,row.w-4,row.h-4},5,k==selected?ACTIVE:SOFT);
             else if(k%2)rounded({row.x+2,row.y+2,row.w-4,row.h-4},5,MUTED);
             int szIcon=compact()?12:16;
-            const auto fileAction=GraphOS::FileOpenPolicy::decide(e,GraphOS::Process::UserApplication::registered_id_for);
-            const auto kind=GraphOS::FileDisplayPolicy::classify(e,fileAction,FS::find);
+            const auto fileAction=YuanxiangOS::FileOpenPolicy::decide(e,YuanxiangOS::Process::UserApplication::registered_id_for);
+            const auto kind=YuanxiangOS::FileDisplayPolicy::classify(e,fileAction,FS::find);
             fileIcon(row.x+5,row.y+(row.h-szIcon)/2,szIcon,kind);
-            const uint8_t fileColor=fileAction.action==GraphOS::FileOpenPolicy::Action::Launch?ACCENT:
-                fileAction.action==GraphOS::FileOpenPolicy::Action::NotLaunchable?SUBTEXT:TEXT;
+            const uint8_t fileColor=fileAction.action==YuanxiangOS::FileOpenPolicy::Action::Launch?ACCENT:
+                fileAction.action==YuanxiangOS::FileOpenPolicy::Action::NotLaunchable?SUBTEXT:TEXT;
             const int textY=row.y+(row.h-8)/2;
             label(row.x+28,textY,maxv(0,row.w-32-typeWidth-sizeWidth),FS::get_name(e),fileColor);
-            if(showType)label(typeX+4,textY,typeWidth-8,GraphOS::FileDisplayPolicy::label(kind),SUBTEXT);
+            if(showType)label(typeX+4,textY,typeWidth-8,YuanxiangOS::FileDisplayPolicy::label(kind),SUBTEXT);
             if(showSize&&!e->is_directory){
                 char sz[11];number(e->size,sz);
                 label(row.x+row.w-80,textY,72,sz,SUBTEXT);
@@ -547,13 +547,13 @@ static void drawContext(){
 static void drawAbout(){
     Rect r=dialog();panel(r,8);
     rounded({r.x+1,r.y+1,r.w-2,32},7,MUTED);
-    label(r.x+16,r.y+12,r.w-32,"About " GRAPHOS_PRODUCT_NAME,TEXT);
-    label(r.x+16,r.y+48,r.w-32,GRAPHOS_PRODUCT_RELEASE,ACCENT);
+    label(r.x+16,r.y+12,r.w-32,"About " YUANXIANGOS_PRODUCT_NAME,TEXT);
+    label(r.x+16,r.y+48,r.w-32,YUANXIANGOS_PRODUCT_RELEASE,ACCENT);
     label(r.x+16,r.y+64,r.w-32,"Read-only embedded filesystem",TEXT);
     label(r.x+16,r.y+80,r.w-32,"Native framebuffer GUI",SUBTEXT);
     button(dialogButton(),"OK",true);
 }
-static GraphOS::Graphics::WindowCache dragCache;
+static YuanxiangOS::Graphics::WindowCache dragCache;
 static Rect damageRect={0,0,0,0};
 static bool partialDamage=false;
 
@@ -562,20 +562,20 @@ static bool intersectsDamage(Rect r){
     return r.w>0&&r.h>0&&r.x<damageRect.x+damageRect.w&&r.x+r.w>damageRect.x&&r.y<damageRect.y+damageRect.h&&r.y+r.h>damageRect.y;
 }
 
-static void drawManaged(GraphOS::WindowHandle h,bool modal){
-    GraphOS::WindowInfo q;if(WM::query(h,&q)!=GraphOS::Result::Ok||!WM::visible(h))return;
+static void drawManaged(YuanxiangOS::WindowHandle h,bool modal){
+    YuanxiangOS::WindowInfo q;if(WM::query(h,&q)!=YuanxiangOS::Result::Ok||!WM::visible(h))return;
     if(!intersectsDamage({q.frame.x-20,q.frame.y-20,q.frame.width+40,q.frame.height+40}))return;
     int id=viewId(h);if(!modal&&id>=0)drawFrame(id);
     int inset=modal?32:titleH();
-    GraphOS::Rect client={q.frame.x+1,q.frame.y+inset+1,q.client_size.width,q.client_size.height};
-    GraphOS::DrawContext dc={h,q.client_size,q.focused,compact()};
+    YuanxiangOS::Rect client={q.frame.x+1,q.frame.y+inset+1,q.client_size.width,q.client_size.height};
+    YuanxiangOS::DrawContext dc={h,q.client_size,q.focused,compact()};
     // Cache only the focused ordinary window while its title bar is dragged.
     // Window decoration and shadows remain separately composed.
     const bool cacheable=!modal&&drag>=0&&id==drag&&q.focused;
     if(cacheable&&dragCache.restore(h,client.x,client.y,client.width,client.height))return;
-    if(GraphOS::SystemServices::begin_draw(h,client)==GraphOS::Result::Ok){
+    if(YuanxiangOS::SystemServices::begin_draw(h,client)==YuanxiangOS::Result::Ok){
         AM::draw(h,dc);
-        GraphOS::SystemServices::end_draw();
+        YuanxiangOS::SystemServices::end_draw();
         if(cacheable)dragCache.capture(h,client.x,client.y,client.width,client.height);
     }
 }
@@ -613,13 +613,13 @@ static void perfValue(const char* name,uint32_t value){
     perfText(name);perfText(text);
 }
 static void reportPerformance(){
-    const uint32_t now=GraphOS::Platform::Clock::ticks();
+    const uint32_t now=YuanxiangOS::Platform::Clock::ticks();
     const uint32_t elapsed=now-statsStart;
     if(elapsed<100u)return;
     const uint32_t frames=fullFrames+partialFrames+cursorFrames;
     if(frames){
         perfText("\u005bGUI-PERF\u005d backend=");
-        perfText(GraphOS::Graphics::GraphicsBackend::info().name);
+        perfText(YuanxiangOS::Graphics::GraphicsBackend::info().name);
         perfValue(" interval_ms=",elapsed*10u);
         perfValue(" fps=",frames*100u/elapsed);
         perfValue(" full=",fullFrames);
@@ -636,19 +636,19 @@ static void reportPerformance(){
         perfValue(" avg_cpu_render_ms=",sceneFrames?composeOnlyTicks*10u/sceneFrames:0);
         perfValue(" avg_present_ms=",sceneFrames?presentOnlyTicks*10u/sceneFrames:0);
         perfValue(" max_present_ms=",maxPresentTicks*10u);
-        perfValue(" flip_written_pixels=",GraphOS::Graphics::VBEFlip::copied_pixels());
+        perfValue(" flip_written_pixels=",YuanxiangOS::Graphics::VBEFlip::copied_pixels());
         perfText("\r\n");
     }
     statsStart=now;
     fullFrames=partialFrames=cursorFrames=0;
     renderTicks=maxRenderTicks=0;
     composeOnlyTicks=presentOnlyTicks=maxPresentTicks=0;
-    GraphOS::Graphics::VBEFlip::reset_copy_stats();
+    YuanxiangOS::Graphics::VBEFlip::reset_copy_stats();
     VGA::reset_present_stats();
 }
 
 static void render(){
-    const uint32_t begin=GraphOS::Platform::Clock::ticks();
+    const uint32_t begin=YuanxiangOS::Platform::Clock::ticks();
     if(partialDamage)++partialFrames;else ++fullFrames;
     VGA::reset_clip();
     VGA::hide_cursor();
@@ -674,22 +674,22 @@ static void render(){
     if(WM::modal())drawManaged(WM::modal(),true);
     VGA::reset_clip();
     VGA::show_cursor(mx,my);
-    const uint32_t presentBegin=GraphOS::Platform::Clock::ticks();
+    const uint32_t presentBegin=YuanxiangOS::Platform::Clock::ticks();
     composeOnlyTicks+=presentBegin-begin;
     if(partialDamage){
         VGA::present_rect(damageRect.x,damageRect.y,damageRect.w,damageRect.h);
     }else VGA::swap_buffers();
-    const uint32_t presentElapsed=GraphOS::Platform::Clock::ticks()-presentBegin;
+    const uint32_t presentElapsed=YuanxiangOS::Platform::Clock::ticks()-presentBegin;
     presentOnlyTicks+=presentElapsed;
     if(presentElapsed>maxPresentTicks)maxPresentTicks=presentElapsed;
     partialDamage=false;
     dirty=false;
-    const uint32_t elapsed=GraphOS::Platform::Clock::ticks()-begin;
+    const uint32_t elapsed=YuanxiangOS::Platform::Clock::ticks()-begin;
     renderTicks+=elapsed;
     if(elapsed>maxRenderTicks)maxRenderTicks=elapsed;
     // Decoration must yield when rendering exceeds its 30 ms budget.
     if(wallpaperAnimated&&elapsed>=3u){
-        wallpaperBudgetUntil=GraphOS::Platform::Clock::ticks()+500u;
+        wallpaperBudgetUntil=YuanxiangOS::Platform::Clock::ticks()+500u;
     }
 }
 static void shutdown(){
@@ -703,7 +703,7 @@ static void shutdown(){
     while(true)asm volatile("hlt");
 }
 static void capture(Action a,Rect r,int arg=-1){pressedId=a;pressedRect=r;pressedApp=arg;}
-static void showAbout(){openApp(indexForApp(GraphOS::AboutAppId));}
+static void showAbout(){openApp(indexForApp(YuanxiangOS::AboutAppId));}
 static void openContext(int kind,int app){
     context=kind;contextApp=app;startOpen=false;
     int w=180,h=(kind==1?5:3)*28+12;
@@ -714,7 +714,7 @@ static void openContext(int kind,int app){
 static void mouseDown(){
     dragCache.invalidate();
     pressedId=None;dirty=true;
-if(aboutOpen){pointerTarget=WM::modal();sendPointer(pointerTarget,GraphOS::AppEventType::MouseDown,1);return;}
+if(aboutOpen){pointerTarget=WM::modal();sendPointer(pointerTarget,YuanxiangOS::AppEventType::MouseDown,1);return;}
     if(context){
         if(hit(contextRect)){
             if(context==1){
@@ -725,7 +725,7 @@ if(aboutOpen){pointerTarget=WM::modal();sendPointer(pointerTarget,GraphOS::AppEv
             else if(hit(contextRow(4)))capture(ToggleWallpaperPower,contextRow(4));
             }else{
                 if(hit(contextRow(0))&&selected>=0&&selected<count)capture(FileEntry,contextRow(0),selected);
-                else if(hit(contextRow(2)))capture(Refresh,contextRow(2),indexForApp(GraphOS::FilesAppId));
+                else if(hit(contextRow(2)))capture(Refresh,contextRow(2),indexForApp(YuanxiangOS::FilesAppId));
             }
             return;
         }
@@ -758,7 +758,7 @@ if(aboutOpen){pointerTarget=WM::modal();sendPointer(pointerTarget,GraphOS::AppEv
             return;
         }
 pointerTarget=windowHandle(id);
-sendPointer(pointerTarget,GraphOS::AppEventType::MouseDown,1);
+sendPointer(pointerTarget,YuanxiangOS::AppEventType::MouseDown,1);
         return;
     }
     for(int i=0;i<appCount();++i)if(hit(desktopIcon(i))){capture(Desktop,desktopIcon(i),i);return;}
@@ -767,7 +767,7 @@ sendPointer(pointerTarget,GraphOS::AppEventType::MouseDown,1);
 static void mouseUp(){
     dragCache.invalidate();
 dirty=true;
-if(pointerTarget){auto h=pointerTarget;pointerTarget=0;sendPointer(h,GraphOS::AppEventType::MouseUp,0);return;}
+if(pointerTarget){auto h=pointerTarget;pointerTarget=0;sendPointer(h,YuanxiangOS::AppEventType::MouseUp,0);return;}
     if(drag>=0){drag=-1;pressedId=None;return;}
     Action a=static_cast<Action>(pressedId);int arg=pressedApp;pressedId=None;
     if(a==None||!hit(pressedRect))return;
@@ -808,7 +808,7 @@ static void rightDown(){
     if(aboutOpen||my>=workH()||my<topHeight()||left)return;
     pressedId=None;startOpen=false;context=0;dirty=true;
     int id=topAt();
-if(id>=0){focus(id);pointerTarget=windowHandle(id);sendPointer(pointerTarget,GraphOS::AppEventType::MouseDown,2);}
+if(id>=0){focus(id);pointerTarget=windowHandle(id);sendPointer(pointerTarget,YuanxiangOS::AppEventType::MouseDown,2);}
 else openContext(1,-1);
 }
 
@@ -822,7 +822,7 @@ static void keyEvent(uint8_t c){
         for(int i=1;i<=n;++i){int id=(focused+i)%n;if(visible(id)){focus(id);break;}}
         return;
     }
-    GraphOS::AppEvent e={};e.type=GraphOS::AppEventType::KeyDown;e.key=c;
+    YuanxiangOS::AppEvent e={};e.type=YuanxiangOS::AppEventType::KeyDown;e.key=c;
     WM::dispatch(WM::focused(),e);
 }
 
@@ -837,15 +837,15 @@ static void filesKey(uint8_t c){
         if(selected>=scroll+maxv(1,rowCount()))scroll=selected-maxv(1,rowCount())+1;
     }
 }
-static GraphOS::Result builtinCreate(GraphOS::Application&,GraphOS::ApplicationContext&){return GraphOS::Result::Ok;}
-static GraphOS::Result filesStart(GraphOS::Application&,GraphOS::ApplicationContext&){root();return GraphOS::Result::Ok;}
-static void builtinDestroy(GraphOS::Application&,GraphOS::ApplicationContext&){}
-static void filesDraw(GraphOS::Application&,const GraphOS::ApplicationContext&,const GraphOS::DrawContext&){drawFiles();}
-static void aboutDraw(GraphOS::Application&,const GraphOS::ApplicationContext&,const GraphOS::DrawContext&){drawAbout();}
+static YuanxiangOS::Result builtinCreate(YuanxiangOS::Application&,YuanxiangOS::ApplicationContext&){return YuanxiangOS::Result::Ok;}
+static YuanxiangOS::Result filesStart(YuanxiangOS::Application&,YuanxiangOS::ApplicationContext&){root();return YuanxiangOS::Result::Ok;}
+static void builtinDestroy(YuanxiangOS::Application&,YuanxiangOS::ApplicationContext&){}
+static void filesDraw(YuanxiangOS::Application&,const YuanxiangOS::ApplicationContext&,const YuanxiangOS::DrawContext&){drawFiles();}
+static void aboutDraw(YuanxiangOS::Application&,const YuanxiangOS::ApplicationContext&,const YuanxiangOS::DrawContext&){drawAbout();}
 // Built-in application input adapters. The shell routes raw pointer events;
 // each application selects and executes its own controls.
-static bool appPressed(const GraphOS::AppEvent& e){return e.type==GraphOS::AppEventType::MouseDown&&(e.buttons&1u);}
-static bool appReleased(const GraphOS::AppEvent& e){return e.type==GraphOS::AppEventType::MouseUp;}
+static bool appPressed(const YuanxiangOS::AppEvent& e){return e.type==YuanxiangOS::AppEventType::MouseDown&&(e.buttons&1u);}
+static bool appReleased(const YuanxiangOS::AppEvent& e){return e.type==YuanxiangOS::AppEventType::MouseUp;}
 static Action takeAppAction(){Action a=static_cast<Action>(pressedId);pressedId=None;return hit(pressedRect)?a:None;}
 static void executeFilesAction(Action a,int arg){
     switch(a){
@@ -859,13 +859,13 @@ static void executeFilesAction(Action a,int arg){
     default:break;
     }
 }
-static void filesEvent(GraphOS::Application&,GraphOS::ApplicationContext&,const GraphOS::AppEvent& e){
-    if(e.type==GraphOS::AppEventType::KeyDown){filesKey(e.key);return;}
-    if(e.type==GraphOS::AppEventType::PointerCancel){pressedId=None;return;}
-    if(e.type==GraphOS::AppEventType::ContextAction){executeFilesAction(static_cast<Action>(e.action_id),e.x);return;}
-    if(e.type==GraphOS::AppEventType::MouseDown&&(e.buttons&2u)){
+static void filesEvent(YuanxiangOS::Application&,YuanxiangOS::ApplicationContext&,const YuanxiangOS::AppEvent& e){
+    if(e.type==YuanxiangOS::AppEventType::KeyDown){filesKey(e.key);return;}
+    if(e.type==YuanxiangOS::AppEventType::PointerCancel){pressedId=None;return;}
+    if(e.type==YuanxiangOS::AppEventType::ContextAction){executeFilesAction(static_cast<Action>(e.action_id),e.x);return;}
+    if(e.type==YuanxiangOS::AppEventType::MouseDown&&(e.buttons&2u)){
         if(!opened)for(int i=0;i<rowCount()&&i+scroll<count;++i)if(hit(fileRow(i))){selected=i+scroll;break;}
-        if(hit(fileArea()))openContext(2,indexForApp(GraphOS::FilesAppId));
+        if(hit(fileArea()))openContext(2,indexForApp(YuanxiangOS::FilesAppId));
         return;
     }
     if(appPressed(e)){
@@ -879,18 +879,18 @@ static void filesEvent(GraphOS::Application&,GraphOS::ApplicationContext&,const 
         }
     }else if(appReleased(e)){int arg=pressedApp;executeFilesAction(takeAppAction(),arg);}
 }
-static void aboutEvent(GraphOS::Application&,GraphOS::ApplicationContext& c,const GraphOS::AppEvent& e){
-    if(e.type==GraphOS::AppEventType::PointerCancel){pressedId=None;return;}
-    if(e.type==GraphOS::AppEventType::KeyDown&&(e.key==10||e.key==27)){AM::request_close(c.instance);return;}
+static void aboutEvent(YuanxiangOS::Application&,YuanxiangOS::ApplicationContext& c,const YuanxiangOS::AppEvent& e){
+    if(e.type==YuanxiangOS::AppEventType::PointerCancel){pressedId=None;return;}
+    if(e.type==YuanxiangOS::AppEventType::KeyDown&&(e.key==10||e.key==27)){AM::request_close(c.instance);return;}
     if(appPressed(e)&&hit(dialogButton()))capture(Dismiss,dialogButton());
     else if(appReleased(e)&&takeAppAction()==Dismiss)AM::request_close(c.instance);
 }
-static const GraphOS::PacificBuiltinCallbacks filesCallbacks={builtinCreate,filesStart,filesDraw,filesEvent,builtinDestroy};
-static const GraphOS::PacificBuiltinCallbacks aboutCallbacks={builtinCreate,builtinCreate,aboutDraw,aboutEvent,builtinDestroy};
+static const YuanxiangOS::PacificBuiltinCallbacks filesCallbacks={builtinCreate,filesStart,filesDraw,filesEvent,builtinDestroy};
+static const YuanxiangOS::PacificBuiltinCallbacks aboutCallbacks={builtinCreate,builtinCreate,aboutDraw,aboutEvent,builtinDestroy};
 }
 
 void GUI::init(){
-    using namespace GraphOS::Graphics;
+    using namespace YuanxiangOS::Graphics;
     GraphicsBackend::initialize();
     PCIDevice displayDevices[16];
     const uint32_t displayCount=PCI::find_display_devices(displayDevices,16);
@@ -911,7 +911,7 @@ void GUI::init(){
         if(dev.vendor!=0x1af4||dev.device!=0x1050)continue;
         perfText("\u005bGPU\u005d Initializing VirtIO GPU 2D\r\n");
         if(VirtioGPU::initialize(dev,VGA::width(),VGA::height())){
-#if defined(GRAPHOS_VIRTIO_LIFECYCLE_FIXTURE)
+#if defined(YUANXIANGOS_VIRTIO_LIFECYCLE_FIXTURE)
             if(!VirtioGPU::lifecycle_test(dev,VGA::width(),VGA::height())){
                 VirtioGPU::shutdown();
                 continue;
@@ -965,21 +965,21 @@ void GUI::init(){
     wallpaperThemeValid=VGA::cache_wallpaper();
     wallpaperThemeInk=inkNight;
     perfText(wallpaperThemeValid?"[GUI] Wallpaper cache ACTIVE\r\n":"[GUI] Wallpaper cache unavailable; clipped image fallback\r\n");
-    GraphOS::WindowManager::init({0,topHeight(),W(),workH()-topHeight()},titleH());
-    GraphOS::ApplicationManager::init();
-    if(GraphOS::SystemServices::bind_host(cancelAppInput)!=GraphOS::Result::Ok ||
-       GraphOS::register_pacific_builtins(filesCallbacks,aboutCallbacks)!=GraphOS::Result::Ok){status="App init failed";}
+    YuanxiangOS::WindowManager::init({0,topHeight(),W(),workH()-topHeight()},titleH());
+    YuanxiangOS::ApplicationManager::init();
+    if(YuanxiangOS::SystemServices::bind_host(cancelAppInput)!=YuanxiangOS::Result::Ok ||
+       YuanxiangOS::register_pacific_builtins(filesCallbacks,aboutCallbacks)!=YuanxiangOS::Result::Ok){status="App init failed";}
     mx=Mouse::get_x();my=Mouse::get_y();
     left=Mouse::left_button();right=Mouse::right_button();
     dirty=true;
 }
 void GUI::update(){
     // Take a coherent snapshot without holding interrupts during rendering.
-    const auto flags = GraphOS::X86::save_and_disable_interrupts();
+    const auto flags = YuanxiangOS::X86::save_and_disable_interrupts();
     int x=Mouse::get_x(),y=Mouse::get_y();
     bool l=Mouse::left_button(),r=Mouse::right_button();
     const int wheel=Mouse::take_wheel_delta();
-    GraphOS::X86::restore_interrupts(flags);
+    YuanxiangOS::X86::restore_interrupts(flags);
     bool wasLeft=left,wasRight=right;
     const int oldMx=mx,oldMy=my;
     const bool pointerMoved=(x!=mx||y!=my);
@@ -1024,26 +1024,26 @@ void GUI::update(){
     if(!left&&wasLeft){if(right){drag=-1;pressedId=None;cancelAppInput(pointerTarget);}else mouseUp();}
     if(right&&!wasRight&&!left)rightDown();
 if(left&&right&&pointerTarget)cancelAppInput(pointerTarget);
-    if(!right&&wasRight&&pointerTarget&&!left){auto h=pointerTarget;pointerTarget=0;sendPointer(h,GraphOS::AppEventType::MouseUp,0);}
-    if(pointerMoved&&pointerTarget&&(left||right))sendPointer(pointerTarget,GraphOS::AppEventType::MouseMove,(left?1u:0u)|(right?2u:0u));
+    if(!right&&wasRight&&pointerTarget&&!left){auto h=pointerTarget;pointerTarget=0;sendPointer(h,YuanxiangOS::AppEventType::MouseUp,0);}
+    if(pointerMoved&&pointerTarget&&(left||right))sendPointer(pointerTarget,YuanxiangOS::AppEventType::MouseMove,(left?1u:0u)|(right?2u:0u));
     // Route passive mouse movement to the focused application client area.
     // Preserve existing pointer capture while a mouse button is held.
-    GraphOS::WindowHandle nextHover=0;
+    YuanxiangOS::WindowHandle nextHover=0;
     if(!left&&!right&&!pointerTarget&&!startOpen&&!aboutOpen&&!context&&drag<0&&my>=topHeight()&&my<workH()){
         const auto h=WM::hit_test(mx,my);
-        GraphOS::WindowInfo q={};
-        if(h&&h==WM::focused()&&WM::query(h,&q)==GraphOS::Result::Ok){
+        YuanxiangOS::WindowInfo q={};
+        if(h&&h==WM::focused()&&WM::query(h,&q)==YuanxiangOS::Result::Ok){
             const Rect client={q.frame.x+1,q.frame.y+titleH()+1,q.client_size.width,q.client_size.height};
             if(hit(client))nextHover=h;
         }
     }
     if(hoverTarget&&hoverTarget!=nextHover&&hoverTarget!=pointerTarget)
-        sendPointer(hoverTarget,GraphOS::AppEventType::PointerCancel,0);
-    if(nextHover&&(pointerMoved||nextHover!=hoverTarget))sendPointer(nextHover,GraphOS::AppEventType::MouseMove,0);
+        sendPointer(hoverTarget,YuanxiangOS::AppEventType::PointerCancel,0);
+    if(nextHover&&(pointerMoved||nextHover!=hoverTarget))sendPointer(nextHover,YuanxiangOS::AppEventType::MouseMove,0);
     hoverTarget=nextHover;
     if(wheel && nextHover){
-        GraphOS::AppEvent e={};
-        e.type=GraphOS::AppEventType::MouseWheel;
+        YuanxiangOS::AppEvent e={};
+        e.type=YuanxiangOS::AppEventType::MouseWheel;
         e.x=mx;e.y=my;
         e.key=wheel>0?1u:0u;
         e.action_id=static_cast<uint32_t>(wheel>0?wheel:-wheel);
@@ -1056,14 +1056,14 @@ if(left&&right&&pointerTarget)cancelAppInput(pointerTarget);
         keyEvent(static_cast<uint8_t>(Keyboard::get_char()));
     }
     AM::flush_pending();AM::update();AM::flush_pending();
-    GraphOS::Rect movement={};
+    YuanxiangOS::Rect movement={};
     if(WM::take_move_damage(movement)){
         syncWindows();
         if(allowPartial&&!startOpen&&!aboutOpen&&!context&&!Keyboard::has_key()){
             addDamage({movement.x,movement.y,movement.width,movement.height});
         }
     }
-    GraphOS::Rect contentDamage={};
+    YuanxiangOS::Rect contentDamage={};
     if(WM::take_content_damage(contentDamage)){
         dragCache.invalidate();
         if(allowPartial&&!startOpen&&!aboutOpen&&!context){
@@ -1080,8 +1080,8 @@ if(left&&right&&pointerTarget)cancelAppInput(pointerTarget);
         syncWindows();
     }
 #if defined(__x86_64__)
-    const uint32_t wallpaperNow=GraphOS::Platform::Clock::ticks();
-    const auto load=GraphOS::Runtime::presentation_load();
+    const uint32_t wallpaperNow=YuanxiangOS::Platform::Clock::ticks();
+    const auto load=YuanxiangOS::Runtime::presentation_load();
     if(load.valid)wallpaperPolicy.sample_load(load.elapsed_ns,load.idle_ns,load.invalid_samples);
     else wallpaperPolicy.invalidate_load();
     bool wallpaperBlocked=drag>=0||pointerTarget||startOpen||context||aboutOpen||left||right||pointerMoved||dirty;
@@ -1091,7 +1091,7 @@ if(left&&right&&pointerTarget)cancelAppInput(pointerTarget);
     const bool budgetBlocked=int32_t(wallpaperBudgetUntil-wallpaperNow)>0;
     const bool cacheAvailable=wallpaperThemeValid&&VGA::true_color()&&!wallpaperAllocationFailed;
     const bool staticRequested=wallpaperPolicy.mode!=Wallpaper::Mode::Automatic||wallpaperPolicy.overloaded()||budgetBlocked||!cacheAvailable;
-    const bool wallpaperDue=wallpaperPolicy.advance(GraphOS::Platform::ClockSource::milliseconds(),wallpaperBlocked||wallpaperFrames.building(),cacheAvailable,budgetBlocked);
+    const bool wallpaperDue=wallpaperPolicy.advance(YuanxiangOS::Platform::ClockSource::milliseconds(),wallpaperBlocked||wallpaperFrames.building(),cacheAvailable,budgetBlocked);
     if(staticRequested){
         wallpaperFrames.release();
         if(wallpaperAnimated){
@@ -1105,10 +1105,10 @@ if(left&&right&&pointerTarget)cancelAppInput(pointerTarget);
             if(!wallpaperFrames.begin(inkNight,W(),H(),Wallpaper::motion_frame(wallpaperPolicy.phase())))wallpaperAllocationFailed=true;
         }
         if(wallpaperFrames.building()){
-            const uint32_t sliceStart=GraphOS::Platform::Clock::ticks();
+            const uint32_t sliceStart=YuanxiangOS::Platform::Clock::ticks();
             const bool complete=wallpaperFrames.step(24);
-            if(GraphOS::Platform::Clock::ticks()-sliceStart>=3u){
-                wallpaperBudgetUntil=GraphOS::Platform::Clock::ticks()+500u;
+            if(YuanxiangOS::Platform::Clock::ticks()-sliceStart>=3u){
+                wallpaperBudgetUntil=YuanxiangOS::Platform::Clock::ticks()+500u;
                 wallpaperFrames.cancel();
             }else if(complete){
                 wallpaperAnimated=true;
@@ -1133,19 +1133,19 @@ if(left&&right&&pointerTarget)cancelAppInput(pointerTarget);
     reportPerformance();
 }
 void GUI::presentation_step(){
-    GraphOS::Process::UserApplication::flush_pending();
+    YuanxiangOS::Process::UserApplication::flush_pending();
     update();
 }
 
 void GUI::run(){
 #if defined(__x86_64__)
-    GraphOS::Runtime::run(&GUI::presentation_step);
+    YuanxiangOS::Runtime::run(&GUI::presentation_step);
 #else
     // Preserve the independent legacy i386 runtime.
-    GraphOS::Process::Manager::enable_interactive_scheduling();
+    YuanxiangOS::Process::Manager::enable_interactive_scheduling();
     while (true) {
         presentation_step();
-        if (!GraphOS::Process::Manager::dispatch_one()) {
+        if (!YuanxiangOS::Process::Manager::dispatch_one()) {
             asm volatile("hlt" ::: "memory");
         }
     }

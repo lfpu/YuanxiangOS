@@ -1,7 +1,7 @@
-#ifndef GRAPHOS_PLATFORM_AP_MULTI_PUBLICATION_H
-#define GRAPHOS_PLATFORM_AP_MULTI_PUBLICATION_H
+#ifndef YUANXIANGOS_PLATFORM_AP_MULTI_PUBLICATION_H
+#define YUANXIANGOS_PLATFORM_AP_MULTI_PUBLICATION_H
 
-#if !defined(GRAPHOS_AP_MULTI_FIXTURE)
+#if !defined(YUANXIANGOS_AP_MULTI_FIXTURE)
 #error Multi-AP publication is acceptance-only
 #endif
 
@@ -9,7 +9,7 @@
 #include "ap_multi_context_probe.h"
 #include "ap_multi_entry.h"
 
-namespace GraphOS::Platform::ApStartup::MultiPublication {
+namespace YuanxiangOS::Platform::ApStartup::MultiPublication {
 
 inline StartupContext contexts[SlotCount]{};
 inline bool attempted = false;

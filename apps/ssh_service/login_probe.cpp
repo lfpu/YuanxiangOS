@@ -1,20 +1,20 @@
-#include <graphos/user_manifest.h>
-GRAPHOS_SUPERVISED_MANIFEST(205, "SSH Login Probe", Diagnostic, DiagnosticMode);
+#include <yuanxiangos/user_manifest.h>
+YUANXIANGOS_SUPERVISED_MANIFEST(205, "SSH Login Probe", Diagnostic, DiagnosticMode);
 #include "command_session.h"
 #include "handshake.h"
 #include "auth_session.h"
 #include "login_fixture.h"
-#include <graphos/network.h>
+#include <yuanxiangos/network.h>
 #include <new>
 
 extern "C" {
 void dropbear_ed25519_make_key(unsigned char*, unsigned char*);
-void graphos_secure_zero(void*, size_t);
+void yuanxiangos_secure_zero(void*, size_t);
 }
 
-namespace U = GraphOS::UserABI;
-namespace N = GraphOS::UserABI::Network;
-namespace S = GraphOS::SSH;
+namespace U = YuanxiangOS::UserABI;
+namespace N = YuanxiangOS::UserABI::Network;
+namespace S = YuanxiangOS::SSH;
 
 namespace {
 alignas(S::SocketStream) uint8_t stream_storage[sizeof(S::SocketStream)];
@@ -46,8 +46,8 @@ extern "C" [[noreturn]] __attribute__((section(".text.start"))) void _start() {
     S::Transport transport;
     const uint32_t deadline = U::ticks() + 1000u;
     const bool established = S::handshake(*stream, transport, identity, workspace, session_id, deadline);
-    graphos_secure_zero(&identity, sizeof(identity));
-    const uint8_t username[] = "graphos";
+    yuanxiangos_secure_zero(&identity, sizeof(identity));
+    const uint8_t username[] = "yuanxiangos";
     S::AuthorizedIdentity authorized = {};
     authorized.username = {username, sizeof(username) - 1};
     for (unsigned i = 0; i != 32; ++i) authorized.public_key[i] = login_public_key[i];
@@ -75,7 +75,7 @@ extern "C" [[noreturn]] __attribute__((section(".text.start"))) void _start() {
     }
     transport.fail();
     stream->clear();
-    graphos_secure_zero(session_id, sizeof(session_id));
+    yuanxiangos_secure_zero(session_id, sizeof(session_id));
     N::close(handle);
     U::exit(result);
 }

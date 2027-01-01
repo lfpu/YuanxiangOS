@@ -1,8 +1,8 @@
-#ifndef GRAPHOS_SSH_COMMAND_SESSION_H
-#define GRAPHOS_SSH_COMMAND_SESSION_H
+#ifndef YUANXIANGOS_SSH_COMMAND_SESSION_H
+#define YUANXIANGOS_SSH_COMMAND_SESSION_H
 #include "socket_stream.h"
 
-namespace GraphOS::SSH {
+namespace YuanxiangOS::SSH {
 
 // Requires successful public-key authentication by the caller.
 // A single authenticated session channel supporting restricted exec and shell,

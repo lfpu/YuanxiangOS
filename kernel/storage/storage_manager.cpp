@@ -3,11 +3,11 @@
 #include "partition_table.h"
 #include "../vfs/path.h"
 
-namespace GraphOS::Storage::StorageManager {
+namespace YuanxiangOS::Storage::StorageManager {
 namespace {
 namespace P = PartitionTable;
 namespace F = Fat32;
-namespace V = GraphOS::Vfs;
+namespace V = YuanxiangOS::Vfs;
 using VResult = V::Result;
 
 struct Slot {

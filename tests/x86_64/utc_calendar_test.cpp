@@ -2,7 +2,7 @@
 #include <cassert>
 #include <cstdio>
 
-namespace C = GraphOS::Platform::UtcCalendar;
+namespace C = YuanxiangOS::Platform::UtcCalendar;
 
 int main() {
     uint64_t epoch = 0;

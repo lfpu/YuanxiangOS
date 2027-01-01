@@ -1,5 +1,5 @@
-#ifndef GRAPHOS_PLATFORM_MONOTONIC_DEADLINE_H
-#define GRAPHOS_PLATFORM_MONOTONIC_DEADLINE_H
+#ifndef YUANXIANGOS_PLATFORM_MONOTONIC_DEADLINE_H
+#define YUANXIANGOS_PLATFORM_MONOTONIC_DEADLINE_H
 
 #include <stdint.h>
 #include "clock.h"
@@ -7,7 +7,7 @@
 #include "clock_source.h"
 #endif
 
-namespace GraphOS::Platform {
+namespace YuanxiangOS::Platform {
 
 // Elapsed-time deadlines are independent of scheduler quantum accounting.
 // Callers must retain bounded polling budgets for early boot and stalled clocks.

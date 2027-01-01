@@ -8,7 +8,7 @@
 #include "../../process/execution_manager.h"
 #include "../../fs.h"
 
-namespace GraphOS::Net::HTTPService {
+namespace YuanxiangOS::Net::HTTPService {
 namespace {
 using Process::Manager;
 using Services::ServiceState;
@@ -54,7 +54,7 @@ void start() {
     attempted = true;
     exit_code = 0;
     FS::Handle file{};
-    if (!FS::open("/Applications/HTTPService.gapp", &file) || !file.entry ||
+    if (!FS::open("/Applications/HTTPService.xap", &file) || !file.entry ||
         !file.entry->data || !file.entry->size) {
         state = ServiceState::Failed;
         exit_code = 1;

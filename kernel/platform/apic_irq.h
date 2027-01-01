@@ -1,18 +1,18 @@
-#ifndef GRAPHOS_PLATFORM_APIC_IRQ_H
-#define GRAPHOS_PLATFORM_APIC_IRQ_H
+#ifndef YUANXIANGOS_PLATFORM_APIC_IRQ_H
+#define YUANXIANGOS_PLATFORM_APIC_IRQ_H
 
 #include <stdint.h>
 
-namespace GraphOS::Platform::ApicIrq {
+namespace YuanxiangOS::Platform::ApicIrq {
 
 // Boot-time single-BSP interrupt-controller transition.
 // Retain the PIT clock source and existing IRQ/vector ABI.
 void configure_from_boot();
 bool active();
-#if defined(GRAPHOS_AP_STARTUP_FIXTURE)
+#if defined(YUANXIANGOS_AP_STARTUP_FIXTURE)
 // Acceptance-only, one INIT and one SIPI to the published AP target.
 bool send_startup_message(uint32_t destination, bool startup);
-#if defined(GRAPHOS_AP_MULTI_FIXTURE)
+#if defined(YUANXIANGOS_AP_MULTI_FIXTURE)
 // Dedicated multi-AP startup delivery. BSP only, one attempt per phase.
 bool send_multi_startup_message(uint32_t logical_id, uint32_t destination, bool startup, bool published);
 #endif

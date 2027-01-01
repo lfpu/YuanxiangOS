@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_PLATFORM_RTC_ACCESS_POLICY_H
-#define GRAPHOS_PLATFORM_RTC_ACCESS_POLICY_H
+#ifndef YUANXIANGOS_PLATFORM_RTC_ACCESS_POLICY_H
+#define YUANXIANGOS_PLATFORM_RTC_ACCESS_POLICY_H
 
 #include <stdint.h>
 
-namespace GraphOS::Platform::RtcAccess {
+namespace YuanxiangOS::Platform::RtcAccess {
 
 // CMOS index port also controls NMI masking. IRQ exclusion alone is
 // insufficient: require explicit ownership of the index/NMI state.

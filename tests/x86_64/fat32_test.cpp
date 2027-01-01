@@ -5,11 +5,11 @@
 #include <cstring>
 #include <vector>
 
-namespace F = GraphOS::Storage::Fat32;
-namespace S = GraphOS::Storage;
+namespace F = YuanxiangOS::Storage::Fat32;
+namespace S = YuanxiangOS::Storage;
 namespace B = S::BlockDevice;
 namespace P = S::PartitionTable;
-namespace V = GraphOS::Vfs;
+namespace V = YuanxiangOS::Vfs;
 using V::Result;
 
 constexpr uint32_t PartitionStart = 2048;
@@ -82,7 +82,7 @@ static void prepare(FakeDisk& disk) {
     fat(disk, 7, 9);
     fat(disk, 9, 0x0fffffff);
     auto* root = cluster(disk, 2);
-    entry(root, "GRAPHOS    ", 0x08, 0, 0);
+    entry(root, "YUANXIANGOS    ", 0x08, 0, 0);
     entry(root + 32, "DELETED TXT", 0x20, 0, 0);
     root[32] = 0xe5;
     entry(root + 64, "DATA       ", 0x10, 3, 0);

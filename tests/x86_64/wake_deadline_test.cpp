@@ -2,7 +2,7 @@
 #include <cassert>
 #include <cstdio>
 
-using namespace GraphOS::Runtime;
+using namespace YuanxiangOS::Runtime;
 using W=WakeDeadline;
 
 int main() {

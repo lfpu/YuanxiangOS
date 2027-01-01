@@ -1,12 +1,12 @@
-#ifndef GRAPHOS_APPLICATION_REGISTRY_H
-#define GRAPHOS_APPLICATION_REGISTRY_H
+#ifndef YUANXIANGOS_APPLICATION_REGISTRY_H
+#define YUANXIANGOS_APPLICATION_REGISTRY_H
 
 #include "../apps/application.h"
 #include "../fs.h"
 #include "user_manifest.h"
 #include "../security/sha256.h"
 
-namespace GraphOS::Loader {
+namespace YuanxiangOS::Loader {
 
 // Boot-lifetime immutable executable catalog. Independent of GUI windows.
 // Registration never grants capabilities or supervisor launch authority.

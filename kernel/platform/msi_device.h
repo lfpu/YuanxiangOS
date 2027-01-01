@@ -1,11 +1,11 @@
-#ifndef GRAPHOS_PLATFORM_MSI_DEVICE_H
-#define GRAPHOS_PLATFORM_MSI_DEVICE_H
+#ifndef YUANXIANGOS_PLATFORM_MSI_DEVICE_H
+#define YUANXIANGOS_PLATFORM_MSI_DEVICE_H
 
 #include "pci_msi_capability.h"
 #include "msi_irq.h"
 #include "pci.h"
 
-namespace GraphOS::Platform::Msi {
+namespace YuanxiangOS::Platform::Msi {
 
 // Conventional PCI MSI, one message per exclusively owned endpoint.
 // The driver must suppress and acknowledge its own interrupt sources

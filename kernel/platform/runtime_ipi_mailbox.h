@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_PLATFORM_RUNTIME_IPI_MAILBOX_H
-#define GRAPHOS_PLATFORM_RUNTIME_IPI_MAILBOX_H
+#ifndef YUANXIANGOS_PLATFORM_RUNTIME_IPI_MAILBOX_H
+#define YUANXIANGOS_PLATFORM_RUNTIME_IPI_MAILBOX_H
 
 #include "runtime_ipi.h"
 #include "../sync/atomic.h"
 
-namespace GraphOS::Platform::RuntimeIpi {
+namespace YuanxiangOS::Platform::RuntimeIpi {
 
 struct Request {
     uint64_t generation;

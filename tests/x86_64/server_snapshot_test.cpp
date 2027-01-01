@@ -1,10 +1,10 @@
-#include "../../sdk/include/graphos/server_snapshot.h"
+#include "../../sdk/include/yuanxiangos/server_snapshot.h"
 #include <cassert>
 #include <cstdio>
 #include <cstring>
 
-namespace M = GraphOS::Management;
-namespace U = GraphOS::UserABI;
+namespace M = YuanxiangOS::Management;
+namespace U = YuanxiangOS::UserABI;
 namespace S = U::Service;
 namespace Q = U::SystemQuery;
 namespace N = U::Network;

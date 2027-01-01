@@ -1,7 +1,7 @@
 #include "gdt.h"
 #include "cpu_descriptors64.h"
 
-namespace GraphOS::X86 {
+namespace YuanxiangOS::X86 {
 namespace {
 
 // Only the BSP may activate descriptors in Phase 5.1. The descriptor

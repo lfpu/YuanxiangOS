@@ -1,8 +1,8 @@
-#ifndef GRAPHOS_LWIP_ADAPTER_H
-#define GRAPHOS_LWIP_ADAPTER_H
+#ifndef YUANXIANGOS_LWIP_ADAPTER_H
+#define YUANXIANGOS_LWIP_ADAPTER_H
 #include <stdint.h>
 
-namespace GraphOS::Net::Lwip {
+namespace YuanxiangOS::Net::Lwip {
 
 // Main-context only. A zero address requests DHCP.
 bool initialize(uint32_t address, uint32_t mask, uint32_t gateway);

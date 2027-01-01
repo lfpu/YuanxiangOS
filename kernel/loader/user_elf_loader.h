@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_USER_ELF_LOADER_H
-#define GRAPHOS_USER_ELF_LOADER_H
+#ifndef YUANXIANGOS_USER_ELF_LOADER_H
+#define YUANXIANGOS_USER_ELF_LOADER_H
 
 #include <stdint.h>
 #include "elf64.h"
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Loader {
 
 constexpr uint32_t MaxUserSegments = 16;

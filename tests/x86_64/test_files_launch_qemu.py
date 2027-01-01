@@ -133,7 +133,7 @@ def exercise(qmp, serial, process):
     # Keyboard navigation and Enter must use the same launch policy.
     baseline = snapshot()
     # The last rejected mouse selection is row 7. Navigate to row 0
-    # (legacy Counter.gapp), not row 2 (launchable CounterUser.gapp).
+    # (legacy Counter.xap), not row 2 (launchable CounterUser.xap).
     for _ in range(7):
         qmp.key('up')
         time.sleep(0.15)

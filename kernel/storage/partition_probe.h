@@ -1,7 +1,7 @@
-#ifndef GRAPHOS_PARTITION_PROBE_H
-#define GRAPHOS_PARTITION_PROBE_H
+#ifndef YUANXIANGOS_PARTITION_PROBE_H
+#define YUANXIANGOS_PARTITION_PROBE_H
 
-namespace GraphOS::Storage::PartitionProbe {
+namespace YuanxiangOS::Storage::PartitionProbe {
 
 // Explicit read-only diagnostic against a disposable partitioned disk.
 void run();

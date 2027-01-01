@@ -3,7 +3,7 @@
 #include <cstdio>
 #include <cstring>
 
-using GraphOS::Security::Sha256;
+using YuanxiangOS::Security::Sha256;
 
 static void verify(const void* data, size_t length, const char* expected) {
     uint8_t digest[Sha256::DigestBytes] = {};

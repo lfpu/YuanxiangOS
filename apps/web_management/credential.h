@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_WEB_CREDENTIAL_H
-#define GRAPHOS_WEB_CREDENTIAL_H
+#ifndef YUANXIANGOS_WEB_CREDENTIAL_H
+#define YUANXIANGOS_WEB_CREDENTIAL_H
 
 #include <stdint.h>
 #include <stddef.h>
 
-namespace GraphOS::Web {
+namespace YuanxiangOS::Web {
 
 // Explicitly provisioned verifier. Never contains a plaintext password.
 // A principal identifier identifies a user, not a kernel capability mask.

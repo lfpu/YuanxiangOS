@@ -1,5 +1,5 @@
-#ifndef GRAPHOS_X86_SCHEDULER_CONTEXT64_H
-#define GRAPHOS_X86_SCHEDULER_CONTEXT64_H
+#ifndef YUANXIANGOS_X86_SCHEDULER_CONTEXT64_H
+#define YUANXIANGOS_X86_SCHEDULER_CONTEXT64_H
 
 #include <stdint.h>
 #include <stddef.h>
@@ -8,7 +8,7 @@
 extern "C" void scheduler_context_switch64(uintptr_t* outgoing_rsp, uintptr_t incoming_rsp);
 extern "C" void scheduler_context_entry64();
 
-namespace GraphOS::X86::SchedulerContext64 {
+namespace YuanxiangOS::X86::SchedulerContext64 {
 
 using SchedulerReturn64::StackRange;
 using SchedulerReturn64::ReturnFrame;

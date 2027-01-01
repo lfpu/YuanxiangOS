@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_LOG_BUFFER_H
-#define GRAPHOS_LOG_BUFFER_H
+#ifndef YUANXIANGOS_LOG_BUFFER_H
+#define YUANXIANGOS_LOG_BUFFER_H
 
-#include "../../sdk/include/graphos/log_query.h"
+#include "../../sdk/include/yuanxiangos/log_query.h"
 
-namespace GraphOS::Services::Logging {
-namespace L = GraphOS::UserABI::Log;
+namespace YuanxiangOS::Services::Logging {
+namespace L = YuanxiangOS::UserABI::Log;
 
 // Serialized BSP contexts only. No allocation, I/O or user pointers.
 class LogBuffer {
@@ -65,5 +65,5 @@ private:
     uint32_t count_ = 0;
 };
 
-} // namespace GraphOS::Services::Logging
+} // namespace YuanxiangOS::Services::Logging
 #endif

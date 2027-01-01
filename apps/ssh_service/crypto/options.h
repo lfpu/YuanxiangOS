@@ -1,5 +1,5 @@
-#ifndef GRAPHOS_SSH_CRYPTO_OPTIONS_H
-#define GRAPHOS_SSH_CRYPTO_OPTIONS_H
+#ifndef YUANXIANGOS_SSH_CRYPTO_OPTIONS_H
+#define YUANXIANGOS_SSH_CRYPTO_OPTIONS_H
 
 /* Minimal upstream crypto configuration, not a complete Dropbear port. */
 #define DROPBEAR_SMALL_CODE 1

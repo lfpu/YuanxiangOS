@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_PROCESS_SMP_PROCESS_LIFETIME_H
-#define GRAPHOS_PROCESS_SMP_PROCESS_LIFETIME_H
+#ifndef YUANXIANGOS_PROCESS_SMP_PROCESS_LIFETIME_H
+#define YUANXIANGOS_PROCESS_SMP_PROCESS_LIFETIME_H
 
 #include "smp_scheduler.h"
 
-namespace GraphOS::Process::Smp {
+namespace YuanxiangOS::Process::Smp {
 
 // Separate lifetime metadata from the process payload. The metadata must
 // never be cleared by process-slot initialization or resource reclamation.

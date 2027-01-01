@@ -1,7 +1,7 @@
 #include "window_manager.h"
 #include "../apps/application_manager.h"
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace {
 struct Record {
     WindowInfo info;
@@ -225,9 +225,9 @@ void WindowManager::invalidate(WindowHandle h){
 }
 bool WindowManager::take_dirty(){bool result=dirty;dirty=false;return result;}
 
-} // namespace GraphOS
+} // namespace YuanxiangOS
 
-namespace GraphOS {
+namespace YuanxiangOS {
 bool WindowManager::take_move_damage(Rect& damage){
     if(!move_dirty)return false;
     damage=move_damage;
@@ -237,7 +237,7 @@ bool WindowManager::take_move_damage(Rect& damage){
 }
 }
 
-namespace GraphOS {
+namespace YuanxiangOS {
 bool WindowManager::take_content_damage(Rect& damage){
     if(!content_dirty)return false;
     damage=content_damage;

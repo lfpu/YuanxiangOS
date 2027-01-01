@@ -2,7 +2,7 @@
 #include "../security/trusted_application.h"
 #include "trusted_app_digest.h"
 
-namespace GraphOS::Services::Identity {
+namespace YuanxiangOS::Services::Identity {
 namespace {
 bool initialized = false;
 bool healthy = false;

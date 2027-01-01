@@ -196,13 +196,13 @@ def main():
         assert b'[VIRTIO-RESET-FAULT]' not in kernel_bytes, 'VirtIO reset fault fixture leaked into production kernel'
     if args.clockevent_fault:
         symbols = subprocess.check_output(['nm', '-C', kernel], cwd=ROOT, text=True)
-        assert 'GraphOS::Platform::ApicTimer::fault_test_run()' in symbols
+        assert 'YuanxiangOS::Platform::ApicTimer::fault_test_run()' in symbols
         assert b'[CLOCK-EVENT-FAULT] INJECT LAPIC STOP' in kernel_bytes
     else:
         assert b'[CLOCK-EVENT-FAULT]' not in kernel_bytes, 'ClockEvent fault fixture leaked into normal kernel'
     if args.clockfault:
         symbols = subprocess.check_output(['nm', '-C', kernel], cwd=ROOT, text=True)
-        assert 'GraphOS::Platform::ClockSource::fault_test_poll()' in symbols, 'Missing fault fixture entry point'
+        assert 'YuanxiangOS::Platform::ClockSource::fault_test_poll()' in symbols, 'Missing fault fixture entry point'
         assert b'[CLOCK-FAULT] RUNTIME TEST ARMED' in (ROOT / kernel).read_bytes()
     else:
         assert b'[CLOCK-FAULT]' not in (ROOT / kernel).read_bytes(), 'Fault fixture leaked into production kernel'
@@ -212,30 +212,30 @@ def main():
         config = work / (name + '.cfg')
         text = template.replace('set default=0', 'set default=' + str(entry), 1)
         text = text.replace('set timeout=3', 'set timeout=0', 1)
-        assert 'menuentry "Yuanxiang OS Taichu x86-64 - Headless"' in text
+        assert 'menuentry "YuanxiangOS Taichu x86-64 - Headless"' in text
         if args.runtime_probe:
-            text = text.replace('multiboot2 /boot/kernel.bin graphos.mode=headless;', 'multiboot2 /boot/kernel.bin graphos.mode=headless graphos.runtime_probe=1;')
-            text = text.replace('multiboot2 /boot/kernel.bin;', 'multiboot2 /boot/kernel.bin graphos.runtime_probe=1;')
-            assert text.count('graphos.runtime_probe=1') == 2
+            text = text.replace('multiboot2 /boot/kernel.bin yuanxiangos.mode=headless;', 'multiboot2 /boot/kernel.bin yuanxiangos.mode=headless yuanxiangos.runtime_probe=1;')
+            text = text.replace('multiboot2 /boot/kernel.bin;', 'multiboot2 /boot/kernel.bin yuanxiangos.runtime_probe=1;')
+            assert text.count('yuanxiangos.runtime_probe=1') == 2
         if args.block_probe:
             lines = text.splitlines(keepends=True)
             for i, line in enumerate(lines):
                 if 'multiboot2 /boot/kernel.bin' in line and ';' in line:
-                    lines[i] = line.replace(';', ' graphos.block_probe=1;', 1)
+                    lines[i] = line.replace(';', ' yuanxiangos.block_probe=1;', 1)
             text = ''.join(lines)
-            assert 'graphos.block_probe=1' in text
+            assert 'yuanxiangos.block_probe=1' in text
         if args.apic:
             lines = text.splitlines(keepends=True)
             for i, line in enumerate(lines):
                 if 'multiboot2 /boot/kernel.bin' in line and ';' in line:
-                    lines[i] = line.replace(';', ' graphos.irq=apic;', 1)
+                    lines[i] = line.replace(';', ' yuanxiangos.irq=apic;', 1)
             text = ''.join(lines)
-            assert text.count('graphos.irq=apic') == 2
+            assert text.count('yuanxiangos.irq=apic') == 2
         if args.clocksource:
-            request = {'pit': 'graphos.clocksource=pit',
-                       'hpet': 'graphos.clocksource=hpet',
-                       'invalid': 'graphos.clocksource=invalid',
-                       'conflict': 'graphos.clocksource=hpet graphos.clocksource=pit'}[args.clocksource]
+            request = {'pit': 'yuanxiangos.clocksource=pit',
+                       'hpet': 'yuanxiangos.clocksource=hpet',
+                       'invalid': 'yuanxiangos.clocksource=invalid',
+                       'conflict': 'yuanxiangos.clocksource=hpet yuanxiangos.clocksource=pit'}[args.clocksource]
             lines = text.splitlines(keepends=True)
             modified = 0
             for i, line in enumerate(lines):
@@ -249,16 +249,16 @@ def main():
             modified = 0
             for i, line in enumerate(lines):
                 if 'multiboot2 /boot/kernel.bin' in line and ';' in line:
-                    lines[i] = line.replace(';', ' graphos.clockfault=' + args.clockfault + ';', 1)
+                    lines[i] = line.replace(';', ' yuanxiangos.clockfault=' + args.clockfault + ';', 1)
                     modified += 1
             assert modified == 2, 'Unexpected fault fixture boot entry count'
             text = ''.join(lines)
         if args.clockevent:
-            request = {'pit': 'graphos.clockevent=pit',
-                       'calibrate': 'graphos.clockevent=calibrate',
-                       'lapic': 'graphos.clockevent=lapic',
-                       'invalid': 'graphos.clockevent=invalid',
-                       'conflict': 'graphos.clockevent=lapic graphos.clockevent=pit'}[args.clockevent]
+            request = {'pit': 'yuanxiangos.clockevent=pit',
+                       'calibrate': 'yuanxiangos.clockevent=calibrate',
+                       'lapic': 'yuanxiangos.clockevent=lapic',
+                       'invalid': 'yuanxiangos.clockevent=invalid',
+                       'conflict': 'yuanxiangos.clockevent=lapic yuanxiangos.clockevent=pit'}[args.clockevent]
             lines = text.splitlines(keepends=True)
             modified = 0
             for i, line in enumerate(lines):
@@ -268,11 +268,11 @@ def main():
             assert modified == 2, 'Unexpected clock event boot entry count'
             text = ''.join(lines)
         if args.netirq:
-            request = {'poll': 'graphos.netirq=poll',
-                       'intx': 'graphos.netirq=intx',
-                   'msix': 'graphos.netirq=msix',
-                       'invalid': 'graphos.netirq=invalid',
-                       'conflict': 'graphos.netirq=intx graphos.netirq=poll'}[args.netirq]
+            request = {'poll': 'yuanxiangos.netirq=poll',
+                       'intx': 'yuanxiangos.netirq=intx',
+                   'msix': 'yuanxiangos.netirq=msix',
+                       'invalid': 'yuanxiangos.netirq=invalid',
+                       'conflict': 'yuanxiangos.netirq=intx yuanxiangos.netirq=poll'}[args.netirq]
             lines = text.splitlines(keepends=True)
             modified = 0
             for i, line in enumerate(lines):
@@ -286,7 +286,7 @@ def main():
             modified = 0
             for i, line in enumerate(lines):
                 if 'multiboot2 /boot/kernel.bin' in line and ';' in line:
-                    lines[i] = line.replace(';', ' graphos.pcifault=' + args.pci_fault + ';', 1)
+                    lines[i] = line.replace(';', ' yuanxiangos.pcifault=' + args.pci_fault + ';', 1)
                     modified += 1
             assert modified == 2, 'Unexpected PCI fault boot entry count'
             text = ''.join(lines)
@@ -295,17 +295,17 @@ def main():
             modified = 0
             for i, line in enumerate(lines):
                 if 'multiboot2 /boot/kernel.bin' in line and ';' in line:
-                    lines[i] = line.replace(';', ' graphos.netstopfault=irq;', 1)
+                    lines[i] = line.replace(';', ' yuanxiangos.netstopfault=irq;', 1)
                     modified += 1
             assert modified == 2, 'Unexpected network stop fault boot entry count'
             text = ''.join(lines)
-            assert text.count('graphos.netstopfault=irq') == 2
+            assert text.count('yuanxiangos.netstopfault=irq') == 2
         if args.watchdog_fault:
             lines = text.splitlines(keepends=True)
             modified = 0
             for i, line in enumerate(lines):
                 if 'multiboot2 /boot/kernel.bin' in line and ';' in line:
-                    lines[i] = line.replace(';', ' graphos.watchdogfault=stall;', 1)
+                    lines[i] = line.replace(';', ' yuanxiangos.watchdogfault=stall;', 1)
                     modified += 1
             assert modified == 2
             text = ''.join(lines)
@@ -314,7 +314,7 @@ def main():
             modified = 0
             for i, line in enumerate(lines):
                 if 'multiboot2 /boot/kernel.bin' in line and ';' in line:
-                    lines[i] = line.replace(';', ' graphos.block_write=fixture;', 1)
+                    lines[i] = line.replace(';', ' yuanxiangos.block_write=fixture;', 1)
                     modified += 1
             assert modified == 2
             text = ''.join(lines)
@@ -336,7 +336,7 @@ def main():
             command += ['--allow-device-lifecycle', 'fault' if args.virtio_lifecycle_fault else 'normal']
         if args.block_write:
             command += ['--allow-block-write']
-        command += ['build/applications/x86_64/' + app + '.gapp' for app in applications]
+        command += ['build/applications/x86_64/' + app + '.xap' for app in applications]
         subprocess.run(command, cwd=ROOT, check=True)
     print('[PASS] Isolated Desktop and Headless images packaged')
 

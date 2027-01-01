@@ -1,7 +1,7 @@
 #include "persistent_state.h"
 #include "logging_policy.h"
 
-namespace GraphOS::Services::PersistentState {
+namespace YuanxiangOS::Services::PersistentState {
 namespace {
 namespace P = Storage::Persistent;
 namespace E = Storage::PartitionEncoding;
@@ -227,4 +227,4 @@ Status poll(State& state, uint64_t now_ms) {
     return Status::Ok;
 }
 
-} // namespace GraphOS::Services::PersistentState
+} // namespace YuanxiangOS::Services::PersistentState

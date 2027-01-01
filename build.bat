@@ -34,7 +34,7 @@ if errorlevel 1 (
     exit /b 1
 )
 
-echo GraphOS 编译系统 [Windows WSL2]
+echo YuanxiangOS 编译系统 [Windows WSL2]
 echo 项目路径: %PROJECT_PATH%
 echo WSL 路径: %WSL_PATH%
 echo 编译线程: %BUILD_JOBS%
@@ -65,14 +65,14 @@ REM 构建64位混合启动ISO
 REM ========================================
 
 :build_sshiso64
-powershell.exe -NoProfile -File "%~dp0sdk\build\check_iso_available.ps1" -IsoPath "%~dp0build\ssh-deployment\test\graphos-private.iso"
+powershell.exe -NoProfile -File "%~dp0sdk\build\check_iso_available.ps1" -IsoPath "%~dp0build\ssh-deployment\test\yuanxiangos-private.iso"
 if errorlevel 1 exit /b 1
 wsl -d %WSL_DISTRO% -e bash -c "cd '%WSL_PATH%' && python3 sdk/build/build_ssh_deployment.py --name test"
 if errorlevel 1 exit /b 1
 exit /b 0
 
 :build_sshhybridiso64
-powershell.exe -NoProfile -File "%~dp0sdk\build\check_iso_available.ps1" -IsoPath "%~dp0build\ssh-deployment\test\graphos-hybrid-private.iso"
+powershell.exe -NoProfile -File "%~dp0sdk\build\check_iso_available.ps1" -IsoPath "%~dp0build\ssh-deployment\test\yuanxiangos-hybrid-private.iso"
 if errorlevel 1 exit /b 1
 call :check_build_environment
 if errorlevel 1 exit /b 1
@@ -88,11 +88,11 @@ exit /b 0
 :build_grubiso64
 
 REM Check the destination before compiling or packaging.
-powershell.exe -NoProfile -File "%~dp0sdk\build\check_iso_available.ps1" -IsoPath "%~dp0build\x86_64\graphos-hybrid.iso"
+powershell.exe -NoProfile -File "%~dp0sdk\build\check_iso_available.ps1" -IsoPath "%~dp0build\x86_64\yuanxiangos-hybrid.iso"
 if errorlevel 1 exit /b 1
 
 echo ========================================
-echo GraphOS x86-64 Hybrid ISO Build
+echo YuanxiangOS x86-64 Hybrid ISO Build
 echo ========================================
 echo.
 
@@ -186,7 +186,7 @@ if errorlevel 1 (
 
 echo.
 echo ========================================
-echo GraphOS x86-64 BUILD SUCCESS
+echo YuanxiangOS x86-64 BUILD SUCCESS
 echo ========================================
 echo.
 echo 内核架构: AMD64 / x86-64
@@ -200,10 +200,10 @@ echo 内核文件:
 echo   build\x86_64\kernel.bin
 echo.
 echo ISO 镜像:
-echo   build\x86_64\graphos-hybrid.iso
+echo   build\x86_64\yuanxiangos-hybrid.iso
 echo.
 
-for %%F in ("%PROJECT_PATH%build\x86_64\graphos-hybrid.iso") do (
+for %%F in ("%PROJECT_PATH%build\x86_64\yuanxiangos-hybrid.iso") do (
     echo ISO 大小: %%~zF Bytes
 )
 
@@ -228,7 +228,7 @@ REM ========================================
 wsl -d %WSL_DISTRO% -e bash -c "cd '%WSL_PATH%' && test -f Makefile.x86_64 && test -f linker64.ld && test -f sdk/build/build_efi_image.py && test -f sdk/build/package_iso.py && test -f bootloader/grub64.cfg && test -f bootloader/efi-bootstrap.cfg"
 
 if errorlevel 1 (
-    echo [ERROR] 缺少必要的 GraphOS 源码或构建脚本
+    echo [ERROR] 缺少必要的 YuanxiangOS 源码或构建脚本
     exit /b 1
 )
 
@@ -358,7 +358,7 @@ REM ========================================
 :prepare_toolchain
 
 echo ========================================
-echo GraphOS Toolchain Preparation
+echo YuanxiangOS Toolchain Preparation
 echo ========================================
 echo.
 
@@ -388,7 +388,7 @@ REM ========================================
 
 echo [CHECK] 验证内核及应用文件...
 
-wsl -d %WSL_DISTRO% -e bash -c "cd '%WSL_PATH%' && test -s build/x86_64/kernel.bin && test -s build/applications/x86_64/Counter.gapp && test -s build/applications/x86_64/UserProbe.gapp && test -s build/applications/x86_64/CounterUser.gapp && test -s build/applications/x86_64/ColorDemo.gapp && test -s build/applications/x86_64/Terminal.gapp && test -s build/applications/x86_64/LogViewer.gapp && test -s build/applications/x86_64/SSHService.gapp && test -s build/applications/x86_64/ShellWorker.gapp && test -s build/applications/x86_64/HTTPService.gapp && test -s build/toolchain/efi.img && test -s build/x86_64/graphos-hybrid.iso"
+wsl -d %WSL_DISTRO% -e bash -c "cd '%WSL_PATH%' && test -s build/x86_64/kernel.bin && test -s build/applications/x86_64/Counter.xap && test -s build/applications/x86_64/UserProbe.xap && test -s build/applications/x86_64/CounterUser.xap && test -s build/applications/x86_64/ColorDemo.xap && test -s build/applications/x86_64/Terminal.xap && test -s build/applications/x86_64/LogViewer.xap && test -s build/applications/x86_64/SSHService.xap && test -s build/applications/x86_64/ShellWorker.xap && test -s build/applications/x86_64/HTTPService.xap && test -s build/toolchain/efi.img && test -s build/x86_64/yuanxiangos-hybrid.iso"
 
 if errorlevel 1 (
     echo [ERROR] 缺少构建产物或文件为空
@@ -424,7 +424,7 @@ echo.
 
 echo [CHECK] 验证 ISO 引导结构...
 
-wsl -d %WSL_DISTRO% -e bash -c "cd '%WSL_PATH%' && set -o pipefail && xorriso -indev build/x86_64/graphos-hybrid.iso -report_el_torito plain -report_system_area plain 2>&1 | tee build/x86_64/iso-boot-report.txt"
+wsl -d %WSL_DISTRO% -e bash -c "cd '%WSL_PATH%' && set -o pipefail && xorriso -indev build/x86_64/yuanxiangos-hybrid.iso -report_el_torito plain -report_system_area plain 2>&1 | tee build/x86_64/iso-boot-report.txt"
 
 if errorlevel 1 (
     echo [ERROR] ISO 引导结构读取失败
@@ -443,7 +443,7 @@ echo.
 
 echo [CHECK] 计算 ISO SHA256...
 
-wsl -d %WSL_DISTRO% -e bash -c "cd '%WSL_PATH%' && set -o pipefail && sha256sum build/x86_64/graphos-hybrid.iso | tee build/x86_64/graphos-hybrid.iso.sha256"
+wsl -d %WSL_DISTRO% -e bash -c "cd '%WSL_PATH%' && set -o pipefail && sha256sum build/x86_64/yuanxiangos-hybrid.iso | tee build/x86_64/yuanxiangos-hybrid.iso.sha256"
 
 if errorlevel 1 (
     echo [ERROR] SHA256 计算失败
@@ -451,7 +451,7 @@ if errorlevel 1 (
 )
 
 echo [PASS] SHA256 已保存
-echo   build\x86_64\graphos-hybrid.iso.sha256
+echo   build\x86_64\yuanxiangos-hybrid.iso.sha256
 
 exit /b 0
 
@@ -477,7 +477,7 @@ wsl -d %WSL_DISTRO% -e bash -c "cd '%WSL_PATH%' && make -f Makefile.x86_64 LWIP_
 
 if errorlevel 1 exit /b 1
 
-echo [PASS] GraphOS x86-64 编译完成
+echo [PASS] YuanxiangOS x86-64 编译完成
 
 exit /b 0
 
@@ -515,7 +515,7 @@ REM ========================================
 :show_help
 
 echo ========================================
-echo GraphOS Build System - Windows WSL2
+echo YuanxiangOS Build System - Windows WSL2
 echo ========================================
 echo.
 echo 64位构建命令 [推荐]:
@@ -549,7 +549,7 @@ echo     显示此帮助信息
 echo.
 echo 输出文件:
 echo.
-echo   64位: build\x86_64\graphos-hybrid.iso
+echo   64位: build\x86_64\yuanxiangos-hybrid.iso
 echo.
 echo ========================================
 

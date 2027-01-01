@@ -1,14 +1,14 @@
-#ifndef GRAPHOS_BOOT_PRESENTATION_H
-#define GRAPHOS_BOOT_PRESENTATION_H
+#ifndef YUANXIANGOS_BOOT_PRESENTATION_H
+#define YUANXIANGOS_BOOT_PRESENTATION_H
 
 #include "../vga.h"
 #include "jade_bi_assets.h"
 #include "jade_awakening_motion.h"
 #include "boot_presentation_clock.h"
 #include "boot_presentation_checkpoint.h"
-#include "../../sdk/include/graphos/system_brand.h"
+#include "../../sdk/include/yuanxiangos/system_brand.h"
 
-namespace GraphOS::BootPresentation {
+namespace YuanxiangOS::BootPresentation {
 
 // Single-BSP, cooperative boot presentation. All rendering happens in
 // ordinary boot execution context. No worker, ISR, polling wait or allocation.
@@ -145,7 +145,7 @@ class Presenter {
         }
         jade(x, y + offset, size, frame);
         if (frame.slogan_alpha) {
-            centered_text(GRAPHOS_PRODUCT_SLOGAN, y + size + 12,
+            centered_text(YUANXIANGOS_PRODUCT_SLOGAN, y + size + 12,
                 Motion::mix(background, Motion::SloganColor, frame.slogan_alpha));
         }
         if (status_ && (failed_ || frame.background_alpha == 255)) {

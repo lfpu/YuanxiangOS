@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_UPDATE_STATE_ENCODING_H
-#define GRAPHOS_UPDATE_STATE_ENCODING_H
+#ifndef YUANXIANGOS_UPDATE_STATE_ENCODING_H
+#define YUANXIANGOS_UPDATE_STATE_ENCODING_H
 
 #include "update_boot_policy.h"
 
-namespace GraphOS::Services::Update {
+namespace YuanxiangOS::Services::Update {
 
 constexpr uint32_t StateBytes = 112;
 constexpr uint8_t StateMagic[8] = {'G','R','U','P','S','T','A','1'};
@@ -51,5 +51,5 @@ inline bool decode_state(const uint8_t* input, uint32_t size, State& state) {
     return true;
 }
 
-} // namespace GraphOS::Services::Update
+} // namespace YuanxiangOS::Services::Update
 #endif

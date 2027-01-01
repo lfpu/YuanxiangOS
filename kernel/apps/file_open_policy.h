@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_FILE_OPEN_POLICY_H
-#define GRAPHOS_FILE_OPEN_POLICY_H
+#ifndef YUANXIANGOS_FILE_OPEN_POLICY_H
+#define YUANXIANGOS_FILE_OPEN_POLICY_H
 
 #include "../fs.h"
 #include "application.h"
 
-namespace GraphOS::FileOpenPolicy {
+namespace YuanxiangOS::FileOpenPolicy {
 
 enum class Action : uint8_t { Invalid, Directory, Preview, Launch, NotLaunchable };
 struct Decision { Action action; AppId app_id; };
@@ -17,10 +17,10 @@ inline bool application_extension(const char* name) {
     if (!name) return false;
     uint32_t length = 0;
     while (length < 256 && name[length]) ++length;
-    if (length < 5 || length == 256) return false;
-    const char* suffix = name + length - 5;
-    return suffix[0] == '.' && lower(suffix[1]) == 'g' &&
-           lower(suffix[2]) == 'a' && lower(suffix[3]) == 'p' && lower(suffix[4]) == 'p';
+    if (length <= 4 || length == 256) return false;
+    const char* suffix = name + length - 4;
+    return suffix[0] == '.' && lower(suffix[1]) == 'x' &&
+           lower(suffix[2]) == 'a' && lower(suffix[3]) == 'p';
 }
 
 inline Decision decide(const FS::Entry* entry, AppId (*registered_id)(const FS::Entry*)) {

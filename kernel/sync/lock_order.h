@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_SYNC_LOCK_ORDER_H
-#define GRAPHOS_SYNC_LOCK_ORDER_H
+#ifndef YUANXIANGOS_SYNC_LOCK_ORDER_H
+#define YUANXIANGOS_SYNC_LOCK_ORDER_H
 
 #include <stdint.h>
 
-namespace GraphOS::Sync {
+namespace YuanxiangOS::Sync {
 
 // Initial synchronization hierarchy. This is a policy for future integration,
 // not a claim that existing subsystems already follow these ranks.

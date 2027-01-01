@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_SSH_WIRE_H
-#define GRAPHOS_SSH_WIRE_H
+#ifndef YUANXIANGOS_SSH_WIRE_H
+#define YUANXIANGOS_SSH_WIRE_H
 
 #include <stdint.h>
 #include <stddef.h>
 
-namespace GraphOS::SSH {
+namespace YuanxiangOS::SSH {
 
 constexpr uint32_t MaxPacketBytes = 35000;
 constexpr uint32_t MaxIdentificationBytes = 255;

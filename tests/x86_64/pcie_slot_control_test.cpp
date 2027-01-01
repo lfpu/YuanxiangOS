@@ -1,7 +1,7 @@
 #include "../../kernel/platform/pcie_slot_control.h"
 #include <assert.h>
 
-using namespace GraphOS::Platform::PCIeSlot;
+using namespace YuanxiangOS::Platform::PCIeSlot;
 
 struct Fixture {
     uint8_t bytes[256] = {};

@@ -4,7 +4,7 @@
 #include "../window/window_manager.h"
 #include "../apps/application_manager.h"
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Process {
 namespace {
 

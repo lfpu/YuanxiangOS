@@ -1,13 +1,13 @@
 #include "../../kernel/process/startup_context.h"
-#include <graphos/startup_view.h>
-#include <graphos/stdio_stream.h>
+#include <yuanxiangos/startup_view.h>
+#include <yuanxiangos/stdio_stream.h>
 #include <cassert>
 #include <cstdio>
 #include <cstring>
 
-using namespace GraphOS::UserABI;
-using namespace GraphOS::Process;
-namespace S = GraphOS::UserABI::Stdio;
+using namespace YuanxiangOS::UserABI;
+using namespace YuanxiangOS::Process;
+namespace S = YuanxiangOS::UserABI::Stdio;
 
 struct MockStream {
     mutable uint32_t clock = 0;

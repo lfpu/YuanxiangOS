@@ -5,7 +5,7 @@
 #include <thread>
 #include <atomic>
 
-using GraphOS::Memory::Smp::AddressSpaceOwners;
+using YuanxiangOS::Memory::Smp::AddressSpaceOwners;
 
 static void lifecycle() {
     AddressSpaceOwners owner;

@@ -1,12 +1,12 @@
 #include "socket_stream.h"
-#include <graphos/network.h>
-#include <graphos/random.h>
+#include <yuanxiangos/network.h>
+#include <yuanxiangos/random.h>
 
-extern "C" void graphos_secure_zero(void*, size_t);
+extern "C" void yuanxiangos_secure_zero(void*, size_t);
 
-namespace GraphOS::SSH {
-namespace U = GraphOS::UserABI;
-namespace N = GraphOS::UserABI::Network;
+namespace YuanxiangOS::SSH {
+namespace U = YuanxiangOS::UserABI;
+namespace N = YuanxiangOS::UserABI::Network;
 namespace {
 uint32_t remaining_ticks(uint32_t deadline) {
     const int32_t delta = static_cast<int32_t>(deadline - U::ticks());
@@ -137,9 +137,9 @@ bool SocketStream::send_packet(Transport& transport, View payload, uint32_t dead
 }
 
 void SocketStream::clear() {
-    graphos_secure_zero(input_, sizeof(input_));
-    graphos_secure_zero(plaintext_, sizeof(plaintext_));
-    graphos_secure_zero(output_, sizeof(output_));
+    yuanxiangos_secure_zero(input_, sizeof(input_));
+    yuanxiangos_secure_zero(plaintext_, sizeof(plaintext_));
+    yuanxiangos_secure_zero(output_, sizeof(output_));
     begin_ = end_ = 0;
 }
 

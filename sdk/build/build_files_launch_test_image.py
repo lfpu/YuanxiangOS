@@ -21,9 +21,9 @@ def main():
     names = APPS + tuple(args.extra_app)
     assert len(set(names)) == len(names)
     assert all(name.isascii() and name.isalnum() for name in names)
-    apps = [args.apps_dir.resolve() / (name + '.gapp') for name in names]
-    protected = [ROOT / 'build/x86_64/kernel.bin', ROOT / 'build/x86_64/graphos-hybrid.iso',
-                 ROOT / 'build/ssh-deployment/test/graphos-hybrid-private.iso', *apps]
+    apps = [args.apps_dir.resolve() / (name + '.xap') for name in names]
+    protected = [ROOT / 'build/x86_64/kernel.bin', ROOT / 'build/x86_64/yuanxiangos-hybrid.iso',
+                 ROOT / 'build/ssh-deployment/test/yuanxiangos-hybrid-private.iso', *apps]
     def snapshot():
         return {path: hashlib.sha256(path.read_bytes()).digest() for path in protected}
     before = snapshot()
@@ -37,7 +37,7 @@ def main():
     changed = 0
     for line in text.splitlines(keepends=True):
         if 'multiboot2 /boot/kernel.bin' in line and ';' in line:
-            line = line.replace(';', ' graphos.runtime_probe=1;', 1)
+            line = line.replace(';', ' yuanxiangos.runtime_probe=1;', 1)
             changed += 1
         lines.append(line)
     assert changed == 2

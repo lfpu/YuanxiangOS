@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_ELF_LOADER_H
-#define GRAPHOS_ELF_LOADER_H
+#ifndef YUANXIANGOS_ELF_LOADER_H
+#define YUANXIANGOS_ELF_LOADER_H
 
 #include <stdint.h>
 #include "../apps/application.h"
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Loader {
 
 constexpr uint32_t MaxLoadSegments = 16;
@@ -48,6 +48,6 @@ public:
 };
 
 } // namespace Loader
-} // namespace GraphOS
+} // namespace YuanxiangOS
 
 #endif

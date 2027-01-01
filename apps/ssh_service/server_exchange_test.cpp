@@ -1,7 +1,7 @@
 #include "server_exchange.h"
 #include "exchange_vectors.h"
 
-namespace S = GraphOS::SSH;
+namespace S = YuanxiangOS::SSH;
 namespace {
 template <size_t N> S::View view(const uint8_t (&data)[N]) {
     return {data, static_cast<uint32_t>(N)};
@@ -19,7 +19,7 @@ bool zeroed(S::View value) {
 }
 }
 
-extern "C" int graphos_ssh_server_exchange_self_test() {
+extern "C" int yuanxiangos_ssh_server_exchange_self_test() {
     S::ExchangeTranscript transcript = {};
     transcript.client_identification = view(ex_vc);
     transcript.server_identification = view(ex_vs);

@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_NET_VIRTIO_NET_H
-#define GRAPHOS_NET_VIRTIO_NET_H
+#ifndef YUANXIANGOS_NET_VIRTIO_NET_H
+#define YUANXIANGOS_NET_VIRTIO_NET_H
 
 #include "link.h"
 
-namespace GraphOS::Net::VirtioNet {
+namespace YuanxiangOS::Net::VirtioNet {
 
 // Modern PCI VirtIO network backend. The initial implementation uses
 // one in-flight receive/transmit chain per queue, with default polling
@@ -13,7 +13,7 @@ bool initialize();
 #if defined(__x86_64__)
 void configure_interrupts_from_boot();
 #endif
-#if defined(GRAPHOS_VIRTIO_LIFECYCLE_FIXTURE)
+#if defined(YUANXIANGOS_VIRTIO_LIFECYCLE_FIXTURE)
 // Run only before Link/lwIP attachment.
 bool lifecycle_test();
 #endif

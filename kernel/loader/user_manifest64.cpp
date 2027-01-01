@@ -2,7 +2,7 @@
 #include "user_elf_loader.h"
 #include "elf64.h"
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Loader {
 namespace {
 
@@ -137,7 +137,10 @@ bool UserManifest::read(const void* image, uint32_t bytes, UserABI::Manifest& ma
     for (uint32_t i = 1; i < header->shnum; ++i) {
         const auto& section = sections[i];
         if (section.name >= names.size) return false;
-        if (!equal_string(data + names.offset + section.name, names.size - section.name, ".graphos.manifest")) continue;
+        // Accept both current and legacy Manifest V2 section names.
+        // The existing duplicate-section rejection applies across both names.
+        if (!equal_string(data + names.offset + section.name, names.size - section.name, ".yuanxiangos.manifest") &&
+            !equal_string(data + names.offset + section.name, names.size - section.name, ".graphos.manifest")) continue;
         if (found || section.type != 1u || section.size != sizeof(candidate) ||
             !range(section.offset, section.size, bytes)) return false;
         auto* target = reinterpret_cast<uint8_t*>(&candidate);

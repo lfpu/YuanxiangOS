@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_TLS_CONNECTION_H
-#define GRAPHOS_TLS_CONNECTION_H
+#ifndef YUANXIANGOS_TLS_CONNECTION_H
+#define YUANXIANGOS_TLS_CONNECTION_H
 
 #include "io_adapter.h"
 
-namespace GraphOS::Web::TLS {
+namespace YuanxiangOS::Web::TLS {
 
 // One nonblocking TLS operation per step. No socket ownership here.
 // The outer driver owns the deadline, readiness waits and TCP close.

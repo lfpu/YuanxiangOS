@@ -3,8 +3,8 @@
 #include <cstdio>
 #include <cstring>
 
-namespace P=GraphOS::X86::ProcessFpu64;
-namespace F=GraphOS::X86::FpuContext64;
+namespace P=YuanxiangOS::X86::ProcessFpu64;
+namespace F=YuanxiangOS::X86::FpuContext64;
 int main() {
     P::Context first{},second{};
     assert(!first.compatible(P::TrustedMask));

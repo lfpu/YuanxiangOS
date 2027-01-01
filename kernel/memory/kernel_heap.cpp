@@ -2,7 +2,7 @@
 #include "physical_memory.h"
 #include "../sync/irq_spinlock.h"
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Memory {
 namespace {
 
@@ -193,4 +193,4 @@ bool KernelHeap::self_test() {
 }
 
 } // namespace Memory
-} // namespace GraphOS
+} // namespace YuanxiangOS

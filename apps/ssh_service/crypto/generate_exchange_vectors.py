@@ -20,7 +20,7 @@ def main():
     qs = server.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
     pk = host.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
     vc = b'SSH-2.0-TestClient'
-    vs = b'SSH-2.0-GraphOS'
+    vs = b'SSH-2.0-YuanxiangOS'
     ic = bytes((20,)) + bytes(range(16))
     iss = bytes((20,)) + bytes(range(16, 32))
     host_blob = ssh_string(b'ssh-ed25519') + ssh_string(pk)
@@ -40,7 +40,7 @@ def main():
 
     vectors = dict(ex_vc=vc, ex_vs=vs, ex_ic=ic, ex_is=iss, ex_qc=qc, ex_ephemeral=ephemeral, ex_host_seed=host_seed, ex_host_public=pk, ex_hash=h, ex_reply=reply, ex_c2s=derive(b'C'), ex_s2c=derive(b'D'))
     target = Path(__file__).resolve().parents[3] / 'build/ssh-crypto-src/exchange_vectors.h'
-    lines = ['#ifndef GRAPHOS_EXCHANGE_TEST_VECTORS_H', '#define GRAPHOS_EXCHANGE_TEST_VECTORS_H', '// Public test vectors only.']
+    lines = ['#ifndef YUANXIANGOS_EXCHANGE_TEST_VECTORS_H', '#define YUANXIANGOS_EXCHANGE_TEST_VECTORS_H', '// Public test vectors only.']
     for name, value in vectors.items():
         lines.append('static const unsigned char ' + name + '[] = {' + ','.join(map(str, value)) + '};')
     lines.append('#endif')

@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_WEB_SESSION_TABLE_H
-#define GRAPHOS_WEB_SESSION_TABLE_H
+#ifndef YUANXIANGOS_WEB_SESSION_TABLE_H
+#define YUANXIANGOS_WEB_SESSION_TABLE_H
 
 #include <stdint.h>
 #include <stddef.h>
 
-namespace GraphOS::Web {
+namespace YuanxiangOS::Web {
 
 // Service-local session state. Never grants kernel capabilities.
 // The caller must authenticate the principal before issuing a session.

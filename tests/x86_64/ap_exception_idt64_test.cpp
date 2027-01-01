@@ -3,7 +3,7 @@
 #include <cstdio>
 #include <type_traits>
 
-using namespace GraphOS::X86;
+using namespace YuanxiangOS::X86;
 
 int main() {
     static_assert(!std::is_copy_constructible<ApExceptionIdt64>::value);

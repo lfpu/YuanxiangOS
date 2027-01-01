@@ -1,11 +1,11 @@
-#ifndef GRAPHOS_MEMORY_ADDRESS_SPACE_ACTIVITY_H
-#define GRAPHOS_MEMORY_ADDRESS_SPACE_ACTIVITY_H
+#ifndef YUANXIANGOS_MEMORY_ADDRESS_SPACE_ACTIVITY_H
+#define YUANXIANGOS_MEMORY_ADDRESS_SPACE_ACTIVITY_H
 
 #include <stdint.h>
 #include "../platform/cpu_local_context.h"
 #include "../sync/spinlock.h"
 
-namespace GraphOS::Memory::Smp {
+namespace YuanxiangOS::Memory::Smp {
 
 constexpr uint32_t MaxCpus = Platform::CpuRuntime::MaxRuntimeCpus;
 constexpr uint32_t ValidCpuMask = (1u << MaxCpus) - 1u;

@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_PLATFORM_AP_MULTI_IPI_POLICY_H
-#define GRAPHOS_PLATFORM_AP_MULTI_IPI_POLICY_H
+#ifndef YUANXIANGOS_PLATFORM_AP_MULTI_IPI_POLICY_H
+#define YUANXIANGOS_PLATFORM_AP_MULTI_IPI_POLICY_H
 
 #include "ap_startup_ipi.h"
 #include "ap_startup_slots.h"
 
-namespace GraphOS::Platform::ApStartup::MultiIpi {
+namespace YuanxiangOS::Platform::ApStartup::MultiIpi {
 
 // Restricted BSP-owned delivery accounting. Each destination receives at
 // most one INIT and one SIPI. A failed delivery cannot be retried.

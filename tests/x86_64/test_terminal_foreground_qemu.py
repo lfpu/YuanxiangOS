@@ -77,7 +77,7 @@ def exercise(qmp, serial, process):
 
     baseline = snapshot()
     qmp.command('cd /Applications')
-    qmp.command('./StdioProbe.gapp T')
+    qmp.command('./StdioProbe.xap T')
     wait('[FOREGROUND] COMPLETED', baseline)
     wait('[FOREGROUND] EXIT STATUS 75', baseline)
     gui.capture(qmp, 'foreground-relative-path')

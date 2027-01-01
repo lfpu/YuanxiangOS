@@ -84,7 +84,7 @@ def package_image(directory, mode, scheme, firmware):
     modified = 0
     for i, line in enumerate(lines):
         if 'multiboot2 /boot/kernel.bin' in line and ';' in line:
-            options = ' graphos.runtime_probe=1 graphos.partition_probe=' + scheme + ';'
+            options = ' yuanxiangos.runtime_probe=1 yuanxiangos.partition_probe=' + scheme + ';'
             lines[i] = line.replace(';', options, 1)
             modified += 1
     assert modified == 2
@@ -96,7 +96,7 @@ def package_image(directory, mode, scheme, firmware):
                '--grub', wsl_path(config), '--output', wsl_path(image)]
     if firmware:
         command += ['--efi-image', 'build/toolchain/efi.img']
-    command += ['build/applications/x86_64/' + name + '.gapp' for name in APPLICATIONS]
+    command += ['build/applications/x86_64/' + name + '.xap' for name in APPLICATIONS]
     subprocess.run(command, cwd=ROOT, check=True, timeout=240)
     return image
 

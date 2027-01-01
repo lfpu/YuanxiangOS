@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_USER_MEMORY_H
-#define GRAPHOS_USER_MEMORY_H
+#ifndef YUANXIANGOS_USER_MEMORY_H
+#define YUANXIANGOS_USER_MEMORY_H
 
 #include "../memory/virtual_memory.h"
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Process {
 
 class UserMemory {

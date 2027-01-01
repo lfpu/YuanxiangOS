@@ -1,9 +1,9 @@
-#include <graphos/user_manifest.h>
-GRAPHOS_SUPERVISED_MANIFEST(202, "Network Server Probe", Diagnostic, DiagnosticMode);
-#include <graphos/network.h>
+#include <yuanxiangos/user_manifest.h>
+YUANXIANGOS_SUPERVISED_MANIFEST(202, "Network Server Probe", Diagnostic, DiagnosticMode);
+#include <yuanxiangos/network.h>
 
-namespace U = GraphOS::UserABI;
-namespace N = GraphOS::UserABI::Network;
+namespace U = YuanxiangOS::UserABI;
+namespace N = YuanxiangOS::UserABI::Network;
 
 static void log(const char* text, uint32_t length) {
     U::write_log(text, length);
@@ -33,7 +33,7 @@ extern "C" [[noreturn]] __attribute__((section(".text.start"))) void _start() {
     if (U::invoke(U::Call::SocketPeer, session, reinterpret_cast<uintptr_t>(&peer), 0) != U::InvalidArgument) U::exit(36);
     if (N::close(listener) != 0) U::exit(7);
     if (N::events(listener) != U::PermissionDenied) U::exit(8);
-    const char payload[] = "GraphOS inbound Ring3 test";
+    const char payload[] = "YuanxiangOS inbound Ring3 test";
     constexpr uint32_t length = sizeof(payload) - 1;
     uint8_t buffer[length] = {};
     uint32_t received = 0;

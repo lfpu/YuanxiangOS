@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include "../../apps/web_management/session_table.h"
 
-using Table = GraphOS::Web::SessionTable;
+using Table = YuanxiangOS::Web::SessionTable;
 using Token = Table::Token;
 using Result = Table::Result;
 

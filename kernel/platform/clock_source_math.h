@@ -1,8 +1,8 @@
-#ifndef GRAPHOS_PLATFORM_CLOCK_SOURCE_MATH_H
-#define GRAPHOS_PLATFORM_CLOCK_SOURCE_MATH_H
+#ifndef YUANXIANGOS_PLATFORM_CLOCK_SOURCE_MATH_H
+#define YUANXIANGOS_PLATFORM_CLOCK_SOURCE_MATH_H
 #include <stdint.h>
 
-namespace GraphOS::Platform::ClockSourceMath {
+namespace YuanxiangOS::Platform::ClockSourceMath {
 
 constexpr uint32_t FemtosecondsPerNanosecond = 1000000u;
 constexpr uint32_t MaximumHpetPeriod = 100000000u;

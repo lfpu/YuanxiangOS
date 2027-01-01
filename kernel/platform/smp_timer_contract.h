@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_PLATFORM_SMP_TIMER_CONTRACT_H
-#define GRAPHOS_PLATFORM_SMP_TIMER_CONTRACT_H
+#ifndef YUANXIANGOS_PLATFORM_SMP_TIMER_CONTRACT_H
+#define YUANXIANGOS_PLATFORM_SMP_TIMER_CONTRACT_H
 
 #include "apic_timer_encoding.h"
 #include "runtime_ipi.h"
 
-namespace GraphOS::Platform::SmpTimerContract {
+namespace YuanxiangOS::Platform::SmpTimerContract {
 namespace E = ApicTimerEncoding;
 constexpr uint32_t Vector = 0xe2;
 constexpr uint32_t Divisor = E::encode_divisor(16);

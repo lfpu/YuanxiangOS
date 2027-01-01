@@ -1,12 +1,12 @@
-#ifndef GRAPHOS_X86_SCHEDULER_RETURN64_H
-#define GRAPHOS_X86_SCHEDULER_RETURN64_H
+#ifndef YUANXIANGOS_X86_SCHEDULER_RETURN64_H
+#define YUANXIANGOS_X86_SCHEDULER_RETURN64_H
 
 #include <stdint.h>
 #include <stddef.h>
 #include "../../process/smp_scheduler.h"
 #include "../../platform/cpu_local_context.h"
 
-namespace GraphOS::X86::SchedulerReturn64 {
+namespace YuanxiangOS::X86::SchedulerReturn64 {
 
 using Process::Smp::DispatchTicket;
 using Process::Smp::same_task;

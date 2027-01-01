@@ -14,8 +14,8 @@ OUT = ROOT / 'build/phase74-update/crypto-src'
 COMMIT = '179de98f7b9584a309ffc48e39c61da940760740'
 
 ADAPTER = r'''
-/* GraphOS update verifier adapter. Upstream algorithm unchanged. */
-static int graphos_update_prime_order(const unsigned char point[32]) {
+/* YuanxiangOS update verifier adapter. Upstream algorithm unchanged. */
+static int yuanxiangos_update_prime_order(const unsigned char point[32]) {
     gf p[4], q[4];
     unsigned char order[32], result[32];
     unsigned char identity[32] = {1};
@@ -35,13 +35,13 @@ static int graphos_update_prime_order(const unsigned char point[32]) {
     return crypto_verify_32(result, identity) == 0;
 }
 
-int graphos_update_ed25519_verify(const unsigned char* key,
+int yuanxiangos_update_ed25519_verify(const unsigned char* key,
                                   const unsigned char* message,
                                   unsigned long length,
                                   const unsigned char* signature) {
     if (!key || !message || !signature || length != 80) return 0;
-    if (!graphos_update_prime_order(key)) return 0;
-    if (!graphos_update_prime_order(signature)) return 0;
+    if (!yuanxiangos_update_prime_order(key)) return 0;
+    if (!yuanxiangos_update_prime_order(signature)) return 0;
     return dropbear_ed25519_verify(message, length, signature, 64, key) == 0;
 }
 '''

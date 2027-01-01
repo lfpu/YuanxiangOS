@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_X86_AP_PREEMPT_IDT64_H
-#define GRAPHOS_X86_AP_PREEMPT_IDT64_H
+#ifndef YUANXIANGOS_X86_AP_PREEMPT_IDT64_H
+#define YUANXIANGOS_X86_AP_PREEMPT_IDT64_H
 
 #include "ap_exception_idt64.h"
 #include "../../platform/smp_timer_contract.h"
 
-namespace GraphOS::X86 {
+namespace YuanxiangOS::X86 {
 
 // No DPL3 software gate exists in the non-yielding preemption fixture.
 // A software INT targeting E2 must fault, not simulate timer delivery.

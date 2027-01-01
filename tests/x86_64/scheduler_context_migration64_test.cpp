@@ -6,8 +6,8 @@
 #include "../../kernel/arch/x86/scheduler_context64.h"
 #include "../../kernel/process/smp_scheduler.h"
 
-namespace C = GraphOS::X86::SchedulerContext64;
-namespace S = GraphOS::Process::Smp;
+namespace C = YuanxiangOS::X86::SchedulerContext64;
+namespace S = YuanxiangOS::Process::Smp;
 namespace {
 constexpr uint32_t CpuCount = 8;
 constexpr uint32_t Iterations = 80000;

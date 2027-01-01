@@ -1,13 +1,13 @@
-#ifndef GRAPHOS_X86_INTERRUPT_STATE_H
-#define GRAPHOS_X86_INTERRUPT_STATE_H
+#ifndef YUANXIANGOS_X86_INTERRUPT_STATE_H
+#define YUANXIANGOS_X86_INTERRUPT_STATE_H
 
 #include <stdint.h>
 
 #if !defined(__x86_64__)
-#error GraphOS kernel requires native AMD64
+#error YuanxiangOS kernel requires native AMD64
 #endif
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace X86 {
 
 using InterruptFlags = uintptr_t;

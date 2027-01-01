@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_STORAGE_MANAGER_H
-#define GRAPHOS_STORAGE_MANAGER_H
+#ifndef YUANXIANGOS_STORAGE_MANAGER_H
+#define YUANXIANGOS_STORAGE_MANAGER_H
 
 #include "block_device.h"
 #include "../vfs/vfs.h"
 
-namespace GraphOS::Storage::StorageManager {
+namespace YuanxiangOS::Storage::StorageManager {
 
 // Trusted, serialized kernel main context only. No userspace disk I/O.
 // A fixed pool owns both the partition snapshot and its FAT32 backend.

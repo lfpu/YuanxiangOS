@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 WORK = ROOT / 'build/phase73-web-fixture'
-HOSTNAME = 'graphos-test.invalid'
+HOSTNAME = 'yuanxiangos-test.invalid'
 CERT = ROOT / 'build/phase73-tls/fixtures/server-cert.der'
 LISTEN = '[WEB-MANAGEMENT] FIXTURE LISTEN 8443'
 PASS = '[WEB-MANAGEMENT-FIXTURE] PASS'
@@ -79,7 +79,7 @@ def request(context, port, method, path, expected, body=b'', token=None, before_
                     assert "connect-src 'self'" in csp
                     assert "form-action 'none'" in csp
                     assert 'unsafe-inline' not in csp and 'unsafe-eval' not in csp
-                    assert b'Yuanxiang OS Server Manager' in payload
+                    assert b'YuanxiangOS Server Manager' in payload
                     assert b'localStorage' not in payload and b'sessionStorage' not in payload
                 else:
                     assert csp == "default-src 'none'; frame-ancestors 'none'"

@@ -1,13 +1,16 @@
 #include "../../loader/supervised_manifest.h"
 #include "ssh_service_manager.h"
+#include "../ssh_management_policy.h"
+#include "../../boot/boot_info.h"
 #include "adapter.h"
 #include "socket_service.h"
 #include "../../fs.h"
 #include "../../loader/boot_modules.h"
 #include "../../process/process.h"
+#include "../../process/capabilities.h"
 #include "../../process/execution_manager.h"
 
-namespace GraphOS::Net::SSHService {
+namespace YuanxiangOS::Net::SSHService {
 namespace {
 using Process::Manager;
 Status current = {State::Stopped, 0, 0, 0};
@@ -48,6 +51,20 @@ void initialize_deployment() {
 bool deployment_configured() { return configured; }
 bool deployment_enabled() { return enabled; }
 
+uint32_t remote_management_capabilities(uint32_t owner) {
+    namespace C = Process::Capability;
+    if (!configured || !enabled || !owner || current.pid != owner ||
+        current.state != State::Running) return C::None;
+    const auto* boot = Boot::info();
+    const char* command_line = boot && (boot->flags & (1u << 2)) && boot->cmdline
+        ? reinterpret_cast<const char*>(static_cast<uintptr_t>(boot->cmdline)) : nullptr;
+    const auto mode = SSHManagementPolicy::parse(command_line);
+    if (!SSHManagementPolicy::inspect_allowed(mode)) return C::None;
+    uint32_t granted = C::RemoteManagement | C::ServiceInspect | C::LogInspect;
+    if (SSHManagementPolicy::control_allowed(mode)) granted |= C::ServiceControl;
+    return granted;
+}
+
 bool request_enabled(bool requested) {
     if (!configured) return false;
     enabled = requested;
@@ -75,7 +92,7 @@ bool start(const SSHConfig::Configuration& configuration) {
     if (current.pid || (current.state != State::Stopped && current.state != State::Failed)) return false;
     if (!Lwip::ready() || !Lwip::connected() || !Lwip::address()) return false;
     FS::Handle file = {};
-    if (!FS::open("/Applications/SSHService.gapp", &file) || !file.entry || !file.entry->data || !file.entry->size) return false;
+    if (!FS::open("/Applications/SSHService.xap", &file) || !file.entry || !file.entry->data || !file.entry->size) return false;
     if (!Loader::validate_supervised_manifest(file.entry->data, file.entry->size,
             101u, UserABI::ApplicationType::Service)) return false;
     if (!SSHConfig::provision(configuration)) return false;

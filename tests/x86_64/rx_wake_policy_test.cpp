@@ -2,7 +2,7 @@
 #include <cassert>
 #include <cstdio>
 
-using namespace GraphOS::Net;
+using namespace YuanxiangOS::Net;
 
 int main() {
     RxWakeState state{};

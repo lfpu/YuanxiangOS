@@ -2,7 +2,7 @@
 #include "boot_info.h"
 #include "../memory/virtual_memory.h"
 
-namespace GraphOS::Boot::ACPI {
+namespace YuanxiangOS::Boot::ACPI {
 namespace {
 constexpr uint64_t Limit = 0x100000000ULL;
 constexpr uint32_t MaxMapBytes = 514u * 24u;
@@ -10,7 +10,7 @@ constexpr uint32_t MaxMapBytes = 514u * 24u;
 // Narrow compatibility policy for the verified legacy QEMU BIOS fixture.
 // Never enable generic access to reserved physical memory.
 bool legacy_qemu_span(const MultibootInfo& info, uint64_t address, uint32_t bytes) {
-#ifndef GRAPHOS_ACPI_QEMU_FIXTURE
+#ifndef YUANXIANGOS_ACPI_QEMU_FIXTURE
     (void)info;
     (void)address;
     (void)bytes;

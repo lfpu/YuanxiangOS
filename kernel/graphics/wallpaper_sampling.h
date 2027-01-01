@@ -1,8 +1,8 @@
-#ifndef GRAPHOS_WALLPAPER_SAMPLING_H
-#define GRAPHOS_WALLPAPER_SAMPLING_H
+#ifndef YUANXIANGOS_WALLPAPER_SAMPLING_H
+#define YUANXIANGOS_WALLPAPER_SAMPLING_H
 #include <stdint.h>
 
-namespace GraphOS::Graphics::Wallpaper {
+namespace YuanxiangOS::Graphics::Wallpaper {
 
 // Integer bilinear sampling. Coordinates use unsigned Q8 fixed point.
 constexpr uint32_t mix_rgb(uint32_t a, uint32_t b, unsigned fraction) {

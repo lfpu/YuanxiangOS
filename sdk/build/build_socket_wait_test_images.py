@@ -20,7 +20,7 @@ def main():
         config = config.replace('set default=0', 'set default=' + ('5' if mode == 'headless' else '0'), 1)
         grub = WORK / (mode + '.cfg')
         grub.write_text(config, encoding='utf-8')
-        run('python3', 'sdk/build/package_iso.py', '--arch', 'x86_64', '--kernel', WORK / 'x86_64/kernel.bin', '--grub', grub, '--output', WORK / (mode + '.iso'), WORK / 'apps/x86_64/NetworkProbe.gapp')
+        run('python3', 'sdk/build/package_iso.py', '--arch', 'x86_64', '--kernel', WORK / 'x86_64/kernel.bin', '--grub', grub, '--output', WORK / (mode + '.iso'), WORK / 'apps/x86_64/NetworkProbe.xap')
         print('[PASS] Isolated SocketWait image:', mode, flush=True)
 
 

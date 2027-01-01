@@ -1,6 +1,6 @@
 #include "device_registry.h"
 
-namespace GraphOS::Platform {
+namespace YuanxiangOS::Platform {
 namespace {
 DeviceRegistry registry;
 

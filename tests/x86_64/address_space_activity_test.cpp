@@ -4,9 +4,9 @@
 #include <thread>
 #include <vector>
 
-using namespace GraphOS::Memory::Smp;
-using GraphOS::Sync::AtomicU32;
-using GraphOS::Sync::cpu_relax;
+using namespace YuanxiangOS::Memory::Smp;
+using YuanxiangOS::Sync::AtomicU32;
+using YuanxiangOS::Sync::cpu_relax;
 
 static void check_membership() {
     AddressSpaceActivity state;

@@ -5,12 +5,12 @@
 #include <stdint.h>
 
 #if !defined(__x86_64__)
-#error GraphOS kernel requires native AMD64
+#error YuanxiangOS kernel requires native AMD64
 #endif
 #include "arch/x86/interrupt_frame64.h"
-using IDTEntry = GraphOS::X86::InterruptGate64;
-using IDTDescriptor = GraphOS::X86::InterruptTablePointer64;
-using Registers = GraphOS::X86::InterruptFrame64;
+using IDTEntry = YuanxiangOS::X86::InterruptGate64;
+using IDTDescriptor = YuanxiangOS::X86::InterruptTablePointer64;
+using Registers = YuanxiangOS::X86::InterruptFrame64;
 
 class IDT {
 public:

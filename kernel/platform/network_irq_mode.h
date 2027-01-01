@@ -1,7 +1,7 @@
-#ifndef GRAPHOS_PLATFORM_NETWORK_IRQ_MODE_H
-#define GRAPHOS_PLATFORM_NETWORK_IRQ_MODE_H
+#ifndef YUANXIANGOS_PLATFORM_NETWORK_IRQ_MODE_H
+#define YUANXIANGOS_PLATFORM_NETWORK_IRQ_MODE_H
 
-namespace GraphOS::Platform {
+namespace YuanxiangOS::Platform {
 
 enum class NetworkIrqMode { Poll, Intx, Msix, Invalid };
 
@@ -9,7 +9,7 @@ enum class NetworkIrqMode { Poll, Intx, Msix, Invalid };
 // repeated or unknown requests never enable hardware interrupts.
 inline NetworkIrqMode parse_network_irq_mode(const char* command_line) {
     if (!command_line) return NetworkIrqMode::Poll;
-    constexpr char prefix[] = "graphos.netirq=";
+    constexpr char prefix[] = "yuanxiangos.netirq=";
     bool seen = false;
     NetworkIrqMode mode = NetworkIrqMode::Poll;
     while (*command_line) {

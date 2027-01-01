@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_PLATFORM_DEVICE_BINDING_H
-#define GRAPHOS_PLATFORM_DEVICE_BINDING_H
+#ifndef YUANXIANGOS_PLATFORM_DEVICE_BINDING_H
+#define YUANXIANGOS_PLATFORM_DEVICE_BINDING_H
 
 #include "device_registry.h"
 
-namespace GraphOS::Platform {
+namespace YuanxiangOS::Platform {
 
 // Persistent driver ownership token for the boot-lifetime registry.
 // The driver must explicitly confirm stop/reset before releasing ownership.

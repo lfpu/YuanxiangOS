@@ -44,8 +44,8 @@ def main():
         assert marker in kernel, marker
     WORK.mkdir(parents=True, exist_ok=True)
     template = (ROOT / 'bootloader/grub64.cfg').read_text(encoding='utf-8')
-    assert 'graphos.block_write' not in template
-    assert 'graphos.persistent_probe' not in template
+    assert 'yuanxiangos.block_write' not in template
+    assert 'yuanxiangos.persistent_probe' not in template
     modes = ('desktop', 'headless') if args.mode == 'both' else (args.mode,)
     for mode in modes:
         entry = 0 if mode == 'desktop' else 5
@@ -64,7 +64,7 @@ def main():
             modified = 0
             for i, line in enumerate(lines):
                 if 'multiboot2 /boot/kernel.bin' in line and ';' in line:
-                    options = ' graphos.runtime_probe=1 graphos.block_write=fixture graphos.persistent_probe=' + stage
+                    options = ' yuanxiangos.runtime_probe=1 yuanxiangos.block_write=fixture yuanxiangos.persistent_probe=' + stage
                     lines[i] = line.replace(';', options + ';', 1)
                     modified += 1
             assert modified == 2
@@ -77,7 +77,7 @@ def main():
                        '--grub', str(config), '--output', str(image), '--allow-block-write']
             if args.hybrid:
                 command += ['--efi-image', 'build/toolchain/efi.img']
-            command += ['build/applications/x86_64/' + app + '.gapp' for app in APPLICATIONS]
+            command += ['build/applications/x86_64/' + app + '.xap' for app in APPLICATIONS]
             subprocess.run(command, cwd=ROOT, check=True)
             print('[PASS] Persistent acceptance image', stem, flush=True)
     print('[PASS] All requested persistent transaction images packaged', flush=True)

@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 
-namespace GraphOS.Developer;
+namespace YuanxiangOS.Developer;
 
 // Deliberately restricted TOML profile for SDK 1.0. Unsupported syntax fails closed.
 internal sealed record ProjectConfig(string Name, uint Id, string Type, string Command, string Version, uint MaxArguments)
@@ -21,8 +21,8 @@ internal sealed record ProjectConfig(string Name, uint Id, string Type, string C
             "application.version", "application.max_arguments", "build.architecture", "build.language",
             "sdk.abi", "sdk.manifest"
         };
-        var file = new FileInfo(Path.Combine(projectRoot, "graphos.toml"));
-        if (!file.Exists || file.Length > 16384) throw new InvalidDataException("Missing or oversized graphos.toml");
+        var file = new FileInfo(Path.Combine(projectRoot, "yuanxiangos.toml"));
+        if (!file.Exists || file.Length > 16384) throw new InvalidDataException("Missing or oversized yuanxiangos.toml");
         var sections = new HashSet<string>(StringComparer.Ordinal);
         foreach (var raw in File.ReadLines(file.FullName))
         {
@@ -55,7 +55,7 @@ internal sealed record ProjectConfig(string Name, uint Id, string Type, string C
         }
         if (Str("build.architecture") != "x86_64" || Str("build.language") != "cpp17" ||
             Str("sdk.abi") != "0x00040000" || Number("sdk.manifest") != 2)
-            throw new InvalidDataException("Unsupported GraphOS architecture, language or ABI");
+            throw new InvalidDataException("Unsupported YuanxiangOS architecture, language or ABI");
         var result = new ProjectConfig(Str("application.name"), Number("application.id"), Str("application.type"),
             Str("application.command"), Str("application.version"), Number("application.max_arguments"));
         result.Validate();

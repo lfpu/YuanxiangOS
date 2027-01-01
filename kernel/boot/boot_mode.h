@@ -1,7 +1,7 @@
-#ifndef GRAPHOS_BOOT_MODE_H
-#define GRAPHOS_BOOT_MODE_H
+#ifndef YUANXIANGOS_BOOT_MODE_H
+#define YUANXIANGOS_BOOT_MODE_H
 
-namespace GraphOS::Boot {
+namespace YuanxiangOS::Boot {
 
 enum class Mode { Desktop, Headless, Invalid };
 
@@ -23,14 +23,14 @@ inline Mode parse_mode(const char* text) {
         const char* token = text;
         unsigned length = 0;
         while (*text && !space(*text)) { ++text; ++length; }
-        constexpr char prefix[] = "graphos.mode";
+        constexpr char prefix[] = "yuanxiangos.mode";
         unsigned i = 0;
         while (i < length && prefix[i] && token[i] == prefix[i]) ++i;
         if (prefix[i] || (i < length && token[i] != '=')) continue;
         if (seen) return Mode::Invalid;
         seen = true;
-        if (equals(token, length, "graphos.mode=desktop")) result = Mode::Desktop;
-        else if (equals(token, length, "graphos.mode=headless")) result = Mode::Headless;
+        if (equals(token, length, "yuanxiangos.mode=desktop")) result = Mode::Desktop;
+        else if (equals(token, length, "yuanxiangos.mode=headless")) result = Mode::Headless;
         else return Mode::Invalid;
     }
     return result;

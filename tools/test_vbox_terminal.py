@@ -6,7 +6,7 @@ import win32com.client
 
 ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT / 'build/x86_64-lwip-ssh-service-fixture/virtualbox'
-VM = 'GraphOS-Terminal-Fixture'
+VM = 'YuanxiangOS-Terminal-Fixture'
 
 
 def main():

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# GraphOS native AMD64 build entry point for Linux and WSL.
+# YuanxiangOS native AMD64 build entry point for Linux and WSL.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
@@ -21,7 +21,7 @@ case "$action" in
         exit 1
         ;;
     help|-h|--help)
-        printf '%s\n' 'GraphOS AMD64 build system' 'Usage: ./build.sh [all|all64|iso|grubiso|hybrid-iso|inspect|help] [make options]' 'Example: ./build.sh all -j4' 'Hybrid ISO: build/x86_64/graphos-hybrid.iso' 'BIOS, x64 UEFI and IA32 UEFI bootstrap remain supported.'
+        printf '%s\n' 'YuanxiangOS AMD64 build system' 'Usage: ./build.sh [all|all64|iso|grubiso|hybrid-iso|inspect|help] [make options]' 'Example: ./build.sh all -j4' 'Hybrid ISO: build/x86_64/yuanxiangos-hybrid.iso' 'BIOS, x64 UEFI and IA32 UEFI bootstrap remain supported.'
         ;;
     *)
         echo "Unsupported build action: $action" >&2

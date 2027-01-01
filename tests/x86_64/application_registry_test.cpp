@@ -6,9 +6,9 @@
 #include <fstream>
 #include <vector>
 
-using namespace GraphOS;
-using namespace GraphOS::Loader;
-namespace U = GraphOS::UserABI;
+using namespace YuanxiangOS;
+using namespace YuanxiangOS::Loader;
+namespace U = YuanxiangOS::UserABI;
 
 struct Fixture {
     std::vector<uint8_t> bytes;
@@ -179,9 +179,9 @@ const FS::Entry* resolver_service = nullptr;
 namespace FS {
 const Entry* find(const char* path) {
     if (!path) return nullptr;
-    if (!std::strcmp(path, "/Applications/Terminal.gapp")) return resolver_gui;
-    if (!std::strcmp(path, "/Applications/Example.gapp")) return resolver_cli;
-    if (!std::strcmp(path, "/Applications/SSHService.gapp")) return resolver_service;
+    if (!std::strcmp(path, "/Applications/Terminal.xap")) return resolver_gui;
+    if (!std::strcmp(path, "/Applications/Example.xap")) return resolver_cli;
+    if (!std::strcmp(path, "/Applications/SSHService.xap")) return resolver_service;
     return nullptr;
 }
 }
@@ -210,15 +210,18 @@ static void command_resolution(const char* gui_path, const char* service_path) {
     check("example-cli a", "/", Result::Ok, 1000, U::CliMode);
     check("example 'hello world'", "/", Result::Ok, 1000, U::CliMode);
     check("Example", "/Documents", Result::Ok, 1000, U::CliMode);
-    check("Example.gapp", "/", Result::Ok, 1000, U::CliMode);
-    check("/Applications/Example.gapp", "/Documents", Result::Ok, 1000, U::CliMode);
-    check("./Example.gapp", "/Applications", Result::Ok, 1000, U::CliMode);
-    check("../Applications/Example.gapp", "/Documents", Result::Ok, 1000, U::CliMode);
-    check("Terminal.gapp", "/", Result::Ok, gui.manifest().app_id, U::GuiMode);
-    check("Terminal.gapp arg", "/", Result::InvalidArgument, 0, 0);
+    check("Example.xap", "/", Result::Ok, 1000, U::CliMode);
+    check("Example.gapp", "/", Result::NotFound, 0, 0);
+    check("/Applications/Example.gapp", "/", Result::NotFound, 0, 0);
+    check("Example.xap.txt", "/", Result::NotFound, 0, 0);
+    check("/Applications/Example.xap", "/Documents", Result::Ok, 1000, U::CliMode);
+    check("./Example.xap", "/Applications", Result::Ok, 1000, U::CliMode);
+    check("../Applications/Example.xap", "/Documents", Result::Ok, 1000, U::CliMode);
+    check("Terminal.xap", "/", Result::Ok, gui.manifest().app_id, U::GuiMode);
+    check("Terminal.xap arg", "/", Result::InvalidArgument, 0, 0);
     check("example a b c d", "/", Result::InvalidArgument, 0, 0);
-    check("SSHService.gapp", "/", Result::PermissionDenied, 0, 0);
-    check("/Applications/SSHService.gapp", "/", Result::PermissionDenied, 0, 0);
+    check("SSHService.xap", "/", Result::PermissionDenied, 0, 0);
+    check("/Applications/SSHService.xap", "/", Result::PermissionDenied, 0, 0);
     check("missing-command", "/", Result::NotFound, 0, 0);
     example.bytes.back() ^= 1;
     check("example", "/", Result::PermissionDenied, 0, 0);

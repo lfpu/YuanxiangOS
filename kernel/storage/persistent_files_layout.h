@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_PERSISTENT_FILES_LAYOUT_H
-#define GRAPHOS_PERSISTENT_FILES_LAYOUT_H
+#ifndef YUANXIANGOS_PERSISTENT_FILES_LAYOUT_H
+#define YUANXIANGOS_PERSISTENT_FILES_LAYOUT_H
 
 #include "persistent_layout.h"
 
-namespace GraphOS::Storage::PersistentFiles {
+namespace YuanxiangOS::Storage::PersistentFiles {
 namespace P = Persistent;
 namespace E = PartitionEncoding;
 
@@ -135,5 +135,5 @@ inline bool encode_header(uint8_t* image, uint32_t capacity, uint32_t count) {
     return true;
 }
 
-} // namespace GraphOS::Storage::PersistentFiles
+} // namespace YuanxiangOS::Storage::PersistentFiles
 #endif

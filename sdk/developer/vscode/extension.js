@@ -5,50 +5,50 @@ const path = require('path');
 const childProcess = require('child_process');
 
 function discoverSdk() {
-    const root = vscode.workspace.getConfiguration('graphos').get('sdkPath') || process.env.GRAPHOS_SDK_ROOT;
-    if (!root) throw new Error('GraphOS SDK not configured. Run GraphOS: Select SDK.');
+    const root = vscode.workspace.getConfiguration('yuanxiangos').get('sdkPath') || process.env.YUANXIANGOS_SDK_ROOT;
+    if (!root) throw new Error('YuanxiangOS SDK not configured. Run YuanxiangOS: Select SDK.');
     const absolute = path.resolve(root);
-    const executable = path.join(absolute, 'bin', 'graphos.exe');
+    const executable = path.join(absolute, 'bin', 'yuanxiangos.exe');
     const metadata = JSON.parse(fs.readFileSync(path.join(absolute, 'sdk.json'), 'utf8'));
     if (metadata.architecture !== 'x86_64' || metadata.abiVersion !== 262144 || metadata.manifestVersion !== 2 || metadata.manifestSize !== 320 || !fs.existsSync(executable)) {
-        throw new Error('Incompatible or incomplete GraphOS SDK.');
+        throw new Error('Incompatible or incomplete YuanxiangOS SDK.');
     }
     return { root: absolute, executable, version: metadata.version };
 }
 
 async function selectProject() {
-    const folders = (vscode.workspace.workspaceFolders || []).filter(folder => folder.uri.scheme === 'file' && fs.existsSync(path.join(folder.uri.fsPath, 'graphos.toml')));
-    if (!folders.length) throw new Error('Open a GraphOS application folder containing graphos.toml.');
+    const folders = (vscode.workspace.workspaceFolders || []).filter(folder => folder.uri.scheme === 'file' && fs.existsSync(path.join(folder.uri.fsPath, 'yuanxiangos.toml')));
+    if (!folders.length) throw new Error('Open a YuanxiangOS application folder containing yuanxiangos.toml.');
     if (folders.length === 1) return folders[0];
-    const choice = await vscode.window.showQuickPick(folders.map(folder => ({ label: folder.name, description: folder.uri.fsPath, folder })), { placeHolder: 'Select GraphOS project' });
+    const choice = await vscode.window.showQuickPick(folders.map(folder => ({ label: folder.name, description: folder.uri.fsPath, folder })), { placeHolder: 'Select YuanxiangOS project' });
     return choice && choice.folder;
 }
 
 function activate(context) {
-    const output = vscode.window.createOutputChannel('GraphOS');
+    const output = vscode.window.createOutputChannel('YuanxiangOS');
     const status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 90);
     const activeProjects = new Set();
     const children = new Set();
-    status.command = 'graphos.selectSdk';
+    status.command = 'yuanxiangos.selectSdk';
     context.subscriptions.push(output, status, { dispose() { for (const child of children) child.kill(); } });
 
     function refresh() {
         try {
             const sdk = discoverSdk();
-            status.text = `$(tools) GraphOS ${sdk.version}`;
+            status.text = `$(tools) YuanxiangOS ${sdk.version}`;
             status.tooltip = sdk.root;
         } catch (error) {
-            status.text = '$(warning) GraphOS SDK';
+            status.text = '$(warning) YuanxiangOS SDK';
             status.tooltip = error.message;
         }
-        if ((vscode.workspace.workspaceFolders || []).some(folder => fs.existsSync(path.join(folder.uri.fsPath, 'graphos.toml')))) status.show();
+        if ((vscode.workspace.workspaceFolders || []).some(folder => fs.existsSync(path.join(folder.uri.fsPath, 'yuanxiangos.toml')))) status.show();
         else status.hide();
     }
 
     function register(name, handler) {
-        context.subscriptions.push(vscode.commands.registerCommand('graphos.' + name, async () => {
+        context.subscriptions.push(vscode.commands.registerCommand('yuanxiangos.' + name, async () => {
             try {
-                if (process.platform !== 'win32') throw new Error('GraphOS Developer SDK 1.0 requires Windows.');
+                if (process.platform !== 'win32') throw new Error('YuanxiangOS Developer SDK 1.0 requires Windows.');
                 if (!vscode.workspace.isTrusted) throw new Error('Trust this workspace before running build tools.');
                 await handler();
             } catch (error) {
@@ -60,14 +60,14 @@ function activate(context) {
 
     function run(args, cwd, sdk = discoverSdk()) {
         output.show(true);
-        output.appendLine(`\n> graphos ${args.join(' ')}`);
+        output.appendLine(`\n> yuanxiangos ${args.join(' ')}`);
         return new Promise((resolve, reject) => {
-            const child = childProcess.spawn(sdk.executable, args, { cwd, shell: false, windowsHide: true, env: { ...process.env, GRAPHOS_SDK_ROOT: sdk.root } });
+            const child = childProcess.spawn(sdk.executable, args, { cwd, shell: false, windowsHide: true, env: { ...process.env, YUANXIANGOS_SDK_ROOT: sdk.root } });
             children.add(child);
             child.stdout.on('data', data => output.append(data.toString()));
             child.stderr.on('data', data => output.append(data.toString()));
             child.on('error', error => { children.delete(child); reject(error); });
-            child.on('close', code => { children.delete(child); if (code === 0) resolve(); else reject(new Error(`GraphOS command failed: ${code}`)); });
+            child.on('close', code => { children.delete(child); if (code === 0) resolve(); else reject(new Error(`YuanxiangOS command failed: ${code}`)); });
         });
     }
 
@@ -76,10 +76,10 @@ function activate(context) {
         if (!folder) return;
         const sdk = discoverSdk();
         const key = folder.uri.fsPath.toLowerCase();
-        if (activeProjects.has(key)) throw new Error('A GraphOS build or clean task is already running for this project.');
+        if (activeProjects.has(key)) throw new Error('A YuanxiangOS build or clean task is already running for this project.');
         activeProjects.add(key);
-        const execution = new vscode.ProcessExecution(sdk.executable, args, { cwd: folder.uri.fsPath, env: { GRAPHOS_SDK_ROOT: sdk.root } });
-        const buildTask = new vscode.Task({ type: 'graphos', operation: title }, folder, title, 'GraphOS', execution, args[0] === 'build' ? ['$gcc'] : []);
+        const execution = new vscode.ProcessExecution(sdk.executable, args, { cwd: folder.uri.fsPath, env: { YUANXIANGOS_SDK_ROOT: sdk.root } });
+        const buildTask = new vscode.Task({ type: 'yuanxiangos', operation: title }, folder, title, 'YuanxiangOS', execution, args[0] === 'build' ? ['$gcc'] : []);
         buildTask.presentationOptions = { reveal: vscode.TaskRevealKind.Always, clear: true };
         if (args[0] === 'build') buildTask.group = vscode.TaskGroup.Build;
         try {
@@ -92,17 +92,17 @@ function activate(context) {
                 });
                 vscode.tasks.executeTask(buildTask).then(undefined, error => { subscription.dispose(); reject(error); });
             });
-            vscode.window.setStatusBarMessage(`GraphOS: ${title} completed`, 4000);
+            vscode.window.setStatusBarMessage(`YuanxiangOS: ${title} completed`, 4000);
         } finally { activeProjects.delete(key); }
     }
 
     register('selectSdk', async () => {
-        const selected = await vscode.window.showOpenDialog({ canSelectFolders: true, canSelectFiles: false, canSelectMany: false, openLabel: 'Select GraphOS SDK' });
+        const selected = await vscode.window.showOpenDialog({ canSelectFolders: true, canSelectFiles: false, canSelectMany: false, openLabel: 'Select YuanxiangOS SDK' });
         if (!selected) return;
         const root = selected[0].fsPath;
         const metadata = JSON.parse(fs.readFileSync(path.join(root, 'sdk.json'), 'utf8'));
-        if (metadata.abiVersion !== 262144 || metadata.manifestVersion !== 2 || !fs.existsSync(path.join(root, 'bin', 'graphos.exe'))) throw new Error('Selected folder is not a compatible GraphOS SDK.');
-        await vscode.workspace.getConfiguration('graphos').update('sdkPath', root, vscode.ConfigurationTarget.Global);
+        if (metadata.abiVersion !== 262144 || metadata.manifestVersion !== 2 || !fs.existsSync(path.join(root, 'bin', 'yuanxiangos.exe'))) throw new Error('Selected folder is not a compatible YuanxiangOS SDK.');
+        await vscode.workspace.getConfiguration('yuanxiangos').update('sdkPath', root, vscode.ConfigurationTarget.Global);
         refresh();
     });
     register('doctor', async () => { const sdk = discoverSdk(); await run(['doctor'], sdk.root, sdk); });
@@ -126,7 +126,7 @@ function activate(context) {
     register('buildDebug', () => task(['build', '--debug'], 'Build Debug'));
     register('clean', () => task(['clean'], 'Clean'));
     register('inspect', async () => {
-        const files = await vscode.window.showOpenDialog({ canSelectMany: false, filters: { 'GraphOS Application': ['gapp'] } });
+        const files = await vscode.window.showOpenDialog({ canSelectMany: false, filters: { 'YuanxiangOS Application': ['xap'] } });
         if (!files) return;
         await run(['inspect', files[0].fsPath], path.dirname(files[0].fsPath));
     });
@@ -135,12 +135,12 @@ function activate(context) {
         if (!folder) return;
         const sdk = discoverSdk();
         if (!vscode.extensions.getExtension('llvm-vs-code-extensions.vscode-clangd')) {
-            throw new Error('Install the LLVM clangd extension (llvm-vs-code-extensions.vscode-clangd) before configuring the editor. GraphOS build commands remain available without it.');
+            throw new Error('Install the LLVM clangd extension (llvm-vs-code-extensions.vscode-clangd) before configuring the editor. YuanxiangOS build commands remain available without it.');
         }
         const clangd = path.join(sdk.root, 'toolchain', 'bin', 'clangd.exe');
         if (!fs.existsSync(clangd)) throw new Error('Bundled clangd is missing.');
         await vscode.workspace.getConfiguration('clangd', folder.uri).update('path', clangd, vscode.ConfigurationTarget.WorkspaceFolder);
-        vscode.window.showInformationMessage('GraphOS clangd configured. Build Release once to generate compile_commands.json. Restart clangd if needed.');
+        vscode.window.showInformationMessage('YuanxiangOS clangd configured. Build Release once to generate compile_commands.json. Restart clangd if needed.');
     });
     context.subscriptions.push(vscode.workspace.onDidChangeConfiguration(refresh), vscode.workspace.onDidChangeWorkspaceFolders(refresh));
     refresh();

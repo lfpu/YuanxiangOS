@@ -5,9 +5,9 @@
 #include <type_traits>
 #include <vector>
 
-using namespace GraphOS::Platform;
-using namespace GraphOS::Platform::CpuLocal;
-using GraphOS::Sync::LockRank;
+using namespace YuanxiangOS::Platform;
+using namespace YuanxiangOS::Platform::CpuLocal;
+using YuanxiangOS::Sync::LockRank;
 
 static_assert(!std::is_copy_constructible_v<Context>);
 static_assert(!std::is_move_constructible_v<Context>);
@@ -77,7 +77,7 @@ static void check_independent_storage() {
     for (uint32_t id = 0; id < CpuRuntime::MaxRuntimeCpus; ++id) {
         threads.emplace_back([&, id] {
             auto* context = storage.slot(id);
-            while (!context->published()) GraphOS::Sync::cpu_relax();
+            while (!context->published()) YuanxiangOS::Sync::cpu_relax();
             assert(context->matches(id, id * 17 + 3));
             for (uint32_t n = 0; n < 100000; ++n) {
                 const uintptr_t value = uintptr_t(id + 1) * 1000000 + n;

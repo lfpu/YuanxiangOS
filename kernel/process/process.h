@@ -1,12 +1,12 @@
-#ifndef GRAPHOS_PROCESS_H
-#define GRAPHOS_PROCESS_H
+#ifndef YUANXIANGOS_PROCESS_H
+#define YUANXIANGOS_PROCESS_H
 
 #include <stdint.h>
 #include "../memory/virtual_memory.h"
 #include "../idt.h"
 #include "../vfs/vfs.h"
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Process {
 
 constexpr uint32_t MaxProcesses = 16;
@@ -42,7 +42,7 @@ enum class StopReason : uint32_t {
     StorageWait
 };
 
-using UserContext = GraphOS::X86::UserContext64;
+using UserContext = YuanxiangOS::X86::UserContext64;
 
 struct StartupRequest;
 
@@ -124,7 +124,7 @@ public:
     // Bounded read-only snapshot for trusted BSP kernel main-context transports.
     // Each process payload is protected by its existing management lease.
     static uint32_t snapshot_processes(ProcessInfo* output, uint32_t capacity);
-#if defined(GRAPHOS_SERVICE_MANAGER) && defined(GRAPHOS_STORAGE_WAIT_FIXTURE)
+#if defined(YUANXIANGOS_SERVICE_MANAGER) && defined(YUANXIANGOS_STORAGE_WAIT_FIXTURE)
     // Trusted diagnostic authorization for one fixed sector of a disposable
     // read-only fixture. No userspace operation can grant this permission.
     static bool configure_storage_probe(uint32_t pid, uint32_t device,

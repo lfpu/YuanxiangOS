@@ -5,11 +5,11 @@
 #include "../fs.h"
 #include "../port.h"
 
-#if !defined(GRAPHOS_TLS_RUNTIME_PROBE)
+#if !defined(YUANXIANGOS_TLS_RUNTIME_PROBE)
 #error TLS probe runner is restricted to isolated acceptance builds
 #endif
 
-namespace GraphOS::Runtime::TLSProbe {
+namespace YuanxiangOS::Runtime::TLSProbe {
 namespace {
 using Process::Manager;
 using Process::ProcessInfo;
@@ -46,7 +46,7 @@ void poll() {
         attempted = true;
         log("[TLS-RUNTIME-FIXTURE] START\r\n");
         FS::Handle file = {};
-        if (!FS::open("/Applications/TLSProbe.gapp", &file) ||
+        if (!FS::open("/Applications/TLSProbe.xap", &file) ||
             !file.entry || !file.entry->data) {
             log("[TLS-RUNTIME-FIXTURE] FAIL: application absent\r\n");
             finished = true;

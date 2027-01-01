@@ -2,7 +2,7 @@
 #include <cassert>
 #include <cstdio>
 
-using GraphOS::Runtime::IdleAccounting;
+using YuanxiangOS::Runtime::IdleAccounting;
 
 int main() {
     IdleAccounting idle;

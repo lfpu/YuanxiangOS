@@ -1,7 +1,7 @@
-#ifndef GRAPHOS_PLATFORM_AP_MULTI_CONTEXT_PROBE_H
-#define GRAPHOS_PLATFORM_AP_MULTI_CONTEXT_PROBE_H
+#ifndef YUANXIANGOS_PLATFORM_AP_MULTI_CONTEXT_PROBE_H
+#define YUANXIANGOS_PLATFORM_AP_MULTI_CONTEXT_PROBE_H
 
-#if !defined(GRAPHOS_AP_MULTI_FIXTURE)
+#if !defined(YUANXIANGOS_AP_MULTI_FIXTURE)
 #error Multi-AP context preparation is acceptance-only
 #endif
 
@@ -9,7 +9,7 @@
 #include "ap_multi_trampoline_images.h"
 #include "ap_startup_prepare.h"
 
-namespace GraphOS::Platform::ApStartup::MultiContextProbe {
+namespace YuanxiangOS::Platform::ApStartup::MultiContextProbe {
 
 inline Preparation::LaunchResources resources[SlotCount]{};
 inline StartupContext contexts[SlotCount]{};

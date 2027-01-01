@@ -3,7 +3,7 @@
 #include "execution_manager.h"
 #include "startup_context.h"
 #if defined(__x86_64__)
-#if defined(GRAPHOS_SERVICE_MANAGER)
+#if defined(YUANXIANGOS_SERVICE_MANAGER)
 #include "../services/identity_service.h"
 #else
 #include "../security/trusted_application.h"
@@ -21,7 +21,7 @@
 #include "../memory/physical_memory.h"
 #include "../port.h"
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Process {
 namespace {
 
@@ -97,7 +97,7 @@ Result on_start(Application& app, ApplicationContext& context) {
     }
 #if defined(__x86_64__)
     // Verify the actual immutable executable, never its name or manifest ID.
-#if defined(GRAPHOS_SERVICE_MANAGER)
+#if defined(YUANXIANGOS_SERVICE_MANAGER)
     const auto capabilities = Services::Identity::authorize_terminal(
         entry->executable->data, entry->executable->size);
 #else

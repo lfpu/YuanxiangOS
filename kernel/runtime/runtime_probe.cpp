@@ -9,7 +9,7 @@
 #include "../process/execution_manager.h"
 #include "../port.h"
 
-namespace GraphOS::Runtime::Probe {
+namespace YuanxiangOS::Runtime::Probe {
 namespace {
 bool probe_completed_successfully = false;
 uint32_t pids[2] = {};
@@ -32,7 +32,7 @@ bool requested() {
     const auto* info = Boot::info();
     if (!info || !(info->flags & (1u << 2))) return false;
     const char* cursor = reinterpret_cast<const char*>(static_cast<uintptr_t>(info->cmdline));
-    constexpr char option[] = "graphos.runtime_probe=1";
+    constexpr char option[] = "yuanxiangos.runtime_probe=1";
     unsigned matches = 0;
     const auto space = [](char c) { return c == ' ' || c == '\t' || c == '\r' || c == '\n'; };
     while (*cursor) {
@@ -76,7 +76,7 @@ void initialize() {
     }
     log("[PCI-INVENTORY-PROBE] THREE READ ONLY RESCANS PASS\r\n");
 #endif
-    const auto* image = FS::find("/Applications/UserProbe.gapp");
+    const auto* image = FS::find("/Applications/UserProbe.xap");
     if (!image || image->is_directory || !image->data || !image->size) {
         log("[RUNTIME-PROBE] FAIL MISSING EXECUTABLE\r\n");
         return;

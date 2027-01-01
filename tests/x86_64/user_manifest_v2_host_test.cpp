@@ -5,8 +5,8 @@
 #include <vector>
 #include <cstring>
 
-using GraphOS::Loader::UserManifest;
-namespace U = GraphOS::UserABI;
+using YuanxiangOS::Loader::UserManifest;
+namespace U = YuanxiangOS::UserABI;
 
 int main(int argc, char** argv) {
     if (argc < 2 || !UserManifest::self_test()) return 1;
@@ -28,7 +28,7 @@ int main(int argc, char** argv) {
         }
         for (auto id : ids) if (id == manifest.app_id) return 6;
         ids.push_back(manifest.app_id);
-        using GraphOS::Loader::validate_supervised_manifest;
+        using YuanxiangOS::Loader::validate_supervised_manifest;
         const auto* image = bytes.data();
         const auto image_size = static_cast<uint32_t>(bytes.size());
         const bool supervised = manifest.launch_policy == U::LaunchPolicy::SupervisorOnly;

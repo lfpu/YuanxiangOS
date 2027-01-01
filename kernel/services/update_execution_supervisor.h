@@ -1,7 +1,7 @@
-#ifndef GRAPHOS_UPDATE_EXECUTION_SUPERVISOR_H
-#define GRAPHOS_UPDATE_EXECUTION_SUPERVISOR_H
+#ifndef YUANXIANGOS_UPDATE_EXECUTION_SUPERVISOR_H
+#define YUANXIANGOS_UPDATE_EXECUTION_SUPERVISOR_H
 
-#if defined(GRAPHOS_UPDATE_EXECUTION_FIXTURE)
+#if defined(YUANXIANGOS_UPDATE_EXECUTION_FIXTURE)
 #include "update_journal.h"
 #include "../security/update_ed25519.h"
 #include "../process/process.h"
@@ -9,7 +9,7 @@
 #include "../memory/physical_memory.h"
 #include "../loader/supervised_manifest.h"
 
-namespace GraphOS::Services::Update {
+namespace YuanxiangOS::Services::Update {
 
 // Fixture-only execution proof. This is not an OS boot attestation or
 // general production health check. All calls are serialized on the BSP.

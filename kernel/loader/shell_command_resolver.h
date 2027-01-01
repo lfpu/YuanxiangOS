@@ -1,11 +1,11 @@
-#ifndef GRAPHOS_SHELL_COMMAND_RESOLVER_H
-#define GRAPHOS_SHELL_COMMAND_RESOLVER_H
+#ifndef YUANXIANGOS_SHELL_COMMAND_RESOLVER_H
+#define YUANXIANGOS_SHELL_COMMAND_RESOLVER_H
 
 #include "application_execution_policy.h"
-#include "../../sdk/include/graphos/shell_path.h"
-#include "../../sdk/include/graphos/shell_arguments.h"
+#include "../../sdk/include/yuanxiangos/shell_path.h"
+#include "../../sdk/include/yuanxiangos/shell_arguments.h"
 
-namespace GraphOS::Loader {
+namespace YuanxiangOS::Loader {
 
 class ShellCommandResolver {
 public:
@@ -38,12 +38,12 @@ public:
                 uint32_t cursor = sizeof("/Applications/") - 1;
                 if (cursor + length >= sizeof(path)) return Result::InvalidArgument;
                 for (uint32_t i = 0; i < length; ++i) path[cursor++] = command[i];
-                const bool suffix = length >= 5 && command[length-5] == '.' &&
-                    command[length-4] == 'g' && command[length-3] == 'a' &&
-                    command[length-2] == 'p' && command[length-1] == 'p';
+                const bool suffix = length >= 4 && command[length-4] == '.' &&
+                    command[length-3] == 'x' && command[length-2] == 'a' &&
+                    command[length-1] == 'p';
                 if (!suffix) {
-                    if (cursor + 5 >= sizeof(path)) return Result::InvalidArgument;
-                    for (char ch : ".gapp") path[cursor++] = ch;
+                    if (cursor + sizeof(".xap") > sizeof(path)) return Result::InvalidArgument;
+                    for (char ch : ".xap") path[cursor++] = ch;
                 } else path[cursor] = 0;
                 const auto* file = FS::find(path);
             if (file) entry = registry.find_executable(file);

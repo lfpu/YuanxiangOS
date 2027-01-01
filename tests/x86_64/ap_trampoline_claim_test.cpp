@@ -3,7 +3,7 @@
 #include <cstdio>
 #include <type_traits>
 
-using namespace GraphOS::Platform::ApStartup;
+using namespace YuanxiangOS::Platform::ApStartup;
 
 int main() {
     static_assert(!std::is_copy_constructible<TrampolineClaim>::value);

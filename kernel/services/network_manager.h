@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_NETWORK_MANAGER_H
-#define GRAPHOS_NETWORK_MANAGER_H
+#ifndef YUANXIANGOS_NETWORK_MANAGER_H
+#define YUANXIANGOS_NETWORK_MANAGER_H
 
 #include "service_registry.h"
 
-namespace GraphOS::Services::Network {
+namespace YuanxiangOS::Services::Network {
 
 enum class Health : uint32_t {
     NoAdapter = 1,

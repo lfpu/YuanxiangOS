@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_TLS_WAIT_POLICY_H
-#define GRAPHOS_TLS_WAIT_POLICY_H
+#ifndef YUANXIANGOS_TLS_WAIT_POLICY_H
+#define YUANXIANGOS_TLS_WAIT_POLICY_H
 
-#include <graphos/network.h>
+#include <yuanxiangos/network.h>
 #include "deadline.h"
 
-namespace GraphOS::Web::TLS {
+namespace YuanxiangOS::Web::TLS {
 
 // Wait outside wolfSSL callbacks. No deadline extension or busy polling.
 class WaitPolicy {

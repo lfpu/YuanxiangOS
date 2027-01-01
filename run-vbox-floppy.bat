@@ -1,11 +1,11 @@
 @echo off
-REM GraphOS VirtualBox 软盘启动脚本 (Windows)
+REM YuanxiangOS VirtualBox 软盘启动脚本 (Windows)
 REM 用途: 使用软盘镜像在 VirtualBox 中启动（比 ISO 更可靠）
 
 setlocal enabledelayedexpansion
 
 set FLOPPY_FILE=build\os-image.bin
-set VM_NAME=GraphOS-Floppy
+set VM_NAME=YuanxiangOS-Floppy
 set VB_PATH=C:\Program Files\Oracle\VirtualBox\VBoxManage.exe
 
 if not exist "%VB_PATH%" (
@@ -23,7 +23,7 @@ if not exist %FLOPPY_FILE% (
 )
 
 echo.
-echo [INFO] GraphOS VirtualBox 软盘启动程序
+echo [INFO] YuanxiangOS VirtualBox 软盘启动程序
 echo ========================================
 echo 软盘镜像: %FLOPPY_FILE%
 echo VirtualBox: "%VB_PATH%"

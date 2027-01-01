@@ -2,11 +2,11 @@
 #include <stdio.h>
 #include "../../apps/web_management/request_dispatch.h"
 
-using namespace GraphOS::Web;
+using namespace YuanxiangOS::Web;
 using Result = RequestDispatcher::Result;
 
 // Host-only policy fixture; real PBKDF2 is covered separately.
-bool GraphOS::Web::verify_password(const Credential& credential,
+bool YuanxiangOS::Web::verify_password(const Credential& credential,
                                   const uint8_t* password, size_t bytes) {
     return valid_credential(credential) && password && bytes == 1 && password[0] == 42;
 }

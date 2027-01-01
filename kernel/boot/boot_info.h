@@ -1,11 +1,11 @@
-#ifndef GRAPHOS_BOOT_INFO_H
-#define GRAPHOS_BOOT_INFO_H
+#ifndef YUANXIANGOS_BOOT_INFO_H
+#define YUANXIANGOS_BOOT_INFO_H
 
 #include <stdint.h>
 #include "../multiboot.h"
 #include "boot_mode.h"
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Boot {
 
 constexpr uint32_t Multiboot2Magic = 0x36D76289u;

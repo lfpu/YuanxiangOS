@@ -3,21 +3,21 @@
 #include "completion_irq_policy.h"
 #include "../arch/x86/interrupt_state.h"
 #endif
-#if defined(__x86_64__) && defined(GRAPHOS_STORAGE_IRQ_FIXTURE)
+#if defined(__x86_64__) && defined(YUANXIANGOS_STORAGE_IRQ_FIXTURE)
 #include "../platform/msix_device.h"
 #include "../boot/boot_info.h"
 #endif
-#if defined(GRAPHOS_BLOCK_WRITE_FIXTURE) || defined(GRAPHOS_UPDATE_STORAGE_FIXTURE)
+#if defined(YUANXIANGOS_BLOCK_WRITE_FIXTURE) || defined(YUANXIANGOS_UPDATE_STORAGE_FIXTURE)
 #include "block_write_policy.h"
 #include "../boot/boot_info.h"
 #endif
-#if defined(GRAPHOS_UPDATE_STORAGE_FIXTURE)
+#if defined(YUANXIANGOS_UPDATE_STORAGE_FIXTURE)
 #include "update_fixture_device.h"
-#if defined(GRAPHOS_UPDATE_EXECUTION_FIXTURE)
+#if defined(YUANXIANGOS_UPDATE_EXECUTION_FIXTURE)
 #include "../services/update_execution_boot_policy.h"
 #endif
 #include "../boot/boot_info.h"
-#if defined(GRAPHOS_BLOCK_WRITE_FIXTURE)
+#if defined(YUANXIANGOS_BLOCK_WRITE_FIXTURE)
 #error Update storage and legacy block-write fixtures are mutually exclusive
 #endif
 #endif
@@ -28,9 +28,9 @@
 #include "../platform/pci.h"
 #include "../port.h"
 
-namespace GraphOS::Storage::VirtioBlk {
+namespace YuanxiangOS::Storage::VirtioBlk {
 namespace {
-namespace P = GraphOS::Virtio::BlockProtocol;
+namespace P = YuanxiangOS::Virtio::BlockProtocol;
 using Virtio::VirtioPCI;
 using Virtio::VirtioPCITransport;
 using Virtio::SplitQueue;
@@ -50,7 +50,7 @@ bool active = false;
 bool transport_enabled = false;
 bool quarantined = false;
 bool media_read_only = false;
-#if defined(__x86_64__) && defined(GRAPHOS_STORAGE_IRQ_FIXTURE)
+#if defined(__x86_64__) && defined(YUANXIANGOS_STORAGE_IRQ_FIXTURE)
 Platform::Msi::MsixDevice completion_msix;
 Platform::DeviceIrqGuard completion_guard;
 CompletionIrq::Hint completion_hint;
@@ -65,7 +65,7 @@ uint32_t completion_last_scan = 0;
 bool completion_irq_reported = false;
 bool completion_irq_suppress_next = false;
 #endif
-#if defined(GRAPHOS_STORAGE_WAIT_FIXTURE)
+#if defined(YUANXIANGOS_STORAGE_WAIT_FIXTURE)
 // One-shot diagnostic injection, armed only by the trusted block probe.
 bool withhold_async_completion = false;
 bool withhold_async_reset_confirmation = false;
@@ -73,15 +73,15 @@ bool withhold_async_reset_confirmation = false;
 bool busy = false;
 bool identity_bound = false;
 PCIDevice bound_device{};
-#if defined(GRAPHOS_PCI_CHANGE_FIXTURE) && defined(__x86_64__)
+#if defined(YUANXIANGOS_PCI_CHANGE_FIXTURE) && defined(__x86_64__)
 bool withhold_next_stop_confirmation = false;
 #endif
 
 bool backend_ready(void*);
 Result backend_read(void*, uint64_t, uint32_t, void*);
-#if defined(GRAPHOS_BLOCK_WRITE_FIXTURE) || defined(GRAPHOS_UPDATE_STORAGE_FIXTURE)
+#if defined(YUANXIANGOS_BLOCK_WRITE_FIXTURE) || defined(YUANXIANGOS_UPDATE_STORAGE_FIXTURE)
 bool write_authorized = false;
-#if defined(GRAPHOS_UPDATE_STORAGE_FIXTURE)
+#if defined(YUANXIANGOS_UPDATE_STORAGE_FIXTURE)
 namespace UpdatePolicy = Services::Update::StorageBootPolicy;
 namespace UpdateLayout = Services::Update::FixtureLayout;
 UpdateFixtureDevice::Authority update_authority;
@@ -166,7 +166,7 @@ bool identity_present() {
     return same_device(device, observed);
 }
 
-#if defined(__x86_64__) && defined(GRAPHOS_STORAGE_IRQ_FIXTURE)
+#if defined(__x86_64__) && defined(YUANXIANGOS_STORAGE_IRQ_FIXTURE)
 // Dedicated BSP MSI-X callback. Never consume descriptors or publish task
 // completion here. The main context independently validates all DMA results.
 bool handle_completion_irq(void*) {
@@ -242,9 +242,9 @@ bool start_completion_irq() {
 
 void isolate_unavailable_device() {
     active = false;
-#if defined(GRAPHOS_BLOCK_WRITE_FIXTURE) || defined(GRAPHOS_UPDATE_STORAGE_FIXTURE)
+#if defined(YUANXIANGOS_BLOCK_WRITE_FIXTURE) || defined(YUANXIANGOS_UPDATE_STORAGE_FIXTURE)
     write_authorized = false;
-#if defined(GRAPHOS_UPDATE_STORAGE_FIXTURE)
+#if defined(YUANXIANGOS_UPDATE_STORAGE_FIXTURE)
     update_authority.unbind();
     update_mode = UpdatePolicy::Mode::Off;
 #endif
@@ -253,7 +253,7 @@ void isolate_unavailable_device() {
     transport_enabled = false;
     quarantined = true;
     // No MMIO, reset or PCI configuration writes to an unavailable identity.
-#if defined(__x86_64__) && defined(GRAPHOS_STORAGE_IRQ_FIXTURE)
+#if defined(__x86_64__) && defined(YUANXIANGOS_STORAGE_IRQ_FIXTURE)
     stop_completion_irq(false);
 #endif
     queue.release_after_reset(false);
@@ -264,9 +264,9 @@ void isolate_unavailable_device() {
 
 bool shutdown(bool failed = true) {
     active = false;
-#if defined(GRAPHOS_BLOCK_WRITE_FIXTURE) || defined(GRAPHOS_UPDATE_STORAGE_FIXTURE)
+#if defined(YUANXIANGOS_BLOCK_WRITE_FIXTURE) || defined(YUANXIANGOS_UPDATE_STORAGE_FIXTURE)
     write_authorized = false;
-#if defined(GRAPHOS_UPDATE_STORAGE_FIXTURE)
+#if defined(YUANXIANGOS_UPDATE_STORAGE_FIXTURE)
     update_authority.unbind();
     update_mode = UpdatePolicy::Mode::Off;
 #endif
@@ -278,7 +278,7 @@ bool shutdown(bool failed = true) {
             isolate_unavailable_device();
             return false;
         }
-#if defined(__x86_64__) && defined(GRAPHOS_STORAGE_IRQ_FIXTURE)
+#if defined(__x86_64__) && defined(YUANXIANGOS_STORAGE_IRQ_FIXTURE)
         const bool irq_quiet = stop_completion_irq(true);
         if (!identity_present()) {
             isolate_unavailable_device();
@@ -293,11 +293,11 @@ bool shutdown(bool failed = true) {
         PCI::write16(device, 4, uint16_t(transport.original_command & ~4u));
         const uint16_t command = PCI::read16(device, 4);
         confirmed = reset_ok && command != UINT16_MAX && !(command & 4u);
-#if defined(__x86_64__) && defined(GRAPHOS_STORAGE_IRQ_FIXTURE)
+#if defined(__x86_64__) && defined(YUANXIANGOS_STORAGE_IRQ_FIXTURE)
         confirmed = CompletionIrq::release_allowed(irq_quiet, confirmed);
         if (!irq_quiet) log("[STORAGE-IRQ-FIXTURE] IRQ TEARDOWN UNCONFIRMED; DMA RETAINED\r\n");
 #endif
-#if defined(GRAPHOS_STORAGE_WAIT_FIXTURE)
+#if defined(YUANXIANGOS_STORAGE_WAIT_FIXTURE)
         if (withhold_async_reset_confirmation) {
             withhold_async_reset_confirmation = false;
             if (confirmed) {
@@ -306,7 +306,7 @@ bool shutdown(bool failed = true) {
             }
         }
 #endif
-#if defined(GRAPHOS_PCI_CHANGE_FIXTURE) && defined(__x86_64__)
+#if defined(YUANXIANGOS_PCI_CHANGE_FIXTURE) && defined(__x86_64__)
         if (withhold_next_stop_confirmation) {
             withhold_next_stop_confirmation = false;
             if (!failed && confirmed) {
@@ -315,7 +315,7 @@ bool shutdown(bool failed = true) {
             }
         }
 #endif
-#if defined(GRAPHOS_VIRTIO_RESET_FAULT_FIXTURE)
+#if defined(YUANXIANGOS_VIRTIO_RESET_FAULT_FIXTURE)
         // Simulate loss of reset confirmation after performing the real
         // hardware reset and disabling bus mastering. Never leave DMA
         // deliberately running merely to exercise the quarantine path.
@@ -366,9 +366,9 @@ Result submit_request(uint32_t type, uint64_t lba, uint32_t count,
     const bool writing = type == P::RequestWrite;
     const bool flushing = type == P::RequestFlush;
     if (!reading && !writing && !flushing) return Result::Unsupported;
-#if defined(GRAPHOS_BLOCK_WRITE_FIXTURE) || defined(GRAPHOS_UPDATE_STORAGE_FIXTURE)
+#if defined(YUANXIANGOS_BLOCK_WRITE_FIXTURE) || defined(YUANXIANGOS_UPDATE_STORAGE_FIXTURE)
     if (!reading && (!write_authorized || media_read_only)) return Result::ReadOnly;
-#if defined(GRAPHOS_UPDATE_STORAGE_FIXTURE)
+#if defined(YUANXIANGOS_UPDATE_STORAGE_FIXTURE)
     if (writing && !update_authority.permits(capacity, lba, count)) return Result::OutOfRange;
 #else
     if (writing && !WritePolicy::permits(capacity, lba, count)) return Result::OutOfRange;
@@ -426,7 +426,7 @@ Result submit_request(uint32_t type, uint64_t lba, uint32_t count,
         }
         if (transport.common->device_status & 0xc0u) return fatal_request(Result::DeviceFailed);
         uint32_t used = 0;
-#if defined(__x86_64__) && defined(GRAPHOS_STORAGE_IRQ_FIXTURE)
+#if defined(__x86_64__) && defined(YUANXIANGOS_STORAGE_IRQ_FIXTURE)
         const auto completed = queue.poll(transport, used, !completion_irq_active);
 #else
         const auto completed = queue.poll(transport, used);
@@ -475,7 +475,7 @@ void notify_async(const ReadTicket& ticket) {
 
 void finish_async(Result result, bool quiesced) {
     const auto ticket = async_ticket;
-#if defined(GRAPHOS_STORAGE_IRQ_FIXTURE)
+#if defined(YUANXIANGOS_STORAGE_IRQ_FIXTURE)
     if (completion_irq_active) {
         const auto flags = X86::save_and_disable_interrupts();
         const bool hinted = completion_hint.pending(ticket.sequence);
@@ -502,14 +502,14 @@ void finish_async(Result result, bool quiesced) {
 }
 
 void fail_async(Result result) {
-#if defined(GRAPHOS_STORAGE_WAIT_FIXTURE)
+#if defined(YUANXIANGOS_STORAGE_WAIT_FIXTURE)
     if (withhold_async_completion) {
         withhold_async_completion = false;
         if (result == Result::Timeout) log("[STORAGE-WAIT-FAULT] COMPLETION TIMEOUT OBSERVED\r\n");
     }
 #endif
     const bool confirmed = shutdown();
-#if defined(GRAPHOS_STORAGE_WAIT_FIXTURE)
+#if defined(YUANXIANGOS_STORAGE_WAIT_FIXTURE)
     withhold_async_reset_confirmation = false;
 #endif
     // Invalidate the logical attachment on both confirmed reset and
@@ -522,7 +522,7 @@ Result backend_read(void*, uint64_t lba, uint32_t count, void* destination) {
     return submit_request(P::RequestRead, lba, count, destination, nullptr);
 }
 
-#if defined(GRAPHOS_BLOCK_WRITE_FIXTURE) || defined(GRAPHOS_UPDATE_STORAGE_FIXTURE)
+#if defined(YUANXIANGOS_BLOCK_WRITE_FIXTURE) || defined(YUANXIANGOS_UPDATE_STORAGE_FIXTURE)
 Result backend_write(void*, uint64_t lba, uint32_t count, const void* source) {
     return submit_request(P::RequestWrite, lba, count, nullptr, source);
 }
@@ -535,8 +535,8 @@ bool authorize_fixture() {
     const auto* boot = Boot::info();
     const char* command_line = boot && (boot->flags & (1u << 2)) && boot->cmdline
         ? reinterpret_cast<const char*>(static_cast<uintptr_t>(boot->cmdline)) : nullptr;
-#if defined(GRAPHOS_UPDATE_STORAGE_FIXTURE)
-    #if defined(GRAPHOS_UPDATE_EXECUTION_FIXTURE)
+#if defined(YUANXIANGOS_UPDATE_STORAGE_FIXTURE)
+    #if defined(YUANXIANGOS_UPDATE_EXECUTION_FIXTURE)
     namespace E = Services::Update::ExecutionBootPolicy;
     update_mode = E::storage_mode(E::parse(command_line));
 #else
@@ -560,7 +560,7 @@ bool authorize_fixture() {
 #endif
 }
 
-#if defined(GRAPHOS_UPDATE_STORAGE_FIXTURE)
+#if defined(YUANXIANGOS_UPDATE_STORAGE_FIXTURE)
 bool fixture_grant_update_candidate(Services::Update::Journal& journal) {
     return write_authorized && ready() && update_authority.grant(journal);
 }
@@ -644,7 +644,7 @@ Result submit_read(DeviceId id, MediaGeneration media, uint64_t lba,
     ticket = async_ticket;
     // submit() can fail after publishing the available index. Never release
     // ownership without reset confirmation in that case.
-#if defined(GRAPHOS_STORAGE_IRQ_FIXTURE)
+#if defined(YUANXIANGOS_STORAGE_IRQ_FIXTURE)
     const auto flags = X86::save_and_disable_interrupts();
     bool armed = true;
     if (completion_irq_active) {
@@ -671,7 +671,7 @@ uint64_t read_wake_delay_ns(uint64_t now_ns) {
     const bool clock_valid = now_ns != UINT64_MAX;
     const uint32_t now = clock_valid ? static_cast<uint32_t>(now_ns / 1000000ULL) : async_start;
     bool pending = false, fault = false;
-#if defined(GRAPHOS_STORAGE_IRQ_FIXTURE)
+#if defined(YUANXIANGOS_STORAGE_IRQ_FIXTURE)
     const auto flags = X86::save_and_disable_interrupts();
     pending = completion_hint.pending(async_ticket.sequence);
     fault = completion_irq_fault;
@@ -692,7 +692,7 @@ void service_read_completion() {
         fail_async(Result::DeviceFailed);
         return;
     }
-#if defined(GRAPHOS_STORAGE_IRQ_FIXTURE)
+#if defined(YUANXIANGOS_STORAGE_IRQ_FIXTURE)
     const auto irq_flags = X86::save_and_disable_interrupts();
     const bool irq_mode = completion_irq_active;
     const bool irq_fault = completion_irq_fault;
@@ -714,11 +714,11 @@ void service_read_completion() {
     }
 #endif
     uint32_t used = 0;
-    #if defined(GRAPHOS_STORAGE_WAIT_FIXTURE)
+    #if defined(YUANXIANGOS_STORAGE_WAIT_FIXTURE)
     // Suppress observation, not hardware execution. The ordinary bounded
     // timeout path still performs a real reset and disables bus mastering.
     const auto completion = withhold_async_completion ? SplitQueue::Completion::Waiting :
-#if defined(GRAPHOS_STORAGE_IRQ_FIXTURE)
+#if defined(YUANXIANGOS_STORAGE_IRQ_FIXTURE)
                             queue.poll(transport, used, !irq_mode);
 #else
                             queue.poll(transport, used);
@@ -810,14 +810,14 @@ bool cancel_read(const ReadTicket& ticket) {
     return true;
 }
 
-#if defined(GRAPHOS_STORAGE_IRQ_FIXTURE)
+#if defined(YUANXIANGOS_STORAGE_IRQ_FIXTURE)
 bool configure_completion_irq_from_boot() {
     const auto* boot = Boot::info();
     const char* cursor = boot && (boot->flags & (1u << 2)) && boot->cmdline
         ? reinterpret_cast<const char*>(static_cast<uintptr_t>(boot->cmdline)) : nullptr;
     if (!cursor) return false;
-    constexpr char prefix[] = "graphos.storage_irq";
-    constexpr char option[] = "graphos.storage_irq=msix";
+    constexpr char prefix[] = "yuanxiangos.storage_irq";
+    constexpr char option[] = "yuanxiangos.storage_irq=msix";
     const auto space = [](char c) { return c == ' ' || c == '\t' || c == '\r' || c == '\n'; };
     unsigned matches = 0;
     while (*cursor) {
@@ -869,7 +869,7 @@ bool fixture_verify_completion_irq() {
 }
 #endif
 
-#if defined(GRAPHOS_STORAGE_WAIT_FIXTURE)
+#if defined(YUANXIANGOS_STORAGE_WAIT_FIXTURE)
 bool fixture_withhold_read_completion(bool withhold_reset) {
     if (busy || queue.pending() || !active || !transport_enabled ||
         quarantined || !identity_present() || withhold_async_completion ||
@@ -887,7 +887,7 @@ ReadNotification set_read_notification(ReadNotification notification) {
 }
 #endif
 
-#if defined(GRAPHOS_PCI_CHANGE_FIXTURE) && defined(__x86_64__)
+#if defined(YUANXIANGOS_PCI_CHANGE_FIXTURE) && defined(__x86_64__)
 bool fixture_withhold_next_stop_confirmation() {
     if (busy || queue.pending() || !active || !transport_enabled ||
         quarantined || !identity_present() || withhold_next_stop_confirmation) return false;
@@ -947,7 +947,7 @@ bool initialize() {
     // Accept the host read-only and logical block size features when offered.
     // The guest policy always remains read-only in this initial implementation.
     uint32_t optional_features = P::FeatureReadOnly | P::FeatureBlockSize;
-#if defined(GRAPHOS_BLOCK_WRITE_FIXTURE) || defined(GRAPHOS_UPDATE_STORAGE_FIXTURE)
+#if defined(YUANXIANGOS_BLOCK_WRITE_FIXTURE) || defined(YUANXIANGOS_UPDATE_STORAGE_FIXTURE)
     optional_features |= P::FeatureFlush;
 #endif
     if (!VirtioPCI::negotiate(transport, 1, 0, optional_features, &features))
@@ -965,11 +965,11 @@ bool initialize() {
     if (transport.common->device_status != 15) return fail("[VIRTIO-BLK] DRIVER_OK rejected\r\n");
     if (!VirtioPCI::activate_binding(transport)) return fail("[VIRTIO-BLK] Device binding activation failed\r\n");
     active = true;
-#if defined(GRAPHOS_BLOCK_WRITE_FIXTURE) || defined(GRAPHOS_UPDATE_STORAGE_FIXTURE)
+#if defined(YUANXIANGOS_BLOCK_WRITE_FIXTURE) || defined(YUANXIANGOS_UPDATE_STORAGE_FIXTURE)
     write_authorized = authorize_fixture();
     // Signature I/O failure may have stopped or quarantined the device.
     if (!ready()) return false;
-#if defined(GRAPHOS_UPDATE_STORAGE_FIXTURE)
+#if defined(YUANXIANGOS_UPDATE_STORAGE_FIXTURE)
     log(write_authorized ? "[UPDATE-STORAGE-FIXTURE] MEDIA AUTHORIZED\r\n" :
                           "[UPDATE-STORAGE-FIXTURE] MEDIA READ ONLY\r\n");
 #else
@@ -991,7 +991,7 @@ bool initialize() {
         bound_device = device;
         identity_bound = true;
     }
-#if defined(GRAPHOS_UPDATE_STORAGE_FIXTURE)
+#if defined(YUANXIANGOS_UPDATE_STORAGE_FIXTURE)
     if (write_authorized) {
         DeviceInfo info{};
         if (!BlockDevice::inspect(registered_id, info) ||
@@ -1003,8 +1003,8 @@ bool initialize() {
 #endif
     log("[VIRTIO-BLK] Capacity sectors="); log_hex(capacity); log("\r\n");
     log(media_read_only ? "[VIRTIO-BLK] HOST MEDIA READ ONLY\r\n" : "[VIRTIO-BLK] HOST MEDIA WRITABLE\r\n");
-#if defined(GRAPHOS_BLOCK_WRITE_FIXTURE) || defined(GRAPHOS_UPDATE_STORAGE_FIXTURE)
-#if defined(GRAPHOS_UPDATE_STORAGE_FIXTURE)
+#if defined(YUANXIANGOS_BLOCK_WRITE_FIXTURE) || defined(YUANXIANGOS_UPDATE_STORAGE_FIXTURE)
+#if defined(YUANXIANGOS_UPDATE_STORAGE_FIXTURE)
     if (write_authorized) log("[UPDATE-STORAGE-FIXTURE] JOURNAL ONLY DEFAULT\r\n");
 #else
     if (write_authorized) log("[BLOCK-WRITE-FIXTURE] RESTRICTED DATA RANGE ACTIVE\r\n");
@@ -1014,7 +1014,7 @@ bool initialize() {
         log("[VIRTIO-BLK] GUEST READ ONLY POLICY ACTIVE\r\n");
     log("[VIRTIO-BLK] Platform DMA and SplitQueue ACTIVE\r\n");
     log("[VIRTIO-BLK] MODERN PCI READY\r\n");
-#if defined(__x86_64__) && defined(GRAPHOS_STORAGE_IRQ_FIXTURE)
+#if defined(__x86_64__) && defined(YUANXIANGOS_STORAGE_IRQ_FIXTURE)
     if (completion_irq_requested && !start_completion_irq()) {
         BlockDevice::detach(registered_id, backend_operations, nullptr);
         shutdown();

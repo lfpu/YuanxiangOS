@@ -5,7 +5,7 @@ import subprocess
 import time
 from pathlib import Path
 
-PAYLOAD = b'GraphOS inbound Ring3 test'
+PAYLOAD = b'YuanxiangOS inbound Ring3 test'
 
 
 def main():

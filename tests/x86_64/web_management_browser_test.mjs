@@ -11,19 +11,19 @@ const [browser, port, directory] = process.argv.slice(2);
 assert(browser && /^\d+$/.test(port) && directory);
 const work = resolve('build/phase73-web-fixture');
 const certificate = new X509Certificate(await readFile('build/phase73-tls/fixtures/server-cert.der'));
-assert(certificate.checkHost('graphos-test.invalid'));
+assert(certificate.checkHost('yuanxiangos-test.invalid'));
 assert(Date.now() >= Date.parse(certificate.validFrom) && Date.now() <= Date.parse(certificate.validTo));
 const pin = createHash('sha256').update(certificate.publicKey.export({type:'spki',format:'der'})).digest('base64');
 const password = (await readFile(join(work,'fixture-password.txt'),'ascii')).trim();
 assert(/^[0-9a-f]{48}$/.test(password));
 await mkdir(directory,{recursive:true});
 const profile = await mkdtemp(join(resolve(directory),'browser-profile-'));
-const origin = `https://graphos-test.invalid:${port}`;
+const origin = `https://yuanxiangos-test.invalid:${port}`;
 const child = spawn(browser,[
  '--headless=new','--no-first-run','--no-default-browser-check',
  '--disable-background-networking','--disable-component-update','--disable-sync',
  '--disable-extensions','--disable-quic','--no-proxy-server',
- '--host-resolver-rules=MAP graphos-test.invalid 127.0.0.1, MAP * ~NOTFOUND',
+ '--host-resolver-rules=MAP yuanxiangos-test.invalid 127.0.0.1, MAP * ~NOTFOUND',
  `--ignore-certificate-errors-spki-list=${pin}`,
  `--user-data-dir=${profile}`,'--remote-debugging-address=127.0.0.1',
  '--remote-debugging-port=0','about:blank'
@@ -100,7 +100,7 @@ try{
  await cdp('Network.enable');
  const navigation=await cdp('Page.navigate',{url:origin+'/'});
  assert(!navigation.errorText,'Browser navigation failed');
- await wait("location.origin==="+JSON.stringify(origin)+" && document.title==='Yuanxiang OS Server Manager'",30000);
+ await wait("location.origin==="+JSON.stringify(origin)+" && document.title==='YuanxiangOS Server Manager'",30000);
  assert(await evaluate("document.getElementById('panel').hidden"));
  console.log('[PASS] Real Chromium management page loaded');
  await evaluate("document.getElementById('password').value='';document.getElementById('password').value="+JSON.stringify(password)+";document.getElementById('login').requestSubmit();true");

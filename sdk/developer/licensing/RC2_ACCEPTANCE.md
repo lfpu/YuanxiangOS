@@ -2,7 +2,7 @@
 
 ## Candidate identification
 
-- Candidate: GraphOS-SDK-1.0.0-rc2-licensing-win-x64
+- Candidate: YuanxiangOS-SDK-1.0.0-rc2-licensing-win-x64
 - SDK version: 1.0.0-dev
 - Candidate manifest SHA256: 4dd6919da0132f82b1b7f7bc7dc4974e643d0cd8f0b43b5a4648bbd4fdca678a
 - Distribution file count: 12780
@@ -46,7 +46,7 @@ Synthetic release tests demonstrate control-flow correctness and do not authoriz
 
 ## Final candidate archive
 
-- Archive: build/developer-sdk/GraphOS-SDK-1.0.0-rc2-licensing-win-x64.zip
+- Archive: build/developer-sdk/YuanxiangOS-SDK-1.0.0-rc2-licensing-win-x64.zip
 - Archive size: 251297853 bytes (approximately 239.7 MiB)
 - Archive SHA256: 28b57715df6d52cf58e9c25d7681f55470ee9d4a8e379244430f16e4e6512202
 - Candidate manifest SHA256 remains 4dd6919da0132f82b1b7f7bc7dc4974e643d0cd8f0b43b5a4648bbd4fdca678a.

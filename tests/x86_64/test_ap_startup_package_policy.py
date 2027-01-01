@@ -66,7 +66,7 @@ def main():
     assert b'[AP-EXECUTE] ONE AP PARKED; BSP SCHEDULER RETAINED' in binary
     auth = ['--allow-ap-startup']
     execute_auth = auth + ['--allow-ap-execute']
-    token = 'graphos.ap_startup=execute'
+    token = 'yuanxiangos.ap_startup=execute'
     original = execute_cfg.read_text(encoding='utf-8')
     assert original.count(token) == 2
     with tempfile.TemporaryDirectory(prefix='ap-package-policy-', dir=work) as directory:
@@ -79,11 +79,11 @@ def main():
             'missing': original.replace(token, ''),
             'partial': original.replace(token, '', 1),
             'duplicate': original.replace(token, token + ' ' + token, 1),
-            'conflict': original.replace(token, token + ' graphos.ap_startup=fixture', 1),
-            'invalid': original.replace(token, 'graphos.ap_startup=invalid'),
-            'without-apic': original.replace('graphos.irq=apic', 'graphos.irq=pic'),
-            'without-runtime-probe': original.replace('graphos.runtime_probe=1', ''),
-            'conflicting-fault': original.replace(token, token + ' graphos.watchdogfault=stall')
+            'conflict': original.replace(token, token + ' yuanxiangos.ap_startup=fixture', 1),
+            'invalid': original.replace(token, 'yuanxiangos.ap_startup=invalid'),
+            'without-apic': original.replace('yuanxiangos.irq=apic', 'yuanxiangos.irq=pic'),
+            'without-runtime-probe': original.replace('yuanxiangos.runtime_probe=1', ''),
+            'conflicting-fault': original.replace(token, token + ' yuanxiangos.watchdogfault=stall')
         }
         for name, content in mutations.items():
             path = temporary / (name + '.cfg')
@@ -131,13 +131,13 @@ def main():
             ('production kernel with timeout token', normal, timeout_cfg, output, [], 'forbidden in normal images')
         ])
         timeout_original = timeout_cfg.read_text(encoding='utf-8')
-        timeout_token = 'graphos.ap_startup=timeout'
+        timeout_token = 'yuanxiangos.ap_startup=timeout'
         assert timeout_original.count(timeout_token) == 2
         for name, content in {
             'timeout-missing': timeout_original.replace(timeout_token, ''),
             'timeout-partial': timeout_original.replace(timeout_token, '', 1),
             'timeout-duplicate': timeout_original.replace(timeout_token, timeout_token + ' ' + timeout_token, 1),
-            'timeout-conflict': timeout_original.replace(timeout_token, timeout_token + ' graphos.ap_startup=execute', 1)
+            'timeout-conflict': timeout_original.replace(timeout_token, timeout_token + ' yuanxiangos.ap_startup=execute', 1)
         }.items():
             config = temporary / (name + '.cfg')
             config.write_text(content, encoding='utf-8')
@@ -172,17 +172,17 @@ def main():
             ('production kernel with multi token', normal, multi_cfg, output, [], 'forbidden in normal images')
         ])
         multi_original = multi_cfg.read_text(encoding='utf-8')
-        multi_token = 'graphos.ap_startup=multi-prepare'
+        multi_token = 'yuanxiangos.ap_startup=multi-prepare'
         assert multi_original.count(multi_token) == 2
         for name, content, expected in [
             ('multi-missing', multi_original.replace(multi_token, ''), 'explicit authorization in both boot entries'),
             ('multi-partial', multi_original.replace(multi_token, '', 1), 'explicit authorization in both boot entries'),
             ('multi-duplicate', multi_original.replace(multi_token, multi_token + ' ' + multi_token, 1), 'explicit authorization in both boot entries'),
-            ('multi-conflict', multi_original.replace(multi_token, multi_token + ' graphos.ap_startup=execute', 1), 'explicit authorization in both boot entries'),
+            ('multi-conflict', multi_original.replace(multi_token, multi_token + ' yuanxiangos.ap_startup=execute', 1), 'explicit authorization in both boot entries'),
             ('multi-malformed', multi_original.replace(multi_token, multi_token + '-invalid'), 'explicit authorization in both boot entries'),
-            ('multi-without-apic', multi_original.replace('graphos.irq=apic', 'graphos.irq=pic'), 'requires APIC and runtime probe'),
-            ('multi-without-runtime-probe', multi_original.replace('graphos.runtime_probe=1', ''), 'requires APIC and runtime probe'),
-            ('multi-conflicting-fault', multi_original.replace(multi_token, multi_token + ' graphos.watchdogfault=stall'), 'Conflicting AP startup boot authorization')
+            ('multi-without-apic', multi_original.replace('yuanxiangos.irq=apic', 'yuanxiangos.irq=pic'), 'requires APIC and runtime probe'),
+            ('multi-without-runtime-probe', multi_original.replace('yuanxiangos.runtime_probe=1', ''), 'requires APIC and runtime probe'),
+            ('multi-conflicting-fault', multi_original.replace(multi_token, multi_token + ' yuanxiangos.watchdogfault=stall'), 'Conflicting AP startup boot authorization')
         ]:
             config = temporary / (name + '.cfg')
             config.write_text(content, encoding='utf-8')
@@ -210,17 +210,17 @@ def main():
             ('production kernel with memory token', normal, memory_cfg, output, [], 'forbidden in normal images')
         ])
         memory_original = memory_cfg.read_text(encoding='utf-8')
-        memory_token = 'graphos.ap_startup=multi-memory'
+        memory_token = 'yuanxiangos.ap_startup=multi-memory'
         assert memory_original.count(memory_token) == 2
         for name, content, expected in [
             ('memory-missing', memory_original.replace(memory_token, ''), 'explicit authorization in both boot entries'),
             ('memory-partial', memory_original.replace(memory_token, '', 1), 'explicit authorization in both boot entries'),
             ('memory-duplicate', memory_original.replace(memory_token, memory_token + ' ' + memory_token, 1), 'explicit authorization in both boot entries'),
-            ('memory-conflict-prepare', memory_original.replace(memory_token, memory_token + ' graphos.ap_startup=multi-prepare', 1), 'explicit authorization in both boot entries'),
-            ('memory-conflict-execute', memory_original.replace(memory_token, memory_token + ' graphos.ap_startup=execute', 1), 'explicit authorization in both boot entries'),
+            ('memory-conflict-prepare', memory_original.replace(memory_token, memory_token + ' yuanxiangos.ap_startup=multi-prepare', 1), 'explicit authorization in both boot entries'),
+            ('memory-conflict-execute', memory_original.replace(memory_token, memory_token + ' yuanxiangos.ap_startup=execute', 1), 'explicit authorization in both boot entries'),
             ('memory-malformed', memory_original.replace(memory_token, memory_token + '-invalid'), 'explicit authorization in both boot entries'),
-            ('memory-without-apic', memory_original.replace('graphos.irq=apic', 'graphos.irq=pic'), 'requires APIC and runtime probe'),
-            ('memory-without-runtime-probe', memory_original.replace('graphos.runtime_probe=1', ''), 'requires APIC and runtime probe')
+            ('memory-without-apic', memory_original.replace('yuanxiangos.irq=apic', 'yuanxiangos.irq=pic'), 'requires APIC and runtime probe'),
+            ('memory-without-runtime-probe', memory_original.replace('yuanxiangos.runtime_probe=1', ''), 'requires APIC and runtime probe')
         ]:
             config = temporary / (name + '.cfg')
             config.write_text(content, encoding='utf-8')
@@ -251,18 +251,18 @@ def main():
             ('production kernel with context token', normal, context_cfg, output, [], 'forbidden in normal images')
         ])
         context_original = context_cfg.read_text(encoding='utf-8')
-        context_token = 'graphos.ap_startup=multi-context'
+        context_token = 'yuanxiangos.ap_startup=multi-context'
         assert context_original.count(context_token) == 2
         for name, content, expected in [
             ('context-missing', context_original.replace(context_token, ''), 'explicit authorization in both boot entries'),
             ('context-partial', context_original.replace(context_token, '', 1), 'explicit authorization in both boot entries'),
             ('context-duplicate', context_original.replace(context_token, context_token + ' ' + context_token, 1), 'explicit authorization in both boot entries'),
-            ('context-conflicting-memory', context_original.replace(context_token, context_token + ' graphos.ap_startup=multi-memory', 1), 'explicit authorization in both boot entries'),
-            ('context-conflicting-execute', context_original.replace(context_token, context_token + ' graphos.ap_startup=execute', 1), 'explicit authorization in both boot entries'),
+            ('context-conflicting-memory', context_original.replace(context_token, context_token + ' yuanxiangos.ap_startup=multi-memory', 1), 'explicit authorization in both boot entries'),
+            ('context-conflicting-execute', context_original.replace(context_token, context_token + ' yuanxiangos.ap_startup=execute', 1), 'explicit authorization in both boot entries'),
             ('context-malformed', context_original.replace(context_token, context_token + '-invalid'), 'explicit authorization in both boot entries'),
-            ('context-without-apic', context_original.replace('graphos.irq=apic', 'graphos.irq=pic'), 'requires APIC and runtime probe'),
-            ('context-without-runtime-probe', context_original.replace('graphos.runtime_probe=1', ''), 'requires APIC and runtime probe'),
-            ('context-conflicting-fault', context_original.replace(context_token, context_token + ' graphos.watchdogfault=stall'), 'Conflicting AP startup boot authorization')
+            ('context-without-apic', context_original.replace('yuanxiangos.irq=apic', 'yuanxiangos.irq=pic'), 'requires APIC and runtime probe'),
+            ('context-without-runtime-probe', context_original.replace('yuanxiangos.runtime_probe=1', ''), 'requires APIC and runtime probe'),
+            ('context-conflicting-fault', context_original.replace(context_token, context_token + ' yuanxiangos.watchdogfault=stall'), 'Conflicting AP startup boot authorization')
         ]:
             config = temporary / (name + '.cfg')
             config.write_text(content, encoding='utf-8')
@@ -296,18 +296,18 @@ def main():
         for name, config in [('prepare', multi_cfg), ('memory', memory_cfg), ('context', context_cfg), ('single-execute', execute_cfg), ('timeout', timeout_cfg)]:
             cases.append(('multi-execute wrong token ' + name, multi_kernel, config, multi_execute_iso, multi_execute_auth, 'explicit authorization in both boot entries'))
         multi_execute_original = multi_execute_cfg.read_text(encoding='utf-8')
-        multi_execute_token = 'graphos.ap_startup=multi-execute'
+        multi_execute_token = 'yuanxiangos.ap_startup=multi-execute'
         assert multi_execute_original.count(multi_execute_token) == 2
         for name, content, expected in [
             ('multi-execute-missing', multi_execute_original.replace(multi_execute_token, ''), 'explicit authorization in both boot entries'),
             ('multi-execute-partial', multi_execute_original.replace(multi_execute_token, '', 1), 'explicit authorization in both boot entries'),
             ('multi-execute-duplicate', multi_execute_original.replace(multi_execute_token, multi_execute_token + ' ' + multi_execute_token, 1), 'explicit authorization in both boot entries'),
-            ('multi-execute-conflicting-context', multi_execute_original.replace(multi_execute_token, multi_execute_token + ' graphos.ap_startup=multi-context', 1), 'explicit authorization in both boot entries'),
-            ('multi-execute-conflicting-timeout', multi_execute_original.replace(multi_execute_token, multi_execute_token + ' graphos.ap_startup=timeout', 1), 'explicit authorization in both boot entries'),
+            ('multi-execute-conflicting-context', multi_execute_original.replace(multi_execute_token, multi_execute_token + ' yuanxiangos.ap_startup=multi-context', 1), 'explicit authorization in both boot entries'),
+            ('multi-execute-conflicting-timeout', multi_execute_original.replace(multi_execute_token, multi_execute_token + ' yuanxiangos.ap_startup=timeout', 1), 'explicit authorization in both boot entries'),
             ('multi-execute-malformed', multi_execute_original.replace(multi_execute_token, multi_execute_token + '-invalid'), 'explicit authorization in both boot entries'),
-            ('multi-execute-without-apic', multi_execute_original.replace('graphos.irq=apic', 'graphos.irq=pic'), 'requires APIC and runtime probe'),
-            ('multi-execute-without-runtime-probe', multi_execute_original.replace('graphos.runtime_probe=1', ''), 'requires APIC and runtime probe'),
-            ('multi-execute-conflicting-fault', multi_execute_original.replace(multi_execute_token, multi_execute_token + ' graphos.watchdogfault=stall'), 'Conflicting AP startup boot authorization')
+            ('multi-execute-without-apic', multi_execute_original.replace('yuanxiangos.irq=apic', 'yuanxiangos.irq=pic'), 'requires APIC and runtime probe'),
+            ('multi-execute-without-runtime-probe', multi_execute_original.replace('yuanxiangos.runtime_probe=1', ''), 'requires APIC and runtime probe'),
+            ('multi-execute-conflicting-fault', multi_execute_original.replace(multi_execute_token, multi_execute_token + ' yuanxiangos.watchdogfault=stall'), 'Conflicting AP startup boot authorization')
         ]:
             config = temporary / (name + '.cfg')
             config.write_text(content, encoding='utf-8')
@@ -339,17 +339,17 @@ def main():
             cases.append(('multi-timeout wrong token ' + name, multi_kernel, config, multi_timeout_iso, multi_timeout_auth, 'explicit authorization in both boot entries'))
             cases.append(('multi-timeout wrong output ' + name, multi_kernel, multi_timeout_cfg, target, multi_timeout_auth, 'dedicated acceptance directory'))
         multi_timeout_original = multi_timeout_cfg.read_text(encoding='utf-8')
-        multi_timeout_token = 'graphos.ap_startup=multi-timeout'
+        multi_timeout_token = 'yuanxiangos.ap_startup=multi-timeout'
         assert multi_timeout_original.count(multi_timeout_token) == 2
         for name, content, expected in [
             ('multi-timeout-missing', multi_timeout_original.replace(multi_timeout_token, ''), 'explicit authorization in both boot entries'),
             ('multi-timeout-partial', multi_timeout_original.replace(multi_timeout_token, '', 1), 'explicit authorization in both boot entries'),
             ('multi-timeout-duplicate', multi_timeout_original.replace(multi_timeout_token, multi_timeout_token + ' ' + multi_timeout_token, 1), 'explicit authorization in both boot entries'),
-            ('multi-timeout-conflicting-execute', multi_timeout_original.replace(multi_timeout_token, multi_timeout_token + ' graphos.ap_startup=multi-execute', 1), 'explicit authorization in both boot entries'),
+            ('multi-timeout-conflicting-execute', multi_timeout_original.replace(multi_timeout_token, multi_timeout_token + ' yuanxiangos.ap_startup=multi-execute', 1), 'explicit authorization in both boot entries'),
             ('multi-timeout-malformed', multi_timeout_original.replace(multi_timeout_token, multi_timeout_token + '-invalid'), 'explicit authorization in both boot entries'),
-            ('multi-timeout-without-apic', multi_timeout_original.replace('graphos.irq=apic', 'graphos.irq=pic'), 'requires APIC and runtime probe'),
-            ('multi-timeout-without-runtime-probe', multi_timeout_original.replace('graphos.runtime_probe=1', ''), 'requires APIC and runtime probe'),
-            ('multi-timeout-conflicting-fault', multi_timeout_original.replace(multi_timeout_token, multi_timeout_token + ' graphos.watchdogfault=stall'), 'Conflicting AP startup boot authorization')
+            ('multi-timeout-without-apic', multi_timeout_original.replace('yuanxiangos.irq=apic', 'yuanxiangos.irq=pic'), 'requires APIC and runtime probe'),
+            ('multi-timeout-without-runtime-probe', multi_timeout_original.replace('yuanxiangos.runtime_probe=1', ''), 'requires APIC and runtime probe'),
+            ('multi-timeout-conflicting-fault', multi_timeout_original.replace(multi_timeout_token, multi_timeout_token + ' yuanxiangos.watchdogfault=stall'), 'Conflicting AP startup boot authorization')
         ]:
             config = temporary / (name + '.cfg')
             config.write_text(content, encoding='utf-8')

@@ -1,7 +1,7 @@
-#ifndef GRAPHOS_PLATFORM_SMP_SYNC_WORKER_H
-#define GRAPHOS_PLATFORM_SMP_SYNC_WORKER_H
+#ifndef YUANXIANGOS_PLATFORM_SMP_SYNC_WORKER_H
+#define YUANXIANGOS_PLATFORM_SMP_SYNC_WORKER_H
 
-#if !defined(GRAPHOS_SMP_FIXTURE)
+#if !defined(YUANXIANGOS_SMP_FIXTURE)
 #error SMP synchronization worker is acceptance-only
 #endif
 
@@ -24,7 +24,7 @@ extern "C" uint8_t stack_top[];
 #include "cpu_local_access64.h"
 #include "../sync/irq_spinlock.h"
 
-namespace GraphOS::Platform::SmpFixture {
+namespace YuanxiangOS::Platform::SmpFixture {
 
 constexpr uint32_t WorkerIterations = 10000;
 constexpr uint32_t WorkerPollLimit = 100000000u;

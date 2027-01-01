@@ -1,11 +1,11 @@
-#ifndef GRAPHOS_STORAGE_FAT32_H
-#define GRAPHOS_STORAGE_FAT32_H
+#ifndef YUANXIANGOS_STORAGE_FAT32_H
+#define YUANXIANGOS_STORAGE_FAT32_H
 
 #include "fat32_layout.h"
 #include "partition_table.h"
 #include "../vfs/vfs.h"
 
-namespace GraphOS::Storage::Fat32 {
+namespace YuanxiangOS::Storage::Fat32 {
 
 // Bounded read-only backend for trusted, serialized kernel main context.
 // The caller must prevent media replacement while mounted.

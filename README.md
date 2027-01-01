@@ -1,6 +1,6 @@
-# GraphOS - Simple Graphical Operating System
+# YuanxiangOS - Simple Graphical Operating System
 
-GraphOS is a freestanding C++17 and x86 assembly operating system targeting lightweight server and graphical workloads. Its current AMD64 architecture supports Pacific Desktop and Headless modes, with BIOS, UEFI x64 and UEFI IA32 boot paths. The original i386 graphical system remains available as a legacy target.
+YuanxiangOS is a freestanding C++17 and x86 assembly operating system targeting lightweight server and graphical workloads. Its current AMD64 architecture supports Pacific Desktop and Headless modes, with BIOS, UEFI x64 and UEFI IA32 boot paths. The original i386 graphical system remains available as a legacy target.
 
 ## Current AMD64 development status
 
@@ -13,15 +13,15 @@ GraphOS is a freestanding C++17 and x86 assembly operating system targeting ligh
 
 ### Current documentation
 
-- docs/GRAPHOS_LAYERED_ARCHITECTURE.md
+- docs/YUANXIANGOS_LAYERED_ARCHITECTURE.md
 - [Build instructions](BUILD.md)
-- docs/GRAPHOS_SDK.md
-- docs/GRAPHOS_PHASE72_ACCEPTANCE.md
-- docs/GRAPHOS_PHASE73_ACCEPTANCE.md
-- docs/GRAPHOS_PHASE74_ACCEPTANCE.md
-- docs/GRAPHOS_PHASE75_ACCEPTANCE.md
+- docs/YUANXIANGOS_SDK.md
+- docs/YUANXIANGOS_PHASE72_ACCEPTANCE.md
+- docs/YUANXIANGOS_PHASE73_ACCEPTANCE.md
+- docs/YUANXIANGOS_PHASE74_ACCEPTANCE.md
+- docs/YUANXIANGOS_PHASE75_ACCEPTANCE.md
 
-The existing formal AMD64 hybrid ISO is retained at `build/x86_64/graphos-hybrid.iso`. Current independent regression images are under `build/phase75-regression/`. Never distribute experimental trust roots or private SSH deployment images, and never overwrite an existing hardware installation without explicit authorization.
+The existing formal AMD64 hybrid ISO is retained at `build/x86_64/yuanxiangos-hybrid.iso`. Current independent regression images are under `build/phase75-regression/`. Never distribute experimental trust roots or private SSH deployment images, and never overwrite an existing hardware installation without explicit authorization.
 
 The following sections document the historical i386 graphical system and its original quick-start procedure.
 
@@ -52,7 +52,7 @@ make all && make run
 ## Project Structure
 
 ```
-GraphOS/
+YuanxiangOS/
 ├── boot/
 │   └── boot.asm              # 16-bit real mode bootloader
 ├── kernel/
@@ -181,7 +181,7 @@ This project requires:
 
 To test with QEMU:
 ```bash
-qemu-system-i386 -fda graphos.img
+qemu-system-i386 -fda yuanxiangos.img
 ```
 
 Or with VirtualBox, create a 1.44MB floppy image containing the compiled kernel.
@@ -215,11 +215,11 @@ Educational project - feel free to use for learning purposes.
 
 ## Current AMD64 Architecture and Roadmap
 
-The earlier sections describe the historical i386 implementation. The current primary GraphOS architecture is native AMD64 with Pacific Desktop, GRUB Multiboot2 BIOS/UEFI boot, Ring 3 processes, virtual memory, lwIP networking and an independently loaded SSH service.
+The earlier sections describe the historical i386 implementation. The current primary YuanxiangOS architecture is native AMD64 with Pacific Desktop, GRUB Multiboot2 BIOS/UEFI boot, Ring 3 processes, virtual memory, lwIP networking and an independently loaded SSH service.
 
-The authoritative architecture audit and planned L0-L6 evolution are documented in docs/GRAPHOS_LAYERED_ARCHITECTURE.md.
+The authoritative architecture audit and planned L0-L6 evolution are documented in docs/YUANXIANGOS_LAYERED_ARCHITECTURE.md.
 
-GraphOS now has an independent AMD64 Core Runtime with optional Pacific Desktop and Headless startup. Select GraphOS x86-64 - Headless in the GRUB menu to run without the desktop. QEMU BIOS/UEFI and VirtualBox boot regressions have passed, together with QEMU SSH Exec and PTY tests. See docs/GRAPHOS_PHASE1_ACCEPTANCE.md for the verified scope and remaining acceptance work. The broader L0-L6 architecture remains under development.
+YuanxiangOS now has an independent AMD64 Core Runtime with optional Pacific Desktop and Headless startup. Select YuanxiangOS x86-64 - Headless in the GRUB menu to run without the desktop. QEMU BIOS/UEFI and VirtualBox boot regressions have passed, together with QEMU SSH Exec and PTY tests. See docs/YUANXIANGOS_PHASE1_ACCEPTANCE.md for the verified scope and remaining acceptance work. The broader L0-L6 architecture remains under development.
 
 Current AMD64 build commands:
 
@@ -228,4 +228,4 @@ Current AMD64 build commands:
 - `build.bat sshiso`: private BIOS SSH deployment ISO.
 - `build.bat sshhybridiso`: private BIOS/UEFI SSH deployment ISO.
 
-See [BUILD.md](BUILD.md), docs/GRAPHOS_SSH_DEPLOYMENT.md, and docs/GRAPHOS_SDK.md for operational instructions.
+See [BUILD.md](BUILD.md), docs/YUANXIANGOS_SSH_DEPLOYMENT.md, and docs/YUANXIANGOS_SDK.md for operational instructions.

@@ -29,7 +29,7 @@ def main():
     mismatch = 'Update fixture requires matching explicit authorization'
     invalid = 'Invalid isolated update verifier paths or conflicting authorization'
     operation = 'Update storage requires exact operation authorization'
-    protected = [OUTPUT, NORMAL, ROOT / 'build/x86_64/graphos-hybrid.iso',
+    protected = [OUTPUT, NORMAL, ROOT / 'build/x86_64/yuanxiangos-hybrid.iso',
                  BASE / 'headless-storage-trial.iso', KERNEL, STORAGE]
     before = {path: hashlib.sha256(path.read_bytes()).digest() for path in protected}
     with tempfile.TemporaryDirectory(prefix='execution-policy-', dir=BASE) as directory:
@@ -42,17 +42,17 @@ def main():
         reject('wrong output filename', KERNEL, BASE / 'unauthorized-execution.iso', CONFIG, ALLOW, invalid)
         reject('conflicting fixture flags', KERNEL, OUTPUT, CONFIG, ALLOW + ['--allow-block-write'], invalid)
         reject('additional application', KERNEL, OUTPUT, CONFIG, ALLOW, invalid,
-               [ROOT / 'build/applications/x86_64/Terminal.gapp'])
+               [ROOT / 'build/applications/x86_64/Terminal.xap'])
         text = CONFIG.read_text(encoding='utf-8')
-        token = 'graphos.update_execution=confirm'
+        token = 'yuanxiangos.update_execution=confirm'
         assert text.count(token) == 2
         variants = (
             ('missing operation', text.replace(token, ''), operation),
-            ('wrong operation', text.replace(token, 'graphos.update_execution=trial'), operation),
+            ('wrong operation', text.replace(token, 'yuanxiangos.update_execution=trial'), operation),
             ('duplicate operation', text.replace(token, token + ' ' + token), operation),
             ('missing operation in one entry', text.replace(token, '', 1), operation),
-            ('mixed execution and storage', text.replace(token, token + ' graphos.update_storage=trial'), operation),
-            ('conflicting local management', text.replace(token, token + ' graphos.serial_management=local'), 'Conflicting update storage boot authorization'),
+            ('mixed execution and storage', text.replace(token, token + ' yuanxiangos.update_storage=trial'), operation),
+            ('conflicting local management', text.replace(token, token + ' yuanxiangos.serial_management=local'), 'Conflicting update storage boot authorization'),
         )
         for index, (name, config, expected) in enumerate(variants):
             path = work / ('invalid-' + str(index) + '.cfg')

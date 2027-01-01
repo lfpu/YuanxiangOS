@@ -3,10 +3,10 @@
 #include <cstdio>
 #include <initializer_list>
 
-namespace U = GraphOS::X86::ApUserReturn64;
-namespace R = GraphOS::X86::SchedulerReturn64;
-namespace P = GraphOS::Memory::Paging64;
-using GraphOS::X86::InterruptFrame64;
+namespace U = YuanxiangOS::X86::ApUserReturn64;
+namespace R = YuanxiangOS::X86::SchedulerReturn64;
+namespace P = YuanxiangOS::Memory::Paging64;
+using YuanxiangOS::X86::InterruptFrame64;
 
 int main() {
     const R::StackRange kernel{0x200000, 0x204000};

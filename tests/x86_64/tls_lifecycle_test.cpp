@@ -8,7 +8,7 @@
 #include "../../apps/web_management/tls/bounded_heap.h"
 
 namespace {
-GraphOS::Web::TLS::BoundedHeap heap;
+YuanxiangOS::Web::TLS::BoundedHeap heap;
 size_t attempts = 0;
 size_t fail_at = 0;
 size_t random_calls = 0;
@@ -32,8 +32,8 @@ void* resize(void* pointer, size_t bytes) {
 }
 }
 
-/* Host-only negative entropy fixture. Never used in GraphOS builds. */
-extern "C" int graphos_tls_random(unsigned char* output, unsigned int size) {
+/* Host-only negative entropy fixture. Never used in YuanxiangOS builds. */
+extern "C" int yuanxiangos_tls_random(unsigned char* output, unsigned int size) {
     if (!size) return 0;
     ++random_calls;
     if (output) {

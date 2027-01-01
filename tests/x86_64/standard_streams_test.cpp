@@ -3,9 +3,9 @@
 #include <cstdio>
 #include <cstring>
 
-using namespace GraphOS::Process;
-namespace S = GraphOS::UserABI::Stdio;
-namespace T = GraphOS::Process::Tty;
+using namespace YuanxiangOS::Process;
+namespace S = YuanxiangOS::UserABI::Stdio;
+namespace T = YuanxiangOS::Process::Tty;
 
 int main() {
     constexpr uint32_t owner = 100, foreign = 101;

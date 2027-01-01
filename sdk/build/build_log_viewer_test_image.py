@@ -10,8 +10,8 @@ def main():
     apps = WORK / 'apps'
     production = ROOT / 'build/applications/x86_64'
     names = ('Counter', 'UserProbe', 'CounterUser', 'ColorDemo', 'SSHService', 'HTTPService')
-    images = [production / (name + '.gapp') for name in names]
-    images += [apps / (name + '.gapp') for name in ('Terminal', 'ShellWorker', 'LogViewer')]
+    images = [production / (name + '.xap') for name in names]
+    images += [apps / (name + '.xap') for name in ('Terminal', 'ShellWorker', 'LogViewer')]
     assert all(path.is_file() for path in images)
     config = WORK / 'desktop.cfg'
     text = (ROOT / 'bootloader/grub64.cfg').read_text(encoding='utf-8')

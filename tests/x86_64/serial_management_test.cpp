@@ -4,8 +4,8 @@
 #include <cstdio>
 #include <cstring>
 
-namespace P = GraphOS::Services::SerialPolicy;
-using GraphOS::Services::SerialLine;
+namespace P = YuanxiangOS::Services::SerialPolicy;
+using YuanxiangOS::Services::SerialLine;
 using R = SerialLine::Result;
 
 static void feed(SerialLine& line, const char* text) {
@@ -15,17 +15,17 @@ static void feed(SerialLine& line, const char* text) {
 int main() {
     assert(P::parse(nullptr) == P::Mode::Disabled);
     assert(P::parse("") == P::Mode::Disabled);
-    assert(P::parse("graphos.mode=headless") == P::Mode::Disabled);
-    assert(P::parse("graphos.serial_management=off") == P::Mode::Disabled);
-    assert(P::parse("graphos.mode=headless graphos.serial_management=local") == P::Mode::Local);
-    assert(P::parse("  graphos.serial_management=local\tgraphos.irq=apic  ") == P::Mode::Local);
-    assert(P::parse("graphos.serial_management=local graphos.serial_management=off") == P::Mode::Invalid);
-    assert(P::parse("graphos.serial_management=off graphos.serial_management=local") == P::Mode::Invalid);
-    assert(P::parse("graphos.serial_management=local graphos.serial_management=local") == P::Mode::Invalid);
-    assert(P::parse("graphos.serial_management=invalid") == P::Mode::Invalid);
-    assert(P::parse("graphos.serial_management") == P::Mode::Invalid);
-    assert(P::parse("graphos.serial_management=") == P::Mode::Invalid);
-    assert(P::parse("graphos.serial_management=local-extra") == P::Mode::Invalid);
+    assert(P::parse("yuanxiangos.mode=headless") == P::Mode::Disabled);
+    assert(P::parse("yuanxiangos.serial_management=off") == P::Mode::Disabled);
+    assert(P::parse("yuanxiangos.mode=headless yuanxiangos.serial_management=local") == P::Mode::Local);
+    assert(P::parse("  yuanxiangos.serial_management=local\tyuanxiangos.irq=apic  ") == P::Mode::Local);
+    assert(P::parse("yuanxiangos.serial_management=local yuanxiangos.serial_management=off") == P::Mode::Invalid);
+    assert(P::parse("yuanxiangos.serial_management=off yuanxiangos.serial_management=local") == P::Mode::Invalid);
+    assert(P::parse("yuanxiangos.serial_management=local yuanxiangos.serial_management=local") == P::Mode::Invalid);
+    assert(P::parse("yuanxiangos.serial_management=invalid") == P::Mode::Invalid);
+    assert(P::parse("yuanxiangos.serial_management") == P::Mode::Invalid);
+    assert(P::parse("yuanxiangos.serial_management=") == P::Mode::Invalid);
+    assert(P::parse("yuanxiangos.serial_management=local-extra") == P::Mode::Invalid);
     SerialLine line;
     assert(line.feed('\n') == R::Pending);
     feed(line, "service list");

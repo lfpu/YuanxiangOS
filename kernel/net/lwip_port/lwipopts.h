@@ -1,5 +1,5 @@
-#ifndef GRAPHOS_LWIPOPTS_H
-#define GRAPHOS_LWIPOPTS_H
+#ifndef YUANXIANGOS_LWIPOPTS_H
+#define YUANXIANGOS_LWIPOPTS_H
 
 /* Single-core, main-context raw API. No POSIX socket dependency. */
 #define NO_SYS 1

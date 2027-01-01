@@ -1,14 +1,14 @@
-#ifndef GRAPHOS_PLATFORM_AP_STARTUP_PUBLISH_H
-#define GRAPHOS_PLATFORM_AP_STARTUP_PUBLISH_H
+#ifndef YUANXIANGOS_PLATFORM_AP_STARTUP_PUBLISH_H
+#define YUANXIANGOS_PLATFORM_AP_STARTUP_PUBLISH_H
 
-#if !defined(GRAPHOS_AP_STARTUP_FIXTURE)
+#if !defined(YUANXIANGOS_AP_STARTUP_FIXTURE)
 #error AP startup publication is restricted to the acceptance kernel
 #endif
 
 #include <new>
 #include "ap_startup_prepare.h"
 
-namespace GraphOS::Platform::ApStartup::Publication {
+namespace YuanxiangOS::Platform::ApStartup::Publication {
 
 inline bool attempted = false;
 inline bool published = false;

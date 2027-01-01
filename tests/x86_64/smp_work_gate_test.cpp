@@ -4,8 +4,8 @@
 #include <thread>
 #include <vector>
 
-using namespace GraphOS::Platform::SmpFixture;
-using GraphOS::Sync::cpu_relax;
+using namespace YuanxiangOS::Platform::SmpFixture;
+using YuanxiangOS::Sync::cpu_relax;
 
 static void lifecycle() {
     WorkGate gate;

@@ -5,15 +5,15 @@
 #include "service_audit.h"
 #include "../boot/boot_info.h"
 #include "../port.h"
-#include "../../sdk/include/graphos/server_client.h"
+#include "../../sdk/include/yuanxiangos/server_client.h"
 #include "../memory/physical_memory.h"
 #include "../process/process.h"
-#if defined(GRAPHOS_USE_LWIP)
+#if defined(YUANXIANGOS_USE_LWIP)
 #include "../net/lwip_port/adapter.h"
 #include "../net/link.h"
 #endif
 
-namespace GraphOS::Services::SerialManagement {
+namespace YuanxiangOS::Services::SerialManagement {
 namespace {
 namespace S = UserABI::Service;
 namespace A = Audit;
@@ -174,7 +174,7 @@ int32_t snapshot_processes(Q::ProcessList& result) {
 int32_t snapshot_network(N::Status& result) {
     result = {};
     if (!active) return UserABI::PermissionDenied;
-#if defined(GRAPHOS_USE_LWIP)
+#if defined(YUANXIANGOS_USE_LWIP)
     if (!Net::Lwip::ready())
         return Net::Link::ready() ? N::NetworkUnavailable : N::NoNetworkAdapter;
     result = {Net::Lwip::address(), Net::Lwip::netmask(), Net::Lwip::gateway(),
@@ -199,7 +199,7 @@ void execute(const char* line) {
     } else {
         output(nullptr, "Unknown management command. Use help.\r\n");
     }
-    output(nullptr, "graphos-admin> ");
+    output(nullptr, "yuanxiangos-admin> ");
 }
 }
 
@@ -214,7 +214,7 @@ void initialize() {
     // transport is an administrator trust boundary, not an authentication API.
     active = mode == SerialPolicy::Mode::Local && Boot::mode() == Boot::Mode::Headless;
     if (active) {
-        output(nullptr, "\r\n[SERIAL-MGMT] LOCAL ADMIN ENABLED\r\ngraphos-admin> ");
+        output(nullptr, "\r\n[SERIAL-MGMT] LOCAL ADMIN ENABLED\r\nyuanxiangos-admin> ");
     } else {
         output(nullptr, mode == SerialPolicy::Mode::Invalid
             ? "[SERIAL-MGMT] POLICY REJECTED\r\n" : "[SERIAL-MGMT] DISABLED\r\n");
@@ -242,7 +242,7 @@ void poll() {
             break;
         }
         if (result == SerialLine::Result::Rejected) {
-            output(nullptr, "[SERIAL-MGMT] INPUT REJECTED\r\ngraphos-admin> ");
+            output(nullptr, "[SERIAL-MGMT] INPUT REJECTED\r\nyuanxiangos-admin> ");
             break;
         }
     }

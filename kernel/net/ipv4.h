@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_NET_IPV4_H
-#define GRAPHOS_NET_IPV4_H
+#ifndef YUANXIANGOS_NET_IPV4_H
+#define YUANXIANGOS_NET_IPV4_H
 
 #include <stdint.h>
 
-namespace GraphOS::Net::IPv4 {
+namespace YuanxiangOS::Net::IPv4 {
 
 // Addresses are numeric network-order values: 10.0.2.15 is 0x0a00020f.
 // Calls run in kernel main context only. Address zero disables IPv4 replies.

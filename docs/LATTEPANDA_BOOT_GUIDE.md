@@ -1,24 +1,24 @@
-# GraphOS x86-64: LattePanda Boot Guide
+# YuanxiangOS x86-64: LattePanda Boot Guide
 
 ## 1. Target hardware
 
-First-generation LattePanda, Intel Atom x5-Z8350, 4 GB RAM, 64 GB eMMC. The processor supports x86-64, but firmware bitness must be considered independently. GraphOS now supports both IA32 and x64 UEFI boot paths into the same native AMD64 kernel.
+First-generation LattePanda, Intel Atom x5-Z8350, 4 GB RAM, 64 GB eMMC. The processor supports x86-64, but firmware bitness must be considered independently. YuanxiangOS now supports both IA32 and x64 UEFI boot paths into the same native AMD64 kernel.
 
 ## 2. Build the image
 
-From the GraphOS project root on Windows:
+From the YuanxiangOS project root on Windows:
 
     build.bat grubiso
 
-Output: `build/x86_64/graphos-hybrid.iso`.
+Output: `build/x86_64/yuanxiangos-hybrid.iso`.
 
-The legacy 32-bit image can still be built using `build.bat grubiso32`. Do not confuse `build/graphos.iso` with the native x86-64 hybrid image.
+The legacy 32-bit image can still be built using `build.bat grubiso32`. Do not confuse `build/yuanxiangos.iso` with the native x86-64 hybrid image.
 
 ## 3. Create a USB boot medium using Rufus
 
 1. Connect a spare USB flash drive. All existing data on the selected USB drive may be erased.
 2. Select the USB drive in Rufus. Verify the device name and capacity carefully.
-3. Select `build/x86_64/graphos-hybrid.iso` as the boot image.
+3. Select `build/x86_64/yuanxiangos-hybrid.iso` as the boot image.
 4. Start writing. If Rufus offers ISO mode and DD Image mode, prefer DD Image mode for the first test because it preserves the tested GPT and EFI system partition layout.
 5. Wait until writing completes and safely eject the drive.
 
@@ -31,13 +31,13 @@ The raw-image USB layout has passed virtual USB mass-storage boot testing under 
 1. Shut down the LattePanda and connect the USB drive, HDMI display and keyboard.
 2. Enter the firmware boot menu or setup. Prefer the one-time boot menu instead of permanently changing boot priority.
 3. Select the UEFI USB boot entry. If Secure Boot blocks the unsigned development image, disable Secure Boot temporarily if the firmware supports it.
-4. Select `GraphOS Pacific x86-64 - Automatic` in GRUB.
+4. Select `YuanxiangOS Pacific x86-64 - Automatic` in GRUB.
 5. If the display fails, retry using 1024x768 or Safe 640x480. Mode availability depends on firmware GOP support.
 6. Check whether the Pacific desktop appears and remains stable.
 7. Test keyboard and mouse availability separately. A successful GRUB keyboard interaction does not establish kernel USB HID support.
 8. Remove the USB drive after shutdown and verify that the existing Ubuntu installation still boots.
 
-Do not install GraphOS onto eMMC, repartition the eMMC, or overwrite Ubuntu during this initial test. This migration does not include an eMMC installer.
+Do not install YuanxiangOS onto eMMC, repartition the eMMC, or overwrite Ubuntu during this initial test. This migration does not include an eMMC installer.
 
 ## 5. Important limitations
 
@@ -65,6 +65,6 @@ VirtualBox 7.2.8: Other/Unknown (64-bit), 512 MiB RAM, 128 MiB VRAM, one CPU, Lo
 
 BIOS mode activates the existing VBE double-page scanout backend in the tested configuration. UEFI IA32 and x64 modes use the software framebuffer when VBE page flipping is unavailable.
 
-Use `run-vbox64.bat` to launch the separate GraphOS64-Desktop VM after building, or `build.bat vbox64` to build and launch it. Existing legacy test VM settings are not automatically changed. The new launcher script has successfully launched the independent GraphOS64-Desktop VM on VirtualBox 7.2.8.
+Use `run-vbox64.bat` to launch the separate YuanxiangOS64-Desktop VM after building, or `build.bat vbox64` to build and launch it. Existing legacy test VM settings are not automatically changed. The new launcher script has successfully launched the independent YuanxiangOS64-Desktop VM on VirtualBox 7.2.8.
 
 See `docs/X86_64_MIGRATION.md` for migration details, test evidence and limitations.

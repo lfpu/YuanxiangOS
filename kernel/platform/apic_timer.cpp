@@ -10,11 +10,11 @@
 #include "../boot/boot_info.h"
 #include "../arch/x86/interrupt_state.h"
 #include "../port.h"
-#if defined(GRAPHOS_CLOCK_EVENT_FAULT_FIXTURE)
+#if defined(YUANXIANGOS_CLOCK_EVENT_FAULT_FIXTURE)
 #include "../process/process.h"
 #endif
 
-namespace GraphOS::Platform::ApicTimer {
+namespace YuanxiangOS::Platform::ApicTimer {
 namespace {
 Status current_status = Status::Uninitialized;
 uint64_t watchdog_last_lapic = 0;
@@ -323,7 +323,7 @@ void on_pit_watchdog() {
     log("[CLOCK-EVENT] LAPIC WATCHDOG STALL; PIT RESTORED\r\n");
 }
 
-#if defined(GRAPHOS_CLOCK_EVENT_FAULT_FIXTURE)
+#if defined(YUANXIANGOS_CLOCK_EVENT_FAULT_FIXTURE)
 void fault_test_run() {
     // This isolated acceptance kernel deliberately stops the owned LAPIC
     // timer while preserving its published scheduler ownership. The PIT

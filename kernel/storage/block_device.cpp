@@ -1,6 +1,6 @@
 #include "block_device.h"
 
-namespace GraphOS::Storage::BlockDevice {
+namespace YuanxiangOS::Storage::BlockDevice {
 namespace {
 struct Slot {
     DeviceInfo info;

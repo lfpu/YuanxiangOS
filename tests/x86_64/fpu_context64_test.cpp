@@ -3,7 +3,7 @@
 #include <cstdint>
 #include "../../kernel/arch/x86/fpu_context64.h"
 
-namespace F = GraphOS::X86::FpuContext64;
+namespace F = YuanxiangOS::X86::FpuContext64;
 
 static void policy() {
     assert(F::supported(1, F::FeatureMask));

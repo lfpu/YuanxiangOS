@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_ELF64_H
-#define GRAPHOS_ELF64_H
+#ifndef YUANXIANGOS_ELF64_H
+#define YUANXIANGOS_ELF64_H
 
 #include <stdint.h>
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace ELF64 {
 
 constexpr uint8_t Class64 = 2;

@@ -1,4 +1,4 @@
-"""Create an explicitly authorized, private GraphOS SSH deployment configuration."""
+"""Create an explicitly authorized, private YuanxiangOS SSH deployment configuration."""
 import argparse
 import base64
 import struct

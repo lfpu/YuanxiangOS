@@ -3,7 +3,7 @@
 #include <cstdio>
 #include <cstring>
 
-using namespace GraphOS::Boot::ACPI;
+using namespace YuanxiangOS::Boot::ACPI;
 constexpr uint64_t Base = 0x1000;
 struct Fixture { uint8_t data[116]{}; bool deny = false; };
 

@@ -2,7 +2,7 @@
 #include <cassert>
 #include <cstdio>
 
-using namespace GraphOS::Platform;
+using namespace YuanxiangOS::Platform;
 
 int main() {
     constexpr uint32_t Bsp=7;

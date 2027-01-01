@@ -10,22 +10,22 @@
 #include "../../kernel/loader/elf_loader.h"
 #include "../../kernel/loader/user_manifest.h"
 #include "../../kernel/loader/elf64.h"
-#include "../../sdk/include/graphos/compatibility_v1.h"
+#include "../../sdk/include/yuanxiangos/compatibility_v1.h"
 
-extern "C" const uint8_t _binary_relocation_probe_gapp_start[];
-extern "C" const uint8_t _binary_relocation_probe_gapp_end[];
-extern "C" const uint8_t _binary_counter_module_gapp_start[];
-extern "C" const uint8_t _binary_counter_module_gapp_end[];
-extern "C" const uint8_t _binary_counter_user_gapp_start[];
-extern "C" const uint8_t _binary_counter_user_gapp_end[];
+extern "C" const uint8_t _binary_relocation_probe_xap_start[];
+extern "C" const uint8_t _binary_relocation_probe_xap_end[];
+extern "C" const uint8_t _binary_counter_module_xap_start[];
+extern "C" const uint8_t _binary_counter_module_xap_end[];
+extern "C" const uint8_t _binary_counter_user_xap_start[];
+extern "C" const uint8_t _binary_counter_user_xap_end[];
 #include "../../kernel/idt.h"
 #include "../../kernel/process/process.h"
 #include "../../kernel/process/user_memory.h"
 #include "../../kernel/process/gui_ipc.h"
 #include "../../kernel/loader/user_elf_loader.h"
 
-extern "C" const uint8_t _binary_user_probe_gapp_start[];
-extern "C" const uint8_t _binary_user_probe_gapp_end[];
+extern "C" const uint8_t _binary_user_probe_xap_start[];
+extern "C" const uint8_t _binary_user_probe_xap_end[];
 extern "C" uint8_t stack_top[];
 
 static_assert(sizeof(void*) == 8, "Native x86-64 pointer size required");
@@ -92,13 +92,13 @@ extern "C" void probe_main(uint32_t magic, uintptr_t boot_info) {
         out(0xF4, 0x11);
         return;
     }
-    if (!GraphOS::Boot::normalize(magic, boot_info)) {
+    if (!YuanxiangOS::Boot::normalize(magic, boot_info)) {
         print("[BOOTINFO] FAIL: normalization\r\n");
         out(0xF4, 0x11);
         return;
     }
-    const auto* normalized = GraphOS::Boot::info();
-    const auto& state = GraphOS::Boot::state();
+    const auto* normalized = YuanxiangOS::Boot::info();
+    const auto& state = YuanxiangOS::Boot::state();
     if (!normalized || !state.memory_ranges || !(normalized->flags & MultibootMemoryMapFlag) || !normalized->mmap_addr || normalized->mmap_length != (state.memory_ranges + 1u) * sizeof(MultibootMemoryMapEntry)) {
         print("[BOOTINFO] FAIL: normalized memory map\r\n");
         out(0xF4, 0x11);
@@ -106,14 +106,14 @@ extern "C" void probe_main(uint32_t magic, uintptr_t boot_info) {
     }
     print("[BOOTINFO] PASS: normalized memory map and bounded tags\r\n");
     print(state.framebuffer_available ? "[BOOTINFO] Framebuffer available\r\n" : "[BOOTINFO] No supported framebuffer\r\n");
-    if (!GraphOS::X86::GDT::initialize(reinterpret_cast<uintptr_t>(stack_top))) {
+    if (!YuanxiangOS::X86::GDT::initialize(reinterpret_cast<uintptr_t>(stack_top))) {
         print("[GDT64] FAIL: GDT or TSS validation\r\n");
         out(0xF4, 0x11);
         return;
     }
     print("[GDT64] PASS: 64-bit descriptors, TSS, RSP0 and IST\r\n");
 
-    using namespace GraphOS::Memory;
+    using namespace YuanxiangOS::Memory;
     if (!PhysicalMemory::init(MultibootBootMagic, normalized) || !PhysicalMemory::self_test()) {
         print("[PMM64] FAIL: physical allocator\r\n");
         out(0xF4, 0x11);
@@ -149,43 +149,43 @@ extern "C" void probe_main(uint32_t magic, uintptr_t boot_info) {
     print("[FS64] PASS: production read-only filesystem initialized\r\n");
     IDT::init();
     print("[IDT64] Native interrupt table loaded\r\n");
-    if (!GraphOS::Process::UserMemory::self_test()) {
+    if (!YuanxiangOS::Process::UserMemory::self_test()) {
         print("[USERMEM64] FAIL: user memory access\r\n");
         out(0xF4, 0x11);
         return;
     }
     print("[USERMEM64] PASS: bounded user memory access\r\n");
-    if (!GraphOS::Loader::UserElfLoader::self_test()) {
+    if (!YuanxiangOS::Loader::UserElfLoader::self_test()) {
         print("[ELF64] FAIL: executable validation\r\n");
         out(0xF4, 0x11);
         return;
     }
     print("[ELF64] PASS: native executable validation and malformed image rejection\r\n");
-    if (!GraphOS::Process::GuiIPC::self_test()) {
+    if (!YuanxiangOS::Process::GuiIPC::self_test()) {
         print("[GUIIPC64] FAIL: GUI IPC validation\r\n");
         out(0xF4, 0x11);
         return;
     }
     print("[GUIIPC64] PASS: GUI IPC self-test\r\n");
-    if (!GraphOS::Process::Manager::initialize()) {
+    if (!YuanxiangOS::Process::Manager::initialize()) {
         print("[PROCESS64] FAIL: process manager initialization\r\n");
         out(0xF4, 0x11);
         return;
     }
     print("[PROCESS64] Manager initialized; starting Ring 3 tests\r\n");
-    if (!GraphOS::Process::Manager::self_test()) {
+    if (!YuanxiangOS::Process::Manager::self_test()) {
         print("[PROCESS64] FAIL: native process execution\r\n");
         out(0xF4, 0x11);
         return;
     }
     print("[PROCESS64] PASS: native Ring 3 process self-test\r\n");
 
-    using GraphOS::Process::Manager;
-    using GraphOS::Process::ProcessInfo;
-    using GraphOS::Process::State;
+    using YuanxiangOS::Process::Manager;
+    using YuanxiangOS::Process::ProcessInfo;
+    using YuanxiangOS::Process::State;
     const auto before_elf = PhysicalMemory::stats();
-    const uintptr_t image_size = reinterpret_cast<uintptr_t>(_binary_user_probe_gapp_end) - reinterpret_cast<uintptr_t>(_binary_user_probe_gapp_start);
-    const uint32_t elf_pid = image_size <= UINT32_MAX ? Manager::create_elf_process(_binary_user_probe_gapp_start, static_cast<uint32_t>(image_size)) : 0;
+    const uintptr_t image_size = reinterpret_cast<uintptr_t>(_binary_user_probe_xap_end) - reinterpret_cast<uintptr_t>(_binary_user_probe_xap_start);
+    const uint32_t elf_pid = image_size <= UINT32_MAX ? Manager::create_elf_process(_binary_user_probe_xap_start, static_cast<uint32_t>(image_size)) : 0;
     ProcessInfo elf_info = {};
     bool elf_pass = false;
     if (elf_pid) {
@@ -210,12 +210,12 @@ extern "C" void probe_main(uint32_t magic, uintptr_t boot_info) {
     }
     print("\r\n[ELF64-EXEC] PASS: independent SDK executable, high addresses, DATA/BSS, syscalls and reclamation\r\n");
 
-    using namespace GraphOS::Loader;
+    using namespace YuanxiangOS::Loader;
     const auto before_module = PhysicalMemory::stats();
-    const uint32_t relocation_bytes = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(_binary_relocation_probe_gapp_end) - reinterpret_cast<uintptr_t>(_binary_relocation_probe_gapp_start));
+    const uint32_t relocation_bytes = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(_binary_relocation_probe_xap_end) - reinterpret_cast<uintptr_t>(_binary_relocation_probe_xap_start));
     LoadedImage relocated = {};
-    if (ElfLoader::validate(_binary_relocation_probe_gapp_start, relocation_bytes) != GraphOS::Result::Ok ||
-        ElfLoader::load(_binary_relocation_probe_gapp_start, relocation_bytes, &relocated) != GraphOS::Result::Ok) {
+    if (ElfLoader::validate(_binary_relocation_probe_xap_start, relocation_bytes) != YuanxiangOS::Result::Ok ||
+        ElfLoader::load(_binary_relocation_probe_xap_start, relocation_bytes, &relocated) != YuanxiangOS::Result::Ok) {
         print("[RELA64] FAIL: module validation or loading\r\n");
         out(0xF4, 0x11);
         return;
@@ -230,14 +230,14 @@ extern "C" void probe_main(uint32_t magic, uintptr_t boot_info) {
     }
     print("[RELA64] PASS: R_X86_64_RELATIVE, explicit addend and native pointer execution\r\n");
 
-    const uint32_t module_bytes = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(_binary_counter_module_gapp_end) - reinterpret_cast<uintptr_t>(_binary_counter_module_gapp_start));
+    const uint32_t module_bytes = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(_binary_counter_module_xap_end) - reinterpret_cast<uintptr_t>(_binary_counter_module_xap_start));
     LoadedImage module = {};
-    if (ElfLoader::load(_binary_counter_module_gapp_start, module_bytes, &module) != GraphOS::Result::Ok) {
+    if (ElfLoader::load(_binary_counter_module_xap_start, module_bytes, &module) != YuanxiangOS::Result::Ok) {
         print("[MODULE64] FAIL: Counter module load\r\n");
         out(0xF4, 0x11);
         return;
     }
-    namespace ABI = GraphOS::ModuleABI;
+    namespace ABI = YuanxiangOS::ModuleABI;
     const auto host = ABI::compatibility_host_info();
     ABI::ModuleInfo module_info = {};
     const auto query = reinterpret_cast<ABI::QueryEntry>(module.entry);
@@ -246,9 +246,9 @@ extern "C" void probe_main(uint32_t magic, uintptr_t boot_info) {
         module_info.manifest.abi_version == ABI::Version &&
         module_info.manifest.struct_size == sizeof(ABI::Manifest) &&
         module_info.callbacks.struct_size == sizeof(ABI::Callbacks) &&
-        ElfLoader::contains(module, module_info.callbacks.on_create, 1, GraphOS::ELF64::FlagExecute) &&
-        ElfLoader::contains(module, module_info.callbacks.on_draw, 1, GraphOS::ELF64::FlagExecute) &&
-        ElfLoader::contains(module, module_info.callbacks.on_destroy, 1, GraphOS::ELF64::FlagExecute);
+        ElfLoader::contains(module, module_info.callbacks.on_create, 1, YuanxiangOS::ELF64::FlagExecute) &&
+        ElfLoader::contains(module, module_info.callbacks.on_draw, 1, YuanxiangOS::ELF64::FlagExecute) &&
+        ElfLoader::contains(module, module_info.callbacks.on_destroy, 1, YuanxiangOS::ELF64::FlagExecute);
     if (!ElfLoader::unload(&module) || !module_pass) {
         print("[MODULE64] FAIL: native module ABI or callback ranges\r\n");
         out(0xF4, 0x11);
@@ -262,12 +262,12 @@ extern "C" void probe_main(uint32_t magic, uintptr_t boot_info) {
     }
     print("[MODULE64] PASS: trusted Counter entry, native callback ABI and reclamation\r\n");
 
-    GraphOS::UserABI::Manifest manifest = {};
-    const uint32_t counter_bytes = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(_binary_counter_user_gapp_end) - reinterpret_cast<uintptr_t>(_binary_counter_user_gapp_start));
+    YuanxiangOS::UserABI::Manifest manifest = {};
+    const uint32_t counter_bytes = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(_binary_counter_user_xap_end) - reinterpret_cast<uintptr_t>(_binary_counter_user_xap_start));
     if (!UserManifest::self_test() ||
-        !UserManifest::read(_binary_counter_user_gapp_start, counter_bytes, manifest) ||
-        manifest.app_id != 4u || manifest.abi_version != GraphOS::UserABI::Version ||
-        UserManifest::read(_binary_counter_module_gapp_start, module_bytes, manifest)) {
+        !UserManifest::read(_binary_counter_user_xap_start, counter_bytes, manifest) ||
+        manifest.app_id != 4u || manifest.abi_version != YuanxiangOS::UserABI::Version ||
+        UserManifest::read(_binary_counter_module_xap_start, module_bytes, manifest)) {
         print("[MANIFEST64] FAIL: native application metadata\r\n");
         out(0xF4, 0x11);
         return;

@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_TLS_CONNECTION_DRIVER_H
-#define GRAPHOS_TLS_CONNECTION_DRIVER_H
+#ifndef YUANXIANGOS_TLS_CONNECTION_DRIVER_H
+#define YUANXIANGOS_TLS_CONNECTION_DRIVER_H
 
 #include "connection.h"
 #include "wait_policy.h"
 
-namespace GraphOS::Web::TLS {
+namespace YuanxiangOS::Web::TLS {
 
 // Drives one serialized TLS connection using fixed operation deadlines.
 // The caller retains ownership of WOLFSSL and the transport handle.

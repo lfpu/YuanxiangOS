@@ -2,7 +2,7 @@
 #include "elf64.h"
 #include "../memory/physical_memory.h"
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Loader {
 namespace {
 
@@ -346,4 +346,4 @@ bool ElfLoader::unload(LoadedImage* image) {
 }
 
 } // namespace Loader
-} // namespace GraphOS
+} // namespace YuanxiangOS

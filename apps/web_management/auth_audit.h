@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_WEB_AUTH_AUDIT_H
-#define GRAPHOS_WEB_AUTH_AUDIT_H
+#ifndef YUANXIANGOS_WEB_AUTH_AUDIT_H
+#define YUANXIANGOS_WEB_AUTH_AUDIT_H
 
 #include <stdint.h>
 
-namespace GraphOS::Web {
+namespace YuanxiangOS::Web {
 
 // Bounded service-local authentication audit. Serialized access only.
 // No passwords, tokens, cookies, request bodies or arbitrary strings.

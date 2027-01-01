@@ -2,8 +2,8 @@
 #include <cassert>
 #include <cstdio>
 
-namespace T = GraphOS::Platform::SmpTimerContract;
-namespace E = GraphOS::Platform::ApicTimerEncoding;
+namespace T = YuanxiangOS::Platform::SmpTimerContract;
+namespace E = YuanxiangOS::Platform::ApicTimerEncoding;
 int main() {
     const T::Snapshot original{E::Mask,0,0,0};
     assert(T::eligible(original));

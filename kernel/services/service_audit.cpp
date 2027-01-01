@@ -2,7 +2,7 @@
 #include "logging_service.h"
 #include "../platform/clock_source.h"
 
-namespace GraphOS::Services::Audit {
+namespace YuanxiangOS::Services::Audit {
 namespace {
 Buffer buffer;
 }
@@ -12,7 +12,7 @@ void record(Origin origin, Operation operation, uint32_t pid,
     buffer.append(Platform::ClockSource::milliseconds(), origin, operation, pid, target, result);
     // Keep the original audit record intact. Mirror control requests and denied
     // operations into the diagnostic journal; avoid flooding it with successful reads.
-    namespace L = GraphOS::UserABI::Log;
+    namespace L = YuanxiangOS::UserABI::Log;
     if (operation == Operation::Enable || operation == Operation::Disable ||
         operation == Operation::InvalidControl || result < 0) {
         Logging::record(result < 0 ? L::Level::Warning : L::Level::Info,

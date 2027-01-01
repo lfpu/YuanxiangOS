@@ -2,7 +2,7 @@
 #include <cassert>
 #include <cstdio>
 #include <cstring>
-using namespace GraphOS::Process::Redirect;
+using namespace YuanxiangOS::Process::Redirect;
 
 static Store store;
 static uint8_t payload[MaxFileBytes];
@@ -10,7 +10,7 @@ static uint8_t output[MaxFileBytes];
 
 int main() {
     uint32_t bytes = 0;
-    assert(!valid_path("/Applications/a.gapp"));
+    assert(!valid_path("/Applications/a.xap"));
     assert(!valid_path("/tmp/../README.TXT"));
     assert(!valid_path("/tmp/"));
     assert(!valid_path("/tmp/sub/file"));

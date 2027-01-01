@@ -1,11 +1,11 @@
-#ifndef GRAPHOS_TLS_DEADLINE_H
-#define GRAPHOS_TLS_DEADLINE_H
+#ifndef YUANXIANGOS_TLS_DEADLINE_H
+#define YUANXIANGOS_TLS_DEADLINE_H
 
 #include <stdint.h>
 
-namespace GraphOS::Web::TLS {
+namespace YuanxiangOS::Web::TLS {
 
-// Absolute operation budget on the wrapping 32-bit GraphOS tick clock.
+// Absolute operation budget on the wrapping 32-bit YuanxiangOS tick clock.
 // A retry never extends the original budget.
 class Deadline {
 public:

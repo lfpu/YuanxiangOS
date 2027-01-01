@@ -1,13 +1,13 @@
-#ifndef GRAPHOS_STORAGE_VIRTIO_BLK_H
-#define GRAPHOS_STORAGE_VIRTIO_BLK_H
+#ifndef YUANXIANGOS_STORAGE_VIRTIO_BLK_H
+#define YUANXIANGOS_STORAGE_VIRTIO_BLK_H
 
 #include "block_device.h"
 #include "read_completion.h"
-#if defined(GRAPHOS_UPDATE_STORAGE_FIXTURE)
-namespace GraphOS::Services::Update { class Journal; }
+#if defined(YUANXIANGOS_UPDATE_STORAGE_FIXTURE)
+namespace YuanxiangOS::Services::Update { class Journal; }
 #endif
 
-namespace GraphOS::Storage::VirtioBlk {
+namespace YuanxiangOS::Storage::VirtioBlk {
 
 // Initial modern PCI backend. Read-only policy regardless of host media.
 // A later explicitly enabled implementation may provide write and flush.
@@ -21,7 +21,7 @@ bool ready();
 // when the controller disappears; never automatically rebinds a lost BDF.
 void service_presence();
 DeviceId device_id();
-#if defined(GRAPHOS_UPDATE_STORAGE_FIXTURE)
+#if defined(YUANXIANGOS_UPDATE_STORAGE_FIXTURE)
 // Trusted fixture supervisor only. Revoke before destroying or unbinding journal.
 bool fixture_grant_update_candidate(Services::Update::Journal& journal);
 void fixture_revoke_update_candidate();
@@ -49,20 +49,20 @@ bool cancel_read(const ReadTicket& ticket);
 using ReadNotification = void (*)(const ReadTicket& ticket);
 // Return the previous sink so serialized diagnostics can restore it.
 ReadNotification set_read_notification(ReadNotification notification);
-#if defined(GRAPHOS_STORAGE_IRQ_FIXTURE)
+#if defined(YUANXIANGOS_STORAGE_IRQ_FIXTURE)
 // Trusted BSP acceptance entry points, absent from deployment kernels.
 bool configure_completion_irq_from_boot();
 bool fixture_suppress_next_completion_irq();
 bool fixture_verify_completion_irq();
 #endif
-#if defined(GRAPHOS_STORAGE_WAIT_FIXTURE)
+#if defined(YUANXIANGOS_STORAGE_WAIT_FIXTURE)
 // Diagnostic only. Suppress one request's completion observation and,
 // optionally, confirmation of the subsequent real hardware reset.
 bool fixture_withhold_read_completion(bool withhold_reset);
 #endif
 #endif
 
-#if defined(GRAPHOS_PCI_CHANGE_FIXTURE) && defined(__x86_64__)
+#if defined(YUANXIANGOS_PCI_CHANGE_FIXTURE) && defined(__x86_64__)
 bool fixture_withhold_next_stop_confirmation();
 bool fixture_inject_identity_loss(bool changed);
 #endif

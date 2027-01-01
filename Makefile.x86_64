@@ -1,4 +1,4 @@
-# GraphOS production AMD64 kernel build.
+# YuanxiangOS production AMD64 kernel build.
 # The legacy i386 Makefile remains independent during migration.
 .DEFAULT_GOAL := all
 
@@ -11,7 +11,7 @@ OUT = build/x86_64
 LWIP_EXPERIMENTAL ?= 1
 KERNEL = $(OUT)/kernel.bin
 
-CXXFLAGS = -DGRAPHOS_SERVICE_MANAGER=1 -m64 -std=c++17 -O2 -Wall -Wextra -ffreestanding -fno-pie -fno-pic -fno-exceptions -fno-rtti -fno-stack-protector -fno-unwind-tables -fno-asynchronous-unwind-tables -fno-threadsafe-statics -fno-use-cxa-atexit -mno-red-zone -mgeneral-regs-only
+CXXFLAGS = -DYUANXIANGOS_SERVICE_MANAGER=1 -m64 -std=c++17 -O2 -Wall -Wextra -ffreestanding -fno-pie -fno-pic -fno-exceptions -fno-rtti -fno-stack-protector -fno-unwind-tables -fno-asynchronous-unwind-tables -fno-threadsafe-statics -fno-use-cxa-atexit -mno-red-zone -mgeneral-regs-only
 LDFLAGS = -m elf_x86_64 -nostdlib -z max-page-size=4096 --build-id=none -T linker64.ld
 
 SOURCES = kernel/runtime/system_runtime.cpp kernel/runtime/runtime_probe.cpp kernel/kernel.cpp kernel/vga.cpp kernel/idt64.cpp \
@@ -46,7 +46,7 @@ endif
 ifneq ($(filter 1,$(LWIP_USER_PROBE) $(LWIP_TCP_TEST) $(LWIP_SERVER_PROBE)),)
 $(error TLS_RUNTIME_PROBE must not enable network probes or listeners)
 endif
-CXXFLAGS += -DGRAPHOS_TLS_RUNTIME_PROBE=1
+CXXFLAGS += -DYUANXIANGOS_TLS_RUNTIME_PROBE=1
 SOURCES += kernel/runtime/tls_probe_runner.cpp
 endif
 # Isolated WebManagement network fixture. Never enable in release builds.
@@ -60,7 +60,7 @@ endif
 ifneq ($(filter 1,$(TLS_RUNTIME_PROBE) $(LWIP_USER_PROBE) $(LWIP_TCP_TEST) $(LWIP_SERVER_PROBE) $(SMP_FIXTURE) $(AP_STARTUP_FIXTURE)),)
 $(error WEB_MANAGEMENT_FIXTURE must run independently)
 endif
-CXXFLAGS += -DGRAPHOS_WEB_MANAGEMENT_FIXTURE=1
+CXXFLAGS += -DYUANXIANGOS_WEB_MANAGEMENT_FIXTURE=1
 SOURCES += kernel/runtime/web_management_fixture.cpp
 endif
 # Independent signed executable acceptance profile.
@@ -71,7 +71,7 @@ endif
 ifneq ($(OUT),build/phase74-update/execution-kernel)
 $(error UPDATE_EXECUTION_FIXTURE requires its dedicated execution-kernel output)
 endif
-CXXFLAGS += -DGRAPHOS_UPDATE_EXECUTION_FIXTURE=1
+CXXFLAGS += -DYUANXIANGOS_UPDATE_EXECUTION_FIXTURE=1
 SOURCES += kernel/runtime/update_execution_fixture.cpp
 endif
 # Dedicated update storage acceptance is never a production configuration.
@@ -87,7 +87,7 @@ endif
 ifneq ($(filter 1,$(BLOCK_WRITE_FIXTURE) $(STORAGE_WAIT_FIXTURE) $(STORAGE_IRQ_FIXTURE) $(PCI_CHANGE_FIXTURE) $(VIRTIO_RESET_FAULT_FIXTURE) $(VIRTIO_LIFECYCLE_FIXTURE) $(VIRTIO_LIFECYCLE_FAULT_FIXTURE)),)
 $(error UPDATE_STORAGE_FIXTURE forbids conflicting storage acceptance configurations)
 endif
-CXXFLAGS += -DGRAPHOS_UPDATE_STORAGE_FIXTURE=1
+CXXFLAGS += -DYUANXIANGOS_UPDATE_STORAGE_FIXTURE=1
 ifneq ($(UPDATE_EXECUTION_FIXTURE),1)
 SOURCES += kernel/runtime/update_storage_fixture.cpp
 endif
@@ -102,7 +102,7 @@ endif
 ifneq ($(filter 1,$(BLOCK_WRITE_FIXTURE) $(WEB_MANAGEMENT_FIXTURE) $(TLS_RUNTIME_PROBE) $(SMP_FIXTURE) $(AP_STARTUP_FIXTURE) $(AP_MULTI_FIXTURE) $(LWIP_USER_PROBE) $(LWIP_SERVER_PROBE) $(LWIP_TCP_TEST)),)
 $(error UPDATE_FIXTURE forbids conflicting acceptance configurations)
 endif
-CXXFLAGS += -DGRAPHOS_UPDATE_FIXTURE=1
+CXXFLAGS += -DYUANXIANGOS_UPDATE_FIXTURE=1
 SOURCES += kernel/runtime/update_fixture.cpp
 endif
 CPP_OBJECTS = $(patsubst kernel/%.cpp,$(OUT)/%.o,$(SOURCES))
@@ -115,7 +115,7 @@ ifeq ($(UPDATE_FIXTURE),1)
 OBJECTS += $(OUT)/security/update_verify_only.o
 endif
 ifeq ($(LWIP_EXPERIMENTAL),1)
-CXXFLAGS += -DGRAPHOS_USE_LWIP=1
+CXXFLAGS += -DYUANXIANGOS_USE_LWIP=1
 OBJECTS += $(LWIP_OBJECTS) $(LWIP_ADAPTER_OBJECTS)
 endif
 
@@ -179,7 +179,7 @@ inspect: $(KERNEL)
 
 .PHONY: iso
 iso: $(KERNEL) apps
-	python3 sdk/build/package_iso.py --arch x86_64 --kernel $(KERNEL) --grub bootloader/grub64.cfg --output $(OUT)/graphos.iso build/applications/x86_64/Counter.gapp build/applications/x86_64/UserProbe.gapp build/applications/x86_64/CounterUser.gapp build/applications/x86_64/ColorDemo.gapp build/applications/x86_64/Terminal.gapp build/applications/x86_64/LogViewer.gapp build/applications/x86_64/SSHService.gapp build/applications/x86_64/ShellWorker.gapp build/applications/x86_64/HTTPService.gapp
+	python3 sdk/build/package_iso.py --arch x86_64 --kernel $(KERNEL) --grub bootloader/grub64.cfg --output $(OUT)/yuanxiangos.iso build/applications/x86_64/Counter.xap build/applications/x86_64/UserProbe.xap build/applications/x86_64/CounterUser.xap build/applications/x86_64/ColorDemo.xap build/applications/x86_64/Terminal.xap build/applications/x86_64/LogViewer.xap build/applications/x86_64/SSHService.xap build/applications/x86_64/ShellWorker.xap build/applications/x86_64/HTTPService.xap
 
 EFI_IMAGE = build/toolchain/efi.img
 
@@ -189,7 +189,7 @@ efi-image:
 	python3 sdk/build/build_efi_image.py --output $(EFI_IMAGE)
 
 hybrid-iso: $(KERNEL) apps efi-image
-	python3 sdk/build/package_iso.py --arch x86_64 --kernel $(KERNEL) --grub bootloader/grub64.cfg --efi-image $(EFI_IMAGE) --output $(OUT)/graphos-hybrid.iso build/applications/x86_64/Counter.gapp build/applications/x86_64/UserProbe.gapp build/applications/x86_64/CounterUser.gapp build/applications/x86_64/ColorDemo.gapp build/applications/x86_64/Terminal.gapp build/applications/x86_64/LogViewer.gapp build/applications/x86_64/SSHService.gapp build/applications/x86_64/ShellWorker.gapp build/applications/x86_64/HTTPService.gapp
+	python3 sdk/build/package_iso.py --arch x86_64 --kernel $(KERNEL) --grub bootloader/grub64.cfg --efi-image $(EFI_IMAGE) --output $(OUT)/yuanxiangos-hybrid.iso build/applications/x86_64/Counter.xap build/applications/x86_64/UserProbe.xap build/applications/x86_64/CounterUser.xap build/applications/x86_64/ColorDemo.xap build/applications/x86_64/Terminal.xap build/applications/x86_64/LogViewer.xap build/applications/x86_64/SSHService.xap build/applications/x86_64/ShellWorker.xap build/applications/x86_64/HTTPService.xap
 
 # Experimental lwIP compilation target. The verified native IPv4 path
 # remains active until the new network interface passes its regression tests.
@@ -197,7 +197,7 @@ hybrid-iso: $(KERNEL) apps efi-image
 
 # Explicit opt-in for the known 512 MiB SeaBIOS ACPI test fixture.
 ifeq ($(ACPI_QEMU_FIXTURE),1)
-CXXFLAGS += -DGRAPHOS_ACPI_QEMU_FIXTURE=1
+CXXFLAGS += -DYUANXIANGOS_ACPI_QEMU_FIXTURE=1
 endif
 
 # Clock source fault injection is restricted to a separate acceptance kernel.
@@ -205,7 +205,7 @@ ifeq ($(CLOCK_SOURCE_FAULT_FIXTURE),1)
 ifneq ($(OUT),build/clock-fault/x86_64)
 $(error CLOCK_SOURCE_FAULT_FIXTURE requires OUT=build/clock-fault/x86_64)
 endif
-CXXFLAGS += -DGRAPHOS_CLOCK_SOURCE_FAULT_FIXTURE=1
+CXXFLAGS += -DYUANXIANGOS_CLOCK_SOURCE_FAULT_FIXTURE=1
 endif
 
 # Runtime one-shot acceptance is restricted to an independent kernel.
@@ -219,7 +219,7 @@ endif
 ifneq ($(strip $(NETIRQ_FAULT_FIXTURE)),)
 $(error IDLE_ONE_SHOT_FIXTURE forbids conflicting network IRQ fault configurations)
 endif
-CXXFLAGS += -DGRAPHOS_IDLE_ONE_SHOT_FIXTURE=1
+CXXFLAGS += -DYUANXIANGOS_IDLE_ONE_SHOT_FIXTURE=1
 endif
 
 # LAPIC fault injection must never be included in deployment kernels.
@@ -227,7 +227,7 @@ ifeq ($(CLOCK_EVENT_FAULT_FIXTURE),1)
 ifneq ($(OUT),build/clock-event-fault/x86_64)
 $(error CLOCK_EVENT_FAULT_FIXTURE requires OUT=build/clock-event-fault/x86_64)
 endif
-CXXFLAGS += -DGRAPHOS_CLOCK_EVENT_FAULT_FIXTURE=1
+CXXFLAGS += -DYUANXIANGOS_CLOCK_EVENT_FAULT_FIXTURE=1
 endif
 
 # Main-context watchdog stall injection is restricted to a disposable kernel.
@@ -235,7 +235,7 @@ ifeq ($(WATCHDOG_FAULT_FIXTURE),1)
 ifneq ($(OUT),build/watchdog-fault/x86_64)
 $(error WATCHDOG_FAULT_FIXTURE requires OUT=build/watchdog-fault/x86_64)
 endif
-CXXFLAGS += -DGRAPHOS_WATCHDOG_FAULT_FIXTURE=1
+CXXFLAGS += -DYUANXIANGOS_WATCHDOG_FAULT_FIXTURE=1
 endif
 
 # Device reset failure injection is restricted to an isolated acceptance kernel.
@@ -243,7 +243,7 @@ ifeq ($(VIRTIO_RESET_FAULT_FIXTURE),1)
 ifneq ($(OUT),build/virtio-reset-fault/x86_64)
 $(error VIRTIO_RESET_FAULT_FIXTURE requires OUT=build/virtio-reset-fault/x86_64)
 endif
-CXXFLAGS += -DGRAPHOS_VIRTIO_RESET_FAULT_FIXTURE=1
+CXXFLAGS += -DYUANXIANGOS_VIRTIO_RESET_FAULT_FIXTURE=1
 endif
 
 # Independent Storage MSI-X acceptance kernel, including Ring3 wait diagnostics.
@@ -257,7 +257,7 @@ endif
 ifneq ($(strip $(NETIRQ_FAULT_FIXTURE)),)
 $(error STORAGE_IRQ_FIXTURE forbids conflicting network IRQ fault configurations)
 endif
-CXXFLAGS += -DGRAPHOS_STORAGE_IRQ_FIXTURE=1 -DGRAPHOS_STORAGE_WAIT_FIXTURE=1
+CXXFLAGS += -DYUANXIANGOS_STORAGE_IRQ_FIXTURE=1 -DYUANXIANGOS_STORAGE_WAIT_FIXTURE=1
 endif
 
 # Internal Ring3 storage diagnostics must not enter deployment kernels.
@@ -268,14 +268,14 @@ endif
 ifneq ($(filter 1,$(BLOCK_WRITE_FIXTURE) $(SMP_FIXTURE) $(AP_STARTUP_FIXTURE) $(VIRTIO_RESET_FAULT_FIXTURE) $(PCI_CHANGE_FIXTURE)),)
 $(error STORAGE_WAIT_FIXTURE forbids conflicting acceptance configurations)
 endif
-CXXFLAGS += -DGRAPHOS_STORAGE_WAIT_FIXTURE=1
+CXXFLAGS += -DYUANXIANGOS_STORAGE_WAIT_FIXTURE=1
 endif
 # Isolated PCI topology change acceptance kernel.
 ifeq ($(PCI_CHANGE_FIXTURE),1)
 ifneq ($(OUT),build/pci-change/x86_64)
 $(error PCI_CHANGE_FIXTURE requires OUT=build/pci-change/x86_64)
 endif
-CXXFLAGS += -DGRAPHOS_PCI_CHANGE_FIXTURE=1
+CXXFLAGS += -DYUANXIANGOS_PCI_CHANGE_FIXTURE=1
 endif
 
 # Network and GPU lifecycle diagnostics run before upper-layer attachment.
@@ -283,7 +283,7 @@ ifeq ($(VIRTIO_LIFECYCLE_FIXTURE),1)
 ifneq ($(OUT),build/virtio-lifecycle/x86_64)
 $(error VIRTIO_LIFECYCLE_FIXTURE requires OUT=build/virtio-lifecycle/x86_64)
 endif
-CXXFLAGS += -DGRAPHOS_VIRTIO_LIFECYCLE_FIXTURE=1
+CXXFLAGS += -DYUANXIANGOS_VIRTIO_LIFECYCLE_FIXTURE=1
 endif
 
 # Isolated network/GPU reset-confirmation fault acceptance.
@@ -291,7 +291,7 @@ ifeq ($(VIRTIO_LIFECYCLE_FAULT_FIXTURE),1)
 ifneq ($(OUT),build/virtio-lifecycle-fault/x86_64)
 $(error VIRTIO_LIFECYCLE_FAULT_FIXTURE requires OUT=build/virtio-lifecycle-fault/x86_64)
 endif
-CXXFLAGS += -DGRAPHOS_VIRTIO_LIFECYCLE_FIXTURE=1 -DGRAPHOS_VIRTIO_LIFECYCLE_FAULT_FIXTURE=1
+CXXFLAGS += -DYUANXIANGOS_VIRTIO_LIFECYCLE_FIXTURE=1 -DYUANXIANGOS_VIRTIO_LIFECYCLE_FAULT_FIXTURE=1
 endif
 
 # E1000 notification-loss and interrupt storm acceptance kernels only.
@@ -303,11 +303,11 @@ ifneq ($(OUT),build/netirq-fault-$(NETIRQ_FAULT_FIXTURE)/x86_64)
 $(error NETIRQ_FAULT_FIXTURE requires an isolated output directory)
 endif
 ifeq ($(NETIRQ_FAULT_FIXTURE),loss)
-CXXFLAGS += -DGRAPHOS_NETIRQ_LOSS_FIXTURE=1
+CXXFLAGS += -DYUANXIANGOS_NETIRQ_LOSS_FIXTURE=1
 else ifeq ($(NETIRQ_FAULT_FIXTURE),unclaimed)
-CXXFLAGS += -DGRAPHOS_NETIRQ_UNCLAIMED_FIXTURE=1
+CXXFLAGS += -DYUANXIANGOS_NETIRQ_UNCLAIMED_FIXTURE=1
 else ifeq ($(NETIRQ_FAULT_FIXTURE),claimed)
-CXXFLAGS += -DGRAPHOS_NETIRQ_CLAIMED_FIXTURE=1
+CXXFLAGS += -DYUANXIANGOS_NETIRQ_CLAIMED_FIXTURE=1
 endif
 endif
 
@@ -316,7 +316,7 @@ ifeq ($(VIRTIO_NET_IRQ_LOSS_FIXTURE),1)
 ifneq ($(OUT),build/virtio-net-irq-loss/x86_64)
 $(error VIRTIO_NET_IRQ_LOSS_FIXTURE requires OUT=build/virtio-net-irq-loss/x86_64)
 endif
-CXXFLAGS += -DGRAPHOS_VIRTIO_NET_IRQ_LOSS_FIXTURE=1
+CXXFLAGS += -DYUANXIANGOS_VIRTIO_NET_IRQ_LOSS_FIXTURE=1
 endif
 
 # Ordinary PCI MSI hardware acceptance using QEMU EDU, never deployment.
@@ -324,14 +324,14 @@ ifeq ($(MSI_PROBE_FIXTURE),1)
 ifneq ($(OUT),build/msi-probe/x86_64)
 $(error MSI_PROBE_FIXTURE requires OUT=build/msi-probe/x86_64)
 endif
-CXXFLAGS += -DGRAPHOS_MSI_PROBE_FIXTURE=1
+CXXFLAGS += -DYUANXIANGOS_MSI_PROBE_FIXTURE=1
 endif
 
 # Bind service-management authority to the build-owned Terminal artifact.
 # Never derive the trusted digest from externally supplied boot modules.
 TRUSTED_APPS_OUT ?= build/applications/x86_64
-TRUSTED_TERMINAL = $(TRUSTED_APPS_OUT)/Terminal.gapp
-TRUSTED_LOG_VIEWER = $(TRUSTED_APPS_OUT)/LogViewer.gapp
+TRUSTED_TERMINAL = $(TRUSTED_APPS_OUT)/Terminal.xap
+TRUSTED_LOG_VIEWER = $(TRUSTED_APPS_OUT)/LogViewer.xap
 
 .PHONY: trusted-log-viewer
 trusted-log-viewer:
@@ -356,11 +356,11 @@ ifeq ($(BLOCK_WRITE_FIXTURE),1)
 ifneq ($(OUT),build/block-write/x86_64)
 $(error BLOCK_WRITE_FIXTURE requires OUT=build/block-write/x86_64)
 endif
-CXXFLAGS += -DGRAPHOS_BLOCK_WRITE_FIXTURE=1
+CXXFLAGS += -DYUANXIANGOS_BLOCK_WRITE_FIXTURE=1
 endif
 
 # Bind the fixed internal shell executable to the build-owned artifact.
-TRUSTED_SHELL_WORKER = $(TRUSTED_APPS_OUT)/ShellWorker.gapp
+TRUSTED_SHELL_WORKER = $(TRUSTED_APPS_OUT)/ShellWorker.xap
 TRUSTED_SHELL_HEADER = $(OUT)/generated/shell_worker_digest.h
 
 .PHONY: trusted-shell-worker
@@ -384,7 +384,7 @@ endif
 ifneq ($(OUT),build/smp-sync/x86_64)
 $(error SMP_FIXTURE requires OUT=build/smp-sync/x86_64)
 endif
-CXXFLAGS += -DGRAPHOS_SMP_FIXTURE=1
+CXXFLAGS += -DYUANXIANGOS_SMP_FIXTURE=1
 endif
 ifeq ($(AP_MULTI_FIXTURE),1)
 ifneq ($(AP_STARTUP_FIXTURE),1)
@@ -398,7 +398,7 @@ ifneq ($(OUT),build/ap-multi/x86_64)
 $(error AP_MULTI_FIXTURE requires OUT=build/ap-multi/x86_64)
 endif
 endif
-CXXFLAGS += -DGRAPHOS_AP_MULTI_FIXTURE=1
+CXXFLAGS += -DYUANXIANGOS_AP_MULTI_FIXTURE=1
 AP_FIXTURE_LINKER := linker64_ap_multi_fixture.ld
 $(KERNEL): sdk/build/fix_ap_multi_elf_layout.py sdk/build/verify_ap_multi_multiboot.py
 else
@@ -410,7 +410,7 @@ endif
 ifneq ($(ACPI_QEMU_FIXTURE),1)
 $(error AP_STARTUP_FIXTURE requires the explicit legacy QEMU ACPI fixture)
 endif
-CXXFLAGS += -DGRAPHOS_AP_STARTUP_FIXTURE=1
+CXXFLAGS += -DYUANXIANGOS_AP_STARTUP_FIXTURE=1
 LDFLAGS := $(filter-out linker64.ld,$(LDFLAGS)) $(AP_FIXTURE_LINKER)
 AP_TRAMPOLINE_BINARY := $(OUT)/ap_trampoline64.bin
 AP_FIXTURE_OBJECTS := $(OUT)/ap_trampoline_blob.o $(OUT)/ap_terminal64.o
@@ -488,7 +488,7 @@ web-fixture-application:
 	$(MAKE) -C apps/web_management/tls web-fixture
 
 $(WEB_FIXTURE_DIGEST): web-fixture-application sdk/build/generate_web_management_digest.py
-	python3 sdk/build/generate_web_management_digest.py --application $(WEB_FIXTURE_ROOT)/WebManagement.gapp --output $@
+	python3 sdk/build/generate_web_management_digest.py --application $(WEB_FIXTURE_ROOT)/WebManagement.xap --output $@
 
 WEB_OWNERSHIP_PROBE := $(WEB_FIXTURE_ROOT)/generated/web_ownership_probe.h
 

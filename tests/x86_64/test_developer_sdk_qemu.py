@@ -42,7 +42,7 @@ def exercise(qmp, serial, process):
     command('hello-dual-mode', ('[FOREGROUND] COMPLETED', '[FOREGROUND] EXIT STATUS 0'))
     gui.capture(qmp, 'developer-sdk-dual-cli')
     print('[PASS] Windows SDK DualMode CLI execution', flush=True)
-    evidence = command('/Applications/Hello-service.gapp', ('[FOREGROUND] LAUNCH REJECTED',))
+    evidence = command('/Applications/Hello-service.xap', ('[FOREGROUND] LAUNCH REJECTED',))
     assert '[DEVELOPER-SDK] SERVICE RING3 PASS' not in evidence
     print('[PASS] Unapproved third-party Service launch denied', flush=True)
     command('hello-gui', ('[FOREGROUND] GUI STARTED', '[DEVELOPER-SDK] GUI RING3 PASS', '[SDK] FIRST FRAME PASS'))

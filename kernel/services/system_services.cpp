@@ -3,7 +3,7 @@
 #include "../fs.h"
 #include "../vga.h"
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace {
 using WM = WindowManager;
 using AM = ApplicationManager;
@@ -175,4 +175,4 @@ Result SystemServices::begin_draw(WindowHandle h,Rect client){
 void SystemServices::end_draw(){drawing_window=0;clip={};}
 void SystemServices::release_resources(AppInstanceHandle owner){if(owner)for(uint32_t i=0;i<64;++i)if(files[i].owner==owner)release(files[i]);}
 
-} // namespace GraphOS
+} // namespace YuanxiangOS

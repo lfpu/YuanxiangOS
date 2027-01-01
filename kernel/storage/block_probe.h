@@ -1,7 +1,7 @@
-#ifndef GRAPHOS_STORAGE_BLOCK_PROBE_H
-#define GRAPHOS_STORAGE_BLOCK_PROBE_H
+#ifndef YUANXIANGOS_STORAGE_BLOCK_PROBE_H
+#define YUANXIANGOS_STORAGE_BLOCK_PROBE_H
 
-namespace GraphOS::Storage::Probe {
+namespace YuanxiangOS::Storage::Probe {
 // Explicitly requested diagnostic. Never modifies attached media.
 void run();
 }

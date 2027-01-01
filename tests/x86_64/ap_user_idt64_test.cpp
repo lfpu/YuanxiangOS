@@ -3,8 +3,8 @@
 #include <cstdio>
 #include <type_traits>
 
-using GraphOS::X86::ApUserIdt64;
-using GraphOS::X86::ApInterruptGate64;
+using YuanxiangOS::X86::ApUserIdt64;
+using YuanxiangOS::X86::ApInterruptGate64;
 
 static uintptr_t address(const ApInterruptGate64& gate) {
     return uintptr_t(gate.offset_low) | (uintptr_t(gate.offset_middle) << 16) |

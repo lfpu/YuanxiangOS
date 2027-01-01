@@ -2,13 +2,13 @@
 #include <stdio.h>
 #include "../../apps/web_management/auth_policy.h"
 
-using namespace GraphOS::Web;
+using namespace YuanxiangOS::Web;
 using Result = AuthPolicy::Result;
 using Token = SessionTable::Token;
 
 // Test-only authentication seam. Real PBKDF2 is tested separately.
 static unsigned verification_calls = 0;
-bool GraphOS::Web::verify_password(const Credential& credential,
+bool YuanxiangOS::Web::verify_password(const Credential& credential,
                                   const uint8_t* password, size_t bytes) {
     ++verification_calls;
     return valid_credential(credential) && password && bytes == 1 && password[0] == 42;

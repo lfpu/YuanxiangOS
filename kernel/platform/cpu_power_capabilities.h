@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_PLATFORM_CPU_POWER_CAPABILITIES_H
-#define GRAPHOS_PLATFORM_CPU_POWER_CAPABILITIES_H
+#ifndef YUANXIANGOS_PLATFORM_CPU_POWER_CAPABILITIES_H
+#define YUANXIANGOS_PLATFORM_CPU_POWER_CAPABILITIES_H
 
 #include <stdint.h>
 
-namespace GraphOS::Platform::CpuPower {
+namespace YuanxiangOS::Platform::CpuPower {
 
 struct Registers { uint32_t a=0,b=0,c=0,d=0; };
 enum class Vendor : uint8_t { Unknown, Intel, Amd };

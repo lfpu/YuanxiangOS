@@ -1,8 +1,8 @@
-#ifndef GRAPHOS_WEB_MANAGEMENT_PAGE_H
-#define GRAPHOS_WEB_MANAGEMENT_PAGE_H
-#include <graphos/system_brand.h>
+#ifndef YUANXIANGOS_WEB_MANAGEMENT_PAGE_H
+#define YUANXIANGOS_WEB_MANAGEMENT_PAGE_H
+#include <yuanxiangos/system_brand.h>
 
-namespace GraphOS::Web {
+namespace YuanxiangOS::Web {
 
 // Static same-origin management UI. No external assets, cookies, persistent
 // credentials, dynamic HTML insertion or administrative control operations.
@@ -48,7 +48,7 @@ $('logout').addEventListener('click',()=>execute(async()=>{try{await call('/api/
 window.addEventListener('pagehide',reset);
 })();)JS";
 
-inline constexpr char ManagementPageStart[] = R"HTML(<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>)HTML" GRAPHOS_PRODUCT_NAME R"HTML( Server Manager</title></head><body><main><h1>)HTML" GRAPHOS_PRODUCT_NAME R"HTML( Server Manager</h1><p>Read-only system management</p><form id="login" method="post" action="/api/login"><label for="password">Password</label><input id="password" type="password" required maxlength="128" autocomplete="current-password"><button type="submit">Sign in</button></form><p id="message" role="status">Sign in to inspect server status.</p><section id="panel" hidden><button id="refresh" type="button">Refresh status</button> <button id="logout" type="button">Sign out</button><h2>System status</h2><pre id="snapshot"></pre></section><noscript>JavaScript is required for authenticated management.</noscript></main><script>)HTML";
+inline constexpr char ManagementPageStart[] = R"HTML(<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>)HTML" YUANXIANGOS_PRODUCT_NAME R"HTML( Server Manager</title></head><body><main><h1>)HTML" YUANXIANGOS_PRODUCT_NAME R"HTML( Server Manager</h1><p>Read-only system management</p><form id="login" method="post" action="/api/login"><label for="password">Password</label><input id="password" type="password" required maxlength="128" autocomplete="current-password"><button type="submit">Sign in</button></form><p id="message" role="status">Sign in to inspect server status.</p><section id="panel" hidden><button id="refresh" type="button">Refresh status</button> <button id="logout" type="button">Sign out</button><h2>System status</h2><pre id="snapshot"></pre></section><noscript>JavaScript is required for authenticated management.</noscript></main><script>)HTML";
 inline constexpr char ManagementPageEnd[] = "</script></body></html>";
 inline constexpr char ManagementPageCsp[] =
     "default-src 'none'; script-src 'sha256-3571luLb52FYOgRFL4Va/VW1heIryoNM/7tivaberBc='; "

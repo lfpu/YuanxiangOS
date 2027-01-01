@@ -1,12 +1,12 @@
-#ifndef GRAPHOS_VIRTIO_LIFECYCLE_PROBE_H
-#define GRAPHOS_VIRTIO_LIFECYCLE_PROBE_H
+#ifndef YUANXIANGOS_VIRTIO_LIFECYCLE_PROBE_H
+#define YUANXIANGOS_VIRTIO_LIFECYCLE_PROBE_H
 
-#if defined(GRAPHOS_VIRTIO_LIFECYCLE_FIXTURE)
+#if defined(YUANXIANGOS_VIRTIO_LIFECYCLE_FIXTURE)
 #include "../../platform/device_registry.h"
 #include "../../memory/physical_memory.h"
 #include "../../port.h"
 
-namespace GraphOS::Virtio::LifecycleProbe {
+namespace YuanxiangOS::Virtio::LifecycleProbe {
 
 inline void log(const char* text) {
     while (*text) {

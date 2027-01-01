@@ -3,9 +3,9 @@
 #include <string>
 #include "../../apps/web_management/status_provider.h"
 
-using namespace GraphOS::Web;
-namespace M = GraphOS::Management;
-namespace U = GraphOS::UserABI;
+using namespace YuanxiangOS::Web;
+namespace M = YuanxiangOS::Management;
+namespace U = YuanxiangOS::UserABI;
 namespace S = U::Service;
 namespace Q = U::SystemQuery;
 namespace N = U::Network;

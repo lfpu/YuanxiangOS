@@ -43,18 +43,18 @@ $(OUT)/self_test.o: self_test.c includes.h options.h Makefile
 	$(CC) $(CFLAGS) -c $< -o $@
 
 SDK := $(ROOT)/sdk
-PROBE_OUT := $(ROOT)/build/applications/x86_64/CryptoProbe.gapp
+PROBE_OUT := $(ROOT)/build/applications/x86_64/CryptoProbe.xap
 CXX := g++
 CXXFLAGS := -m64 -std=c++17 -O2 -Wall -Wextra -ffreestanding -fno-builtin -fno-pie -fno-pic -fno-exceptions -fno-rtti -fno-stack-protector -fno-unwind-tables -fno-asynchronous-unwind-tables -mno-red-zone -mgeneral-regs-only -mcmodel=large -ffunction-sections -fdata-sections -I$(SDK)/include
 
 .PHONY: probe
 probe: $(PROBE_OUT)
 
-$(OUT)/probe.o: probe.cpp Makefile $(SDK)/include/graphos/syscall.h
+$(OUT)/probe.o: probe.cpp Makefile $(SDK)/include/yuanxiangos/syscall.h
 	mkdir -p $(OUT)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
-$(OUT)/random.o: random.cpp Makefile $(SDK)/include/graphos/random.h
+$(OUT)/random.o: random.cpp Makefile $(SDK)/include/yuanxiangos/random.h
 	mkdir -p $(OUT)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
@@ -124,7 +124,7 @@ server-exchange-object: $(OUT)/server_exchange.o
 $(OUT)/server_exchange_test.o: ../server_exchange_test.cpp ../server_exchange.h $(STAGED)/exchange_vectors.h Makefile
 	$(CXX) $(CXXFLAGS) -I$(STAGED) -c $< -o $@
 
-$(OUT)/socket_stream.o: ../socket_stream.cpp ../socket_stream.h ../transport.h $(SDK)/include/graphos/network.h $(SDK)/include/graphos/random.h Makefile
+$(OUT)/socket_stream.o: ../socket_stream.cpp ../socket_stream.h ../transport.h $(SDK)/include/yuanxiangos/network.h $(SDK)/include/yuanxiangos/random.h Makefile
 	mkdir -p $(OUT)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
@@ -139,7 +139,7 @@ $(OUT)/handshake.o: ../handshake.cpp ../handshake.h ../socket_stream.h ../server
 handshake-object: $(OUT)/handshake.o
 
 # Experimental handshake application. Excludes all deterministic test vectors.
-HANDSHAKE_OUT := $(ROOT)/build/applications/x86_64/SSHHandshakeProbe.gapp
+HANDSHAKE_OUT := $(ROOT)/build/applications/x86_64/SSHHandshakeProbe.xap
 HANDSHAKE_OBJECTS := $(OUT)/wire.o $(OUT)/kex.o $(OUT)/packet.o $(OUT)/key_exchange.o $(OUT)/encrypted_packet.o $(OUT)/transport.o $(OUT)/server_exchange.o $(OUT)/socket_stream.o $(OUT)/handshake.o $(OUT)/handshake_probe.o $(OUT)/random.o
 
 .PHONY: handshake-probe
@@ -170,7 +170,7 @@ $(OUT)/auth_session.o: ../auth_session.cpp ../auth_session.h ../authentication.h
 .PHONY: auth-session-object
 auth-session-object: $(OUT)/auth_session.o
 
-$(OUT)/command_session.o: ../command_session.cpp ../command_session.h ../socket_stream.h $(SDK)/include/graphos/shell.h $(SDK)/include/graphos/network.h $(SDK)/include/graphos/shell_session.h $(SDK)/include/graphos/shell_editor.h $(SDK)/include/graphos/shell_path.h $(SDK)/include/graphos/system_query.h ../terminal_input.h ../terminal_output.h ../terminal_queue.h Makefile
+$(OUT)/command_session.o: ../command_session.cpp ../command_session.h ../socket_stream.h $(SDK)/include/yuanxiangos/shell.h $(SDK)/include/yuanxiangos/network.h $(SDK)/include/yuanxiangos/shell_session.h $(SDK)/include/yuanxiangos/shell_editor.h $(SDK)/include/yuanxiangos/shell_path.h $(SDK)/include/yuanxiangos/system_query.h ../terminal_input.h ../terminal_output.h ../terminal_queue.h Makefile
 	mkdir -p $(OUT)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
@@ -178,7 +178,7 @@ $(OUT)/command_session.o: ../command_session.cpp ../command_session.h ../socket_
 command-session-object: $(OUT)/command_session.o
 
 # Explicitly provisioned public-key login test. No authentication test vectors.
-LOGIN_OUT := $(ROOT)/build/applications/x86_64/SSHLoginProbe.gapp
+LOGIN_OUT := $(ROOT)/build/applications/x86_64/SSHLoginProbe.xap
 LOGIN_OBJECTS := $(filter-out $(OUT)/handshake_probe.o,$(HANDSHAKE_OBJECTS)) $(OUT)/login_probe.o $(OUT)/authentication.o $(OUT)/auth_session.o $(OUT)/command_session.o $(OUT)/shell_input.o
 
 .PHONY: login-probe
@@ -193,7 +193,7 @@ $(LOGIN_OUT): $(OBJECTS) $(LOGIN_OBJECTS) $(SDK)/linker/user_x86_64.ld
 	ld -m elf_x86_64 -nostdlib -static --no-undefined --gc-sections --build-id=none -z noexecstack -z max-page-size=4096 -T $(SDK)/linker/user_x86_64.ld -o $@ $(OBJECTS) $(LOGIN_OBJECTS)
 
 # Bounded consecutive-session interoperability fixture.
-MULTI_OUT := $(ROOT)/build/applications/x86_64/SSHMultiSessionProbe.gapp
+MULTI_OUT := $(ROOT)/build/applications/x86_64/SSHMultiSessionProbe.xap
 MULTI_OBJECTS := $(filter-out $(OUT)/login_probe.o,$(LOGIN_OBJECTS)) $(OUT)/multi_session_probe.o
 
 .PHONY: multi-session-probe
@@ -207,12 +207,12 @@ $(MULTI_OUT): $(OBJECTS) $(MULTI_OBJECTS) $(SDK)/linker/user_x86_64.ld
 	mkdir -p $(@D)
 	ld -m elf_x86_64 -nostdlib -static --no-undefined --gc-sections --build-id=none -z noexecstack -z max-page-size=4096 -T $(SDK)/linker/user_x86_64.ld -o $@ $(OBJECTS) $(MULTI_OBJECTS)
 
-CONFIG_PROBE_OUT := $(ROOT)/build/applications/x86_64/SSHConfigProbe.gapp
+CONFIG_PROBE_OUT := $(ROOT)/build/applications/x86_64/SSHConfigProbe.xap
 
 .PHONY: config-probe
 config-probe: $(CONFIG_PROBE_OUT)
 
-$(OUT)/config_probe.o: ../config_probe.cpp $(SDK)/include/graphos/ssh.h $(SDK)/include/graphos/syscall.h Makefile
+$(OUT)/config_probe.o: ../config_probe.cpp $(SDK)/include/yuanxiangos/ssh.h $(SDK)/include/yuanxiangos/syscall.h Makefile
 	mkdir -p $(OUT)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
@@ -221,13 +221,13 @@ $(CONFIG_PROBE_OUT): $(OUT)/config_probe.o $(SDK)/linker/user_x86_64.ld
 	ld -m elf_x86_64 -nostdlib -static --no-undefined --gc-sections --build-id=none -z noexecstack -z max-page-size=4096 -T $(SDK)/linker/user_x86_64.ld -o $@ $(OUT)/config_probe.o
 
 # Configuration-driven SSH service. No embedded test identities.
-SERVICE_OUT := $(ROOT)/build/applications/x86_64/SSHService.gapp
+SERVICE_OUT := $(ROOT)/build/applications/x86_64/SSHService.xap
 SERVICE_OBJECTS := $(filter-out $(OUT)/login_probe.o,$(LOGIN_OBJECTS)) $(OUT)/service.o
 
 .PHONY: ssh-service
 ssh-service: $(SERVICE_OUT)
 
-$(OUT)/service.o: ../service.cpp ../handshake.h ../auth_session.h ../command_session.h $(SDK)/include/graphos/ssh.h Makefile
+$(OUT)/service.o: ../service.cpp ../handshake.h ../auth_session.h ../command_session.h $(SDK)/include/yuanxiangos/ssh.h Makefile
 	mkdir -p $(OUT)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
@@ -235,12 +235,12 @@ $(SERVICE_OUT): $(OBJECTS) $(SERVICE_OBJECTS) $(SDK)/linker/user_x86_64.ld
 	mkdir -p $(@D)
 	ld -m elf_x86_64 -nostdlib -static --no-undefined --gc-sections --build-id=none -z noexecstack -z max-page-size=4096 -T $(SDK)/linker/user_x86_64.ld -o $@ $(OBJECTS) $(SERVICE_OBJECTS)
 
-SERVICE_CONFIG_TEST_OUT := $(ROOT)/build/applications/x86_64/SSHServiceConfigTest.gapp
+SERVICE_CONFIG_TEST_OUT := $(ROOT)/build/applications/x86_64/SSHServiceConfigTest.xap
 
 .PHONY: service-config-test
 service-config-test: $(SERVICE_CONFIG_TEST_OUT)
 
-$(OUT)/service_config_test.o: ../service_config_test.cpp $(SDK)/include/graphos/ssh.h $(SDK)/include/graphos/network.h Makefile
+$(OUT)/service_config_test.o: ../service_config_test.cpp $(SDK)/include/yuanxiangos/ssh.h $(SDK)/include/yuanxiangos/network.h Makefile
 	mkdir -p $(OUT)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
@@ -253,7 +253,12 @@ $(OUT)/shell_input.o: ../shell_input.cpp ../shell_input.h Makefile
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 # Track the shared CLI protocol and asynchronous execution SDK dependencies.
-$(OUT)/command_session.o: $(wildcard $(SDK)/include/graphos/shell_worker*.h) $(SDK)/include/graphos/tty_stream.h $(SDK)/include/graphos/process.h $(SDK)/include/graphos/shell_arguments.h
+$(OUT)/command_session.o: $(wildcard $(SDK)/include/yuanxiangos/shell_worker*.h) $(SDK)/include/yuanxiangos/tty_stream.h $(SDK)/include/yuanxiangos/process.h $(SDK)/include/yuanxiangos/shell_arguments.h
 
 # Product presentation metadata is independent of the SSH wire protocol.
-$(OUT)/command_session.o: $(SDK)/include/graphos/system_brand.h
+$(OUT)/command_session.o: $(SDK)/include/yuanxiangos/system_brand.h
+
+# Keep SSH identification and exchange transcript branding synchronized.
+$(OUT)/handshake.o: $(SDK)/include/yuanxiangos/system_brand.h
+
+$(OUT)/service.o: $(SDK)/include/yuanxiangos/system_brand.h

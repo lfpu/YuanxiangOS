@@ -2,10 +2,10 @@
 #include <cassert>
 #include <cstdio>
 
-using namespace GraphOS::Platform::CpuRuntime;
+using namespace YuanxiangOS::Platform::CpuRuntime;
 
 int main() {
-    GraphOS::Boot::ACPI::InterruptTopology topology{};
+    YuanxiangOS::Boot::ACPI::InterruptTopology topology{};
     topology.cpu_count = 4;
     topology.enabled_cpu_count = 4;
     for (uint32_t i = 0; i < 4; ++i) {

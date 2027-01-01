@@ -2,9 +2,9 @@
 #include <cassert>
 #include <cstdio>
 
-namespace P=GraphOS::Process::RestrictedProgram64;
-namespace X=GraphOS::X86;
-using namespace GraphOS;
+namespace P=YuanxiangOS::Process::RestrictedProgram64;
+namespace X=YuanxiangOS::X86;
+using namespace YuanxiangOS;
 constexpr uintptr_t Code=Memory::Paging64::UserStart;
 constexpr uintptr_t Stack=Code+8192;
 constexpr uintptr_t Top=Stack+4096;

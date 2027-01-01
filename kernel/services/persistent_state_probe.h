@@ -1,13 +1,13 @@
-#ifndef GRAPHOS_PERSISTENT_STATE_PROBE_H
-#define GRAPHOS_PERSISTENT_STATE_PROBE_H
+#ifndef YUANXIANGOS_PERSISTENT_STATE_PROBE_H
+#define YUANXIANGOS_PERSISTENT_STATE_PROBE_H
 
-#if defined(GRAPHOS_BLOCK_WRITE_FIXTURE)
+#if defined(YUANXIANGOS_BLOCK_WRITE_FIXTURE)
 #include "logging_service.h"
 #include "../storage/block_write_policy.h"
 #include "../storage/virtio_blk.h"
 #include "../port.h"
 
-namespace GraphOS::Services::PersistentStateProbe {
+namespace YuanxiangOS::Services::PersistentStateProbe {
 namespace {
 namespace PS = PersistentState;
 namespace F = Storage::PersistentFiles;
@@ -132,6 +132,6 @@ inline void run(uint32_t stage) {
     log(passed ? "[PERSISTENT-STATE] PASS\r\n" : "[PERSISTENT-STATE] TEST FAILED\r\n");
 }
 
-} // namespace GraphOS::Services::PersistentStateProbe
+} // namespace YuanxiangOS::Services::PersistentStateProbe
 #endif
 #endif

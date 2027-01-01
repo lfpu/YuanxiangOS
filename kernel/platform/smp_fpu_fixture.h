@@ -1,7 +1,7 @@
-#ifndef GRAPHOS_PLATFORM_SMP_FPU_FIXTURE_H
-#define GRAPHOS_PLATFORM_SMP_FPU_FIXTURE_H
+#ifndef YUANXIANGOS_PLATFORM_SMP_FPU_FIXTURE_H
+#define YUANXIANGOS_PLATFORM_SMP_FPU_FIXTURE_H
 
-#if !defined(GRAPHOS_SMP_FIXTURE)
+#if !defined(YUANXIANGOS_SMP_FIXTURE)
 #error FPU acceptance is fixture-only
 #endif
 
@@ -12,7 +12,7 @@
 #include "smp_scheduler_stack_fixture.h"
 #include "../sync/atomic.h"
 
-namespace GraphOS::Platform::SmpFixture::FpuAcceptance {
+namespace YuanxiangOS::Platform::SmpFixture::FpuAcceptance {
 namespace F = X86::FpuContext64;
 namespace A = StackAcceptance;
 constexpr uint32_t Rounds = 1000;

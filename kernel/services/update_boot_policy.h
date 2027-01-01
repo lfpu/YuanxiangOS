@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_UPDATE_BOOT_POLICY_H
-#define GRAPHOS_UPDATE_BOOT_POLICY_H
+#ifndef YUANXIANGOS_UPDATE_BOOT_POLICY_H
+#define YUANXIANGOS_UPDATE_BOOT_POLICY_H
 
 #include <stdint.h>
 #include "../security/update_manifest.h"
 
-namespace GraphOS::Services::Update {
+namespace YuanxiangOS::Services::Update {
 
 namespace Manifest = Security::Update;
 constexpr uint32_t MaxTrialAttempts = 2;
@@ -165,5 +165,5 @@ inline BootDecision fallback(const State& state, const ImageIdentity& confirmed,
     return {};
 }
 
-} // namespace GraphOS::Services::Update
+} // namespace YuanxiangOS::Services::Update
 #endif

@@ -1,10 +1,10 @@
-#include <graphos/system_brand.h>
-#ifndef GRAPHOS_HTTP_RESPONSE_H
-#define GRAPHOS_HTTP_RESPONSE_H
+#include <yuanxiangos/system_brand.h>
+#ifndef YUANXIANGOS_HTTP_RESPONSE_H
+#define YUANXIANGOS_HTTP_RESPONSE_H
 
 #include "http_parser.h"
 
-namespace GraphOS::Http {
+namespace YuanxiangOS::Http {
 
 struct Response {
     uint32_t status;
@@ -21,7 +21,7 @@ inline Response route(const Request& request) {
     if (equal(request.target, length, "/health"))
         return {200, "OK", "ok\n", head};
     if (equal(request.target, length, "/"))
-        return {200, "OK", GRAPHOS_PRODUCT_NAME " HTTP service\n", head};
+        return {200, "OK", YUANXIANGOS_PRODUCT_NAME " HTTP service\n", head};
     return {404, "Not Found", "Not found\n", head};
 }
 

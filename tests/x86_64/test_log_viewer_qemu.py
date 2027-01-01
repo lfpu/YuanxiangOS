@@ -46,7 +46,7 @@ def exercise(qmp, serial, process):
     print('PASS: real Terminal log queries, source and level filters, invalid filter rejection', flush=True)
 
     # Open Files and launch the newly registered executable.
-    gui.wait_marker(serial, '[USERAPP] REGISTERED /Applications/LogViewer.gapp', process)
+    gui.wait_marker(serial, '[USERAPP] REGISTERED /Applications/LogViewer.xap', process)
     click((width - (12 + 5 * 76)) // 2 + 6 + 38, height - 48)
     fw, fh = min(960, width - 16), min(600, height - 92 - 28 - 12)
     fx, fy = (width - fw) // 2, 28 + (height - 92 - 28 - fh) // 2

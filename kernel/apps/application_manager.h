@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_APPLICATION_MANAGER_H
-#define GRAPHOS_APPLICATION_MANAGER_H
+#ifndef YUANXIANGOS_APPLICATION_MANAGER_H
+#define YUANXIANGOS_APPLICATION_MANAGER_H
 
 #include "application.h"
 #include "app_event.h"
 
-namespace GraphOS {
+namespace YuanxiangOS {
 
 // Adapter implemented by the window/system service integration layer.
 // All hooks execute synchronously in the GUI thread, never in an IRQ.
@@ -52,6 +52,6 @@ public:
     static void flush_pending();
 };
 
-} // namespace GraphOS
+} // namespace YuanxiangOS
 
 #endif

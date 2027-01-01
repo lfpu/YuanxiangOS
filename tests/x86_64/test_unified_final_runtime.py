@@ -12,7 +12,7 @@ def main():
     parser.add_argument('--firmware', choices=('bios', 'x64', 'ia32', 'all'), default='all')
     args = parser.parse_args()
     runtime.WORK = runtime.ROOT / 'build/unified-runtime/final'
-    production = runtime.ROOT / 'build/x86_64/graphos-hybrid.iso'
+    production = runtime.ROOT / 'build/x86_64/yuanxiangos-hybrid.iso'
     digest = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
     baseline = digest(production)
     assert digest(runtime.WORK / 'desktop.iso') == baseline

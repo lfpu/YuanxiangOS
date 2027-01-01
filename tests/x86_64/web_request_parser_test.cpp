@@ -3,11 +3,11 @@
 #include <string>
 #include "../../apps/web_management/request_parser.h"
 
-using namespace GraphOS::Web;
+using namespace YuanxiangOS::Web;
 using Result = ParseResult;
 
 static const std::string bearer = "Authorization: Bearer " + std::string(64, 'a') + "\r\n";
-static const std::string host = "Host: graphos-test.invalid\r\n";
+static const std::string host = "Host: yuanxiangos-test.invalid\r\n";
 static const std::string login = "POST /api/login HTTP/1.1\r\n";
 static const std::string status = "GET /api/status HTTP/1.1\r\n";
 static const std::string type = "Content-Type: application/octet-stream\r\n";

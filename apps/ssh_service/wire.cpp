@@ -1,6 +1,6 @@
 #include "wire.h"
 
-namespace GraphOS::SSH {
+namespace YuanxiangOS::SSH {
 
 bool Reader::bytes(uint32_t count, View& value) {
     value = {};

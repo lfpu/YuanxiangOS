@@ -1,6 +1,6 @@
 #include "boot_info.h"
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Boot {
 namespace {
 

@@ -2,11 +2,11 @@
 #include "network_health.h"
 #include "../net/link.h"
 #include "../net/ipv4.h"
-#if defined(GRAPHOS_USE_LWIP)
+#if defined(YUANXIANGOS_USE_LWIP)
 #include "../net/lwip_port/adapter.h"
 #endif
 
-namespace GraphOS::Services::Network {
+namespace YuanxiangOS::Services::Network {
 namespace {
 Snapshot current{};
 bool initialized = false;
@@ -14,7 +14,7 @@ bool initialized = false;
 void refresh() {
     Snapshot next{};
     next.adapter_present = Net::Link::ready();
-#if defined(GRAPHOS_USE_LWIP)
+#if defined(YUANXIANGOS_USE_LWIP)
     next.stack_ready = Net::Lwip::ready();
     next.connected = Net::Lwip::connected();
     next.address = Net::Lwip::address();
@@ -47,7 +47,7 @@ void poll() {
     if (!initialized) return;
     // Sole runtime owner of network protocol processing. Preserve the
     // existing receive budget, DHCP timeouts and device IRQ fallback.
-#if defined(GRAPHOS_USE_LWIP)
+#if defined(YUANXIANGOS_USE_LWIP)
     Net::Lwip::poll();
 #else
     Net::IPv4::poll();

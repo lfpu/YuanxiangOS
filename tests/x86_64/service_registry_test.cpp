@@ -2,7 +2,7 @@
 #include <cassert>
 #include <cstdio>
 
-using namespace GraphOS::Services;
+using namespace YuanxiangOS::Services;
 
 namespace {
 ServiceRegistry registry;

@@ -1,4 +1,4 @@
-# GraphOS 增强项目完成报告
+# YuanxiangOS 增强项目完成报告
 
 ## ✅ 已完成的阶段
 
@@ -178,10 +178,10 @@ build.bat grubiso
 
 ```bash
 # QEMU (推荐用于测试)
-qemu-system-i386 -cdrom build/graphos.iso -m 512M
+qemu-system-i386 -cdrom build/yuanxiangos.iso -m 512M
 
 # QEMU with GUI
-qemu-system-i386 -cdrom build/graphos.iso -m 512M -display gtk
+qemu-system-i386 -cdrom build/yuanxiangos.iso -m 512M -display gtk
 
 # VirtualBox (Windows)
 build.bat vbox-floppy
@@ -189,9 +189,9 @@ build.bat vbox-floppy
 
 ### 启动时选择分辨率
 GRUB 菜单会显示：
-- GraphOS - 640x480
-- GraphOS - 800x600
-- GraphOS - 1024x768
+- YuanxiangOS - 640x480
+- YuanxiangOS - 800x600
+- YuanxiangOS - 1024x768
 
 ## ✨ 验证新功能
 

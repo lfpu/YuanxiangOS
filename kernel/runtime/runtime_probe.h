@@ -1,7 +1,7 @@
-#ifndef GRAPHOS_RUNTIME_PROBE_H
-#define GRAPHOS_RUNTIME_PROBE_H
+#ifndef YUANXIANGOS_RUNTIME_PROBE_H
+#define YUANXIANGOS_RUNTIME_PROBE_H
 
-namespace GraphOS::Runtime::Probe {
+namespace YuanxiangOS::Runtime::Probe {
 // Explicit diagnostic boot option only; never launch test tasks by default.
 void initialize();
 void poll();

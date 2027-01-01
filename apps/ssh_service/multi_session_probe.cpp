@@ -1,20 +1,20 @@
-#include <graphos/user_manifest.h>
-GRAPHOS_SUPERVISED_MANIFEST(206, "SSH Multi Session Probe", Diagnostic, DiagnosticMode);
+#include <yuanxiangos/user_manifest.h>
+YUANXIANGOS_SUPERVISED_MANIFEST(206, "SSH Multi Session Probe", Diagnostic, DiagnosticMode);
 #include "command_session.h"
 #include "handshake.h"
 #include "auth_session.h"
 #include "login_fixture.h"
-#include <graphos/network.h>
+#include <yuanxiangos/network.h>
 #include <new>
 
 extern "C" {
 void dropbear_ed25519_make_key(unsigned char*, unsigned char*);
-void graphos_secure_zero(void*, size_t);
+void yuanxiangos_secure_zero(void*, size_t);
 }
 
-namespace U = GraphOS::UserABI;
-namespace N = GraphOS::UserABI::Network;
-namespace S = GraphOS::SSH;
+namespace U = YuanxiangOS::UserABI;
+namespace N = YuanxiangOS::UserABI::Network;
+namespace S = YuanxiangOS::SSH;
 
 namespace {
 alignas(S::SocketStream) uint8_t stream_storage[sizeof(S::SocketStream)];
@@ -30,7 +30,7 @@ void log(const char* text, uint32_t length) {
 extern "C" [[noreturn]] __attribute__((section(".text.start"))) void _start() {
     // Experimental service: retain one host identity across connections.
     dropbear_ed25519_make_key(identity.public_key, identity.secret);
-    const uint8_t username[] = "graphos";
+    const uint8_t username[] = "yuanxiangos";
     S::AuthorizedIdentity authorized = {};
     authorized.username = {username, sizeof(username) - 1};
     for (unsigned i = 0; i != 32; ++i) authorized.public_key[i] = login_public_key[i];
@@ -82,12 +82,12 @@ extern "C" [[noreturn]] __attribute__((section(".text.start"))) void _start() {
         }
         stream->clear();
         stream->~SocketStream();
-        graphos_secure_zero(session_id, sizeof(session_id));
-        graphos_secure_zero(&workspace, sizeof(workspace));
+        yuanxiangos_secure_zero(session_id, sizeof(session_id));
+        yuanxiangos_secure_zero(&workspace, sizeof(workspace));
         N::close(handle);
     }
     N::close(listener);
-    graphos_secure_zero(&identity, sizeof(identity));
+    yuanxiangos_secure_zero(&identity, sizeof(identity));
     if (completed == 2 && rejected == 1) {
         const char passed[] = "[SSH-MULTI] REPEATED SESSION PASS\r\n";
         log(passed, sizeof(passed) - 1);

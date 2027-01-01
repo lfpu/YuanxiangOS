@@ -1,7 +1,7 @@
 #include "key_exchange.h"
 #include "kex_vectors.h"
 
-namespace S = GraphOS::SSH;
+namespace S = YuanxiangOS::SSH;
 namespace {
 template <size_t N> S::View view(const uint8_t (&data)[N]) {
     return {data, static_cast<uint32_t>(N)};
@@ -13,7 +13,7 @@ bool zeroed(S::View data) {
 }
 }
 
-extern "C" int graphos_ssh_key_exchange_self_test() {
+extern "C" int yuanxiangos_ssh_key_exchange_self_test() {
     const S::ExchangeTranscript transcript = {view(vc), view(vs), view(ic), view(iss), view(host), view(qc), view(qs)};
     uint8_t hash[32] = {};
     S::SessionKeys keys = {};

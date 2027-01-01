@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_INTERRUPT_FRAME64_H
-#define GRAPHOS_INTERRUPT_FRAME64_H
+#ifndef YUANXIANGOS_INTERRUPT_FRAME64_H
+#define YUANXIANGOS_INTERRUPT_FRAME64_H
 
 #include <stdint.h>
 #include <stddef.h>
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace X86 {
 
 // Must match the assembly push order exactly. In 64-bit mode the CPU

@@ -1,4 +1,4 @@
-"""Real Chromium UI against isolated GraphOS Ring3 HTTPS, no installed drivers."""
+"""Real Chromium UI against isolated YuanxiangOS Ring3 HTTPS, no installed drivers."""
 import argparse
 import subprocess
 from pathlib import Path

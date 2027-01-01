@@ -1,8 +1,8 @@
-#ifndef GRAPHOS_ACPI_HPET_H
-#define GRAPHOS_ACPI_HPET_H
+#ifndef YUANXIANGOS_ACPI_HPET_H
+#define YUANXIANGOS_ACPI_HPET_H
 #include "acpi_tables.h"
 
-namespace GraphOS::Boot::ACPI {
+namespace YuanxiangOS::Boot::ACPI {
 
 struct HpetDescription {
     uint64_t address;

@@ -1,7 +1,7 @@
-#ifndef GRAPHOS_PLATFORM_AP_STARTUP_EXECUTE_H
-#define GRAPHOS_PLATFORM_AP_STARTUP_EXECUTE_H
+#ifndef YUANXIANGOS_PLATFORM_AP_STARTUP_EXECUTE_H
+#define YUANXIANGOS_PLATFORM_AP_STARTUP_EXECUTE_H
 
-#if !defined(GRAPHOS_AP_STARTUP_FIXTURE)
+#if !defined(YUANXIANGOS_AP_STARTUP_FIXTURE)
 #error AP execution is restricted to the acceptance kernel
 #endif
 
@@ -11,7 +11,7 @@
 #include "clock.h"
 #include "../port.h"
 
-namespace GraphOS::Platform::ApStartup::Execution {
+namespace YuanxiangOS::Platform::ApStartup::Execution {
 
 inline void log(const char* text) {
     while (*text) {

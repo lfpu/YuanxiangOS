@@ -10,8 +10,8 @@
 #include <new>
 #include "../../apps/web_management/tls/request_driver.h"
 
-using namespace GraphOS::Web::TLS;
-namespace ABI = GraphOS::UserABI;
+using namespace YuanxiangOS::Web::TLS;
+namespace ABI = YuanxiangOS::UserABI;
 using Result = Connection::Result;
 
 namespace {
@@ -21,8 +21,8 @@ void release(void* pointer) { assert(heap.release(pointer)); }
 void* resize(void* pointer, size_t bytes) { return heap.resize(pointer, bytes); }
 }
 
-// Host-only entropy provider. Never linked into GraphOS images.
-extern "C" int graphos_tls_random(unsigned char* output, unsigned int size) {
+// Host-only entropy provider. Never linked into YuanxiangOS images.
+extern "C" int yuanxiangos_tls_random(unsigned char* output, unsigned int size) {
     if (!size) return 0;
     if (!output) return -1;
     unsigned int offset = 0;
@@ -69,10 +69,10 @@ static long read_fixture(const char* path, unsigned char* buffer, size_t capacit
 #include <stdlib.h>
 #include <string.h>
 
-extern "C" uint32_t graphos_tls_host_monotonic_ticks(void);
+extern "C" uint32_t yuanxiangos_tls_host_monotonic_ticks(void);
 
 static uint32_t ticks(void*) {
-    return graphos_tls_host_monotonic_ticks();
+    return yuanxiangos_tls_host_monotonic_ticks();
 }
 
 static int32_t wait_event(void* context, uint32_t mask, uint32_t timeout) {
@@ -92,7 +92,7 @@ static int32_t wait_event(void* context, uint32_t mask, uint32_t timeout) {
 }
 
 // Host-only authentication fixture. Real PBKDF2 is independently tested.
-bool GraphOS::Web::verify_password(const Credential& credential,
+bool YuanxiangOS::Web::verify_password(const Credential& credential,
                                   const uint8_t* password, size_t bytes) {
     return valid_credential(credential) && password && bytes == 1 && password[0] == 'x';
 }
@@ -103,10 +103,10 @@ static bool observe_time(void*, bool& trusted_utc, uint64_t& monotonic_ms) {
     return true;
 }
 
-static GraphOS::Web::SessionTable::Token issued_token{};
+static YuanxiangOS::Web::SessionTable::Token issued_token{};
 
 static bool session_entropy(void*, uint8_t* output, size_t bytes) {
-    if (graphos_tls_random(output, static_cast<unsigned int>(bytes)) != 0) return false;
+    if (yuanxiangos_tls_random(output, static_cast<unsigned int>(bytes)) != 0) return false;
     if (bytes != sizeof(issued_token.bytes)) return false;
     for (size_t i = 0; i < bytes; ++i) issued_token.bytes[i] = output[i];
     return true;
@@ -139,7 +139,7 @@ int main(int argc, char** argv) {
     assert(adapter.bind(ssl));
     WaitPolicy wait({ticks, wait_event}, &fd);
     Connection connection(ssl);
-    using namespace GraphOS::Web;
+    using namespace YuanxiangOS::Web;
     ConnectionDriver driver(connection, wait, ticks, nullptr);
     AuthPolicy auth;
     Credential credential{};

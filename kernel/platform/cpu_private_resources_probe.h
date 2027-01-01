@@ -1,12 +1,12 @@
-#ifndef GRAPHOS_PLATFORM_CPU_PRIVATE_RESOURCES_PROBE_H
-#define GRAPHOS_PLATFORM_CPU_PRIVATE_RESOURCES_PROBE_H
+#ifndef YUANXIANGOS_PLATFORM_CPU_PRIVATE_RESOURCES_PROBE_H
+#define YUANXIANGOS_PLATFORM_CPU_PRIVATE_RESOURCES_PROBE_H
 
 #include "cpu_private_resources.h"
 #include "cpu_topology.h"
 #include "../memory/physical_memory.h"
 #include "../memory/virtual_memory.h"
 
-namespace GraphOS::Platform::CpuRuntime {
+namespace YuanxiangOS::Platform::CpuRuntime {
 namespace PrivateResourceProbe {
 
 inline uintptr_t allocate(uint32_t pages) {

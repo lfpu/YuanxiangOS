@@ -1,6 +1,6 @@
 #include "acpi_hpet.h"
 
-namespace GraphOS::Boot::ACPI {
+namespace YuanxiangOS::Boot::ACPI {
 namespace {
 constexpr uint64_t Base = 0x100000;
 struct Fixture {

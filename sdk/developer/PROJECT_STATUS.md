@@ -4,7 +4,7 @@ Updated: 2026-12-31
 
 ## Development baseline
 
-GraphOS Developer SDK 1.0.0-dev has completed its functional implementation and local development acceptance. Do not repeat the implementation or successful acceptance stages unless subsequent changes require regression testing.
+YuanxiangOS Developer SDK 1.0.0-dev has completed its functional implementation and local development acceptance. Do not repeat the implementation or successful acceptance stages unless subsequent changes require regression testing.
 
 - Windows-native AMD64 ELF64 application compilation without WSL or kernel source dependencies.
 - LLVM/Clang/LLD/clangd 23.1.7, CMake 4.3.1, Ninja 1.13.2, self-contained .NET 8.0.34 CLI.
@@ -12,7 +12,7 @@ GraphOS Developer SDK 1.0.0-dev has completed its functional implementation and 
 - Minimal integer-only compiler memory runtime: memset, memcpy, memmove and memcmp.
 - Four application templates: GUI, CLI, DualMode and supervisor-controlled Service.
 - CLI commands: doctor, sdk version, new, build, clean, inspect and pack.
-- GraphOS VS Code Extension 1.0.0, eight commands, actual Extension Host build acceptance and clangd integration. Standalone semantic analysis: zero errors.
+- YuanxiangOS VS Code Extension 1.0.0, eight commands, actual Extension Host build acceptance and clangd integration. Standalone semantic analysis: zero errors.
 - Final distribution template builds: 8/8 PASS. CLI positive/negative tests: 29/29 PASS. Environment transformations: 5/5 PASS.
 - QEMU Desktop, local Terminal, DualMode GUI/CLI, Headless SSH and existing authorized HTTPService compiled by native LLVM: PASS. Unauthorized generic Service execution remains denied.
 - Isolated original GCC/WSL kernel and application regression: PASS.
@@ -20,7 +20,7 @@ GraphOS Developer SDK 1.0.0-dev has completed its functional implementation and 
 
 ## Deliverables
 
-Local package: build/developer-sdk/GraphOS-SDK-1.0.0-dev-win-x64.zip
+Local package: build/developer-sdk/YuanxiangOS-SDK-1.0.0-dev-win-x64.zip
 
 SHA256: 7c8a713c1ced18a2b1edbcf7fdc0457be2affc41a034ef4a87b8a033d104344a
 
@@ -36,7 +36,7 @@ Architecture documentation: docs/DEVELOPER_SDK_1_0.md
 
 ## Remaining release gates
 
-Public redistribution review and GraphOS licensing terms require project-owner approval. Nineteen third-party notice files have been collected. Do not change redistributionApproved to true automatically. Persistent user environment integration has only been tested through pure transformation tests and isolated setup with NoEnvironment.
+Public redistribution review and YuanxiangOS licensing terms require project-owner approval. Nineteen third-party notice files have been collected. Do not change redistributionApproved to true automatically. Persistent user environment integration has only been tested through pure transformation tests and isolated setup with NoEnvironment.
 
 Online application installation, remote deployment, remote debugging, arbitrary Service registration, POSIX compatibility and native self-hosted compilation are future work, not implemented capabilities of SDK 1.0.
 
@@ -51,7 +51,7 @@ New modules:
 - archive_candidate.py: immutable development candidate archive and checksum generation.
 - tests/test_release_gate.py: isolated positive and negative regression tests.
 
-Latest development candidate: build/developer-sdk/GraphOS-SDK-1.0.0-rc2-licensing-win-x64.zip
+Latest development candidate: build/developer-sdk/YuanxiangOS-SDK-1.0.0-rc2-licensing-win-x64.zip
 
 Archive size: 251297853 bytes.
 

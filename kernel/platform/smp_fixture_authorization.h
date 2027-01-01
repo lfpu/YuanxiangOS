@@ -1,7 +1,7 @@
-#ifndef GRAPHOS_PLATFORM_SMP_FIXTURE_AUTHORIZATION_H
-#define GRAPHOS_PLATFORM_SMP_FIXTURE_AUTHORIZATION_H
+#ifndef YUANXIANGOS_PLATFORM_SMP_FIXTURE_AUTHORIZATION_H
+#define YUANXIANGOS_PLATFORM_SMP_FIXTURE_AUTHORIZATION_H
 
-namespace GraphOS::Platform::SmpFixture {
+namespace YuanxiangOS::Platform::SmpFixture {
 
 inline bool token_space(char c) noexcept {
     return c == ' ' || c == '\t' || c == '\r' || c == '\n';
@@ -41,8 +41,8 @@ inline TlbTimeoutMode tlb_timeout_mode(const char* text) noexcept {
             ++text;
             ++length;
         }
-        if (!token_prefix(token, length, "graphos.smp_tlb_timeout")) continue;
-        if (seen || !token_equal(token, length, "graphos.smp_tlb_timeout=1"))
+        if (!token_prefix(token, length, "yuanxiangos.smp_tlb_timeout")) continue;
+        if (seen || !token_equal(token, length, "yuanxiangos.smp_tlb_timeout=1"))
             return TlbTimeoutMode::Invalid;
         seen = true;
     }
@@ -62,13 +62,13 @@ inline bool requested(const char* text) noexcept {
             ++text;
             ++length;
         }
-        if (token_prefix(token, length, "graphos.ap_startup")) {
+        if (token_prefix(token, length, "yuanxiangos.ap_startup")) {
             if (ap_seen) return false;
-            if (!token_equal(token, length, "graphos.ap_startup=smp-sync")) return false;
+            if (!token_equal(token, length, "yuanxiangos.ap_startup=smp-sync")) return false;
             ap_seen = true;
-        } else if (token_prefix(token, length, "graphos.smp_acceptance")) {
+        } else if (token_prefix(token, length, "yuanxiangos.smp_acceptance")) {
             if (smp_seen) return false;
-            if (!token_equal(token, length, "graphos.smp_acceptance=1")) return false;
+            if (!token_equal(token, length, "yuanxiangos.smp_acceptance=1")) return false;
             smp_seen = true;
         }
     }

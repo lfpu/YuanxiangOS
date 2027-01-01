@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_VBE_FLIP_H
-#define GRAPHOS_VBE_FLIP_H
+#ifndef YUANXIANGOS_VBE_FLIP_H
+#define YUANXIANGOS_VBE_FLIP_H
 #include <stdint.h>
 #include "pci.h"
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Graphics {
 
 // Double-page presentation for compatible Bochs/VBox VBE DISPI devices.

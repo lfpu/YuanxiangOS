@@ -1,4 +1,4 @@
-# GraphOS Network and SSH Architecture
+# YuanxiangOS Network and SSH Architecture
 
 ## 1. Validated network foundation
 
@@ -21,7 +21,7 @@ SSH must be implemented as an isolated service rather than an unrestricted comma
 Candidate implementations examined:
 
 - wolfSSH 1.6.0 with wolfSSL 5.9.6: custom I/O APIs fit embedded systems, but the identified GPLv3/commercial licensing requires a separate project licensing decision before integration.
-- Dropbear 2025.89, commit 179de98f7b9584a309ffc48e39c61da940760740: permissively licensed core with bundled LibTomCrypt and LibTomMath. Its existing server depends on POSIX descriptors, select, pipes, fork, process lifecycle, account lookup and terminal/session facilities. It cannot be directly linked as a working GraphOS service.
+- Dropbear 2025.89, commit 179de98f7b9584a309ffc48e39c61da940760740: permissively licensed core with bundled LibTomCrypt and LibTomMath. Its existing server depends on POSIX descriptors, select, pipes, fork, process lifecycle, account lookup and terminal/session facilities. It cannot be directly linked as a working YuanxiangOS service.
 
 The preferred permissively licensed route is a Ring 3 Dropbear port with a bounded OS compatibility layer. Preserve upstream authentication, packet validation, key exchange and cryptographic behavior. Do not replace these with unreviewed custom cryptography or fake successful POSIX operations.
 
@@ -64,21 +64,21 @@ The next integration gate is an actual Windows OpenSSH client connecting to an i
 
 ### Real OpenSSH interoperability milestone
 
-Windows OpenSSH_for_Windows_9.5p2 with LibreSSL 3.8.2 successfully connected to the isolated GraphOS QEMU guest on experimental port 2222 via a temporary localhost-only forwarding port. The client negotiated curve25519-sha256, ssh-ed25519 and chacha20-poly1305@openssh.com in both directions, verified the host signature and completed SSH2_MSG_NEWKEYS. The guest decoded an encrypted ssh-userauth service request and returned an explicit authentication-unavailable disconnect. Both client-side and guest-side acceptance markers passed, including process reaping.
+Windows OpenSSH_for_Windows_9.5p2 with LibreSSL 3.8.2 successfully connected to the isolated YuanxiangOS QEMU guest on experimental port 2222 via a temporary localhost-only forwarding port. The client negotiated curve25519-sha256, ssh-ed25519 and chacha20-poly1305@openssh.com in both directions, verified the host signature and completed SSH2_MSG_NEWKEYS. The guest decoded an encrypted ssh-userauth service request and returned an explicit authentication-unavailable disconnect. Both client-side and guest-side acceptance markers passed, including process reaping.
 
 This establishes real SSH-2 encrypted transport interoperability. It does not yet establish successful user login or remote command execution. Production host key provisioning, public-key authorization, session channel handling, rekeying and native Wi-Fi remain outstanding.
 
 ### Public-key authentication milestone
 
-The GraphOS Ring 3 authentication tests passed with independently generated RFC 4252 Ed25519 signatures. Valid signed requests succeed; unsigned key queries do not authenticate. Wrong usernames, wrong keys, modified signatures, cross-session replay, noncanonical signature scalars, truncated requests and insufficient response buffers are rejected.
+The YuanxiangOS Ring 3 authentication tests passed with independently generated RFC 4252 Ed25519 signatures. Valid signed requests succeed; unsigned key queries do not authenticate. Wrong usernames, wrong keys, modified signatures, cross-session replay, noncanonical signature scalars, truncated requests and insufficient response buffers are rejected.
 
 The next integration gate is a real OpenSSH public-key login using a freshly generated, explicitly authorized test identity. No client private key may be embedded in the guest application. Production host key persistence and native Wi-Fi remain outstanding.
 
 ### Authenticated SSH command milestone
 
-The Windows OpenSSH 9.5p2 client successfully authenticated to GraphOS using an explicitly authorized Ed25519 public key over an encrypted SSH-2 connection. The remote version command returned GraphOS AMD64 0.1 with exit status 0. Session channel establishment, exec request acceptance, exit-status delivery, EOF, channel closure and guest process reaping all passed.
+The Windows OpenSSH 9.5p2 client successfully authenticated to YuanxiangOS using an explicitly authorized Ed25519 public key over an encrypted SSH-2 connection. The remote version command returned YuanxiangOS AMD64 0.1 with exit status 0. Session channel establishment, exec request acceptance, exit-status delivery, EOF, channel closure and guest process reaping all passed.
 
-This is the first successful end-to-end authenticated SSH command execution on GraphOS. The current implementation is a development-only, single-session service on port 2222, using a temporary host identity and explicitly provisioned test public key. It is not yet a persistent production SSH daemon. Additional command tests, unauthorized identity rejection, host key persistence, repeated connections, transport hardening and native Wi-Fi remain outstanding.
+This is the first successful end-to-end authenticated SSH command execution on YuanxiangOS. The current implementation is a development-only, single-session service on port 2222, using a temporary host identity and explicitly provisioned test public key. It is not yet a persistent production SSH daemon. Additional command tests, unauthorized identity rejection, host key persistence, repeated connections, transport hardening and native Wi-Fi remain outstanding.
 
 ### SSH authorization and command acceptance results
 
@@ -88,11 +88,11 @@ Real Windows OpenSSH integration tests passed for version, help and netstat with
 
 SDIO CMD52/CMD53 argument encoding and R4/R5 response handling passed the QEMU kernel self-test. The non-data SDHCI command execution engine has compiled successfully. Physical SDIO initialization, CMD53 data transfer, ACPI host resources, RTL8723BS firmware, wireless association and authentication are not yet implemented or validated.
 
-The SDHCI command engine has now passed its simulated-register integration tests inside GraphOS under QEMU, including response decoding, busy handling, bounded timeout, timer wraparound and recovery-required behavior. The physical controller remains read-only during hardware diagnostics. SDIO bus enumeration is being implemented separately and must pass its own tests before any real hardware activation.
+The SDHCI command engine has now passed its simulated-register integration tests inside YuanxiangOS under QEMU, including response decoding, busy handling, bounded timeout, timer wraparound and recovery-required behavior. The physical controller remains read-only during hardware diagnostics. SDIO bus enumeration is being implemented separately and must pass its own tests before any real hardware activation.
 
 ### SDIO transport and identification milestone
 
-The SDIO bus enumeration, CMD53 byte-mode PIO read/write and CIS manufacturer/device identification tests have passed inside GraphOS under QEMU using simulated register and CIS fixtures. Coverage includes voltage negotiation, RCA assignment, CCCR access, 512-byte transfers, unaligned lengths, buffer boundaries, malformed tuples, timeout and recovery-required behavior. The RTL8723BS identity fixture uses vendor 0x024c and device 0xb723.
+The SDIO bus enumeration, CMD53 byte-mode PIO read/write and CIS manufacturer/device identification tests have passed inside YuanxiangOS under QEMU using simulated register and CIS fixtures. Coverage includes voltage negotiation, RCA assignment, CCCR access, 512-byte transfers, unaligned lengths, buffer boundaries, malformed tuples, timeout and recovery-required behavior. The RTL8723BS identity fixture uses vendor 0x024c and device 0xb723.
 
 These results establish tested SDIO protocol components, not physical wireless connectivity. ACPI controller discovery, physical host initialization, firmware loading, wireless scanning, WPA2 authentication and Ethernet-frame integration remain outstanding. Physical storage controllers must not be reset or written during discovery.
 
@@ -128,13 +128,13 @@ Native RTL8723BS implementation remains dependent on obtaining the chipset refer
 
 ### Consecutive SSH session acceptance
 
-The SSHMultiSessionProbe passed real Windows OpenSSH interoperability testing across three consecutive connections within one GraphOS boot. The first authorized connection executed version successfully, the second unauthorized connection was rejected, and the third authorized connection executed help successfully. Strict host-key checking confirmed an unchanged Ed25519 host identity across all three connections. Session cleanup and final process reaping passed.
+The SSHMultiSessionProbe passed real Windows OpenSSH interoperability testing across three consecutive connections within one YuanxiangOS boot. The first authorized connection executed version successfully, the second unauthorized connection was rejected, and the third authorized connection executed help successfully. Strict host-key checking confirmed an unchanged Ed25519 host identity across all three connections. Session cleanup and final process reaping passed.
 
 This validates sequential connection handling and recovery after authentication rejection. Host identity persistence across reboot, production service startup, interactive shell support and native Wi-Fi remain outstanding.
 
 ### Deployment prerequisites and current dependency limitations
 
-GraphOS currently exposes a read-only embedded filesystem. BootModules imports trusted .gapp applications into the public /Applications directory. Consequently, this filesystem cannot provide writable persistent SSH host-key storage, and private host keys must not be published as ordinary application files or embedded in a distributable ISO.
+YuanxiangOS currently exposes a read-only embedded filesystem. BootModules imports trusted .gapp applications into the public /Applications directory. Consequently, this filesystem cannot provide writable persistent SSH host-key storage, and private host keys must not be published as ordinary application files or embedded in a distributable ISO.
 
 The next SSH milestone is a dedicated service configuration interface with process-scoped access, explicit listener authorization, bounded session handling and fail-closed startup when configuration is absent. Persistent host identity across reboots requires a separate trusted provisioning mechanism; an in-memory key is stable only during the current service lifetime.
 
@@ -219,7 +219,7 @@ This guard prevents accidental packaging through the current SDK tool. It does n
 
 ### VirtualBox 7.2.8 实际网络与 SSH 验收（2026-12-21）
 
-- 专用虚拟机：GraphOS-SSH-Fixture，512MiB RAM，单核，Legacy BIOS，VBoxVGA。
+- 专用虚拟机：YuanxiangOS-SSH-Fixture，512MiB RAM，单核，Legacy BIOS，VBoxVGA。
 - 网卡：Intel 82540EM，PCI ID 8086:100E，NAT 模式。
 - 客户机 IPv4：10.0.2.15/24，宿主机回环端口 57703 转发至客户机 2222。
 - E1000 初始化时链路暂时为 down，随后自动恢复为 up，无需修改驱动。
@@ -235,17 +235,17 @@ This guard prevents accidental packaging through the current SDK tool. It does n
 结论：VirtualBox 环境下 E1000 有线网络、静态 IPv4、TCP、SSH 公钥认证及远程命令已通过端到端验收。当前测试未覆盖 VirtualBox DHCP、互联网访问、物理网卡、正式密钥持久化及原生 Wi-Fi。实验镜像不得发布或部署。
 
 
-## GraphOS Terminal and interactive SSH (2026-12-21)
+## YuanxiangOS Terminal and interactive SSH (2026-12-21)
 
 ### Architecture
 
-The Pacific desktop Terminal and SSH interactive shell share the GraphOS Shell (gsh) command core, session state, command editor and path normalization modules. Both execute in Ring 3. Existing SSH exec and non-PTY shell behavior remains compatible with previous clients.
+The Pacific desktop Terminal and SSH interactive shell share the YuanxiangOS Shell (gsh) command core, session state, command editor and path normalization modules. Both execute in Ring 3. Existing SSH exec and non-PTY shell behavior remains compatible with previous clients.
 
 ### Interactive terminal
 
 - SSH pty-req and window-change requests are supported with bounded terminal dimensions.
 - Missing initial terminal dimensions use an 80x24 fallback.
-- Welcome banner, graphos> prompt, character echo, cursor movement, backspace, command history, Tab completion, Ctrl+C, Ctrl+D and Ctrl+L are implemented.
+- Welcome banner, yuanxiangos> prompt, character echo, cursor movement, backspace, command history, Tab completion, Ctrl+C, Ctrl+D and Ctrl+L are implemented.
 - Interactive sessions use a 30000-tick inactivity deadline and a 65536 incoming packet limit.
 - Output uses an 8192-byte bounded FIFO, respects remote channel credit and negotiated packet size, resumes sending on WINDOW_ADJUST, and drains pending output before normal session closure.
 - Output queue overflow or transport failure terminates the session rather than silently discarding output. Full asynchronous backpressure for arbitrarily large input batches is not yet supported.
@@ -273,7 +273,7 @@ Ordinary AMD64 and hybrid ISOs include Terminal.gapp without experimental SSH cr
 
 ## Default AMD64 networking
 
-The standard AMD64 kernel now enables lwIP 2.2.1, E1000 and the native Socket API by default. The Windows build.bat grubiso command builds the network-enabled hybrid ISO at build/x86_64/graphos-hybrid.iso without requiring additional arguments.
+The standard AMD64 kernel now enables lwIP 2.2.1, E1000 and the native Socket API by default. The Windows build.bat grubiso command builds the network-enabled hybrid ISO at build/x86_64/yuanxiangos-hybrid.iso without requiring additional arguments.
 
 When no explicit IPv4 configuration is provided, the kernel starts DHCP automatically. Explicit static IPv4 configuration remains supported. Invalid or conflicting explicit configuration does not trigger automatic DHCP. Systems without a supported network adapter continue to boot normally. The current network stack requires hardware randomness; no predictable random-number fallback is introduced.
 
@@ -292,4 +292,4 @@ The service manager starts the provisioned service asynchronously after DHCP and
 
 QEMU and VirtualBox deployment tests confirmed automatic startup, strict host identity verification, authorized public-key authentication, unauthorized key rejection, PTY interaction and local service restart. Direct unauthorized Ring 3 management and credential retrieval attempts were rejected.
 
-Private deployment images contain unencrypted host key material and are restricted to controlled local development. Host filesystem access controls remain essential. See docs/GRAPHOS_SSH_DEPLOYMENT.md for provisioning, build commands, NAT forwarding and connection instructions.
+Private deployment images contain unencrypted host key material and are restricted to controlled local development. Host filesystem access controls remain essential. See docs/YUANXIANGOS_SSH_DEPLOYMENT.md for provisioning, build commands, NAT forwarding and connection instructions.

@@ -1,17 +1,17 @@
-#include <graphos/user_manifest.h>
-GRAPHOS_SUPERVISED_MANIFEST(204, "SSH Handshake Probe", Diagnostic, DiagnosticMode);
+#include <yuanxiangos/user_manifest.h>
+YUANXIANGOS_SUPERVISED_MANIFEST(204, "SSH Handshake Probe", Diagnostic, DiagnosticMode);
 #include "handshake.h"
-#include <graphos/network.h>
+#include <yuanxiangos/network.h>
 #include <new>
 
 extern "C" {
 void dropbear_ed25519_make_key(unsigned char*, unsigned char*);
-void graphos_secure_zero(void*, size_t);
+void yuanxiangos_secure_zero(void*, size_t);
 }
 
-namespace U = GraphOS::UserABI;
-namespace N = GraphOS::UserABI::Network;
-namespace S = GraphOS::SSH;
+namespace U = YuanxiangOS::UserABI;
+namespace N = YuanxiangOS::UserABI::Network;
+namespace S = YuanxiangOS::SSH;
 
 namespace {
 alignas(S::SocketStream) uint8_t stream_storage[sizeof(S::SocketStream)];
@@ -43,7 +43,7 @@ extern "C" [[noreturn]] __attribute__((section(".text.start"))) void _start() {
     S::Transport transport;
     const uint32_t deadline = U::ticks() + 1000u;
     const bool established = S::handshake(*stream, transport, identity, workspace, session_id, deadline);
-    graphos_secure_zero(&identity, sizeof(identity));
+    yuanxiangos_secure_zero(&identity, sizeof(identity));
     uint32_t result = 184;
     if (established) {
         const char passed[] = "[SSH-PROBE] ENCRYPTED HANDSHAKE PASS\r\n";
@@ -70,7 +70,7 @@ extern "C" [[noreturn]] __attribute__((section(".text.start"))) void _start() {
     }
     transport.fail();
     stream->clear();
-    graphos_secure_zero(session_id, sizeof(session_id));
+    yuanxiangos_secure_zero(session_id, sizeof(session_id));
     N::close(handle);
     U::exit(result);
 }

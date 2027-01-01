@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_WEB_MANAGEMENT_IDENTITY_H
-#define GRAPHOS_WEB_MANAGEMENT_IDENTITY_H
+#ifndef YUANXIANGOS_WEB_MANAGEMENT_IDENTITY_H
+#define YUANXIANGOS_WEB_MANAGEMENT_IDENTITY_H
 
 #include "sha256.h"
 #include "../process/capabilities.h"
 
-namespace GraphOS::Security {
+namespace YuanxiangOS::Security {
 
 // WebManagement must never inherit the local Terminal's control authority.
 inline Process::CapabilityMask web_management_capabilities(

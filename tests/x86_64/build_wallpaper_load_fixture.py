@@ -17,10 +17,10 @@ def main():
     (source / 'probe.cpp').write_text(text, encoding='utf-8')
     (source / 'Makefile').write_text('SDK = ' + str(ROOT / 'sdk') + '\nOUT = ' + str(WORK / 'applications') + '\nAPP_NAME = StdioProbe\nSOURCES = probe.cpp\ninclude $(SDK)/build/user_app.mk\n', encoding='utf-8')
     subprocess.run(['make', '-C', str(source), 'ARCH=x86_64'], check=True)
-    candidate = WORK / 'applications/x86_64/StdioProbe.gapp'
+    candidate = WORK / 'applications/x86_64/StdioProbe.xap'
     assert candidate.is_file()
     base = WORK.parent
-    apps = sorted((base / 'applications').glob('*.gapp'))
+    apps = sorted((base / 'applications').glob('*.xap'))
     assert len(apps) == 9
     shutil.copyfile(base / 'desktop.cfg', WORK / 'desktop.cfg')
     subprocess.run(['python3', str(ROOT / 'sdk/build/package_iso.py'), '--arch', 'x86_64', '--kernel', str(base / 'kernel/kernel.bin'), '--grub', str(WORK / 'desktop.cfg'), '--output', str(WORK / 'desktop.iso'), '--efi-image', str(ROOT / 'build/toolchain/efi.img'), *map(str, apps), str(candidate)], cwd=ROOT, check=True)

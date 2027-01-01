@@ -1,7 +1,7 @@
-#ifndef GRAPHOS_PLATFORM_SMP_ALLOCATOR_FIXTURE_H
-#define GRAPHOS_PLATFORM_SMP_ALLOCATOR_FIXTURE_H
+#ifndef YUANXIANGOS_PLATFORM_SMP_ALLOCATOR_FIXTURE_H
+#define YUANXIANGOS_PLATFORM_SMP_ALLOCATOR_FIXTURE_H
 
-#if !defined(GRAPHOS_SMP_FIXTURE)
+#if !defined(YUANXIANGOS_SMP_FIXTURE)
 #error SMP allocator acceptance is fixture-only
 #endif
 
@@ -12,7 +12,7 @@
 #include "../memory/virtual_memory.h"
 #include "../sync/irq_spinlock.h"
 
-namespace GraphOS::Platform::SmpFixture::AllocatorAcceptance {
+namespace YuanxiangOS::Platform::SmpFixture::AllocatorAcceptance {
 namespace M=Memory;
 constexpr uint32_t Rounds=1000;
 constexpr uint32_t Slots=4;

@@ -1,6 +1,6 @@
-# Yuanxiang OS v0.4 — Verification report (2026-12-30)
+# YuanxiangOS v0.4 — Verification report (2026-12-30)
 
-Scope: design assets/prototype only, no GraphOS repository or native boot environment.
+Scope: design assets/prototype only, no YuanxiangOS repository or native boot environment.
 
 ## PASS: source-preserving edition
 - Source v0.3 ZIP intact and new v0.4 is under a new directory/name.
@@ -24,7 +24,7 @@ Scope: design assets/prototype only, no GraphOS repository or native boot enviro
 - Rendered all 5 pages with original fonts and inspected page PNGs for layout, no clipping or broken tables.
 
 ## NOT RUN / NOT VERIFIED (outside design-package scope)
-- Native GraphOS boot source, kernel compatibility, Ring3 HTTP/TLS, Service Manager status feed and .gapp regression.
+- Native YuanxiangOS boot source, kernel compatibility, Ring3 HTTP/TLS, Service Manager status feed and .gapp regression.
 - Actual native display handoff to Desktop; prototype handoff is a static HTML placeholder.
 - Serial/TTY output integration, hardware diagnostics, real error propagation or reliable ready semantics.
 - Real device boot latency / CPU / GPU / memory budget, font redistribution/licensing and trademark clearance.

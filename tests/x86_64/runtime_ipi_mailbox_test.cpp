@@ -4,8 +4,8 @@
 #include <thread>
 #include <type_traits>
 
-using namespace GraphOS::Platform::RuntimeIpi;
-using GraphOS::Sync::cpu_relax;
+using namespace YuanxiangOS::Platform::RuntimeIpi;
+using YuanxiangOS::Sync::cpu_relax;
 
 static_assert(!std::is_copy_constructible_v<Mailbox>);
 static_assert(!std::is_move_constructible_v<Mailbox>);

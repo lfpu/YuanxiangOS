@@ -50,7 +50,7 @@ def create_fixture(path, scenario):
 
     boot = sector(0)
     data[boot:boot + 3] = bytes((0xeb, 0x58, 0x90))
-    data[boot + 3:boot + 11] = b'GRAPHOS '
+    data[boot + 3:boot + 11] = b'YUANXIANGOS '
     struct.pack_into('<H', data, boot + 11, SECTOR_BYTES)
     data[boot + 13] = 1
     struct.pack_into('<H', data, boot + 14, RESERVED)
@@ -65,7 +65,7 @@ def create_fixture(path, scenario):
                          (3, 0x0fffffff), (4, 7), (7, 9), (9, 0x0fffffff)):
         fat(index, value)
     root = cluster(2)
-    entry(root, b'GRAPHOS    ', 0x08, 0, 0)
+    entry(root, b'YUANXIANGOS    ', 0x08, 0, 0)
     entry(root + 32, b'DELETED TXT', 0x20, 0, 0)
     data[root + 32] = 0xe5
     entry(root + 64, b'DATA       ', 0x10, 3, 0)
@@ -94,7 +94,7 @@ def package_image(directory, mode, scenario, firmware):
     modified = 0
     for i, line in enumerate(lines):
         if 'multiboot2 /boot/kernel.bin' in line and ';' in line:
-            lines[i] = line.replace(';', ' graphos.runtime_probe=1 graphos.fat32_probe=' + scenario + ';', 1)
+            lines[i] = line.replace(';', ' yuanxiangos.runtime_probe=1 yuanxiangos.fat32_probe=' + scenario + ';', 1)
             modified += 1
     assert modified == 2
     config = directory / 'grub.cfg'
@@ -105,7 +105,7 @@ def package_image(directory, mode, scenario, firmware):
                '--grub', wsl_path(config), '--output', wsl_path(image)]
     if firmware:
         command += ['--efi-image', 'build/toolchain/efi.img']
-    command += ['build/applications/x86_64/' + name + '.gapp' for name in APPLICATIONS]
+    command += ['build/applications/x86_64/' + name + '.xap' for name in APPLICATIONS]
     subprocess.run(command, cwd=ROOT, check=True, timeout=240)
     return image
 

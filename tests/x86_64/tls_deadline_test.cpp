@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include "../../apps/web_management/tls/deadline.h"
 
-using GraphOS::Web::TLS::Deadline;
+using YuanxiangOS::Web::TLS::Deadline;
 
 int main() {
     const Deadline normal(100, 300);

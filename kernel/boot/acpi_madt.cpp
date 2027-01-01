@@ -1,6 +1,6 @@
 #include "acpi_madt.h"
 
-namespace GraphOS::Boot::ACPI {
+namespace YuanxiangOS::Boot::ACPI {
 namespace {
 constexpr uint32_t FixedBytes = HeaderBytes + 8;
 

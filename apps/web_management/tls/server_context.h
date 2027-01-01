@@ -1,11 +1,11 @@
-#ifndef GRAPHOS_TLS_SERVER_CONTEXT_H
-#define GRAPHOS_TLS_SERVER_CONTEXT_H
+#ifndef YUANXIANGOS_TLS_SERVER_CONTEXT_H
+#define YUANXIANGOS_TLS_SERVER_CONTEXT_H
 
-#include <graphos/web_configuration.h>
+#include <yuanxiangos/web_configuration.h>
 #include "io_adapter.h"
 #include "certificate_validity.h"
 
-namespace GraphOS::Web::TLS {
+namespace YuanxiangOS::Web::TLS {
 
 // Owns exactly one TLS server context. Global wolfSSL initialization and
 // connection lifetime remain the caller's responsibility. All connections

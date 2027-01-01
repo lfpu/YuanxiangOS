@@ -1,12 +1,12 @@
-#ifndef GRAPHOS_WEB_AUTH_POLICY_H
-#define GRAPHOS_WEB_AUTH_POLICY_H
+#ifndef YUANXIANGOS_WEB_AUTH_POLICY_H
+#define YUANXIANGOS_WEB_AUTH_POLICY_H
 
 #include "credential.h"
 #include "rate_limit.h"
 #include "session_table.h"
 #include "auth_audit.h"
 
-namespace GraphOS::Web {
+namespace YuanxiangOS::Web {
 
 // Serialized service-local authentication coordinator.
 // Transport state must be supplied by the trusted TLS adapter, never HTTP input.

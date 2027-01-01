@@ -1,4 +1,4 @@
-# Yuanxiang OS v0.4 — Jade Awakening / Song Aesthetic
+# YuanxiangOS v0.4 — Jade Awakening / Song Aesthetic
 
 **Independent v0.4 editable design package; v0.3 is preserved and not overwritten.** Entire v0.3 visual family is retained, with only the Boot concept replaced. This is a design concept, **not** an implemented OS boot path.
 
@@ -17,8 +17,8 @@ Black 0–0.5s → faint background 0.5–1.5s → whole jade bi rises/fades in 
 
 ## Package map
 
-- `Yuanxiang_OS_Song_Design_v0.4.docx` — illustrated full design guide and updated Boot storyboard.
-- `docs/YUANXIANG_OS_DESIGN_v0.4.md` — full editable specification including Desktop, Wallpaper, Headless and L0–L4 boundaries.
+- `YuanxiangOS_Song_Design_v0.4.docx` — illustrated full design guide and updated Boot storyboard.
+- `docs/YUANXIANGOS_DESIGN_v0.4.md` — full editable specification including Desktop, Wallpaper, Headless and L0–L4 boundaries.
 - `docs/ANTCODE_TASKS_v0.4.md` — AntCode staged prompts, including rewritten Task D and verification responsibilities.
 - `docs/BOOT_STATUS_EVENT_CONTRACT_v0.4.md` — proposed, **unverified** native presentation adapter semantics and browser-only prototype interface.
 - `docs/CHANGELOG_v0.4.md` — precise preservation, changes and limitations.
@@ -29,4 +29,4 @@ Black 0–0.5s → faint background 0.5–1.5s → whole jade bi rises/fades in 
 
 ## Integration disclaimer
 
-No source code of GraphOS has been touched; no new kernel UI, Service Manager API, browser requirement, boot delay, i18n engine, graphics driver or .gapp change is authorized by this design. Audit the actual repo before implementation. Demo counts/text and status events are not a verified system interface. See `docs/BOOT_STATUS_EVENT_CONTRACT_v0.4.md`.
+No source code of YuanxiangOS has been touched; no new kernel UI, Service Manager API, browser requirement, boot delay, i18n engine, graphics driver or .gapp change is authorized by this design. Audit the actual repo before implementation. Demo counts/text and status events are not a verified system interface. See `docs/BOOT_STATUS_EVENT_CONTRACT_v0.4.md`.

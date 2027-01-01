@@ -1,16 +1,16 @@
-#include <graphos/user_gui.h>
-#include <graphos/log_client.h>
-#include <graphos/system_brand.h>
+#include <yuanxiangos/user_gui.h>
+#include <yuanxiangos/log_client.h>
+#include <yuanxiangos/system_brand.h>
 
-namespace U = GraphOS::UserABI;
-namespace G = GraphOS::UserGUI;
+namespace U = YuanxiangOS::UserABI;
+namespace G = YuanxiangOS::UserGUI;
 namespace L = U::Log;
-using Client = GraphOS::Management::LogClient;
+using Client = YuanxiangOS::Management::LogClient;
 
-GRAPHOS_USER_MANIFEST static const U::Manifest manifest = {
+YUANXIANGOS_USER_MANIFEST static const U::Manifest manifest = {
     U::ManifestMagic, U::ManifestVersion, sizeof(U::Manifest), U::Version,
     20, U::ShowInLauncher | U::Minimizable | U::Maximizable,
-    900, 480, 420, 260, "Log Viewer", GRAPHOS_PRODUCT_NAME " Log Viewer",
+    900, 480, 420, 260, "Log Viewer", YUANXIANGOS_PRODUCT_NAME " Log Viewer",
     U::ApplicationType::Gui, U::GuiMode, U::LaunchPolicy::SingleInstance,
     0, 0, 0, "log-viewer", {}
 };

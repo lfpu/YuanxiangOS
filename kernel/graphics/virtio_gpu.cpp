@@ -9,7 +9,7 @@
 #include "../vga.h"
 #include "../port.h"
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Graphics {
 namespace {
 namespace P=VirtioProtocol;
@@ -104,10 +104,10 @@ static bool fail(){report_initialization_failure();VirtioGPU::shutdown();return 
 
 bool VirtioGPU::ready(){return active;}
 
-#if defined(GRAPHOS_VIRTIO_LIFECYCLE_FIXTURE)
+#if defined(YUANXIANGOS_VIRTIO_LIFECYCLE_FIXTURE)
 bool VirtioGPU::lifecycle_test(const PCIDevice& d,int width,int height) {
-    namespace Probe = GraphOS::Virtio::LifecycleProbe;
-#if defined(GRAPHOS_VIRTIO_LIFECYCLE_FAULT_FIXTURE)
+    namespace Probe = YuanxiangOS::Virtio::LifecycleProbe;
+#if defined(YUANXIANGOS_VIRTIO_LIFECYCLE_FAULT_FIXTURE)
     const auto original_command = command_buffer.cpu_address();
     const auto original_backing = backing_buffer.cpu_address();
     const bool isolated = Probe::quarantine(Platform::DriverKind::VirtioGpu,
@@ -153,10 +153,10 @@ void VirtioGPU::shutdown(){
         const bool reset_ok=VirtioPCI::reset(transport);
         PCI::write16(device,4,uint16_t(transport.original_command&~4u));
         confirmed=reset_ok&&!(PCI::read16(device,4)&4u);
-#if defined(GRAPHOS_VIRTIO_LIFECYCLE_FAULT_FIXTURE)
+#if defined(YUANXIANGOS_VIRTIO_LIFECYCLE_FAULT_FIXTURE)
         if(confirmed&&!runtime_failed&&initialization_stage==11){
             confirmed=false;
-            GraphOS::Virtio::LifecycleProbe::log("[VIRTIO-LIFECYCLE-FAULT] GPU RESET CONFIRMATION WITHHELD\r\n");
+            YuanxiangOS::Virtio::LifecycleProbe::log("[VIRTIO-LIFECYCLE-FAULT] GPU RESET CONFIRMATION WITHHELD\r\n");
         }
 #endif
         transport_enabled=false;

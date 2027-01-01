@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_NET_SDHCI_H
-#define GRAPHOS_NET_SDHCI_H
+#ifndef YUANXIANGOS_NET_SDHCI_H
+#define YUANXIANGOS_NET_SDHCI_H
 
 #include <stdint.h>
 
-namespace GraphOS::Net::SDHCI {
+namespace YuanxiangOS::Net::SDHCI {
 
 // Read-only discovery of standard PCI SD host controllers.
 // A discovered host is not evidence of an attached or supported SDIO card.

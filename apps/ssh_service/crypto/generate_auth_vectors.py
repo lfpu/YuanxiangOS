@@ -15,7 +15,7 @@ def main():
     session = bytes(range(32, 64))
     algorithm = b'ssh-ed25519'
     blob = string(algorithm) + string(public)
-    prefix = bytes((50,)) + string(b'graphos') + string(b'ssh-connection') + string(b'publickey')
+    prefix = bytes((50,)) + string(b'yuanxiangos') + string(b'ssh-connection') + string(b'publickey')
     unsigned = prefix + bytes((0,)) + string(algorithm) + string(blob)
     signed = prefix + bytes((1,)) + string(algorithm) + string(blob)
     signature = private.sign(string(session) + signed)
@@ -25,7 +25,7 @@ def main():
     vectors = dict(auth_public=public, auth_session=session, auth_query=unsigned, auth_request=request, auth_noncanonical=signed + string(string(algorithm) + string(noncanonical)))
     target = Path(__file__).resolve().parents[3] / 'build/ssh-crypto-src/auth_vectors.h'
     target.parent.mkdir(parents=True, exist_ok=True)
-    lines = ['#ifndef GRAPHOS_AUTH_TEST_VECTORS_H', '#define GRAPHOS_AUTH_TEST_VECTORS_H', '// Public test fixtures only.']
+    lines = ['#ifndef YUANXIANGOS_AUTH_TEST_VECTORS_H', '#define YUANXIANGOS_AUTH_TEST_VECTORS_H', '// Public test fixtures only.']
     for name, value in vectors.items():
         lines.append('static const unsigned char ' + name + '[] = {' + ','.join(map(str, value)) + '};')
     lines.append('#endif')

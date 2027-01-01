@@ -77,7 +77,7 @@ def run_case(qemu, mode, fault):
                         client.settimeout(0.5)
                         try:
                             client.connect(('127.0.0.1', port))
-                            client.sendall(b'GraphOS IRQ fault acceptance\r\n')
+                            client.sendall(b'YuanxiangOS IRQ fault acceptance\r\n')
                             client.recv(128)
                             completed += 1
                         except OSError:

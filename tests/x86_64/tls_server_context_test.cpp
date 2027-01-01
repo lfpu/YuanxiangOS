@@ -10,7 +10,7 @@
 #include "../../kernel/platform/utc_calendar.h"
 
 namespace {
-GraphOS::Web::TLS::BoundedHeap heap;
+YuanxiangOS::Web::TLS::BoundedHeap heap;
 size_t attempts = 0;
 size_t fail_at = 0;
 size_t random_calls = 0;
@@ -34,8 +34,8 @@ void* resize(void* pointer, size_t bytes) {
 }
 }
 
-/* Host-only negative entropy fixture. Never used in GraphOS builds. */
-extern "C" int graphos_tls_random(unsigned char* output, unsigned int size) {
+/* Host-only negative entropy fixture. Never used in YuanxiangOS builds. */
+extern "C" int yuanxiangos_tls_random(unsigned char* output, unsigned int size) {
     if (!size) return 0;
     ++random_calls;
     if (output) {
@@ -56,8 +56,8 @@ static long read_fixture(const char* path, unsigned char* buffer, size_t capacit
 }
 
 int main() {
-    namespace C = GraphOS::WebConfiguration;
-    using GraphOS::Web::TLS::ServerContext;
+    namespace C = YuanxiangOS::WebConfiguration;
+    using YuanxiangOS::Web::TLS::ServerContext;
     static C::Configuration config{};
     config.version = C::Version;
     config.port = C::Port;
@@ -73,8 +73,8 @@ int main() {
     const size_t baseline = heap.used();
     ServerContext context;
     uint64_t epoch = 0, expiry = 0;
-    assert(GraphOS::Platform::UtcCalendar::to_epoch({2026, 12, 30, 0, 0, 0}, epoch));
-    assert(GraphOS::Platform::UtcCalendar::to_epoch({2027, 1, 5, 3, 12, 9}, expiry));
+    assert(YuanxiangOS::Platform::UtcCalendar::to_epoch({2026, 12, 30, 0, 0, 0}, epoch));
+    assert(YuanxiangOS::Platform::UtcCalendar::to_epoch({2027, 1, 5, 3, 12, 9}, expiry));
 
     assert(!context.ready() && !context.create_connection(true, epoch));
     assert(!context.configure(config, false, epoch));

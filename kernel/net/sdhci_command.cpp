@@ -1,7 +1,7 @@
 #include "sdhci_command.h"
 #include "sdio.h"
 
-namespace GraphOS::Net::SDHCI {
+namespace YuanxiangOS::Net::SDHCI {
 namespace {
 constexpr uint16_t Argument = 0x08;
 constexpr uint16_t Command = 0x0e;
@@ -80,7 +80,7 @@ CommandResult CommandEngine::execute(uint8_t command, uint32_t argument,
 
 }
 
-namespace GraphOS::Net::SDHCI {
+namespace YuanxiangOS::Net::SDHCI {
 
 CommandResult CommandEngine::transfer(uint32_t argument, uint8_t* buffer, uint16_t bytes, uint32_t timeout_ticks) {
     if (failed_) return CommandResult::RecoveryRequired;

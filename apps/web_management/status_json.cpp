@@ -1,6 +1,6 @@
 #include "status_json.h"
 
-namespace GraphOS::Web {
+namespace YuanxiangOS::Web {
 
 bool encode_status(const Management::ServerSnapshot& snapshot, BodyBuffer& output) {
     namespace M = Management;

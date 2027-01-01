@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_RUNTIME_IDLE_POLICY_H
-#define GRAPHOS_RUNTIME_IDLE_POLICY_H
+#ifndef YUANXIANGOS_RUNTIME_IDLE_POLICY_H
+#define YUANXIANGOS_RUNTIME_IDLE_POLICY_H
 
 #include <stdint.h>
 
-namespace GraphOS::Runtime {
+namespace YuanxiangOS::Runtime {
 
 // This initial policy never stretches or disables the periodic clock.
 // A changed tick means that previously polled work may require service.

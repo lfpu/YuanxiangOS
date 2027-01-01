@@ -10,8 +10,8 @@ NAMES = ('Counter', 'UserProbe', 'CounterUser', 'ColorDemo', 'Terminal', 'LogVie
 
 def main():
     kernel = WORK / 'kernel/kernel.bin'
-    apps = [WORK / 'applications' / (name + '.gapp') for name in NAMES]
-    protected = [ROOT / 'build/x86_64/kernel.bin', ROOT / 'build/x86_64/graphos-hybrid.iso', ROOT / 'build/ssh-deployment/test/graphos-hybrid-private.iso', kernel, *apps]
+    apps = [WORK / 'applications' / (name + '.xap') for name in NAMES]
+    protected = [ROOT / 'build/x86_64/kernel.bin', ROOT / 'build/x86_64/yuanxiangos-hybrid.iso', ROOT / 'build/ssh-deployment/test/yuanxiangos-hybrid-private.iso', kernel, *apps]
     def snapshot():
         return {path: hashlib.sha256(path.read_bytes()).digest() for path in protected}
     before = snapshot()

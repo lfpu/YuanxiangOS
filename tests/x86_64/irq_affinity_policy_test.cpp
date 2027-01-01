@@ -2,7 +2,7 @@
 #include <cassert>
 #include <cstdio>
 
-using namespace GraphOS::Platform;
+using namespace YuanxiangOS::Platform;
 
 static void reject(const CpuRuntime::Table& table,uint32_t logical,
                    uint32_t bsp,uint32_t probe,uint32_t executing) {
@@ -30,7 +30,7 @@ int main() {
     reject(single,UINT32_MAX,7,7,7);
     std::puts("[PASS] BSP identity agreement and invalid target rejection");
 
-    GraphOS::Boot::ACPI::InterruptTopology topology{};
+    YuanxiangOS::Boot::ACPI::InterruptTopology topology{};
     topology.cpu_count=4;
     topology.enabled_cpu_count=4;
     topology.cpus[0].apic_id=19;

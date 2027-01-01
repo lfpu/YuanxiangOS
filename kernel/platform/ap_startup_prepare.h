@@ -1,7 +1,7 @@
-#ifndef GRAPHOS_PLATFORM_AP_STARTUP_PREPARE_H
-#define GRAPHOS_PLATFORM_AP_STARTUP_PREPARE_H
+#ifndef YUANXIANGOS_PLATFORM_AP_STARTUP_PREPARE_H
+#define YUANXIANGOS_PLATFORM_AP_STARTUP_PREPARE_H
 
-#if !defined(GRAPHOS_AP_STARTUP_FIXTURE)
+#if !defined(YUANXIANGOS_AP_STARTUP_FIXTURE)
 #error AP startup preparation is restricted to the acceptance kernel
 #endif
 
@@ -14,10 +14,10 @@ extern "C" const uint8_t ap_trampoline_blob_start[];
 extern "C" const uint8_t ap_trampoline_blob_end[];
 extern "C" void ap_terminal_exception64();
 extern "C" void ap_activate_private_descriptors64(
-    const GraphOS::X86::DescriptorTablePointer64*,
-    const GraphOS::X86::DescriptorTablePointer64*);
+    const YuanxiangOS::X86::DescriptorTablePointer64*,
+    const YuanxiangOS::X86::DescriptorTablePointer64*);
 
-namespace GraphOS::Platform::ApStartup::Preparation {
+namespace YuanxiangOS::Platform::ApStartup::Preparation {
 
 struct alignas(16) LaunchResources {
     CpuRuntime::PrivateResources cpu;

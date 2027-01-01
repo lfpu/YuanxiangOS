@@ -1,12 +1,12 @@
-#include <graphos/user_manifest.h>
-GRAPHOS_SUPERVISED_MANIFEST(100, "HTTP Service", Service, ServiceMode);
-#include <graphos/network.h>
+#include <yuanxiangos/user_manifest.h>
+YUANXIANGOS_SUPERVISED_MANIFEST(100, "HTTP Service", Service, ServiceMode);
+#include <yuanxiangos/network.h>
 #include "http_parser.h"
 #include "http_response.h"
 
-namespace U = GraphOS::UserABI;
-namespace N = GraphOS::UserABI::Network;
-namespace H = GraphOS::Http;
+namespace U = YuanxiangOS::UserABI;
+namespace N = YuanxiangOS::UserABI::Network;
+namespace H = YuanxiangOS::Http;
 
 namespace {
 constexpr uint16_t Port = 8080;

@@ -1,6 +1,6 @@
 #include "acpi_hpet.h"
 
-namespace GraphOS::Boot::ACPI {
+namespace YuanxiangOS::Boot::ACPI {
 namespace {
 constexpr uint32_t HpetTableBytes = 56;
 uint64_t little_endian(const uint8_t* bytes, unsigned count) {

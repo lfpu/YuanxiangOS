@@ -1,7 +1,7 @@
 #include "fat32.h"
 #include "../vfs/path.h"
 
-namespace GraphOS::Storage::Fat32 {
+namespace YuanxiangOS::Storage::Fat32 {
 namespace {
 using VResult = Vfs::Result;
 namespace P = PartitionTable;

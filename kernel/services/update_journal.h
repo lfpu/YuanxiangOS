@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_UPDATE_JOURNAL_H
-#define GRAPHOS_UPDATE_JOURNAL_H
+#ifndef YUANXIANGOS_UPDATE_JOURNAL_H
+#define YUANXIANGOS_UPDATE_JOURNAL_H
 
 #include "update_state_encoding.h"
 #include "../storage/persistent_store.h"
 
-namespace GraphOS::Services::Update {
+namespace YuanxiangOS::Services::Update {
 
 namespace P = Storage::Persistent;
 
@@ -153,5 +153,5 @@ private:
     bool failed_ = false;
 };
 
-} // namespace GraphOS::Services::Update
+} // namespace YuanxiangOS::Services::Update
 #endif

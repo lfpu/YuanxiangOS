@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_RUNTIME_IDLE_ACCOUNTING_H
-#define GRAPHOS_RUNTIME_IDLE_ACCOUNTING_H
+#ifndef YUANXIANGOS_RUNTIME_IDLE_ACCOUNTING_H
+#define YUANXIANGOS_RUNTIME_IDLE_ACCOUNTING_H
 
 #include <stdint.h>
 
-namespace GraphOS::Runtime {
+namespace YuanxiangOS::Runtime {
 
 // BSP-owned accounting. The caller serializes entry and exit with IRQ delivery.
 // This measures elapsed time around HLT, not hardware C-state residency or power.

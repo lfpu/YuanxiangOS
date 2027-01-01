@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_PROCESS_REDIRECT_STORE_H
-#define GRAPHOS_PROCESS_REDIRECT_STORE_H
+#ifndef YUANXIANGOS_PROCESS_REDIRECT_STORE_H
+#define YUANXIANGOS_PROCESS_REDIRECT_STORE_H
 
 #include <stdint.h>
 
-namespace GraphOS::Process::Redirect {
+namespace YuanxiangOS::Process::Redirect {
 
 // Volatile session-owned storage. Never writes a block device or VFS mount.
 constexpr uint32_t MaxFiles = 8;

@@ -1,7 +1,7 @@
 #include "../../kernel/platform/msi_vector_registry.h"
 #include <assert.h>
 
-using namespace GraphOS::Platform::Msi;
+using namespace YuanxiangOS::Platform::Msi;
 
 struct Context {
     VectorRegistry* registry;

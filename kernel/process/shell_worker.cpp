@@ -3,15 +3,18 @@
 #include "process.h"
 #include "execution_manager.h"
 #include "capabilities.h"
+#if defined(YUANXIANGOS_USE_LWIP)
+#include "../net/lwip_port/ssh_service_manager.h"
+#endif
 #include "tty.h"
 #include "../fs.h"
 #include "../security/sha256.h"
 #include "shell_worker_digest.h"
-#include "../../sdk/include/graphos/tty.h"
+#include "../../sdk/include/yuanxiangos/tty.h"
 
-namespace GraphOS::Process::ShellWorker {
+namespace YuanxiangOS::Process::ShellWorker {
 namespace {
-namespace A = GraphOS::UserABI;
+namespace A = YuanxiangOS::UserABI;
 struct Worker {
     uint32_t owner;
     uint32_t pid;
@@ -57,8 +60,8 @@ void poll() {
 }
 
 bool verify_image(const void* image, uint32_t bytes) {
-    namespace Identity = GraphOS::Security::TrustedApp;
-    using Hash = GraphOS::Security::Sha256;
+    namespace Identity = YuanxiangOS::Security::TrustedApp;
+    using Hash = YuanxiangOS::Security::Sha256;
     uint8_t actual[Hash::DigestBytes]{};
     return image && bytes == Identity::ShellWorkerBytes &&
         Hash::digest(image, bytes, actual) &&
@@ -75,7 +78,7 @@ int32_t start(uint32_t owner) {
     }
     if (!available) return A::Tty::CapacityExceeded;
     FS::Handle file{};
-    if (!FS::open("/Applications/ShellWorker.gapp", &file) || !file.entry ||
+    if (!FS::open("/Applications/ShellWorker.xap", &file) || !file.entry ||
         !file.entry->data || !file.entry->size) return -2;
     // Filename alone is not sufficient authority to launch an internal
     // executable. Verify the immutable boot module against the build digest.
@@ -98,7 +101,11 @@ int32_t start(uint32_t owner) {
         Manager::has_capabilities(pid, Capability::ServiceInspect) ||
         Manager::has_capabilities(pid, Capability::ServiceControl) ||
         Manager::has_capabilities(pid, Capability::LogInspect) ||
-        !Manager::grant_capabilities(pid, Capability::CliApplicationLaunch) ||
+        !Manager::grant_capabilities(pid, Capability::CliApplicationLaunch
+#if defined(YUANXIANGOS_USE_LWIP)
+            | Net::SSHService::remote_management_capabilities(owner)
+#endif
+        ) ||
         !ExecutionManager::commit(pid)) {
         Tty::close(owner, master);
         reclaim(*available);
@@ -116,4 +123,4 @@ Statistics statistics() {
     return result;
 }
 
-} // namespace GraphOS::Process::ShellWorker
+} // namespace YuanxiangOS::Process::ShellWorker

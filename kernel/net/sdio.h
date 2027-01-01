@@ -1,8 +1,8 @@
-#ifndef GRAPHOS_NET_SDIO_H
-#define GRAPHOS_NET_SDIO_H
+#ifndef YUANXIANGOS_NET_SDIO_H
+#define YUANXIANGOS_NET_SDIO_H
 #include <stdint.h>
 
-namespace GraphOS::Net::SDIO {
+namespace YuanxiangOS::Net::SDIO {
 constexpr uint32_t AddressLimit = 0x1ffffu;
 constexpr uint8_t MaxFunction = 7;
 

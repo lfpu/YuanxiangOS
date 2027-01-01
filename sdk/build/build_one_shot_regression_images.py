@@ -21,7 +21,7 @@ def digest(path):
 def main():
     protected = [ROOT / path for path in (
         'build/x86_64/kernel.bin',
-        'build/x86_64/graphos-hybrid.iso',
+        'build/x86_64/yuanxiangos-hybrid.iso',
         'build/ap-startup/x86_64/kernel.bin',
         'build/ap-multi/x86_64/kernel.bin',
         'build/smp-sync/x86_64/kernel.bin',
@@ -65,7 +65,7 @@ def main():
                        'process_enter_user', 'process_return_kernel'):
             assert any(line.endswith(' ' + symbol) for line in symbols.splitlines()), symbol
         template = (ROOT / 'bootloader/grub64.cfg').read_text(encoding='utf-8')
-        applications = ['build/applications/x86_64/' + name + '.gapp' for name in
+        applications = ['build/applications/x86_64/' + name + '.xap' for name in
                         ('Counter', 'UserProbe', 'CounterUser', 'ColorDemo',
                          'Terminal', 'SSHService', 'ShellWorker')]
         for mode, entry in (('desktop', 0), ('headless', 5)):
@@ -75,7 +75,7 @@ def main():
             modified = 0
             for index, line in enumerate(lines):
                 if 'multiboot2 /boot/kernel.bin' in line and ';' in line:
-                    lines[index] = line.replace(';', ' graphos.runtime_probe=1 graphos.irq=apic graphos.clocksource=hpet graphos.clockevent=calibrate;', 1)
+                    lines[index] = line.replace(';', ' yuanxiangos.runtime_probe=1 yuanxiangos.irq=apic yuanxiangos.clocksource=hpet yuanxiangos.clockevent=calibrate;', 1)
                     modified += 1
             assert modified == 2
             config = WORK / (mode + '.cfg')

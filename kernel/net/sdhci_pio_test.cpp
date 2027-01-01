@@ -1,7 +1,7 @@
 #include "sdhci_command.h"
 #include "sdio.h"
 
-namespace GraphOS::Net::SDHCI {
+namespace YuanxiangOS::Net::SDHCI {
 namespace {
 struct Fixture {
     uint32_t tick = 0;

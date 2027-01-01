@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_UPDATE_EXECUTION_BOOT_POLICY_H
-#define GRAPHOS_UPDATE_EXECUTION_BOOT_POLICY_H
+#ifndef YUANXIANGOS_UPDATE_EXECUTION_BOOT_POLICY_H
+#define YUANXIANGOS_UPDATE_EXECUTION_BOOT_POLICY_H
 
 #include "update_storage_boot_policy.h"
 
-namespace GraphOS::Services::Update::ExecutionBootPolicy {
+namespace YuanxiangOS::Services::Update::ExecutionBootPolicy {
 
 namespace P = StorageBootPolicy;
 
@@ -19,22 +19,22 @@ constexpr Mode parse(const char* text) {
         const char* begin = text;
         while (*text && !P::whitespace(*text)) ++text;
         const char* end = text;
-        if (P::prefix(begin, end, "graphos.update_storage") ||
-            P::prefix(begin, end, "graphos.block_write") ||
-            P::prefix(begin, end, "graphos.block_probe") ||
-            P::prefix(begin, end, "graphos.persistent_probe") ||
-            P::prefix(begin, end, "graphos.storage_removal") ||
-            P::prefix(begin, end, "graphos.serial_management=local")) conflict = true;
-        if (!P::prefix(begin, end, "graphos.update_execution")) continue;
+        if (P::prefix(begin, end, "yuanxiangos.update_storage") ||
+            P::prefix(begin, end, "yuanxiangos.block_write") ||
+            P::prefix(begin, end, "yuanxiangos.block_probe") ||
+            P::prefix(begin, end, "yuanxiangos.persistent_probe") ||
+            P::prefix(begin, end, "yuanxiangos.storage_removal") ||
+            P::prefix(begin, end, "yuanxiangos.serial_management=local")) conflict = true;
+        if (!P::prefix(begin, end, "yuanxiangos.update_execution")) continue;
         if (seen) return Mode::Invalid;
         seen = true;
-        if (P::equals(begin, end, "graphos.update_execution=initialize")) result = Mode::Initialize;
-        else if (P::equals(begin, end, "graphos.update_execution=install")) result = Mode::Install;
-        else if (P::equals(begin, end, "graphos.update_execution=trial")) result = Mode::Trial;
-        else if (P::equals(begin, end, "graphos.update_execution=confirm")) result = Mode::Confirm;
-        else if (P::equals(begin, end, "graphos.update_execution=fallback")) result = Mode::Fallback;
-        else if (P::equals(begin, end, "graphos.update_execution=recover")) result = Mode::Recover;
-        else if (P::equals(begin, end, "graphos.update_execution=verify")) result = Mode::Verify;
+        if (P::equals(begin, end, "yuanxiangos.update_execution=initialize")) result = Mode::Initialize;
+        else if (P::equals(begin, end, "yuanxiangos.update_execution=install")) result = Mode::Install;
+        else if (P::equals(begin, end, "yuanxiangos.update_execution=trial")) result = Mode::Trial;
+        else if (P::equals(begin, end, "yuanxiangos.update_execution=confirm")) result = Mode::Confirm;
+        else if (P::equals(begin, end, "yuanxiangos.update_execution=fallback")) result = Mode::Fallback;
+        else if (P::equals(begin, end, "yuanxiangos.update_execution=recover")) result = Mode::Recover;
+        else if (P::equals(begin, end, "yuanxiangos.update_execution=verify")) result = Mode::Verify;
         else return Mode::Invalid;
     }
     return conflict ? Mode::Invalid : result;

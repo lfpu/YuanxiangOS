@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace GraphOS.Developer;
+namespace YuanxiangOS.Developer;
 
 internal static class Program
 {
@@ -10,7 +10,7 @@ internal static class Program
         {
             if (args.Length == 0 || args[0] is "help" or "--help")
             {
-                Console.WriteLine("GraphOS Developer SDK\nCommands: doctor | sdk version | new NAME --type TYPE --id ID | build [--debug|--release] | clean | inspect FILE | pack FILE OUTPUT");
+                Console.WriteLine("YuanxiangOS Developer SDK\nCommands: doctor | sdk version | new NAME --type TYPE --id ID | build [--debug|--release] | clean | inspect FILE | pack FILE OUTPUT");
                 return 0;
             }
             var sdk = new SdkEnvironment();
@@ -40,13 +40,13 @@ internal static class Program
                     ApplicationInspector.Pack(sdk, Path.GetFullPath(args[1]), Path.GetFullPath(args[2]));
                     break;
                 default:
-                    throw new ArgumentException("Invalid command or arguments. Use graphos help.");
+                    throw new ArgumentException("Invalid command or arguments. Use yuanxiangos help.");
             }
             return 0;
         }
         catch (Exception ex)
         {
-            Console.Error.WriteLine("graphos: " + ex.Message);
+            Console.Error.WriteLine("yuanxiangos: " + ex.Message);
             return 1;
         }
     }
@@ -59,11 +59,11 @@ internal sealed class SdkEnvironment
     public string LlvmBin => Path.Combine(Root, "toolchain", "bin");
     public string CMake => Path.Combine(Root, "tools", "cmake", "bin", "cmake.exe");
     public string Ninja => Path.Combine(Root, "tools", "ninja", "ninja.exe");
-    public string Toolchain => Path.Combine(Root, "cmake", "GraphOSToolchain.cmake");
+    public string Toolchain => Path.Combine(Root, "cmake", "YuanxiangOSToolchain.cmake");
 
     public SdkEnvironment()
     {
-        Root = Path.GetFullPath(Environment.GetEnvironmentVariable("GRAPHOS_SDK_ROOT") ?? Path.Combine(AppContext.BaseDirectory, ".."));
+        Root = Path.GetFullPath(Environment.GetEnvironmentVariable("YUANXIANGOS_SDK_ROOT") ?? Path.Combine(AppContext.BaseDirectory, ".."));
         using var metadata = JsonDocument.Parse(File.ReadAllText(Path.Combine(Root, "sdk.json")));
         var value = metadata.RootElement;
         Version = value.GetProperty("version").GetString() ?? throw new InvalidDataException("SDK version missing");
@@ -73,8 +73,8 @@ internal sealed class SdkEnvironment
 
     public void Doctor()
     {
-        Console.WriteLine($"GraphOS SDK {Version}\nRoot: {Root}\nTarget: AMD64 ELF64 / ABI 0x00040000");
-        string[] files = { CMake, Ninja, Toolchain, Path.Combine(Root, "linker", "user_x86_64.ld"), Path.Combine(Root, "sysroot", "include", "graphos", "syscall.h"), Path.Combine(LlvmBin, "clang++.exe"), Path.Combine(LlvmBin, "ld.lld.exe"), Path.Combine(LlvmBin, "llvm-ar.exe"), Path.Combine(LlvmBin, "llvm-nm.exe"), Path.Combine(LlvmBin, "llvm-objdump.exe"), Path.Combine(LlvmBin, "clangd.exe") };
+        Console.WriteLine($"YuanxiangOS SDK {Version}\nRoot: {Root}\nTarget: AMD64 ELF64 / ABI 0x00040000");
+        string[] files = { CMake, Ninja, Toolchain, Path.Combine(Root, "linker", "user_x86_64.ld"), Path.Combine(Root, "sysroot", "include", "yuanxiangos", "syscall.h"), Path.Combine(LlvmBin, "clang++.exe"), Path.Combine(LlvmBin, "ld.lld.exe"), Path.Combine(LlvmBin, "llvm-ar.exe"), Path.Combine(LlvmBin, "llvm-nm.exe"), Path.Combine(LlvmBin, "llvm-objdump.exe"), Path.Combine(LlvmBin, "clangd.exe") };
         foreach (string file in files)
             if (!File.Exists(file)) throw new FileNotFoundException("SDK component missing: " + file);
         ProcessRunner.Run(Path.Combine(LlvmBin, "clang++.exe"), Root, "--version");

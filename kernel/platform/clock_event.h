@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_PLATFORM_CLOCK_EVENT_H
-#define GRAPHOS_PLATFORM_CLOCK_EVENT_H
+#ifndef YUANXIANGOS_PLATFORM_CLOCK_EVENT_H
+#define YUANXIANGOS_PLATFORM_CLOCK_EVENT_H
 #include "clock.h"
 #include <stdint.h>
 
-namespace GraphOS::Platform::ClockEvent {
+namespace YuanxiangOS::Platform::ClockEvent {
 
 // ClockEvent owns periodic scheduler event selection, independently of
 // the interrupt controller and monotonic ClockSource backend.

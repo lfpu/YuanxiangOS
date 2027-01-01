@@ -1,4 +1,4 @@
-// Minimal freestanding compiler support for native GraphOS applications.
+// Minimal freestanding compiler support for native YuanxiangOS applications.
 // This is not a general-purpose libc and introduces no kernel dependencies.
 #include <stddef.h>
 #include <stdint.h>

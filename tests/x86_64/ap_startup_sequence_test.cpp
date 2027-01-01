@@ -2,7 +2,7 @@
 #include <cassert>
 #include <cstdio>
 
-using namespace GraphOS::Platform::ApStartup;
+using namespace YuanxiangOS::Platform::ApStartup;
 
 namespace {
 unsigned calls = 0;

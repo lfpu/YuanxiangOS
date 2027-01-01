@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_HTTP_BOOT_POLICY_H
-#define GRAPHOS_HTTP_BOOT_POLICY_H
+#ifndef YUANXIANGOS_HTTP_BOOT_POLICY_H
+#define YUANXIANGOS_HTTP_BOOT_POLICY_H
 
 #include <stdint.h>
 
-namespace GraphOS::Net::HttpPolicy {
+namespace YuanxiangOS::Net::HttpPolicy {
 
 constexpr uint16_t Port = 8080;
 enum class Mode { Disabled, Enabled, Invalid };
@@ -27,7 +27,7 @@ constexpr Mode parse(const char* command_line) {
         const char* begin = command_line;
         while (*command_line && !whitespace(*command_line)) ++command_line;
         const char* end = command_line;
-        const char* key = "graphos.http";
+        const char* key = "yuanxiangos.http";
         const char* cursor = begin;
         while (*key && cursor != end && *cursor == *key) {
             ++cursor;
@@ -36,8 +36,8 @@ constexpr Mode parse(const char* command_line) {
         if (*key || (cursor != end && *cursor != '=')) continue;
         if (seen) return Mode::Invalid;
         seen = true;
-        if (equals(begin, end, "graphos.http=on")) result = Mode::Enabled;
-        else if (equals(begin, end, "graphos.http=off")) result = Mode::Disabled;
+        if (equals(begin, end, "yuanxiangos.http=on")) result = Mode::Enabled;
+        else if (equals(begin, end, "yuanxiangos.http=off")) result = Mode::Disabled;
         else return Mode::Invalid;
     }
     return result;

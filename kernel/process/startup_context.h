@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_PROCESS_STARTUP_CONTEXT_H
-#define GRAPHOS_PROCESS_STARTUP_CONTEXT_H
+#ifndef YUANXIANGOS_PROCESS_STARTUP_CONTEXT_H
+#define YUANXIANGOS_PROCESS_STARTUP_CONTEXT_H
 
-#include "../../sdk/include/graphos/startup.h"
-#include "../../sdk/include/graphos/user_manifest.h"
+#include "../../sdk/include/yuanxiangos/startup.h"
+#include "../../sdk/include/yuanxiangos/user_manifest.h"
 
-namespace GraphOS::Process {
+namespace YuanxiangOS::Process {
 
 // Trusted kernel input only. Future user-originated requests must first copy
 // and validate their entire input into kernel-owned storage.

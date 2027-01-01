@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_WEB_REQUEST_HANDLER_H
-#define GRAPHOS_WEB_REQUEST_HANDLER_H
+#ifndef YUANXIANGOS_WEB_REQUEST_HANDLER_H
+#define YUANXIANGOS_WEB_REQUEST_HANDLER_H
 
 #include "request_parser.h"
 #include "status_provider.h"
 
-namespace GraphOS::Web {
+namespace YuanxiangOS::Web {
 
 // Handles one complete request after transport framing has been validated.
 // Persistent buffers belong to the serialized service context, not its stack.

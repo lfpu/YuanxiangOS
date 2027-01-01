@@ -1,15 +1,15 @@
 #include "authentication.h"
 #include "auth_vectors.h"
 
-namespace S = GraphOS::SSH;
+namespace S = YuanxiangOS::SSH;
 namespace {
 template <size_t N> S::View view(const uint8_t (&data)[N]) {
     return {data, static_cast<uint32_t>(N)};
 }
 }
 
-extern "C" int graphos_ssh_authentication_self_test() {
-    const uint8_t username[] = "graphos";
+extern "C" int yuanxiangos_ssh_authentication_self_test() {
+    const uint8_t username[] = "yuanxiangos";
     S::AuthorizedIdentity identity = {};
     identity.username = {username, sizeof(username) - 1};
     for (unsigned i = 0; i != 32; ++i) identity.public_key[i] = auth_public[i];

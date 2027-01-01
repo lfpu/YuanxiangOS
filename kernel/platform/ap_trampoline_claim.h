@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_PLATFORM_AP_TRAMPOLINE_CLAIM_H
-#define GRAPHOS_PLATFORM_AP_TRAMPOLINE_CLAIM_H
+#ifndef YUANXIANGOS_PLATFORM_AP_TRAMPOLINE_CLAIM_H
+#define YUANXIANGOS_PLATFORM_AP_TRAMPOLINE_CLAIM_H
 
 #include "ap_trampoline_memory.h"
 
-namespace GraphOS::Platform::ApStartup {
+namespace YuanxiangOS::Platform::ApStartup {
 
 enum class ClaimState : uint8_t {
     Empty,

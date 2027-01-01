@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_WATCHDOG_SERVICE_H
-#define GRAPHOS_WATCHDOG_SERVICE_H
+#ifndef YUANXIANGOS_WATCHDOG_SERVICE_H
+#define YUANXIANGOS_WATCHDOG_SERVICE_H
 
 #include "service_registry.h"
 #include "watchdog_policy.h"
 
-namespace GraphOS::Services::Watchdog {
+namespace YuanxiangOS::Services::Watchdog {
 
 void checkpoint();
 void on_pit_interrupt();

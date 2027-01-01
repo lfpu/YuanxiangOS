@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_PAGING64_H
-#define GRAPHOS_PAGING64_H
+#ifndef YUANXIANGOS_PAGING64_H
+#define YUANXIANGOS_PAGING64_H
 
 #include <stdint.h>
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Memory {
 namespace Paging64 {
 

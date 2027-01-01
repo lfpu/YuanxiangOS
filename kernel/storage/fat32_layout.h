@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_FAT32_LAYOUT_H
-#define GRAPHOS_FAT32_LAYOUT_H
+#ifndef YUANXIANGOS_FAT32_LAYOUT_H
+#define YUANXIANGOS_FAT32_LAYOUT_H
 
 #include <stdint.h>
 #include "partition_encoding.h"
 
-namespace GraphOS::Storage::Fat32 {
+namespace YuanxiangOS::Storage::Fat32 {
 
 constexpr uint32_t SectorSize = 512;
 constexpr uint32_t MinimumClusters = 65525;
@@ -31,7 +31,7 @@ struct Layout {
     bool mirrored;
 };
 
-namespace Encoding = GraphOS::Storage::PartitionEncoding;
+namespace Encoding = YuanxiangOS::Storage::PartitionEncoding;
 
 inline bool valid_cluster(const Layout& layout, uint32_t cluster) {
     return cluster >= 2 && cluster < ReservedCluster &&

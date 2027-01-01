@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 BASE = 'build/phase73-tls/'
 KERNEL = BASE + 'kernel/kernel.bin'
-PROBE = BASE + 'TLSProbe.gapp'
+PROBE = BASE + 'TLSProbe.xap'
 NORMAL = 'build/x86_64/kernel.bin'
 OUTPUT = BASE + 'desktop.iso'
 ALLOW = ['--allow-tls-runtime-probe']
@@ -32,7 +32,7 @@ def main():
     reject('wrong output directory', KERNEL, 'build/phase73-tls/fixtures/desktop.iso', ALLOW, [PROBE], invalid)
     reject('wrong image name', KERNEL, BASE + 'unauthorized.iso', ALLOW, [PROBE], invalid)
     reject('conflicting fixture authorization', KERNEL, OUTPUT, ALLOW + ['--allow-test-fixture'], [PROBE], invalid)
-    reject('additional application', KERNEL, OUTPUT, ALLOW, [PROBE, 'build/applications/x86_64/Terminal.gapp'], invalid)
+    reject('additional application', KERNEL, OUTPUT, ALLOW, [PROBE, 'build/applications/x86_64/Terminal.xap'], invalid)
     print('TLS runtime package policy: PASS 8/8')
 
 

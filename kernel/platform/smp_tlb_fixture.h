@@ -1,7 +1,7 @@
-#ifndef GRAPHOS_PLATFORM_SMP_TLB_FIXTURE_H
-#define GRAPHOS_PLATFORM_SMP_TLB_FIXTURE_H
+#ifndef YUANXIANGOS_PLATFORM_SMP_TLB_FIXTURE_H
+#define YUANXIANGOS_PLATFORM_SMP_TLB_FIXTURE_H
 
-#if !defined(GRAPHOS_SMP_FIXTURE)
+#if !defined(YUANXIANGOS_SMP_FIXTURE)
 #error SMP TLB acceptance is fixture-only
 #endif
 
@@ -11,7 +11,7 @@
 #include "../memory/tlb_leaf_transition.h"
 #include "../sync/atomic.h"
 
-namespace GraphOS::Platform::SmpFixture::TlbAcceptance {
+namespace YuanxiangOS::Platform::SmpFixture::TlbAcceptance {
 
 constexpr uintptr_t Address = Memory::Paging64::UserStart;
 constexpr uint64_t OldValue = 0x47524150484F4C44ULL;

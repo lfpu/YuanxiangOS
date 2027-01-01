@@ -16,7 +16,7 @@
 #include "../port.h"
 #include "../mouse.h"
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Boot {
 namespace {
 void text(const char* s) {

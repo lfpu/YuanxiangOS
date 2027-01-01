@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_STORAGE_BLOCK_DEVICE_H
-#define GRAPHOS_STORAGE_BLOCK_DEVICE_H
+#ifndef YUANXIANGOS_STORAGE_BLOCK_DEVICE_H
+#define YUANXIANGOS_STORAGE_BLOCK_DEVICE_H
 
 #include <stdint.h>
 
-namespace GraphOS::Storage {
+namespace YuanxiangOS::Storage {
 
 constexpr uint32_t SectorBytes = 512;
 constexpr uint32_t MaxBlockDevices = 16;

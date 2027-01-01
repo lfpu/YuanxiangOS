@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_VFS_FILE_VIEW_H
-#define GRAPHOS_VFS_FILE_VIEW_H
+#ifndef YUANXIANGOS_VFS_FILE_VIEW_H
+#define YUANXIANGOS_VFS_FILE_VIEW_H
 
 #include "path.h"
 
-namespace GraphOS::Vfs {
+namespace YuanxiangOS::Vfs {
 
 // Zero initialization preserves the existing global root view.
 // A restricted view is configured only by trusted kernel code.
@@ -71,5 +71,5 @@ inline Result open_view(const FileView& view, const char* path, FileHandle& hand
     return Vfs::open(resolved, handle);
 }
 
-} // namespace GraphOS::Vfs
+} // namespace YuanxiangOS::Vfs
 #endif

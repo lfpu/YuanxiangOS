@@ -68,7 +68,7 @@ def main():
     }
     out = ROOT / 'kernel/graphics/wallpaper_layers.h'
     with out.open('w', encoding='ascii') as f:
-        f.write('// Generated alpha masks from the original v0.4 wallpaper prototype.\n#pragma once\n#include <stdint.h>\nnamespace GraphOS::BrandAssets {\n')
+        f.write('// Generated alpha masks from the original v0.4 wallpaper prototype.\n#pragma once\n#include <stdint.h>\nnamespace YuanxiangOS::BrandAssets {\n')
         f.write(f'inline constexpr int LayerWidth={W}, LayerHeight={H}, LayerPadX={PAD_X}, LayerPadY={PAD_Y};\n')
         for name, mask in masks.items():
             data = mask.tobytes()

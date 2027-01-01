@@ -1,7 +1,7 @@
 #include "../../kernel/platform/msi_message.h"
 #include <assert.h>
 
-using namespace GraphOS::Platform::Msi;
+using namespace YuanxiangOS::Platform::Msi;
 
 int main() {
     Message message{};

@@ -1,11 +1,11 @@
 #include "certificate_validity.h"
-#include <graphos/web_configuration.h>
+#include <yuanxiangos/web_configuration.h>
 #include <wolfssl/wolfcrypt/settings.h>
 #include <wolfssl/wolfcrypt/asn.h>
 #include <wolfssl/wolfcrypt/asn_public.h>
 #include "../../../kernel/platform/utc_calendar.h"
 
-namespace GraphOS::Web::TLS {
+namespace YuanxiangOS::Web::TLS {
 namespace {
 
 bool decode_date(const byte* encoded, int size, uint64_t& output) {

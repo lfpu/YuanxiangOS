@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_COUNTER_H
-#define GRAPHOS_COUNTER_H
+#ifndef YUANXIANGOS_COUNTER_H
+#define YUANXIANGOS_COUNTER_H
 
 #include "../application.h"
 
-namespace GraphOS {
+namespace YuanxiangOS {
 
 constexpr AppId CounterAppId = 4;
 
@@ -20,6 +20,6 @@ struct CounterState {
 
 Result register_counter_app();
 
-} // namespace GraphOS
+} // namespace YuanxiangOS
 
 #endif

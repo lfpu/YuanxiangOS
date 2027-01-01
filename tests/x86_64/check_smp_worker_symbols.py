@@ -3,51 +3,51 @@ import subprocess
 import sys
 
 # Exact permitted kernel dependencies. New dependencies require review;
-# never permit arbitrary GraphOS symbols or compiler runtime functions.
+# never permit arbitrary YuanxiangOS symbols or compiler runtime functions.
 ALLOWED = set('''
-GraphOS::Memory::KernelHeap::ready()
-GraphOS::Memory::KernelHeap::stats()
-GraphOS::Memory::KernelHeap::release(void*)
-GraphOS::Memory::KernelHeap::allocate(unsigned long)
-GraphOS::Memory::VirtualMemory::mmio_mapping(unsigned long)
-GraphOS::Memory::VirtualMemory::activate_kernel()
-GraphOS::Memory::VirtualMemory::active_directory()
-GraphOS::Memory::VirtualMemory::kernel_directory()
-GraphOS::Memory::VirtualMemory::validate_user_range(GraphOS::Memory::AddressSpace const&, unsigned long, unsigned int, bool)
-GraphOS::Memory::VirtualMemory::supervisor_executable(unsigned long, unsigned long)
-GraphOS::Memory::VirtualMemory::map(GraphOS::Memory::AddressSpace&, unsigned long, unsigned long, bool)
-GraphOS::Memory::VirtualMemory::unmap(GraphOS::Memory::AddressSpace&, unsigned long, unsigned long&)
-GraphOS::Memory::VirtualMemory::create(GraphOS::Memory::AddressSpace&)
-GraphOS::Memory::VirtualMemory::destroy(GraphOS::Memory::AddressSpace&)
-GraphOS::Memory::VirtualMemory::activate(GraphOS::Memory::AddressSpace const&)
-GraphOS::Memory::VirtualMemory::translate(unsigned long, unsigned long)
-GraphOS::Memory::PhysicalMemory::ready()
-GraphOS::Memory::PhysicalMemory::stats()
-GraphOS::Memory::PhysicalMemory::release(unsigned long, unsigned int)
-GraphOS::Memory::PhysicalMemory::allocate(unsigned int, unsigned int)
-GraphOS::Process::UserMemory::copy_to_user(GraphOS::Memory::AddressSpace const&, unsigned long, void const*, unsigned int)
-GraphOS::Process::UserMemory::copy_from_user(GraphOS::Memory::AddressSpace const&, void*, unsigned long, unsigned int)
-GraphOS::Process::RestrictedDispatch64::revoke_completed(unsigned int)
-GraphOS::Process::RestrictedDispatch64::authorize_arrived(unsigned int)
-GraphOS::Process::RestrictedDispatch64::verify_and_reclaim(unsigned int)
-GraphOS::Process::RestrictedDispatch64::exercise_registry_concurrent()
-GraphOS::Process::RestrictedDispatch64::execute(unsigned int, GraphOS::X86::SchedulerReturn64::StackRange, GraphOS::Platform::CpuRuntime::PrivateResources&)
-GraphOS::Process::RestrictedDispatch64::prepare(GraphOS::Platform::CpuRuntime::Table const&, unsigned long)
-GraphOS::Process::Manager::initialize()
-GraphOS::Process::Manager::current_pid()
-GraphOS::Process::Manager::dispatch_one()
-GraphOS::Process::Manager::handle_timer(GraphOS::X86::InterruptFrame64*)
-GraphOS::Process::Manager::handle_user_fault(GraphOS::X86::InterruptFrame64*)
-GraphOS::Process::Manager::create_test_process(unsigned char const*, unsigned int)
-GraphOS::Process::Manager::handle_control_call(GraphOS::X86::InterruptFrame64*)
-GraphOS::Process::Manager::authorize_legacy_fpu(unsigned int)
-GraphOS::Process::Manager::handle_input_preemption(GraphOS::X86::InterruptFrame64*)
-GraphOS::Process::Manager::reap(unsigned int)
-GraphOS::Process::Manager::ready()
-GraphOS::Process::Manager::inspect(unsigned int, GraphOS::Process::ProcessInfo&)
-GraphOS::Process::Manager::self_test()
-GraphOS::Process::Manager::terminate(unsigned int, unsigned int)
-GraphOS::Platform::ApicProbe::local()
+YuanxiangOS::Memory::KernelHeap::ready()
+YuanxiangOS::Memory::KernelHeap::stats()
+YuanxiangOS::Memory::KernelHeap::release(void*)
+YuanxiangOS::Memory::KernelHeap::allocate(unsigned long)
+YuanxiangOS::Memory::VirtualMemory::mmio_mapping(unsigned long)
+YuanxiangOS::Memory::VirtualMemory::activate_kernel()
+YuanxiangOS::Memory::VirtualMemory::active_directory()
+YuanxiangOS::Memory::VirtualMemory::kernel_directory()
+YuanxiangOS::Memory::VirtualMemory::validate_user_range(YuanxiangOS::Memory::AddressSpace const&, unsigned long, unsigned int, bool)
+YuanxiangOS::Memory::VirtualMemory::supervisor_executable(unsigned long, unsigned long)
+YuanxiangOS::Memory::VirtualMemory::map(YuanxiangOS::Memory::AddressSpace&, unsigned long, unsigned long, bool)
+YuanxiangOS::Memory::VirtualMemory::unmap(YuanxiangOS::Memory::AddressSpace&, unsigned long, unsigned long&)
+YuanxiangOS::Memory::VirtualMemory::create(YuanxiangOS::Memory::AddressSpace&)
+YuanxiangOS::Memory::VirtualMemory::destroy(YuanxiangOS::Memory::AddressSpace&)
+YuanxiangOS::Memory::VirtualMemory::activate(YuanxiangOS::Memory::AddressSpace const&)
+YuanxiangOS::Memory::VirtualMemory::translate(unsigned long, unsigned long)
+YuanxiangOS::Memory::PhysicalMemory::ready()
+YuanxiangOS::Memory::PhysicalMemory::stats()
+YuanxiangOS::Memory::PhysicalMemory::release(unsigned long, unsigned int)
+YuanxiangOS::Memory::PhysicalMemory::allocate(unsigned int, unsigned int)
+YuanxiangOS::Process::UserMemory::copy_to_user(YuanxiangOS::Memory::AddressSpace const&, unsigned long, void const*, unsigned int)
+YuanxiangOS::Process::UserMemory::copy_from_user(YuanxiangOS::Memory::AddressSpace const&, void*, unsigned long, unsigned int)
+YuanxiangOS::Process::RestrictedDispatch64::revoke_completed(unsigned int)
+YuanxiangOS::Process::RestrictedDispatch64::authorize_arrived(unsigned int)
+YuanxiangOS::Process::RestrictedDispatch64::verify_and_reclaim(unsigned int)
+YuanxiangOS::Process::RestrictedDispatch64::exercise_registry_concurrent()
+YuanxiangOS::Process::RestrictedDispatch64::execute(unsigned int, YuanxiangOS::X86::SchedulerReturn64::StackRange, YuanxiangOS::Platform::CpuRuntime::PrivateResources&)
+YuanxiangOS::Process::RestrictedDispatch64::prepare(YuanxiangOS::Platform::CpuRuntime::Table const&, unsigned long)
+YuanxiangOS::Process::Manager::initialize()
+YuanxiangOS::Process::Manager::current_pid()
+YuanxiangOS::Process::Manager::dispatch_one()
+YuanxiangOS::Process::Manager::handle_timer(YuanxiangOS::X86::InterruptFrame64*)
+YuanxiangOS::Process::Manager::handle_user_fault(YuanxiangOS::X86::InterruptFrame64*)
+YuanxiangOS::Process::Manager::create_test_process(unsigned char const*, unsigned int)
+YuanxiangOS::Process::Manager::handle_control_call(YuanxiangOS::X86::InterruptFrame64*)
+YuanxiangOS::Process::Manager::authorize_legacy_fpu(unsigned int)
+YuanxiangOS::Process::Manager::handle_input_preemption(YuanxiangOS::X86::InterruptFrame64*)
+YuanxiangOS::Process::Manager::reap(unsigned int)
+YuanxiangOS::Process::Manager::ready()
+YuanxiangOS::Process::Manager::inspect(unsigned int, YuanxiangOS::Process::ProcessInfo&)
+YuanxiangOS::Process::Manager::self_test()
+YuanxiangOS::Process::Manager::terminate(unsigned int, unsigned int)
+YuanxiangOS::Platform::ApicProbe::local()
 ap_enter_preemptible_user64
 ap_enter_user64
 ap_fpu_preempt_program_after_inc
@@ -83,7 +83,7 @@ REQUIRED = {
     'scheduler_fpu_switch64',
     'scheduler_stack_call64',
     'ap_enter_preemptible_user64',
-    'GraphOS::Process::RestrictedDispatch64::execute(unsigned int, GraphOS::X86::SchedulerReturn64::StackRange, GraphOS::Platform::CpuRuntime::PrivateResources&)',
+    'YuanxiangOS::Process::RestrictedDispatch64::execute(unsigned int, YuanxiangOS::X86::SchedulerReturn64::StackRange, YuanxiangOS::Platform::CpuRuntime::PrivateResources&)',
 }
 
 
@@ -109,7 +109,7 @@ def main():
     # Ensure the checker itself rejects both runtime dependencies and
     # unreviewed kernel dependencies rather than accepting a broad prefix.
     for forbidden in ('memcpy', 'memset', '__cxa_guard_acquire', '__stack_chk_fail',
-                      '__atomic_fetch_add_8', 'GraphOS::UnexpectedDependency()'):
+                      '__atomic_fetch_add_8', 'YuanxiangOS::UnexpectedDependency()'):
         try:
             validate(symbols | {forbidden})
         except ValueError:

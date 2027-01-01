@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_PLATFORM_RTC_READER_H
-#define GRAPHOS_PLATFORM_RTC_READER_H
+#ifndef YUANXIANGOS_PLATFORM_RTC_READER_H
+#define YUANXIANGOS_PLATFORM_RTC_READER_H
 
 #include "rtc_access_policy.h"
 #include "rtc_snapshot.h"
 
-namespace GraphOS::Platform::RtcReader {
+namespace YuanxiangOS::Platform::RtcReader {
 
 using PortWrite = bool (*)(void*, uint16_t, uint8_t);
 using PortRead = bool (*)(void*, uint16_t, uint8_t&);

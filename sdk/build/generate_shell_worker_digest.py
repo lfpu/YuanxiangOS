@@ -17,10 +17,10 @@ def main():
     digest = hashlib.sha256(image).digest()
     values = ', '.join(f'0x{value:02x}u' for value in digest)
     content = (
-        '#ifndef GRAPHOS_GENERATED_SHELL_WORKER_DIGEST_H\n'
-        '#define GRAPHOS_GENERATED_SHELL_WORKER_DIGEST_H\n'
+        '#ifndef YUANXIANGOS_GENERATED_SHELL_WORKER_DIGEST_H\n'
+        '#define YUANXIANGOS_GENERATED_SHELL_WORKER_DIGEST_H\n'
         '#include <stdint.h>\n'
-        'namespace GraphOS::Security::TrustedApp {\n'
+        'namespace YuanxiangOS::Security::TrustedApp {\n'
         f'constexpr uint32_t ShellWorkerBytes = {len(image)}u;\n'
         f'constexpr uint8_t ShellWorkerDigest[32] = {{{values}}};\n'
         '}\n'

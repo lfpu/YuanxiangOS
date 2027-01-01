@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_SUPERVISED_MANIFEST_H
-#define GRAPHOS_SUPERVISED_MANIFEST_H
+#ifndef YUANXIANGOS_SUPERVISED_MANIFEST_H
+#define YUANXIANGOS_SUPERVISED_MANIFEST_H
 
 #include "user_manifest.h"
 
-namespace GraphOS::Loader {
+namespace YuanxiangOS::Loader {
 
 // Metadata validation is an additional launch constraint, never an authority.
 // Callers must independently enforce executable identity and supervisor policy.

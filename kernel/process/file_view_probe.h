@@ -1,12 +1,12 @@
-#ifndef GRAPHOS_PROCESS_FILE_VIEW_PROBE_H
-#define GRAPHOS_PROCESS_FILE_VIEW_PROBE_H
+#ifndef YUANXIANGOS_PROCESS_FILE_VIEW_PROBE_H
+#define YUANXIANGOS_PROCESS_FILE_VIEW_PROBE_H
 
-#if defined(__x86_64__) && defined(GRAPHOS_SERVICE_MANAGER)
+#if defined(__x86_64__) && defined(YUANXIANGOS_SERVICE_MANAGER)
 #include "process.h"
 #include "../port.h"
 #include "../vfs/vfs.h"
 
-namespace GraphOS::Process::FileViewProbe {
+namespace YuanxiangOS::Process::FileViewProbe {
 namespace {
 
 // Native AMD64 user program builder. Input paths use RIP-relative addresses
@@ -228,6 +228,6 @@ inline bool run(bool restricted) {
            Vfs::inspect_mount(before.id, after) && after.open_files == before.open_files;
 }
 
-} // namespace GraphOS::Process::FileViewProbe
+} // namespace YuanxiangOS::Process::FileViewProbe
 #endif
 #endif

@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_PLATFORM_AP_STARTUP_SLOT_CLAIMS_H
-#define GRAPHOS_PLATFORM_AP_STARTUP_SLOT_CLAIMS_H
+#ifndef YUANXIANGOS_PLATFORM_AP_STARTUP_SLOT_CLAIMS_H
+#define YUANXIANGOS_PLATFORM_AP_STARTUP_SLOT_CLAIMS_H
 
 #include "ap_startup_slots.h"
 #include "ap_trampoline_claim.h"
 
-namespace GraphOS::Platform::ApStartup {
+namespace YuanxiangOS::Platform::ApStartup {
 
 // BSP-owned fixed-slot claim registry. The caller must establish actual
 // loader ownership independently for each page before requesting a claim.

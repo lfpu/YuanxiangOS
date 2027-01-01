@@ -1,17 +1,17 @@
-#include <graphos/system_brand.h>
-#include <graphos/shell_pipeline.h>
+#include <yuanxiangos/system_brand.h>
+#include <yuanxiangos/shell_pipeline.h>
 #include "shell_input.h"
 #include "command_session.h"
-#include <graphos/shell.h>
-#include <graphos/shell_arguments.h>
+#include <yuanxiangos/shell.h>
+#include <yuanxiangos/shell_arguments.h>
 #include "terminal_input.h"
 #include "terminal_output.h"
-#include <graphos/shell_session.h>
-#include <graphos/shell_worker_client.h>
-#include <graphos/shell_worker_async.h>
+#include <yuanxiangos/shell_session.h>
+#include <yuanxiangos/shell_worker_client.h>
+#include <yuanxiangos/shell_worker_async.h>
 
-namespace GraphOS::SSH {
-namespace N = GraphOS::UserABI::Network;
+namespace YuanxiangOS::SSH {
+namespace N = YuanxiangOS::UserABI::Network;
 namespace {
 constexpr uint32_t LocalChannel = 0;
 constexpr uint32_t LocalWindow = 32768;
@@ -31,28 +31,28 @@ View text_view(const char* text) {
 
 // Keep compound parsing outside the large SSH session stack frame.
 __attribute__((noinline)) bool is_background_command(const char* command) {
-    GraphOS::Shell::Pipeline plan{};
-    return plan.parse(command) == GraphOS::Shell::PipelineResult::Ok && plan.background;
+    YuanxiangOS::Shell::Pipeline plan{};
+    return plan.parse(command) == YuanxiangOS::Shell::PipelineResult::Ok && plan.background;
 }
 
 __attribute__((noinline)) bool is_builtin(const char* command) {
-    GraphOS::Shell::Arguments args{};
+    YuanxiangOS::Shell::Arguments args{};
     const auto parsed = args.parse(command);
-    if (parsed == GraphOS::Shell::ParseResult::Ok && args.count) {
+    if (parsed == YuanxiangOS::Shell::ParseResult::Ok && args.count) {
         const char* name = args.at(0);
-        if (GraphOS::Shell::equals(name, GraphOS::Shell::length(name), "jobs") ||
-            GraphOS::Shell::equals(name, GraphOS::Shell::length(name), "cancel-job") ||
-            GraphOS::Shell::equals(name, GraphOS::Shell::length(name), "collect-jobs")) return true;
+        if (YuanxiangOS::Shell::equals(name, YuanxiangOS::Shell::length(name), "jobs") ||
+            YuanxiangOS::Shell::equals(name, YuanxiangOS::Shell::length(name), "cancel-job") ||
+            YuanxiangOS::Shell::equals(name, YuanxiangOS::Shell::length(name), "collect-jobs")) return true;
     }
-    if (parsed == GraphOS::Shell::ParseResult::UnsupportedOperator) {
+    if (parsed == YuanxiangOS::Shell::ParseResult::UnsupportedOperator) {
         if (is_background_command(command)) return true;
     }
-    if (parsed == GraphOS::Shell::ParseResult::UnsupportedOperator) return false;
-    if (parsed != GraphOS::Shell::ParseResult::Ok) return true;
+    if (parsed == YuanxiangOS::Shell::ParseResult::UnsupportedOperator) return false;
+    if (parsed != YuanxiangOS::Shell::ParseResult::Ok) return true;
     const char* name = args.at(0);
     const char* names[] = {"help", "version", "netstat", "uptime", "ls", "cd", "pwd", "cat", "ps", "free", "service", "server", "sshd", "logs", "clear", "exit"};
     for (const auto* value : names)
-        if (GraphOS::Shell::equals(name, GraphOS::Shell::length(name), value)) return true;
+        if (YuanxiangOS::Shell::equals(name, YuanxiangOS::Shell::length(name), value)) return true;
     return false;
 }
 
@@ -139,7 +139,7 @@ bool command_session(SocketStream& stream, Transport& transport, uint32_t deadli
                         if (!status_packet.byte(98) || !status_packet.uint32(remote) || !status_packet.text("exit-status") || !status_packet.boolean(false) || !status_packet.uint32(shell_status) || !stream.send_packet(transport, status_packet.result(), deadline)) return false;
                         return send_control(stream, transport, 96, remote, deadline) && send_control(stream, transport, 97, remote, deadline);
                     }
-                    if (pty_active && !output.write(GRAPHOS_PRODUCT_SHELL_PROMPT)) return false;
+                    if (pty_active && !output.write(YUANXIANGOS_PRODUCT_SHELL_PROMPT)) return false;
                     continue;
                 }
             }
@@ -268,12 +268,12 @@ bool command_session(SocketStream& stream, Transport& transport, uint32_t deadli
                                 command_eof = false;
                             }
                             editor.clear();
-                            if (!foreground.active()) output.write(GRAPHOS_PRODUCT_SHELL_PROMPT);
+                            if (!foreground.active()) output.write(YUANXIANGOS_PRODUCT_SHELL_PROMPT);
                         } else if (action == TerminalAction::Cancel) {
-                            output.write("^C\r\n" GRAPHOS_PRODUCT_SHELL_PROMPT);
+                            output.write("^C\r\n" YUANXIANGOS_PRODUCT_SHELL_PROMPT);
                         } else if (action == TerminalAction::Clear || action == TerminalAction::Redraw) {
                             if (action == TerminalAction::Clear) output.write("\x1b[2J\x1b[H");
-                            output.write("\r\x1b[2K" GRAPHOS_PRODUCT_SHELL_PROMPT);
+                            output.write("\r\x1b[2K" YUANXIANGOS_PRODUCT_SHELL_PROMPT);
                             const unsigned width = terminal_columns - 10;
                             const unsigned begin = editor.cursor() >= width ? editor.cursor() - width + 1 : 0;
                             char visible[129] = {};
@@ -416,7 +416,7 @@ bool command_session(SocketStream& stream, Transport& transport, uint32_t deadli
             shell_active = true;
             if (pty_active) {
                 TerminalOutput output(stream, transport, remote, window, max_packet, deadline, pending_output);
-                if (!output.write("Welcome to " GRAPHOS_PRODUCT_RELEASE "\r\n" GRAPHOS_PRODUCT_NAME " Terminal (gsh)\r\nType help to list available commands.\r\n" GRAPHOS_PRODUCT_SHELL_PROMPT)) return false;
+                if (!output.write("Welcome to " YUANXIANGOS_PRODUCT_RELEASE "\r\n" YUANXIANGOS_PRODUCT_NAME " Terminal (gsh)\r\nType help to list available commands.\r\n" YUANXIANGOS_PRODUCT_SHELL_PROMPT)) return false;
             }
             continue;
         }

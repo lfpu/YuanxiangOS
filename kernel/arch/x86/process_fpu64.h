@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_X86_PROCESS_FPU64_H
-#define GRAPHOS_X86_PROCESS_FPU64_H
+#ifndef YUANXIANGOS_X86_PROCESS_FPU64_H
+#define YUANXIANGOS_X86_PROCESS_FPU64_H
 
 #include "fpu_context64.h"
 
-namespace GraphOS::X86::ProcessFpu64 {
+namespace YuanxiangOS::X86::ProcessFpu64 {
 namespace F = FpuContext64;
 constexpr uint32_t TrustedMask = F::FallbackMxcsrMask;
 

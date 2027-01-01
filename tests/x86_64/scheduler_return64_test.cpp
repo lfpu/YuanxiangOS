@@ -3,8 +3,8 @@
 #include <cstdio>
 #include <thread>
 
-using namespace GraphOS::X86::SchedulerReturn64;
-using namespace GraphOS::Process::Smp;
+using namespace YuanxiangOS::X86::SchedulerReturn64;
+using namespace YuanxiangOS::Process::Smp;
 
 static void stack_validation() {
     constexpr StackRange stack{0x200000, 0x204000};

@@ -1,7 +1,7 @@
-#ifndef GRAPHOS_PLATFORM_SMP_LOCAL_APIC_H
-#define GRAPHOS_PLATFORM_SMP_LOCAL_APIC_H
+#ifndef YUANXIANGOS_PLATFORM_SMP_LOCAL_APIC_H
+#define YUANXIANGOS_PLATFORM_SMP_LOCAL_APIC_H
 
-#if !defined(GRAPHOS_SMP_FIXTURE)
+#if !defined(YUANXIANGOS_SMP_FIXTURE)
 #error SMP Local APIC access is acceptance-only
 #endif
 
@@ -10,7 +10,7 @@
 #include "../sync/atomic.h"
 #include "../arch/x86/interrupt_state.h"
 
-namespace GraphOS::Platform::SmpFixture {
+namespace YuanxiangOS::Platform::SmpFixture {
 
 // Restricted per-CPU xAPIC access. The BSP must independently verify
 // the physical MMIO mapping before publishing its address to APs.

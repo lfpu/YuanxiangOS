@@ -1,8 +1,8 @@
-#include <graphos/random.h>
+#include <yuanxiangos/random.h>
 #include <stdint.h>
 
 extern "C" void genrandom(unsigned char* buffer, unsigned int length) {
-    namespace U = GraphOS::UserABI;
+    namespace U = YuanxiangOS::UserABI;
     if (!buffer && length) U::exit(120);
     unsigned int offset = 0;
     while (offset < length) {

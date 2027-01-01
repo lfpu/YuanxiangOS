@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_VIRTUAL_MEMORY_H
-#define GRAPHOS_VIRTUAL_MEMORY_H
+#ifndef YUANXIANGOS_VIRTUAL_MEMORY_H
+#define YUANXIANGOS_VIRTUAL_MEMORY_H
 
 #include <stdint.h>
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Memory {
 
 constexpr uint32_t PagePresent = 1u << 0;
@@ -84,7 +84,7 @@ public:
     static bool activate(const AddressSpace& space);
     static void activate_kernel();
 
-#if defined(__x86_64__) && defined(GRAPHOS_SMP_FIXTURE)
+#if defined(__x86_64__) && defined(YUANXIANGOS_SMP_FIXTURE)
     // Acceptance-only bridge for the independently verified shared TLB
     // protocol. Reserve before any raw CR3 activation. Release requires
     // proof of complete invalidation, departure and external retirement.

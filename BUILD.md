@@ -1,7 +1,7 @@
 
 
 
-# GraphOS 编译和打包指南
+# YuanxiangOS 编译和打包指南
 
 ## 目录
 1. [环境设置](#环境设置)
@@ -12,7 +12,7 @@
 
 
 # qemu 调试：
-PS C:\Program Files\qemu> qemu-system-i386 -cdrom C:\Users\lfpu\Projects\CPPs\GraphOS\build\graphos.iso -m 32M -no-reboot -no-shutdown -d int -D C:\Users\lfpu\Projects\CPPs\GraphOS\build\log.txt
+PS C:\Program Files\qemu> qemu-system-i386 -cdrom C:\Users\lfpu\Projects\CPPs\GraphOS\build\yuanxiangos.iso -m 32M -no-reboot -no-shutdown -d int -D C:\Users\lfpu\Projects\CPPs\GraphOS\build\log.txt
 
 ---
 
@@ -112,7 +112,7 @@ make all
   ✓ build/kernel.bin
 [BUILD] 创建磁盘镜像...
   ✓ 合并引导和内核
-✓ GraphOS 已成功编译
+✓ YuanxiangOS 已成功编译
 ```
 
 ### 方法 2: 查看编译信息
@@ -143,7 +143,7 @@ make all
 make run
 ```
 
-这将在 QEMU 中启动GraphOS，使用软盘镜像:
+这将在 QEMU 中启动YuanxiangOS，使用软盘镜像:
 - 分辨率: 320×200 像素
 - 色深: 256 色
 - 按 ESC 键退出 (优雅关闭)
@@ -190,13 +190,13 @@ make clean && make iso
 [ISO] 生成 ISO 光盘镜像...
   ✓ 准备 ISO 内容
   使用 xorriso 创建 ISO...
-  ✓ build/graphos.iso 已生成
+  ✓ build/yuanxiangos.iso 已生成
   大小: 1.5M
 
 可以用以下方式使用:
-  1. QEMU: qemu-system-i386 -cdrom build/graphos.iso
+  1. QEMU: qemu-system-i386 -cdrom build/yuanxiangos.iso
   2. VirtualBox: 在虚拟机中挂载此 ISO 文件
-  3. 刻录: growisofs -dvd-compat -Z /dev/dvd=build/graphos.iso
+  3. 刻录: growisofs -dvd-compat -Z /dev/dvd=build/yuanxiangos.iso
 ```
 
 ### 运行 ISO 版本
@@ -206,20 +206,20 @@ make clean && make iso
 make run-iso
 
 # 方法 2: 直接用 QEMU
-qemu-system-i386 -cdrom build/graphos.iso -m 32M
+qemu-system-i386 -cdrom build/yuanxiangos.iso -m 32M
 
 # 方法 3: 使用 VirtualBox
-# 创建新虚拟机 → 设置 → 存储 → 添加光驱 → 选择 build/graphos.iso
+# 创建新虚拟机 → 设置 → 存储 → 添加光驱 → 选择 build/yuanxiangos.iso
 ```
 
 ### ISO 文件大小优化
 
 ```bash
 # 查看 ISO 大小
-ls -lh build/graphos.iso
+ls -lh build/yuanxiangos.iso
 
 # 创建压缩版本（可选）
-gzip build/graphos.iso
+gzip build/yuanxiangos.iso
 ```
 
 ---
@@ -332,26 +332,26 @@ qemu-system-i386 -fda build/os-image.bin -display curses
 
 ```bash
 # 使用 growisofs（需要支持的 DVD 刻录机）
-growisofs -dvd-compat -Z /dev/dvd=build/graphos.iso
+growisofs -dvd-compat -Z /dev/dvd=build/yuanxiangos.iso
 
 # 使用 ddrescue
-sudo ddrescue build/graphos.iso /dev/dvd
+sudo ddrescue build/yuanxiangos.iso /dev/dvd
 ```
 
 **macOS:**
 
 ```bash
 # 使用命令行
-hdiutil burn build/graphos.iso
+hdiutil burn build/yuanxiangos.iso
 
-# 或右键点击 ISO → 刻录 "graphos.iso"
+# 或右键点击 ISO → 刻录 "yuanxiangos.iso"
 ```
 
 **Windows (使用 WSL2):**
 
 ```bash
 # 首先导出文件到 Windows
-cp build/graphos.iso /mnt/c/Users/<username>/Downloads/
+cp build/yuanxiangos.iso /mnt/c/Users/<username>/Downloads/
 
 # 然后在 Windows 中：
 # 右键点击 ISO → 刻录光盘映像
@@ -364,7 +364,7 @@ cp build/graphos.iso /mnt/c/Users/<username>/Downloads/
 3. 内存: 32-64 MB
 4. 存储: 不需要虚拟磁盘（从 ISO 启动）
 5. 设置 → 存储 → 控制器：IDE → 添加光驱
-6. 选择 `build/graphos.iso`
+6. 选择 `build/yuanxiangos.iso`
 7. 启动虚拟机
 
 ### Q10: 如何修改内核并重新编译？
@@ -430,7 +430,7 @@ build/
 ├── gui.o            # GUI 框架目标文件
 ├── kernel.bin       # 链接后的内核 (~50-100 KB)
 ├── os-image.bin     # 完整磁盘镜像 (1.44 MB)
-├── graphos.iso      # ISO 光盘镜像 (1.44 MB)
+├── yuanxiangos.iso      # ISO 光盘镜像 (1.44 MB)
 └── iso-root/        # ISO 生成的临时文件
 ```
 
@@ -546,8 +546,8 @@ The AMD64 GRUB images now include both Desktop and Headless entries. Existing bu
 - `build.bat sshiso`: explicitly provisioned private BIOS SSH ISO.
 - `build.bat sshhybridiso`: explicitly provisioned private BIOS/UEFI SSH ISO.
 
-Desktop remains the default. Select `GraphOS x86-64 - Headless` in GRUB to disable Pacific presentation and graphical input initialization. Kernel diagnostics are available through COM1 at 115200 baud, 8N1. SSH remains disabled without explicit private deployment configuration.
+Desktop remains the default. Select `YuanxiangOS x86-64 - Headless` in GRUB to disable Pacific presentation and graphical input initialization. Kernel diagnostics are available through COM1 at 115200 baud, 8N1. SSH remains disabled without explicit private deployment configuration.
 
-The optional `graphos.runtime_probe=1` parameter is intended exclusively for runtime diagnostics. Do not enable it in ordinary deployment configurations.
+The optional `yuanxiangos.runtime_probe=1` parameter is intended exclusively for runtime diagnostics. Do not enable it in ordinary deployment configurations.
 
-See docs/GRAPHOS_PHASE1_ACCEPTANCE.md for test coverage and remaining limitations.
+See docs/YUANXIANGOS_PHASE1_ACCEPTANCE.md for test coverage and remaining limitations.

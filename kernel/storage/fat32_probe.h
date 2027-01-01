@@ -1,7 +1,7 @@
-#ifndef GRAPHOS_STORAGE_FAT32_PROBE_H
-#define GRAPHOS_STORAGE_FAT32_PROBE_H
+#ifndef YUANXIANGOS_STORAGE_FAT32_PROBE_H
+#define YUANXIANGOS_STORAGE_FAT32_PROBE_H
 
-namespace GraphOS::Storage::Fat32Probe {
+namespace YuanxiangOS::Storage::Fat32Probe {
 void run();
 }
 #endif

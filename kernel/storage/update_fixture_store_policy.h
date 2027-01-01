@@ -1,16 +1,16 @@
-#ifndef GRAPHOS_UPDATE_FIXTURE_STORE_POLICY_H
-#define GRAPHOS_UPDATE_FIXTURE_STORE_POLICY_H
+#ifndef YUANXIANGOS_UPDATE_FIXTURE_STORE_POLICY_H
+#define YUANXIANGOS_UPDATE_FIXTURE_STORE_POLICY_H
 
 #include "block_write_policy.h"
-#if defined(GRAPHOS_UPDATE_STORAGE_FIXTURE)
+#if defined(YUANXIANGOS_UPDATE_STORAGE_FIXTURE)
 #include "../services/update_fixture_layout.h"
 #endif
 
-namespace GraphOS::Storage::Persistent::RegionPolicy {
+namespace YuanxiangOS::Storage::Persistent::RegionPolicy {
 
 // Preserve the existing 4MiB fixture in all other configurations.
 // A dedicated update build accepts only its independent 64MiB media.
-#if defined(GRAPHOS_UPDATE_STORAGE_FIXTURE)
+#if defined(YUANXIANGOS_UPDATE_STORAGE_FIXTURE)
 namespace L = Services::Update::FixtureLayout;
 constexpr uint64_t Capacity = L::DiskSectors;
 constexpr uint64_t First = L::JournalFirst;

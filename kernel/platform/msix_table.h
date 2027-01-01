@@ -1,11 +1,11 @@
-#ifndef GRAPHOS_PLATFORM_MSIX_TABLE_H
-#define GRAPHOS_PLATFORM_MSIX_TABLE_H
+#ifndef YUANXIANGOS_PLATFORM_MSIX_TABLE_H
+#define YUANXIANGOS_PLATFORM_MSIX_TABLE_H
 
 #include <stdint.h>
 #include "msi_message.h"
 #include "pci_msi_capability.h"
 
-namespace GraphOS::Platform::Msi {
+namespace YuanxiangOS::Platform::Msi {
 
 constexpr uint16_t MsixEnable = 1u << 15;
 constexpr uint16_t MsixFunctionMask = 1u << 14;

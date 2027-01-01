@@ -1,8 +1,8 @@
-#include "../../sdk/include/graphos/shell_pipeline.h"
+#include "../../sdk/include/yuanxiangos/shell_pipeline.h"
 #include <cassert>
 #include <cstring>
 #include <cstdio>
-using namespace GraphOS::Shell;
+using namespace YuanxiangOS::Shell;
 
 int main() {
     Pipeline plan{};

@@ -1,4 +1,4 @@
-# GraphOS Pacific Counter 应用 UI 与交互规范
+# YuanxiangOS Pacific Counter 应用 UI 与交互规范
 
 ## 1. 范围与设计原则
 

@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_TERMINAL_FOREGROUND_CLIENT_H
-#define GRAPHOS_TERMINAL_FOREGROUND_CLIENT_H
+#ifndef YUANXIANGOS_TERMINAL_FOREGROUND_CLIENT_H
+#define YUANXIANGOS_TERMINAL_FOREGROUND_CLIENT_H
 
-#include <graphos/process.h>
-#include <graphos/tty.h>
+#include <yuanxiangos/process.h>
+#include <yuanxiangos/tty.h>
 
-namespace GraphOS::Terminal {
+namespace YuanxiangOS::Terminal {
 namespace P = UserABI::Process;
 namespace T = UserABI::Tty;
 

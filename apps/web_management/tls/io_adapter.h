@@ -1,14 +1,14 @@
-#ifndef GRAPHOS_TLS_IO_ADAPTER_H
-#define GRAPHOS_TLS_IO_ADAPTER_H
+#ifndef YUANXIANGOS_TLS_IO_ADAPTER_H
+#define YUANXIANGOS_TLS_IO_ADAPTER_H
 
 #include <stdint.h>
-#include <graphos/network.h>
+#include <yuanxiangos/network.h>
 #include <wolfssl/wolfcrypt/settings.h>
 #include <wolfssl/ssl.h>
 #include <wolfssl/error-ssl.h>
 #include <wolfssl/wolfio.h>
 
-namespace GraphOS::Web::TLS {
+namespace YuanxiangOS::Web::TLS {
 
 // Nonblocking transport adapter. The caller owns the connection and
 // supplies absolute deadlines. Callbacks never sleep or retry internally.

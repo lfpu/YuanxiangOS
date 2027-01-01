@@ -2,9 +2,9 @@
 #include <stdio.h>
 #include "../../apps/web_management/tls/wait_policy.h"
 
-using namespace GraphOS::Web::TLS;
+using namespace YuanxiangOS::Web::TLS;
 using Result = WaitPolicy::Result;
-namespace N = GraphOS::UserABI::Network;
+namespace N = YuanxiangOS::UserABI::Network;
 
 struct Fixture {
     uint32_t now = 100;

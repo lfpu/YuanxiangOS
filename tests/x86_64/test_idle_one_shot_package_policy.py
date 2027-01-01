@@ -12,9 +12,9 @@ FIXTURE = ROOT / 'build/idle-one-shot-fixture/x86_64/kernel.bin'
 CONFIG = WORK / 'desktop.cfg'
 TARGET = WORK / 'desktop.iso'
 MARKER = b'IDLE-ONE-SHOT-FIXTURE'
-REQUIRED = ('graphos.idle_one_shot=1', 'graphos.irq=apic',
-            'graphos.clocksource=hpet', 'graphos.clockevent=calibrate',
-            'graphos.runtime_probe=1')
+REQUIRED = ('yuanxiangos.idle_one_shot=1', 'yuanxiangos.irq=apic',
+            'yuanxiangos.clocksource=hpet', 'yuanxiangos.clockevent=calibrate',
+            'yuanxiangos.runtime_probe=1')
 
 
 def digest(path):
@@ -31,9 +31,9 @@ def reject(command, expected, name):
 
 
 def main():
-    protected = [NORMAL, FIXTURE, ROOT / 'build/x86_64/graphos-hybrid.iso']
+    protected = [NORMAL, FIXTURE, ROOT / 'build/x86_64/yuanxiangos-hybrid.iso']
     protected.extend(sorted((ROOT / 'build/runtime-acceptance').rglob('*.iso')))
-    protected.extend(sorted((ROOT / 'build/applications/x86_64').glob('*.gapp')))
+    protected.extend(sorted((ROOT / 'build/applications/x86_64').glob('*.xap')))
     before = {path: digest(path) for path in protected}
     assert MARKER not in NORMAL.read_bytes()
     assert MARKER in FIXTURE.read_bytes()
@@ -76,7 +76,7 @@ def main():
                 ('Copied kernel', copied, CONFIG, TARGET, flag, isolated),
                 ('Wrong output directory', FIXTURE, CONFIG, wrong_output, flag, isolated),
                 ('Wrong output filename', FIXTURE, CONFIG, WORK / 'invalid.iso', flag, isolated),
-                ('Production ISO', FIXTURE, CONFIG, ROOT / 'build/x86_64/graphos-hybrid.iso', flag, isolated),
+                ('Production ISO', FIXTURE, CONFIG, ROOT / 'build/x86_64/yuanxiangos-hybrid.iso', flag, isolated),
                 ('Conflicting storage flag', FIXTURE, CONFIG, TARGET, flag + ['--allow-storage-wait'], isolated),
                 ('Conflicting watchdog flag', FIXTURE, CONFIG, TARGET, flag + ['--allow-watchdog-fault'], isolated),
                 ('Conflicting SMP flag', FIXTURE, CONFIG, TARGET, flag + ['--allow-smp-sync'], isolated),
@@ -93,11 +93,11 @@ def main():
                     ('Malformed ' + token, source.replace(token, token + '-invalid', 1)),
                     ('Conflicting ' + token, source.replace(token, token + ' ' + token.split('=')[0] + '=0', 1)),
                 ))
-            for token in ('graphos.block_write=1', 'graphos.ap_startup=1',
-                          'graphos.smp_acceptance=1', 'graphos.clockfault=stall',
-                          'graphos.watchdogfault=stall', 'graphos.pcifault=1',
-                          'graphos.storage_removal=1', 'graphos.persistent_probe=1',
-                          'graphos.netirq=msix', 'graphos.netstopfault=1'):
+            for token in ('yuanxiangos.block_write=1', 'yuanxiangos.ap_startup=1',
+                          'yuanxiangos.smp_acceptance=1', 'yuanxiangos.clockfault=stall',
+                          'yuanxiangos.watchdogfault=stall', 'yuanxiangos.pcifault=1',
+                          'yuanxiangos.storage_removal=1', 'yuanxiangos.persistent_probe=1',
+                          'yuanxiangos.netirq=msix', 'yuanxiangos.netstopfault=1'):
                 mutations.append(('Conflicting boot token ' + token,
                                   source.replace(REQUIRED[0], REQUIRED[0] + ' ' + token, 1)))
             for index, (name, text) in enumerate(mutations):

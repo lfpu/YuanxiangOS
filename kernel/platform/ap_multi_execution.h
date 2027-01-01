@@ -1,7 +1,7 @@
-#ifndef GRAPHOS_PLATFORM_AP_MULTI_EXECUTION_H
-#define GRAPHOS_PLATFORM_AP_MULTI_EXECUTION_H
+#ifndef YUANXIANGOS_PLATFORM_AP_MULTI_EXECUTION_H
+#define YUANXIANGOS_PLATFORM_AP_MULTI_EXECUTION_H
 
-#if !defined(GRAPHOS_AP_MULTI_FIXTURE)
+#if !defined(YUANXIANGOS_AP_MULTI_FIXTURE)
 #error Multi-AP execution is acceptance-only
 #endif
 
@@ -10,7 +10,7 @@
 #include "apic_irq.h"
 #include "clock.h"
 
-namespace GraphOS::Platform::ApStartup::MultiExecution {
+namespace YuanxiangOS::Platform::ApStartup::MultiExecution {
 
 inline uint32_t active_id = 0;
 inline bool attempted = false;

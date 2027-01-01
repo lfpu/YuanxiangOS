@@ -1,7 +1,7 @@
-#ifndef GRAPHOS_PLATFORM_IRQ_MODE_H
-#define GRAPHOS_PLATFORM_IRQ_MODE_H
+#ifndef YUANXIANGOS_PLATFORM_IRQ_MODE_H
+#define YUANXIANGOS_PLATFORM_IRQ_MODE_H
 
-namespace GraphOS::Platform {
+namespace YuanxiangOS::Platform {
 
 enum class IrqMode { Pic, Apic, Invalid };
 
@@ -21,14 +21,14 @@ inline IrqMode parse_irq_mode(const char* text) {
         const char* token = text;
         unsigned length = 0;
         while (*text && !space(*text)) { ++text; ++length; }
-        constexpr char prefix[] = "graphos.irq";
+        constexpr char prefix[] = "yuanxiangos.irq";
         unsigned i = 0;
         while (i < length && prefix[i] && token[i] == prefix[i]) ++i;
         if (prefix[i] || (i < length && token[i] != '=')) continue;
         if (seen) return IrqMode::Invalid;
         seen = true;
-        if (equal(token, length, "graphos.irq=pic")) mode = IrqMode::Pic;
-        else if (equal(token, length, "graphos.irq=apic")) mode = IrqMode::Apic;
+        if (equal(token, length, "yuanxiangos.irq=pic")) mode = IrqMode::Pic;
+        else if (equal(token, length, "yuanxiangos.irq=apic")) mode = IrqMode::Apic;
         else return IrqMode::Invalid;
     }
     return mode;

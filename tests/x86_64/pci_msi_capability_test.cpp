@@ -1,7 +1,7 @@
 #include "../../kernel/platform/pci_msi_capability.h"
 #include <assert.h>
 
-using namespace GraphOS::Platform::Msi;
+using namespace YuanxiangOS::Platform::Msi;
 
 struct Fixture {
     uint8_t bytes[256]{};

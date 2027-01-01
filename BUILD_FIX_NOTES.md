@@ -1,4 +1,4 @@
-# GraphOS 编译错误修复
+# YuanxiangOS 编译错误修复
 
 ## 问题诊断
 
@@ -82,23 +82,23 @@ build.bat grubiso
 
 编译成功后应该看到：
 ```
-✓ GraphOS 已成功编译
+✓ YuanxiangOS 已成功编译
   Boot 部分: build/boot.bin
   内核: build/kernel.bin
   磁盘镜像: build/os-image.bin
 
 ✓ ISO 光盘镜像已生成！
-  文件: build/graphos.iso
+  文件: build/yuanxiangos.iso
 ```
 
 ## 运行测试
 
 ```bash
 # QEMU (推荐用于初步测试)
-qemu-system-i386 -cdrom build/graphos.iso -m 512M
+qemu-system-i386 -cdrom build/yuanxiangos.iso -m 512M
 
 # QEMU with GUI 显示
-qemu-system-i386 -cdrom build/graphos.iso -m 512M -display gtk
+qemu-system-i386 -cdrom build/yuanxiangos.iso -m 512M -display gtk
 
 # VirtualBox (Windows 用户)
 build.bat vbox-floppy

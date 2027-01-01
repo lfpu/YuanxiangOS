@@ -4,7 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 
-namespace GraphOS.Developer;
+namespace YuanxiangOS.Developer;
 
 internal static class ApplicationInspector
 {
@@ -68,7 +68,8 @@ internal static class ApplicationInspector
             int pos = (int)(no + index), limit = (int)(no + ns);
             int end = Array.IndexOf(data, (byte)0, pos, limit - pos);
             Require(end >= pos, "Unterminated section name");
-            if (Encoding.ASCII.GetString(data, pos, end - pos) != ".graphos.manifest") continue;
+            string sectionName = Encoding.ASCII.GetString(data, pos, end - pos);
+            if (sectionName != ".yuanxiangos.manifest" && sectionName != ".graphos.manifest") continue;
             Require(manifest < 0 && U32(s + 4) == 1 && U64(s + 32) == 320 && Range(U64(s + 24), 320), "Invalid or duplicate manifest");
             manifest = (int)U64(s + 24);
         }

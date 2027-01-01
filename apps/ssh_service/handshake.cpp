@@ -1,16 +1,17 @@
 #include "handshake.h"
 #include "kex.h"
+#include <yuanxiangos/system_brand.h>
 
-extern "C" void graphos_secure_zero(void*, size_t);
+extern "C" void yuanxiangos_secure_zero(void*, size_t);
 
-namespace GraphOS::SSH {
+namespace YuanxiangOS::SSH {
 namespace {
-constexpr char Identification[] = "SSH-2.0-GraphOS_0.1";
-constexpr char IdentificationLine[] = "SSH-2.0-GraphOS_0.1\r\n";
+constexpr char Identification[] = "SSH-2.0-" YUANXIANGOS_PRODUCT_SSH_SOFTWARE;
+constexpr char IdentificationLine[] = "SSH-2.0-" YUANXIANGOS_PRODUCT_SSH_SOFTWARE "\r\n";
 
 struct KeyGuard {
     SessionKeys keys = {};
-    ~KeyGuard() { graphos_secure_zero(&keys, sizeof(keys)); }
+    ~KeyGuard() { yuanxiangos_secure_zero(&keys, sizeof(keys)); }
 };
 
 bool exchange(SocketStream& stream, Transport& transport,
@@ -64,13 +65,13 @@ bool exchange(SocketStream& stream, Transport& transport,
 bool handshake(SocketStream& stream, Transport& transport,
                const HostIdentity& identity, HandshakeWorkspace& workspace,
                uint8_t (&session_id)[32], uint32_t deadline) {
-    graphos_secure_zero(session_id, sizeof(session_id));
+    yuanxiangos_secure_zero(session_id, sizeof(session_id));
     const bool ok = exchange(stream, transport, identity, workspace, session_id, deadline);
-    graphos_secure_zero(&workspace, sizeof(workspace));
+    yuanxiangos_secure_zero(&workspace, sizeof(workspace));
     if (!ok) {
         transport.fail();
         stream.clear();
-        graphos_secure_zero(session_id, sizeof(session_id));
+        yuanxiangos_secure_zero(session_id, sizeof(session_id));
     }
     return ok;
 }

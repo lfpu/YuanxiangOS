@@ -3,7 +3,7 @@
 #include "../memory/memory_init.h"
 #include "elf_loader.h"
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Loader {
 namespace {
 
@@ -34,10 +34,10 @@ bool parse_name(uint32_t address, char* name) {
         if (!allowed) return false;
         name[length++] = c;
     }
-    if (source[length] != 0 || length <= 5 || name[0] == '.') return false;
+    if (source[length] != 0 || length <= 4 || name[0] == '.') return false;
     name[length] = 0;
-    const char* extension = name + length - 5;
-    return equal_name(extension, ".gapp");
+    const char* extension = name + length - 4;
+    return equal_name(extension, ".xap");
 }
 
 } // namespace
@@ -119,4 +119,4 @@ const BootApplication* BootModules::at(uint32_t index) {
 }
 
 } // namespace Loader
-} // namespace GraphOS
+} // namespace YuanxiangOS

@@ -1,7 +1,7 @@
-#ifndef GRAPHOS_PLATFORM_AP_MULTI_LOADER_PROBE_H
-#define GRAPHOS_PLATFORM_AP_MULTI_LOADER_PROBE_H
+#ifndef YUANXIANGOS_PLATFORM_AP_MULTI_LOADER_PROBE_H
+#define YUANXIANGOS_PLATFORM_AP_MULTI_LOADER_PROBE_H
 
-#if !defined(GRAPHOS_AP_MULTI_FIXTURE)
+#if !defined(YUANXIANGOS_AP_MULTI_FIXTURE)
 #error Multi-AP loader probe is acceptance-only
 #endif
 
@@ -11,7 +11,7 @@
 #include "cpu_topology.h"
 #include "../port.h"
 
-namespace GraphOS::Platform::ApStartup::MultiLoaderProbe {
+namespace YuanxiangOS::Platform::ApStartup::MultiLoaderProbe {
 
 inline void log(const char* text) {
     while (*text) {
@@ -24,12 +24,12 @@ inline void log(const char* text) {
 
 inline bool requested(const char* text, bool memory_test = false, bool context_test = false, bool execute_test = false, bool timeout_test = false) {
     if (!text) return false;
-    constexpr char prefix[] = "graphos.ap_startup";
-    constexpr char prepare[] = "graphos.ap_startup=multi-prepare";
-    constexpr char memory[] = "graphos.ap_startup=multi-memory";
-    constexpr char context[] = "graphos.ap_startup=multi-context";
-    constexpr char execute[] = "graphos.ap_startup=multi-execute";
-    constexpr char timeout[] = "graphos.ap_startup=multi-timeout";
+    constexpr char prefix[] = "yuanxiangos.ap_startup";
+    constexpr char prepare[] = "yuanxiangos.ap_startup=multi-prepare";
+    constexpr char memory[] = "yuanxiangos.ap_startup=multi-memory";
+    constexpr char context[] = "yuanxiangos.ap_startup=multi-context";
+    constexpr char execute[] = "yuanxiangos.ap_startup=multi-execute";
+    constexpr char timeout[] = "yuanxiangos.ap_startup=multi-timeout";
     if (unsigned(memory_test) + unsigned(context_test) + unsigned(execute_test) + unsigned(timeout_test) > 1) return false;
     const char* required = timeout_test ? timeout : execute_test ? execute : context_test ? context : memory_test ? memory : prepare;
     const unsigned required_length = timeout_test ? sizeof(timeout) - 1 : execute_test ? sizeof(execute) - 1 : context_test ? sizeof(context) - 1 : memory_test ? sizeof(memory) - 1 : sizeof(prepare) - 1;

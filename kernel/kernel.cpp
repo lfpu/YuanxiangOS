@@ -18,19 +18,19 @@
 #include "platform/cpu_topology.h"
 #include "platform/cpu_private_resources_probe.h"
 #include "platform/ap_boot_memory_probe.h"
-#if defined(GRAPHOS_AP_STARTUP_FIXTURE)
+#if defined(YUANXIANGOS_AP_STARTUP_FIXTURE)
 #include "platform/ap_startup_authorization.h"
 #include "platform/ap_boot_fixture_page.h"
 #include "platform/ap_startup_prepare.h"
 #include "platform/ap_startup_publish.h"
 #include "platform/ap_startup_execute.h"
-#if defined(GRAPHOS_AP_MULTI_FIXTURE)
+#if defined(YUANXIANGOS_AP_MULTI_FIXTURE)
 #include "platform/ap_multi_loader_probe.h"
 #include "platform/ap_multi_memory_probe.h"
 #include "platform/ap_multi_context_probe.h"
 #include "platform/ap_multi_publication.h"
 #include "platform/ap_multi_execution.h"
-#if defined(GRAPHOS_SMP_FIXTURE)
+#if defined(YUANXIANGOS_SMP_FIXTURE)
 #include "platform/smp_fixture_authorization.h"
 #endif
 #endif
@@ -48,7 +48,7 @@
 #include "net/virtio_net.h"
 #include "net/link.h"
 #include "net/ipv4.h"
-#if defined(GRAPHOS_USE_LWIP)
+#if defined(YUANXIANGOS_USE_LWIP)
 #include "net/lwip_port/adapter.h"
 #endif
 #include "boot/boot_info.h"
@@ -59,7 +59,7 @@ extern "C" int main() {
     IDT::init();
 
 #if defined(__x86_64__)
-    const bool graphical = GraphOS::Boot::mode() == GraphOS::Boot::Mode::Desktop;
+    const bool graphical = YuanxiangOS::Boot::mode() == YuanxiangOS::Boot::Mode::Desktop;
 #else
     const bool graphical = true;
 #endif
@@ -73,18 +73,18 @@ extern "C" int main() {
 #if defined(__x86_64__)
     // Start the presentation lifecycle after validated framebuffer setup.
     // VGA::init already established a usable software composition buffer.
-    GraphOS::BootPresentation::Presenter boot_presentation;
+    YuanxiangOS::BootPresentation::Presenter boot_presentation;
     boot_presentation.begin(graphical);
     if (graphical) {
-        GraphOS::BootPresentation::attach_checkpoint(
+        YuanxiangOS::BootPresentation::attach_checkpoint(
             [](void* context, const char* status) {
-                static_cast<GraphOS::BootPresentation::Presenter*>(context)->step(status);
+                static_cast<YuanxiangOS::BootPresentation::Presenter*>(context)->step(status);
             }, &boot_presentation);
     }
     boot_presentation.step("Initializing memory management");
 #endif
     // Core initialization must succeed regardless of presentation mode.
-    if (!GraphOS::Memory::initialize(graphical)) {
+    if (!YuanxiangOS::Memory::initialize(graphical)) {
 #if defined(__x86_64__)
         boot_presentation.failure("Memory initialization failed");
 #endif
@@ -96,11 +96,11 @@ extern "C" int main() {
     if (graphical) VGA::show_boot_logo();
 #endif
 #if defined(__x86_64__)
-    GraphOS::Platform::CpuTopology::initialize();
+    YuanxiangOS::Platform::CpuTopology::initialize();
     boot_presentation.step("CPU topology initialized");
     // Prepare and reclaim private AP resources without publishing startup
     // addresses, activating AP descriptors or issuing INIT/SIPI.
-    const bool cpu_resources_ok = GraphOS::Platform::CpuRuntime::PrivateResourceProbe::run();
+    const bool cpu_resources_ok = YuanxiangOS::Platform::CpuRuntime::PrivateResourceProbe::run();
     const char* cpu_resources_message = cpu_resources_ok ?
         "[CPU-RUNTIME] PRIVATE RESOURCE SELF TEST PASS\r\n" :
         "[CPU-RUNTIME] PRIVATE RESOURCE SELF TEST FAILED\r\n";
@@ -121,8 +121,8 @@ extern "C" int main() {
             outb(0x3f8, static_cast<uint8_t>(*fallback++));
         }
     }
-    const auto trampoline = GraphOS::Platform::ApStartup::BootMemoryProbe::inspect();
-    const char* trampoline_message = trampoline.result == GraphOS::Platform::ApStartup::BootMemoryProbe::Result::CandidateFound ?
+    const auto trampoline = YuanxiangOS::Platform::ApStartup::BootMemoryProbe::inspect();
+    const char* trampoline_message = trampoline.result == YuanxiangOS::Platform::ApStartup::BootMemoryProbe::Result::CandidateFound ?
         "[AP-BOOT-MEMORY] CANDIDATE FOUND; NO WRITE AUTHORIZED\r\n" :
         "[AP-BOOT-MEMORY] UNAVAILABLE; AP STARTUP DISABLED\r\n";
     while (*trampoline_message) {
@@ -131,21 +131,21 @@ extern "C" int main() {
         if (spin == 10000u) break;
         outb(0x3f8, static_cast<uint8_t>(*trampoline_message++));
     }
-    GraphOS::Platform::ApicProbe::initialize();
+    YuanxiangOS::Platform::ApicProbe::initialize();
     boot_presentation.step("Platform interrupt controller inspected");
-#if defined(GRAPHOS_AP_STARTUP_FIXTURE)
+#if defined(YUANXIANGOS_AP_STARTUP_FIXTURE)
     // Isolated prerequisite and unpublished trampoline preparation tests.
     // No INIT/SIPI delivery is permitted at this implementation stage.
-    const auto* ap_boot = GraphOS::Boot::info();
+    const auto* ap_boot = YuanxiangOS::Boot::info();
     const char* ap_command_line = ap_boot && (ap_boot->flags & (1u << 2)) ?
         reinterpret_cast<const char*>(static_cast<uintptr_t>(ap_boot->cmdline)) : nullptr;
-#if defined(GRAPHOS_AP_MULTI_FIXTURE)
+#if defined(YUANXIANGOS_AP_MULTI_FIXTURE)
     // No single-AP execution or timeout authorization in the multi-AP image.
     const bool ap_execute_authorized = false;
-    namespace MultiLoaderProbe = GraphOS::Platform::ApStartup::MultiLoaderProbe;
-    namespace MultiMemoryProbe = GraphOS::Platform::ApStartup::MultiMemoryProbe;
-    #if defined(GRAPHOS_SMP_FIXTURE)
-    const bool smp_authorized = GraphOS::Platform::SmpFixture::requested(ap_command_line);
+    namespace MultiLoaderProbe = YuanxiangOS::Platform::ApStartup::MultiLoaderProbe;
+    namespace MultiMemoryProbe = YuanxiangOS::Platform::ApStartup::MultiMemoryProbe;
+    #if defined(YUANXIANGOS_SMP_FIXTURE)
+    const bool smp_authorized = YuanxiangOS::Platform::SmpFixture::requested(ap_command_line);
     MultiLoaderProbe::log(smp_authorized ?
         "[SMP-SYNC-FIXTURE] AUTHORIZED; INDEPENDENT WORK GATE REQUIRED\r\n" :
         "[SMP-SYNC-FIXTURE] DENIED; NO AP STARTED\r\n");
@@ -157,7 +157,7 @@ extern "C" int main() {
     const bool ap_multi_timeout_authorized = MultiLoaderProbe::requested(ap_command_line, false, false, false, true);
     const bool ap_multi_execute_authorized = MultiLoaderProbe::requested(ap_command_line, false, false, true) || ap_multi_timeout_authorized;
 #endif
-#if defined(GRAPHOS_SMP_FIXTURE)
+#if defined(YUANXIANGOS_SMP_FIXTURE)
     const bool ap_multi_memory_authorized = smp_authorized;
     const bool ap_multi_context_authorized = smp_authorized;
     const bool ap_multi_execute_authorized = smp_authorized;
@@ -175,7 +175,7 @@ extern "C" int main() {
         "[AP-MULTI-MEMORY] DENIED; NO WRITE AUTHORIZED\r\n" :
         "[AP-MULTI-MEMORY] FAILED; NO AP STARTED\r\n";
     MultiLoaderProbe::log(multi_memory_message);
-    namespace MultiContextProbe = GraphOS::Platform::ApStartup::MultiContextProbe;
+    namespace MultiContextProbe = YuanxiangOS::Platform::ApStartup::MultiContextProbe;
     const bool multi_memory_verified = multi_memory_result == MultiMemoryProbe::Result::Passed ||
         multi_memory_result == MultiMemoryProbe::Result::NoAuxiliaryCpu;
     const auto multi_context_result = MultiContextProbe::run(ap_multi_context_authorized || ap_multi_execute_authorized, multi_memory_verified);
@@ -187,25 +187,25 @@ extern "C" int main() {
         "[AP-MULTI-CONTEXT] DENIED; NO CONTEXT PREPARED\r\n" :
         "[AP-MULTI-CONTEXT] FAILED; NO AP STARTED\r\n");
 #else
-    const bool ap_execute_authorized = GraphOS::Platform::ApStartup::fixture_requested(ap_command_line, true);
+    const bool ap_execute_authorized = YuanxiangOS::Platform::ApStartup::fixture_requested(ap_command_line, true);
 #endif
-#if defined(GRAPHOS_AP_MULTI_FIXTURE)
+#if defined(YUANXIANGOS_AP_MULTI_FIXTURE)
     const bool ap_timeout_authorized = false;
     const bool ap_authorized = false;
 #else
-    const bool ap_timeout_authorized = GraphOS::Platform::ApStartup::fixture_requested(ap_command_line, true, true);
+    const bool ap_timeout_authorized = YuanxiangOS::Platform::ApStartup::fixture_requested(ap_command_line, true, true);
     const bool ap_authorized = ap_execute_authorized || ap_timeout_authorized ||
-        GraphOS::Platform::ApStartup::fixture_requested(ap_command_line);
+        YuanxiangOS::Platform::ApStartup::fixture_requested(ap_command_line);
 #endif
     const bool ap_fixture_ready = ap_authorized && cpu_resources_ok &&
-        !GraphOS::Boot::state().boot_services_active &&
-        GraphOS::Boot::state().firmware_bits == 0 &&
-        GraphOS::Platform::CpuTopology::status() == GraphOS::Platform::CpuTopology::Status::Ready &&
-        GraphOS::Platform::ApicProbe::status() == GraphOS::Platform::ApicProbe::Status::Ready &&
-        GraphOS::Platform::CpuTopology::runtime_table().count() > 1 &&
-        trampoline.result == GraphOS::Platform::ApStartup::BootMemoryProbe::Result::CandidateFound;
-    namespace FixturePage = GraphOS::Platform::ApStartup::FixturePage;
-    namespace BootMemoryProbe = GraphOS::Platform::ApStartup::BootMemoryProbe;
+        !YuanxiangOS::Boot::state().boot_services_active &&
+        YuanxiangOS::Boot::state().firmware_bits == 0 &&
+        YuanxiangOS::Platform::CpuTopology::status() == YuanxiangOS::Platform::CpuTopology::Status::Ready &&
+        YuanxiangOS::Platform::ApicProbe::status() == YuanxiangOS::Platform::ApicProbe::Status::Ready &&
+        YuanxiangOS::Platform::CpuTopology::runtime_table().count() > 1 &&
+        trampoline.result == YuanxiangOS::Platform::ApStartup::BootMemoryProbe::Result::CandidateFound;
+    namespace FixturePage = YuanxiangOS::Platform::ApStartup::FixturePage;
+    namespace BootMemoryProbe = YuanxiangOS::Platform::ApStartup::BootMemoryProbe;
     const auto dedicated_page = ap_fixture_ready ?
         BootMemoryProbe::inspect(FixturePage::Address) : BootMemoryProbe::Observation{};
     const bool loader_delivery_ok = ap_fixture_ready &&
@@ -233,7 +233,7 @@ extern "C" int main() {
         if (spin == 10000u) break;
         outb(0x3f8, static_cast<uint8_t>(*memory_test_message++));
     }
-    namespace Preparation = GraphOS::Platform::ApStartup::Preparation;
+    namespace Preparation = YuanxiangOS::Platform::ApStartup::Preparation;
     const auto preparation = Preparation::test(memory_test == FixturePage::MemoryTestResult::Passed);
     const char* preparation_message = preparation == Preparation::Result::Passed ?
         "[AP-PREPARE] TRAMPOLINE CONTEXT PASS; UNARMED; RESOURCES RECLAIMED\r\n" :
@@ -256,7 +256,7 @@ extern "C" int main() {
         outb(0x3f8, static_cast<uint8_t>(*ap_fixture_message++));
     }
 #endif
-    const bool hpet_parser_ok = GraphOS::Boot::ACPI::hpet_self_test();
+    const bool hpet_parser_ok = YuanxiangOS::Boot::ACPI::hpet_self_test();
     const char* hpet_message = hpet_parser_ok ? "[HPET] PARSER SELF TEST PASS\r\n" : "[HPET] PARSER SELF TEST FAILED\r\n";
     while (*hpet_message) {
         unsigned spin = 0;
@@ -264,31 +264,31 @@ extern "C" int main() {
         if (spin == 10000u) break;
         outb(0x3f8, static_cast<uint8_t>(*hpet_message++));
     }
-    if (hpet_parser_ok) GraphOS::Platform::HpetProbe::initialize();
-    GraphOS::Platform::PCI::initialize_inventory();
+    if (hpet_parser_ok) YuanxiangOS::Platform::HpetProbe::initialize();
+    YuanxiangOS::Platform::PCI::initialize_inventory();
     boot_presentation.step("PCI inventory initialized");
-    GraphOS::Boot::report_hardware();
+    YuanxiangOS::Boot::report_hardware();
 #endif
     if (graphical) {
         Keyboard::init();
         Mouse::init();
 #if defined(__x86_64__)
-        GraphOS::Boot::report_input();
+        YuanxiangOS::Boot::report_input();
 #endif
     }
     FS::init();
 #if defined(__x86_64__)
-    if (!GraphOS::Vfs::EmbeddedFs::initialize()) {
+    if (!YuanxiangOS::Vfs::EmbeddedFs::initialize()) {
         boot_presentation.failure("Embedded filesystem initialization failed");
         while (true) asm volatile("cli; hlt");
     }
     boot_presentation.step("Embedded filesystem initialized");
     // Discover executable identities independently of desktop presentation.
     // Rejected applications remain unavailable through the shared registry.
-    GraphOS::Loader::discover_executables();
+    YuanxiangOS::Loader::discover_executables();
     boot_presentation.step("Application discovery completed");
 #endif
-    if (!GraphOS::Process::run_user_probe_test()) {
+    if (!YuanxiangOS::Process::run_user_probe_test()) {
 #if defined(__x86_64__)
         boot_presentation.failure("User-mode runtime probe failed");
 #endif
@@ -300,52 +300,52 @@ extern "C" int main() {
 #if defined(__x86_64__)
     // Storage is optional and independent of the presentation mode.
     // The initial block backend never writes to attached media.
-    GraphOS::Storage::VirtioBlk::initialize();
+    YuanxiangOS::Storage::VirtioBlk::initialize();
     boot_presentation.step("Storage initialization attempted");
     // No supported Ethernet device is a valid configuration.
     bool network_registered = false;
-    if (GraphOS::Net::E1000::initialize()
-#if defined(GRAPHOS_VIRTIO_LIFECYCLE_FIXTURE)
-        && GraphOS::Net::E1000::lifecycle_test()
+    if (YuanxiangOS::Net::E1000::initialize()
+#if defined(YUANXIANGOS_VIRTIO_LIFECYCLE_FIXTURE)
+        && YuanxiangOS::Net::E1000::lifecycle_test()
 #endif
     ) {
-        network_registered = GraphOS::Net::Link::register_driver({
-            GraphOS::Net::E1000::link_up,
-            GraphOS::Net::E1000::mac_address,
-            GraphOS::Net::E1000::transmit,
-            GraphOS::Net::E1000::poll,
-            GraphOS::Net::E1000::wake_delay_ns
+        network_registered = YuanxiangOS::Net::Link::register_driver({
+            YuanxiangOS::Net::E1000::link_up,
+            YuanxiangOS::Net::E1000::mac_address,
+            YuanxiangOS::Net::E1000::transmit,
+            YuanxiangOS::Net::E1000::poll,
+            YuanxiangOS::Net::E1000::wake_delay_ns
         });
-        if (!network_registered) GraphOS::Net::E1000::stop_before_attach();
-    } else if (GraphOS::Net::VirtioNet::initialize()
-#if defined(GRAPHOS_VIRTIO_LIFECYCLE_FIXTURE)
-               && GraphOS::Net::VirtioNet::lifecycle_test()
+        if (!network_registered) YuanxiangOS::Net::E1000::stop_before_attach();
+    } else if (YuanxiangOS::Net::VirtioNet::initialize()
+#if defined(YUANXIANGOS_VIRTIO_LIFECYCLE_FIXTURE)
+               && YuanxiangOS::Net::VirtioNet::lifecycle_test()
 #endif
     ) {
-        network_registered = GraphOS::Net::Link::register_driver({
-            GraphOS::Net::VirtioNet::link_up,
-            GraphOS::Net::VirtioNet::mac_address,
-            GraphOS::Net::VirtioNet::transmit,
-            GraphOS::Net::VirtioNet::poll,
-            GraphOS::Net::VirtioNet::wake_delay_ns
+        network_registered = YuanxiangOS::Net::Link::register_driver({
+            YuanxiangOS::Net::VirtioNet::link_up,
+            YuanxiangOS::Net::VirtioNet::mac_address,
+            YuanxiangOS::Net::VirtioNet::transmit,
+            YuanxiangOS::Net::VirtioNet::poll,
+            YuanxiangOS::Net::VirtioNet::wake_delay_ns
         });
-        if (!network_registered) GraphOS::Net::VirtioNet::shutdown();
+        if (!network_registered) YuanxiangOS::Net::VirtioNet::shutdown();
     }
     if (network_registered) {
-        const auto* boot = GraphOS::Boot::info();
+        const auto* boot = YuanxiangOS::Boot::info();
         const char* command_line = nullptr;
         if (boot && (boot->flags & (1u << 2))) {
             command_line = reinterpret_cast<const char*>(static_cast<uintptr_t>(boot->cmdline));
         }
-        const bool static_configured = GraphOS::Net::IPv4::configure_from_boot(command_line);
-#if defined(GRAPHOS_USE_LWIP)
+        const bool static_configured = YuanxiangOS::Net::IPv4::configure_from_boot(command_line);
+#if defined(YUANXIANGOS_USE_LWIP)
         // Standard boot uses DHCP; preserve explicit static configurations.
         // Invalid or conflicting explicit configuration must not fall back to DHCP.
-        if (GraphOS::Net::IPv4::dhcp_requested(command_line) || GraphOS::Net::IPv4::default_dhcp_requested(command_line)) {
-            GraphOS::Net::Lwip::initialize(0, 0, 0);
+        if (YuanxiangOS::Net::IPv4::dhcp_requested(command_line) || YuanxiangOS::Net::IPv4::default_dhcp_requested(command_line)) {
+            YuanxiangOS::Net::Lwip::initialize(0, 0, 0);
         } else if (static_configured) {
-            GraphOS::Net::Lwip::initialize(GraphOS::Net::IPv4::address(),
-                GraphOS::Net::IPv4::netmask(), GraphOS::Net::IPv4::gateway());
+            YuanxiangOS::Net::Lwip::initialize(YuanxiangOS::Net::IPv4::address(),
+                YuanxiangOS::Net::IPv4::netmask(), YuanxiangOS::Net::IPv4::gateway());
         }
 #else
         (void)static_configured;
@@ -356,7 +356,7 @@ extern "C" int main() {
     boot_presentation.step(network_registered ? "Network device registered" : "No network device registered");
     // Trusted init seals the service registry before entering core runtime.
     // Optional services may be unconfigured, but registry failure is fatal.
-    const bool services_ready = GraphOS::Services::Manager::initialize();
+    const bool services_ready = YuanxiangOS::Services::Manager::initialize();
     const char* services_message = services_ready ? "[INIT] SERVICE REGISTRY SEALED\r\n" : "[INIT] SERVICE REGISTRY FAILED\r\n";
     while (*services_message) {
         unsigned spin = 0;
@@ -371,21 +371,21 @@ extern "C" int main() {
     boot_presentation.step("Service registry sealed");
 #endif
 #if defined(__x86_64__)
-    GraphOS::Platform::ApicIrq::configure_from_boot();
-    GraphOS::Platform::ClockSource::configure_from_boot();
+    YuanxiangOS::Platform::ApicIrq::configure_from_boot();
+    YuanxiangOS::Platform::ClockSource::configure_from_boot();
 #endif
     IDT::enable_interrupts();
 #if defined(__x86_64__)
     boot_presentation.runtime_clock_ready();
     boot_presentation.step("Interrupt delivery enabled");
-    GraphOS::Platform::ApicIrq::verify_timer();
-#if defined(GRAPHOS_MSI_PROBE_FIXTURE)
- GraphOS::Platform::MsiProbe::run();
+    YuanxiangOS::Platform::ApicIrq::verify_timer();
+#if defined(YUANXIANGOS_MSI_PROBE_FIXTURE)
+ YuanxiangOS::Platform::MsiProbe::run();
 #endif
-    const bool boot_clock_verified = GraphOS::Platform::ClockSource::verify();
+    const bool boot_clock_verified = YuanxiangOS::Platform::ClockSource::verify();
     boot_presentation.step(boot_clock_verified ? "System clock verified" : "System clock verification reported a fallback");
-#if defined(GRAPHOS_AP_STARTUP_FIXTURE)
-    namespace ApExecution = GraphOS::Platform::ApStartup::Execution;
+#if defined(YUANXIANGOS_AP_STARTUP_FIXTURE)
+    namespace ApExecution = YuanxiangOS::Platform::ApStartup::Execution;
     const auto ap_execution = ApExecution::run((ap_execute_authorized || ap_timeout_authorized) &&
         preparation == Preparation::Result::Passed, ap_timeout_authorized);
     ApExecution::log(ap_execution == ApExecution::Result::Parked ?
@@ -393,16 +393,16 @@ extern "C" int main() {
         ap_execution == ApExecution::Result::Denied ?
         "[AP-EXECUTE] DENIED; BSP RETAINED\r\n" :
         "[AP-EXECUTE] FAILED; BSP RETAINED\r\n");
-#if defined(GRAPHOS_AP_MULTI_FIXTURE)
-    namespace MultiExecution = GraphOS::Platform::ApStartup::MultiExecution;
+#if defined(YUANXIANGOS_AP_MULTI_FIXTURE)
+    namespace MultiExecution = YuanxiangOS::Platform::ApStartup::MultiExecution;
     const bool multi_context_verified = multi_context_result == MultiContextProbe::Result::Passed ||
         multi_context_result == MultiContextProbe::Result::NoAuxiliaryCpu;
-#if defined(GRAPHOS_SMP_FIXTURE)
-    namespace SmpFixture = GraphOS::Platform::SmpFixture;
-    const auto& smp_table = GraphOS::Platform::CpuTopology::runtime_table();
+#if defined(YUANXIANGOS_SMP_FIXTURE)
+    namespace SmpFixture = YuanxiangOS::Platform::SmpFixture;
+    const auto& smp_table = YuanxiangOS::Platform::CpuTopology::runtime_table();
     const bool smp_prepared = smp_authorized && multi_context_verified &&
-        GraphOS::Platform::ApicIrq::active() && GraphOS::Platform::ApicIrq::enabled(0) &&
-        SmpFixture::prepare(smp_table, GraphOS::Memory::VirtualMemory::kernel_directory()) &&
+        YuanxiangOS::Platform::ApicIrq::active() && YuanxiangOS::Platform::ApicIrq::enabled(0) &&
+        SmpFixture::prepare(smp_table, YuanxiangOS::Memory::VirtualMemory::kernel_directory()) &&
         SmpFixture::IpiAcceptance::prepare(smp_table.count(),
             SmpFixture::tlb_timeout_mode(ap_command_line) == SmpFixture::TlbTimeoutMode::Enabled);
     MultiLoaderProbe::log(smp_prepared ?
@@ -421,14 +421,14 @@ extern "C" int main() {
         multi_execution == MultiExecution::Result::Denied ?
         "[AP-MULTI-EXECUTE] DENIED; BSP RETAINED\r\n" :
         "[AP-MULTI-EXECUTE] FAILED; BSP RETAINED\r\n");
-#if defined(GRAPHOS_SMP_FIXTURE)
+#if defined(YUANXIANGOS_SMP_FIXTURE)
     const bool smp_started = smp_prepared &&
         (multi_execution == MultiExecution::Result::Parked ||
          (smp_table.count() == 1 && multi_execution == MultiExecution::Result::NoAuxiliaryCpu));
     const bool smp_passed = smp_started && SmpFixture::execute_all(smp_table.count());
     if (!smp_passed) {
  char restricted_diag[] = "[SMP-MANAGER-DIAG] CHECKPOINT=0\r\n";
- restricted_diag[sizeof("[SMP-MANAGER-DIAG] CHECKPOINT=")-1] = static_cast<char>('0' + GraphOS::Process::RestrictedDispatch64::checkpoint());
+ restricted_diag[sizeof("[SMP-MANAGER-DIAG] CHECKPOINT=")-1] = static_cast<char>('0' + YuanxiangOS::Process::RestrictedDispatch64::checkpoint());
  MultiLoaderProbe::log(restricted_diag);
         SmpFixture::gate.abort();
         SmpFixture::IpiAcceptance::abort();
@@ -594,17 +594,17 @@ extern "C" int main() {
     }
 #endif
 #endif
-    GraphOS::Platform::CpuTopology::report_ap_startup_state();
+    YuanxiangOS::Platform::CpuTopology::report_ap_startup_state();
 #endif
-    GraphOS::Platform::ApicTimer::initialize();
+    YuanxiangOS::Platform::ApicTimer::initialize();
     // Handoff is controlled exclusively by the existing boot sequence.
     // Never wait for the decorative timeline to complete.
-    GraphOS::BootPresentation::detach_checkpoint();
+    YuanxiangOS::BootPresentation::detach_checkpoint();
     boot_presentation.finish();
     if (graphical) GUI::init();
-    GraphOS::Net::E1000::configure_interrupts_from_boot();
-    GraphOS::Net::VirtioNet::configure_interrupts_from_boot();
-    GraphOS::Runtime::run(graphical ? &GUI::presentation_step : nullptr);
+    YuanxiangOS::Net::E1000::configure_interrupts_from_boot();
+    YuanxiangOS::Net::VirtioNet::configure_interrupts_from_boot();
+    YuanxiangOS::Runtime::run(graphical ? &GUI::presentation_step : nullptr);
 #else
     GUI::init();
     GUI::run();

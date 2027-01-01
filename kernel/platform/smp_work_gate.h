@@ -1,11 +1,11 @@
-#ifndef GRAPHOS_PLATFORM_SMP_WORK_GATE_H
-#define GRAPHOS_PLATFORM_SMP_WORK_GATE_H
+#ifndef YUANXIANGOS_PLATFORM_SMP_WORK_GATE_H
+#define YUANXIANGOS_PLATFORM_SMP_WORK_GATE_H
 
 #include <stdint.h>
 #include "cpu_runtime_table.h"
 #include "../sync/atomic.h"
 
-namespace GraphOS::Platform::SmpFixture {
+namespace YuanxiangOS::Platform::SmpFixture {
 
 constexpr uint32_t WorkerMask = (1u << CpuRuntime::MaxRuntimeCpus) - 1u;
 

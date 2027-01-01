@@ -1,6 +1,6 @@
 #include "apic_topology.h"
 
-namespace GraphOS::Platform {
+namespace YuanxiangOS::Platform {
 
 bool validate_ioapic_ranges(const IoApicRange* ranges, uint32_t count) {
     if (!ranges || !count || count > Boot::ACPI::MaxIoControllers) return false;

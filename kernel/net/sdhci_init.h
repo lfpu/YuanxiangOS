@@ -1,8 +1,8 @@
-#ifndef GRAPHOS_SDHCI_INIT_H
-#define GRAPHOS_SDHCI_INIT_H
+#ifndef YUANXIANGOS_SDHCI_INIT_H
+#define YUANXIANGOS_SDHCI_INIT_H
 #include "sdhci_command.h"
 
-namespace GraphOS::Net::SDHCI {
+namespace YuanxiangOS::Net::SDHCI {
 struct HostControlIO {
     CommandIO registers;
     void (*write8)(void*, uint16_t, uint8_t);

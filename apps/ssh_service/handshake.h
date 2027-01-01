@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_SSH_HANDSHAKE_H
-#define GRAPHOS_SSH_HANDSHAKE_H
+#ifndef YUANXIANGOS_SSH_HANDSHAKE_H
+#define YUANXIANGOS_SSH_HANDSHAKE_H
 #include "socket_stream.h"
 #include "server_exchange.h"
 
-namespace GraphOS::SSH {
+namespace YuanxiangOS::SSH {
 
 // Large session workspace: allocate in static user-space storage, not on stack.
 struct HandshakeWorkspace {

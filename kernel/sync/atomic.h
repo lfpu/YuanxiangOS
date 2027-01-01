@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_SYNC_ATOMIC_H
-#define GRAPHOS_SYNC_ATOMIC_H
+#ifndef YUANXIANGOS_SYNC_ATOMIC_H
+#define YUANXIANGOS_SYNC_ATOMIC_H
 
 #include <stdint.h>
 
-namespace GraphOS::Sync {
+namespace YuanxiangOS::Sync {
 
 // Native x86 synchronization primitives use naturally aligned,
 // always-lock-free unsigned integer types. AMD64 supports 32-bit and

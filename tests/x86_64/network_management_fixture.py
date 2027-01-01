@@ -41,7 +41,7 @@ def wait_state(console, expected, timeout=30):
 
 def exercise_network(console, qmp_port, ssh, client):
     console.wait('[SERIAL-MGMT] LOCAL ADMIN ENABLED')
-    console.wait('graphos-admin> ')
+    console.wait('yuanxiangos-admin> ')
     listing = console.command('service list')
     assert '1 ssh' in listing and '2 network' in listing, listing
     wait_state(console, 'Running')
@@ -64,24 +64,24 @@ def exercise_network(console, qmp_port, ssh, client):
     with socket.create_connection(('127.0.0.1', qmp_port), timeout=10) as connection:
         with connection.makefile('rwb') as stream:
             qmp = Qmp(stream)
-            qmp.execute('set_link', {'name': 'graphosnic', 'up': False})
+            qmp.execute('set_link', {'name': 'yuanxiangosnic', 'up': False})
             try:
                 wait_state(console, 'Starting')
-                result = ssh(client, 'graphos', 'version')
+                result = ssh(client, 'yuanxiangos', 'version')
                 assert result.returncode != 0, 'SSH unexpectedly available while link is down'
                 assert console.process.poll() is None
             finally:
-                qmp.execute('set_link', {'name': 'graphosnic', 'up': True})
+                qmp.execute('set_link', {'name': 'yuanxiangosnic', 'up': True})
             wait_state(console, 'Running')
     deadline = time.monotonic() + 45
     while time.monotonic() < deadline:
-        result = ssh(client, 'graphos', 'version')
-        if result.returncode == 0 and 'GraphOS' in result.stdout:
+        result = ssh(client, 'yuanxiangos', 'version')
+        if result.returncode == 0 and 'YuanxiangOS' in result.stdout:
             break
         time.sleep(0.5)
     else:
         raise RuntimeError('SSH failed to recover after network link restoration')
     for _ in range(3):
-        result = ssh(client, 'graphos', 'version')
-        assert result.returncode == 0 and 'GraphOS' in result.stdout, result.stderr
+        result = ssh(client, 'yuanxiangos', 'version')
+        assert result.returncode == 0 and 'YuanxiangOS' in result.stdout, result.stderr
     print('[PASS] Network Manager actual link down/up, infrastructure control rejection and authenticated SSH recovery', flush=True)

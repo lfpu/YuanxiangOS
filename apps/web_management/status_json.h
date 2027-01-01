@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_WEB_STATUS_JSON_H
-#define GRAPHOS_WEB_STATUS_JSON_H
+#ifndef YUANXIANGOS_WEB_STATUS_JSON_H
+#define YUANXIANGOS_WEB_STATUS_JSON_H
 
-#include <graphos/server_snapshot.h>
+#include <yuanxiangos/server_snapshot.h>
 #include "response.h"
 
-namespace GraphOS::Web {
+namespace YuanxiangOS::Web {
 
 // Encode only an explicitly authorized, validated server snapshot.
 // This function does not perform authentication or grant capabilities.

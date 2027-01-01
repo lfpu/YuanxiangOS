@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_EXECUTION_MANAGER_H
-#define GRAPHOS_EXECUTION_MANAGER_H
+#ifndef YUANXIANGOS_EXECUTION_MANAGER_H
+#define YUANXIANGOS_EXECUTION_MANAGER_H
 
 #include "../loader/application_registry.h"
 #include "process.h"
 
-namespace GraphOS::Process {
+namespace YuanxiangOS::Process {
 
 // Trusted BSP main-context execution transactions. PIDs are non-recycled
 // identities. No application receives supervisor authority through this API.

@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_FILE_DISPLAY_POLICY_H
-#define GRAPHOS_FILE_DISPLAY_POLICY_H
+#ifndef YUANXIANGOS_FILE_DISPLAY_POLICY_H
+#define YUANXIANGOS_FILE_DISPLAY_POLICY_H
 
 #include "file_open_policy.h"
 
-namespace GraphOS::FileDisplayPolicy {
+namespace YuanxiangOS::FileDisplayPolicy {
 
 // Presentation metadata only. Never use these categories to authorize execution.
 enum class Kind : uint8_t {
@@ -30,12 +30,12 @@ inline Kind classify(const FS::Entry* entry, FileOpenPolicy::Decision decision, 
     if (decision.action == Action::Launch) return Kind::Application;
     if (decision.action == Action::NotLaunchable) {
         if (lookup) {
-            if (entry == lookup("/Applications/SSHService.gapp") ||
-                entry == lookup("/Applications/HTTPService.gapp") ||
-                entry == lookup("/Applications/WebManagement.gapp")) return Kind::Service;
-            if (entry == lookup("/Applications/ShellWorker.gapp")) return Kind::System;
-            if (entry == lookup("/Applications/Counter.gapp") ||
-                entry == lookup("/Applications/UserProbe.gapp")) return Kind::Diagnostic;
+            if (entry == lookup("/Applications/SSHService.xap") ||
+                entry == lookup("/Applications/HTTPService.xap") ||
+                entry == lookup("/Applications/WebManagement.xap")) return Kind::Service;
+            if (entry == lookup("/Applications/ShellWorker.xap")) return Kind::System;
+            if (entry == lookup("/Applications/Counter.xap") ||
+                entry == lookup("/Applications/UserProbe.xap")) return Kind::Diagnostic;
         }
         return Kind::Package;
     }

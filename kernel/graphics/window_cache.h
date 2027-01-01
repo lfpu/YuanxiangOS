@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_WINDOW_CACHE_H
-#define GRAPHOS_WINDOW_CACHE_H
+#ifndef YUANXIANGOS_WINDOW_CACHE_H
+#define YUANXIANGOS_WINDOW_CACHE_H
 #include <stdint.h>
 #include "../vga.h"
 #include "../memory/physical_memory.h"
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Graphics {
 
 // Bounded cache for opaque window clients during title-bar dragging.

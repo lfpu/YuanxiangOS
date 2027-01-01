@@ -1,8 +1,8 @@
-#ifndef GRAPHOS_FRAME_DAMAGE_H
-#define GRAPHOS_FRAME_DAMAGE_H
+#ifndef YUANXIANGOS_FRAME_DAMAGE_H
+#define YUANXIANGOS_FRAME_DAMAGE_H
 #include <stdint.h>
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Graphics {
 
 // Compare the desired frame against a RAM shadow of the target scanout page.

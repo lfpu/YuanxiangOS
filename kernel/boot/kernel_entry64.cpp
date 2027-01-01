@@ -39,14 +39,14 @@ void serial_text(const char* text) {
 extern "C" [[noreturn]] void kernel_entry64(uint32_t magic, uintptr_t address) {
     serial_initialize();
     serial_text("[BOOT64] Native AMD64 kernel entry\r\n");
-    if (!GraphOS::Boot::normalize(magic, address)) {
+    if (!YuanxiangOS::Boot::normalize(magic, address)) {
         serial_text("[BOOT64] FAIL: invalid Multiboot2 information\r\n");
         halt();
     }
     // Bootstrap paging still maps the first physical page here.
     // Permanent VMM initialization must continue to leave it unmapped.
-    GraphOS::Boot::capture_legacy_memory_bounds();
-    const uintptr_t normalized = reinterpret_cast<uintptr_t>(GraphOS::Boot::info());
+    YuanxiangOS::Boot::capture_legacy_memory_bounds();
+    const uintptr_t normalized = reinterpret_cast<uintptr_t>(YuanxiangOS::Boot::info());
     if (!normalized || normalized > UINT32_MAX) {
         serial_text("[BOOT64] FAIL: normalized boot view outside compatibility range\r\n");
         halt();
@@ -55,19 +55,19 @@ extern "C" [[noreturn]] void kernel_entry64(uint32_t magic, uintptr_t address) {
     // The actual firmware handoff remains Multiboot2.
     multiboot_info_ptr = static_cast<uint32_t>(normalized);
     multiboot_boot_magic = MultibootBootMagic;
-    if (!GraphOS::X86::GDT::initialize(reinterpret_cast<uintptr_t>(stack_top))) {
+    if (!YuanxiangOS::X86::GDT::initialize(reinterpret_cast<uintptr_t>(stack_top))) {
         serial_text("[BOOT64] FAIL: GDT or TSS initialization\r\n");
         halt();
     }
     serial_text("[BOOT64] Multiboot2 normalized; GDT64 ready\r\n");
     serial_text("[CPU-RUNTIME] BSP GDT TSS IST ACTIVE PASS\r\n");
-    const auto& boot_state = GraphOS::Boot::state();
+    const auto& boot_state = YuanxiangOS::Boot::state();
     if (boot_state.firmware_bits == 64) serial_text("[BOOT64] Firmware: UEFI x64\r\n");
     else if (boot_state.firmware_bits == 32) serial_text("[BOOT64] Firmware: UEFI IA32\r\n");
     else serial_text("[BOOT64] Firmware: no EFI system table reported\r\n");
-    if (GraphOS::Boot::mode() == GraphOS::Boot::Mode::Headless) {
+    if (YuanxiangOS::Boot::mode() == YuanxiangOS::Boot::Mode::Headless) {
         serial_text("[BOOT64] Mode: HEADLESS\r\n");
-    } else if (!GraphOS::Boot::state().framebuffer_available) {
+    } else if (!YuanxiangOS::Boot::state().framebuffer_available) {
         serial_text("[BOOT64] No supported firmware framebuffer\r\n");
         if (boot_state.firmware_bits) {
             serial_text("[BOOT64] Safe stop: legacy VGA fallback is not assumed on UEFI hardware\r\n");

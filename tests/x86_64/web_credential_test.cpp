@@ -8,7 +8,7 @@ extern "C" double web_test_cpu_ms(void);
 #include <wolfssl/wolfcrypt/settings.h>
 #include <wolfssl/wolfcrypt/memory.h>
 
-using namespace GraphOS::Web;
+using namespace YuanxiangOS::Web;
 
 namespace {
 TLS::BoundedHeap heap;

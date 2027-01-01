@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_VFS_PATH_H
-#define GRAPHOS_VFS_PATH_H
+#ifndef YUANXIANGOS_VFS_PATH_H
+#define YUANXIANGOS_VFS_PATH_H
 
 #include "vfs.h"
 
-namespace GraphOS::Vfs::Path {
+namespace YuanxiangOS::Vfs::Path {
 
 constexpr char fold(char value) {
     return value >= 'a' && value <= 'z' ? char(value - 'a' + 'A') : value;

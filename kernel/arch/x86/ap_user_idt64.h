@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_X86_AP_USER_IDT64_H
-#define GRAPHOS_X86_AP_USER_IDT64_H
+#ifndef YUANXIANGOS_X86_AP_USER_IDT64_H
+#define YUANXIANGOS_X86_AP_USER_IDT64_H
 
 #include "ap_exception_idt64.h"
 
-namespace GraphOS::X86 {
+namespace YuanxiangOS::X86 {
 
 // Restricted user execution table. Only the dedicated software interrupt
 // is callable from CPL3. Ordinary user exceptions use the private RSP0;

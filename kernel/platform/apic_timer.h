@@ -1,8 +1,8 @@
-#ifndef GRAPHOS_PLATFORM_APIC_TIMER_H
-#define GRAPHOS_PLATFORM_APIC_TIMER_H
+#ifndef YUANXIANGOS_PLATFORM_APIC_TIMER_H
+#define YUANXIANGOS_PLATFORM_APIC_TIMER_H
 #include <stdint.h>
 
-namespace GraphOS::Platform::ApicTimer {
+namespace YuanxiangOS::Platform::ApicTimer {
 
 enum class Status : uint8_t {
     Uninitialized,
@@ -31,7 +31,7 @@ bool initialize();
 Status status();
 // Called from the acknowledged PIT interrupt path on the single BSP.
 void on_pit_watchdog();
-#if defined(GRAPHOS_CLOCK_EVENT_FAULT_FIXTURE)
+#if defined(YUANXIANGOS_CLOCK_EVENT_FAULT_FIXTURE)
 void fault_test_run();
 #endif
 const Info* info();

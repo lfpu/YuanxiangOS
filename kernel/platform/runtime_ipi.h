@@ -1,12 +1,12 @@
-#ifndef GRAPHOS_PLATFORM_RUNTIME_IPI_H
-#define GRAPHOS_PLATFORM_RUNTIME_IPI_H
+#ifndef YUANXIANGOS_PLATFORM_RUNTIME_IPI_H
+#define YUANXIANGOS_PLATFORM_RUNTIME_IPI_H
 
 #include <stdint.h>
 #include "cpu_runtime_table.h"
 #include "msi_vector_registry.h"
 #include "clock_event.h"
 
-namespace GraphOS::Platform::RuntimeIpi {
+namespace YuanxiangOS::Platform::RuntimeIpi {
 
 // Reserve two dedicated fixed-delivery vectors. Hardware gates must be
 // installed separately before delivery is authorized. These are not SIPIs.

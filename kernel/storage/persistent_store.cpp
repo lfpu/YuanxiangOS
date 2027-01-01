@@ -1,7 +1,7 @@
 #include "persistent_store.h"
 #include "update_fixture_store_policy.h"
 
-namespace GraphOS::Storage::Persistent {
+namespace YuanxiangOS::Storage::Persistent {
 namespace {
 
 static_assert(RegionSectors == RegionPolicy::Sectors);
@@ -10,7 +10,7 @@ static_assert(SectorSize == SectorBytes);
 // One live owner for the reserved disposable write region.
 Store* owner = nullptr;
 
-#if defined(GRAPHOS_BLOCK_WRITE_FIXTURE)
+#if defined(YUANXIANGOS_BLOCK_WRITE_FIXTURE)
 BarrierHook barrier_hook = nullptr;
 #endif
 
@@ -154,7 +154,7 @@ Status commit_staged(Store& store, uint32_t length) {
     status = flush(store);
     if (status != Status::Ok) return failed_commit(store, status);
 
-#if defined(GRAPHOS_BLOCK_WRITE_FIXTURE)
+#if defined(YUANXIANGOS_BLOCK_WRITE_FIXTURE)
     if (barrier_hook) barrier_hook(1, record.sequence);
 #endif
 
@@ -166,7 +166,7 @@ Status commit_staged(Store& store, uint32_t length) {
     status = flush(store);
     if (status != Status::Ok) return failed_commit(store, status);
 
-#if defined(GRAPHOS_BLOCK_WRITE_FIXTURE)
+#if defined(YUANXIANGOS_BLOCK_WRITE_FIXTURE)
     if (barrier_hook) barrier_hook(2, record.sequence);
 #endif
 
@@ -180,7 +180,7 @@ Status commit_staged(Store& store, uint32_t length) {
     if (!BlockDevice::media_current(store.device, store.generation))
         return failed_commit(store, Status::DeviceFailed);
 
-#if defined(GRAPHOS_BLOCK_WRITE_FIXTURE)
+#if defined(YUANXIANGOS_BLOCK_WRITE_FIXTURE)
     if (barrier_hook) barrier_hook(3, record.sequence);
 #endif
 
@@ -195,7 +195,7 @@ Status commit_staged(Store& store, uint32_t length) {
 
 } // namespace
 
-#if defined(GRAPHOS_BLOCK_WRITE_FIXTURE)
+#if defined(YUANXIANGOS_BLOCK_WRITE_FIXTURE)
 void set_barrier_hook(BarrierHook hook) {
     barrier_hook = hook;
 }
@@ -300,4 +300,4 @@ void close(Store& store) {
     clear_state(store);
 }
 
-} // namespace GraphOS::Storage::Persistent
+} // namespace YuanxiangOS::Storage::Persistent

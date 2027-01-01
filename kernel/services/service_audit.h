@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_SERVICE_AUDIT_H
-#define GRAPHOS_SERVICE_AUDIT_H
+#ifndef YUANXIANGOS_SERVICE_AUDIT_H
+#define YUANXIANGOS_SERVICE_AUDIT_H
 
 #include <stdint.h>
 
-namespace GraphOS::Services::Audit {
+namespace YuanxiangOS::Services::Audit {
 
 constexpr uint32_t Capacity = 64;
 

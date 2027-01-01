@@ -1,8 +1,8 @@
-#ifndef GRAPHOS_SSH_ENCRYPTED_PACKET_H
-#define GRAPHOS_SSH_ENCRYPTED_PACKET_H
+#ifndef YUANXIANGOS_SSH_ENCRYPTED_PACKET_H
+#define YUANXIANGOS_SSH_ENCRYPTED_PACKET_H
 #include "packet.h"
 
-namespace GraphOS::SSH {
+namespace YuanxiangOS::SSH {
 
 constexpr uint32_t AuthenticationTagBytes = 16;
 constexpr uint32_t MaxEncryptedPacketBytes = MaxPacketBytes + AuthenticationTagBytes;

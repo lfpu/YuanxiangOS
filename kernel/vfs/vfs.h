@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_VFS_H
-#define GRAPHOS_VFS_H
+#ifndef YUANXIANGOS_VFS_H
+#define YUANXIANGOS_VFS_H
 
 #include <stdint.h>
 
-namespace GraphOS::Vfs {
+namespace YuanxiangOS::Vfs {
 
 constexpr uint32_t PathCapacity = 256;
 constexpr uint32_t NameCapacity = 32;

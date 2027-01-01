@@ -50,9 +50,9 @@ def build(name, definition=None):
 def main():
     WORK.mkdir(parents=True, exist_ok=True)
     images = {
-        'Confirmed': (build('confirmed', 'GRAPHOS_UPDATE_CONFIRMED_PROBE'), 41, 1),
+        'Confirmed': (build('confirmed', 'YUANXIANGOS_UPDATE_CONFIRMED_PROBE'), 41, 1),
         'Candidate': (build('candidate'), 42, 1),
-        'Recovery': (build('recovery', 'GRAPHOS_UPDATE_RECOVERY_PROBE'), 43, 2),
+        'Recovery': (build('recovery', 'YUANXIANGOS_UPDATE_RECOVERY_PROBE'), 43, 2),
     }
     assert len({hashlib.sha256(image).digest() for image, _, _ in images.values()}) == 3
     with tempfile.TemporaryDirectory(prefix='signing-', dir=WORK) as directory:

@@ -2,7 +2,7 @@
 #include <cassert>
 #include <cstdio>
 
-using namespace GraphOS::Platform::CpuPower;
+using namespace YuanxiangOS::Platform::CpuPower;
 
 static void verify_policy(const Capabilities& caps) {
     const auto policy=conservative_policy(caps);

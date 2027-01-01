@@ -1,6 +1,6 @@
 #include "auth_session.h"
 
-namespace GraphOS::SSH {
+namespace YuanxiangOS::SSH {
 namespace {
 constexpr unsigned MaxRequests = 16;
 constexpr unsigned MaxFailures = 5;

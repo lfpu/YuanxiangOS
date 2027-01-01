@@ -1,16 +1,16 @@
-#ifndef GRAPHOS_NET_E1000_H
-#define GRAPHOS_NET_E1000_H
+#ifndef YUANXIANGOS_NET_E1000_H
+#define YUANXIANGOS_NET_E1000_H
 
 #include <stdint.h>
 
-namespace GraphOS::Net::E1000 {
+namespace YuanxiangOS::Net::E1000 {
 
 // Kernel main context only. Frame lengths exclude the Ethernet FCS.
 constexpr uint16_t MaxFrameBytes = 1514;
 bool initialize();
 // Main context only, before Link/lwIP attachment and IRQ subscription.
 bool stop_before_attach();
-#if defined(GRAPHOS_VIRTIO_LIFECYCLE_FIXTURE)
+#if defined(YUANXIANGOS_VIRTIO_LIFECYCLE_FIXTURE)
 bool lifecycle_test();
 #endif
 #if defined(__x86_64__)

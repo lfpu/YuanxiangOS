@@ -1,7 +1,7 @@
-#ifndef GRAPHOS_PLATFORM_SMP_RUNTIME_IPI_H
-#define GRAPHOS_PLATFORM_SMP_RUNTIME_IPI_H
+#ifndef YUANXIANGOS_PLATFORM_SMP_RUNTIME_IPI_H
+#define YUANXIANGOS_PLATFORM_SMP_RUNTIME_IPI_H
 
-#if !defined(GRAPHOS_SMP_FIXTURE)
+#if !defined(YUANXIANGOS_SMP_FIXTURE)
 #error SMP runtime IPI acceptance is fixture-only
 #endif
 
@@ -19,7 +19,7 @@ extern "C" void ap_runtime_probe_entry64();
 extern "C" void ap_runtime_tlb_entry64();
 extern "C" void ap_runtime_spurious_entry64();
 
-namespace GraphOS::Platform::SmpFixture::IpiAcceptance {
+namespace YuanxiangOS::Platform::SmpFixture::IpiAcceptance {
 
 constexpr uint32_t ProbeRounds = 16;
 constexpr uint64_t DeadlineTicks = 100;

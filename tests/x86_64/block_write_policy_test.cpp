@@ -2,22 +2,22 @@
 #include <cassert>
 #include <cstdio>
 
-namespace W = GraphOS::Storage::WritePolicy;
+namespace W = YuanxiangOS::Storage::WritePolicy;
 
 int main() {
     assert(!W::requested(nullptr));
     assert(!W::requested(""));
-    assert(!W::requested("graphos.runtime_probe=1"));
-    assert(W::requested("graphos.block_write=fixture"));
-    assert(W::requested("graphos.mode=headless graphos.block_write=fixture graphos.runtime_probe=1"));
-    assert(!W::requested("graphos.block_write"));
-    assert(!W::requested("graphos.block_write=1"));
-    assert(!W::requested("graphos.block_write=fixture-extra"));
-    assert(!W::requested("graphos.block_write=fixture graphos.block_write=fixture"));
-    assert(!W::requested("graphos.block_write=fixture graphos.block_write=off"));
-    assert(!W::requested("graphos.block_write=off graphos.block_write=fixture"));
-    assert(!W::requested("graphos.block_write_other=fixture"));
-    assert(!W::requested("xgraphos.block_write=fixture"));
+    assert(!W::requested("yuanxiangos.runtime_probe=1"));
+    assert(W::requested("yuanxiangos.block_write=fixture"));
+    assert(W::requested("yuanxiangos.mode=headless yuanxiangos.block_write=fixture yuanxiangos.runtime_probe=1"));
+    assert(!W::requested("yuanxiangos.block_write"));
+    assert(!W::requested("yuanxiangos.block_write=1"));
+    assert(!W::requested("yuanxiangos.block_write=fixture-extra"));
+    assert(!W::requested("yuanxiangos.block_write=fixture yuanxiangos.block_write=fixture"));
+    assert(!W::requested("yuanxiangos.block_write=fixture yuanxiangos.block_write=off"));
+    assert(!W::requested("yuanxiangos.block_write=off yuanxiangos.block_write=fixture"));
+    assert(!W::requested("yuanxiangos.block_write_other=fixture"));
+    assert(!W::requested("xyuanxiangos.block_write=fixture"));
 
     uint8_t signature[W::SectorBytes]{};
     for (uint32_t i = 0; i < sizeof(signature); ++i)

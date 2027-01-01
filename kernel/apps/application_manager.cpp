@@ -1,7 +1,7 @@
 #include "application_manager.h"
 #include "app_services.h"
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace {
 
 using Manager = ApplicationManager;
@@ -376,4 +376,4 @@ void ApplicationManager::flush_pending() {
     flushing = false;
 }
 
-} // namespace GraphOS
+} // namespace YuanxiangOS

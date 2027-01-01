@@ -1,9 +1,9 @@
-#include <graphos/shell_editor.h>
+#include <yuanxiangos/shell_editor.h>
 #include <cassert>
 #include <cstring>
 #include <cstdio>
 
-using GraphOS::Shell::Editor;
+using YuanxiangOS::Shell::Editor;
 
 static void type(Editor& editor, const char* text) {
     while (*text) assert(editor.insert(*text++));

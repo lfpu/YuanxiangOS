@@ -1,7 +1,7 @@
-#ifndef GRAPHOS_WATCHDOG_PROBE_H
-#define GRAPHOS_WATCHDOG_PROBE_H
+#ifndef YUANXIANGOS_WATCHDOG_PROBE_H
+#define YUANXIANGOS_WATCHDOG_PROBE_H
 
-#if defined(GRAPHOS_WATCHDOG_FAULT_FIXTURE)
+#if defined(YUANXIANGOS_WATCHDOG_FAULT_FIXTURE)
 #include "watchdog_service.h"
 #include "serial_management_policy.h"
 #include "../boot/boot_info.h"
@@ -11,7 +11,7 @@
 #include "../platform/clock_source.h"
 #include "../port.h"
 
-namespace GraphOS::Services::Watchdog {
+namespace YuanxiangOS::Services::Watchdog {
 namespace Fixture {
 
 inline void log(const char* text) {
@@ -35,8 +35,8 @@ inline bool requested() {
         while (SerialPolicy::whitespace(*cursor)) ++cursor;
         const char* begin = cursor;
         while (*cursor && !SerialPolicy::whitespace(*cursor)) ++cursor;
-        if (!SerialPolicy::prefix(begin, cursor, "graphos.watchdogfault")) continue;
-        if (seen || !SerialPolicy::equals(begin, cursor, "graphos.watchdogfault=stall")) return false;
+        if (!SerialPolicy::prefix(begin, cursor, "yuanxiangos.watchdogfault")) continue;
+        if (seen || !SerialPolicy::equals(begin, cursor, "yuanxiangos.watchdogfault=stall")) return false;
         seen = true;
     }
     return seen;

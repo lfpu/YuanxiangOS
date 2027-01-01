@@ -2,8 +2,8 @@
 #include <cassert>
 #include <cstdio>
 
-namespace R = GraphOS::Platform::RtcCalendar;
-namespace C = GraphOS::Platform::UtcCalendar;
+namespace R = YuanxiangOS::Platform::RtcCalendar;
+namespace C = YuanxiangOS::Platform::UtcCalendar;
 
 int main() {
     C::DateTime date{};

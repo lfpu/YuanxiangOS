@@ -1,8 +1,8 @@
-#if defined(GRAPHOS_AP_MULTI_FIXTURE)
+#if defined(YUANXIANGOS_AP_MULTI_FIXTURE)
 #include "ap_multi_ipi_policy.h"
 #endif
 #include "apic_irq.h"
-#if defined(GRAPHOS_AP_STARTUP_FIXTURE)
+#if defined(YUANXIANGOS_AP_STARTUP_FIXTURE)
 #include "ap_startup_ipi.h"
 #endif
 #include "cpu_topology.h"
@@ -20,7 +20,7 @@
 #include "../arch/x86/interrupt_state.h"
 #include "../port.h"
 
-namespace GraphOS::Platform::ApicIrq {
+namespace YuanxiangOS::Platform::ApicIrq {
 namespace {
 constexpr uint32_t Tpr = 0x80;
 constexpr uint32_t Eoi = 0xb0;
@@ -318,7 +318,7 @@ void configure_from_boot() {
 
 bool active() { return running; }
 
-#if defined(GRAPHOS_AP_MULTI_FIXTURE)
+#if defined(YUANXIANGOS_AP_MULTI_FIXTURE)
 bool send_multi_startup_message(uint32_t logical_id, uint32_t destination, bool startup, bool published) {
     namespace Ipi = ApStartup::Ipi;
     namespace MultiIpi = ApStartup::MultiIpi;
@@ -360,7 +360,7 @@ bool send_multi_startup_message(uint32_t logical_id, uint32_t destination, bool 
 }
 #endif
 
-#if defined(GRAPHOS_AP_STARTUP_FIXTURE)
+#if defined(YUANXIANGOS_AP_STARTUP_FIXTURE)
 bool send_startup_message(uint32_t destination, bool startup) {
     namespace Ipi = ApStartup::Ipi;
     // No retries after any failed or uncertain hardware delivery.

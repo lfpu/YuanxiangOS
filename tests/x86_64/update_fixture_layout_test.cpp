@@ -3,8 +3,8 @@
 #include <cassert>
 #include <cstdio>
 
-namespace U = GraphOS::Services::Update::FixtureLayout;
-namespace W = GraphOS::Storage::WritePolicy;
+namespace U = YuanxiangOS::Services::Update::FixtureLayout;
+namespace W = YuanxiangOS::Storage::WritePolicy;
 
 int main() {
     uint8_t signature[U::SectorBytes]{};

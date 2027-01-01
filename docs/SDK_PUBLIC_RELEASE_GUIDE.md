@@ -1,4 +1,4 @@
-# GraphOS SDK Public Release Guide
+# YuanxiangOS SDK Public Release Guide
 
 ## Product policy
 
@@ -12,7 +12,7 @@ The first-party SDK license texts and MIT scope are documented in docs/LICENSING
 2. Run the mechanical release inspection:
 
 ```powershell
-python sdk/developer/release_gate.py --distribution build/developer-sdk/GraphOS-SDK-1.0.0-rc2-licensing-win-x64
+python sdk/developer/release_gate.py --distribution build/developer-sdk/YuanxiangOS-SDK-1.0.0-rc2-licensing-win-x64
 ```
 
 3. Run functional acceptance against that exact candidate. Retain test results, component provenance and licensing review evidence outside the distributed SDK.
@@ -20,7 +20,7 @@ python sdk/developer/release_gate.py --distribution build/developer-sdk/GraphOS-
 5. Generate the authorized public archive locally:
 
 ```powershell
-python sdk/developer/publish_sdk.py --distribution build/developer-sdk/GraphOS-SDK-1.0.0-rc2-licensing-win-x64 --review build/developer-sdk/approved-release-review.json --output build/developer-sdk/GraphOS-SDK-1.0.0-public-win-x64.zip
+python sdk/developer/publish_sdk.py --distribution build/developer-sdk/YuanxiangOS-SDK-1.0.0-rc2-licensing-win-x64 --review build/developer-sdk/approved-release-review.json --output build/developer-sdk/YuanxiangOS-SDK-1.0.0-public-win-x64.zip
 ```
 
 The review file in this example must be independently completed by an authorized reviewer; it is not supplied or automatically approved by the release tooling.

@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_PROCESS_TTY_QUEUE_H
-#define GRAPHOS_PROCESS_TTY_QUEUE_H
+#ifndef YUANXIANGOS_PROCESS_TTY_QUEUE_H
+#define YUANXIANGOS_PROCESS_TTY_QUEUE_H
 
 #include <stdint.h>
 
-namespace GraphOS::Process::Tty {
+namespace YuanxiangOS::Process::Tty {
 
 // Serialized kernel context only. Fixed storage, no allocation or waits.
 // Reading and consuming are separate so failed user-memory copies cannot
@@ -55,5 +55,5 @@ public:
     }
 };
 
-} // namespace GraphOS::Process::Tty
+} // namespace YuanxiangOS::Process::Tty
 #endif

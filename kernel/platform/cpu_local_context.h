@@ -1,12 +1,12 @@
-#ifndef GRAPHOS_PLATFORM_CPU_LOCAL_CONTEXT_H
-#define GRAPHOS_PLATFORM_CPU_LOCAL_CONTEXT_H
+#ifndef YUANXIANGOS_PLATFORM_CPU_LOCAL_CONTEXT_H
+#define YUANXIANGOS_PLATFORM_CPU_LOCAL_CONTEXT_H
 
 #include <stdint.h>
 #include "cpu_runtime_table.h"
 #include "../sync/atomic.h"
 #include "../sync/lock_order.h"
 
-namespace GraphOS::Platform::CpuLocal {
+namespace YuanxiangOS::Platform::CpuLocal {
 
 // Separate execution-context storage from the BSP-owned startup table.
 // A published context does not authorize scheduling, interrupts or AP startup.

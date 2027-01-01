@@ -1,12 +1,12 @@
-#ifndef GRAPHOS_LOGGING_SERVICE_H
-#define GRAPHOS_LOGGING_SERVICE_H
+#ifndef YUANXIANGOS_LOGGING_SERVICE_H
+#define YUANXIANGOS_LOGGING_SERVICE_H
 
 #include "service_registry.h"
 #include "logging_policy.h"
 #include "persistent_state.h"
 #include "log_buffer.h"
 
-namespace GraphOS::Services::Logging {
+namespace YuanxiangOS::Services::Logging {
 
 // Input must already have passed kernel user-memory validation.
 uint32_t write_user(const char* data, uint32_t bytes);

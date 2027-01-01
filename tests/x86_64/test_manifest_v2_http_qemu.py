@@ -16,21 +16,21 @@ def package(mode, policy, firmware):
     text = (ROOT / 'bootloader/grub64.cfg').read_text(encoding='utf-8')
     assert text.count('set default=0') == 1
     assert text.count('set timeout=3') == 1
-    assert text.count('graphos.http=on') == 2
+    assert text.count('yuanxiangos.http=on') == 2
     text = text.replace('set default=0', 'set default=' + ('5' if mode == 'headless' else '0'), 1)
     text = text.replace('set timeout=3', 'set timeout=0', 1)
     if policy == 'default-off':
-        text = text.replace(' graphos.http=on', '')
+        text = text.replace(' yuanxiangos.http=on', '')
     elif policy == 'conflict':
-        text = text.replace('graphos.http=on', 'graphos.http=on graphos.http=off')
+        text = text.replace('yuanxiangos.http=on', 'yuanxiangos.http=on yuanxiangos.http=off')
     config = directory / 'grub.cfg'
     config.write_text(text, encoding='utf-8')
     def relative(path):
         return path.relative_to(ROOT).as_posix()
-    command = ['wsl', '-d', 'Ubuntu', '-e', 'python3', 'sdk/build/package_iso.py', '--arch', 'x86_64', '--kernel', relative(BUILD / 'kernel/kernel.bin'), '--grub', relative(config), '--output', relative(directory / 'graphos.iso')]
+    command = ['wsl', '-d', 'Ubuntu', '-e', 'python3', 'sdk/build/package_iso.py', '--arch', 'x86_64', '--kernel', relative(BUILD / 'kernel/kernel.bin'), '--grub', relative(config), '--output', relative(directory / 'yuanxiangos.iso')]
     if firmware:
         command += ['--efi-image', 'build/toolchain/efi.img']
-    command += [relative(BUILD / 'applications' / (name + '.gapp')) for name in APPLICATIONS]
+    command += [relative(BUILD / 'applications' / (name + '.xap')) for name in APPLICATIONS]
     subprocess.run(command, cwd=ROOT, check=True, timeout=240)
 
 

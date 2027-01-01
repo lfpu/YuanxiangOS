@@ -2,7 +2,7 @@
 #include <cassert>
 #include <cstdio>
 
-namespace R = GraphOS::Platform::RtcAccess;
+namespace R = YuanxiangOS::Platform::RtcAccess;
 
 int main() {
     const R::Authorization allowed{true,true,true,true,true,0x32,0x80};

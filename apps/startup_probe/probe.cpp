@@ -1,10 +1,10 @@
-#include <graphos/user_manifest.h>
-#include <graphos/startup.h>
-#include <graphos/syscall.h>
+#include <yuanxiangos/user_manifest.h>
+#include <yuanxiangos/startup.h>
+#include <yuanxiangos/syscall.h>
 
-using namespace GraphOS::UserABI;
+using namespace YuanxiangOS::UserABI;
 
-GRAPHOS_USER_MANIFEST static const Manifest manifest = {
+YUANXIANGOS_USER_MANIFEST static const Manifest manifest = {
     ManifestMagic, ManifestVersion, sizeof(Manifest), Version,
     300, 0, 0, 0, 0, 0, "Startup Probe", "",
     ApplicationType::Cli, CliMode, LaunchPolicy::MultipleInstances,

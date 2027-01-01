@@ -1,6 +1,6 @@
 #include "acpi_memory.h"
 
-namespace GraphOS::Boot::ACPI {
+namespace YuanxiangOS::Boot::ACPI {
 namespace {
 MultibootMemoryMapEntry entries[4];
 }

@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_SYSTEM_SERVICES_H
-#define GRAPHOS_SYSTEM_SERVICES_H
+#ifndef YUANXIANGOS_SYSTEM_SERVICES_H
+#define YUANXIANGOS_SYSTEM_SERVICES_H
 
 #include "../apps/application_manager.h"
 #include "../apps/app_services.h"
 
-namespace GraphOS {
+namespace YuanxiangOS {
 
 class SystemServices {
 public:
@@ -15,6 +15,6 @@ public:
     static void release_resources(AppInstanceHandle owner);
 };
 
-} // namespace GraphOS
+} // namespace YuanxiangOS
 
 #endif

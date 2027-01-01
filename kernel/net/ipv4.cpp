@@ -2,7 +2,7 @@
 #include "link.h"
 #include "tcp.h"
 
-namespace GraphOS::Net::IPv4 {
+namespace YuanxiangOS::Net::IPv4 {
 namespace {
 constexpr unsigned EthernetBytes = 14;
 constexpr unsigned ArpBytes = 28;

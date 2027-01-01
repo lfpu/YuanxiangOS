@@ -1,5 +1,5 @@
-#ifndef GRAPHOS_BOOT_PRESENTATION_CLOCK_H
-#define GRAPHOS_BOOT_PRESENTATION_CLOCK_H
+#ifndef YUANXIANGOS_BOOT_PRESENTATION_CLOCK_H
+#define YUANXIANGOS_BOOT_PRESENTATION_CLOCK_H
 
 #include <stdint.h>
 #include "../platform/clock_source.h"
@@ -7,7 +7,7 @@
 
 // Presentation-local timing only. Does not own or configure any timer,
 // interrupt controller, scheduler clock or hardware resource.
-namespace GraphOS::BootPresentation {
+namespace YuanxiangOS::BootPresentation {
 
 class PresentationClock {
     uint64_t frequency_ = 0;

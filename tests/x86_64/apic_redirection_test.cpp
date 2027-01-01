@@ -1,7 +1,7 @@
 #include "../../kernel/platform/apic_redirection.h"
 #include <assert.h>
 
-using namespace GraphOS::Platform;
+using namespace YuanxiangOS::Platform;
 
 int main() {
     ApicRoute timer{2, 0, 2, false, false};

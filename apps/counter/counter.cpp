@@ -1,7 +1,7 @@
 #include "counter.h"
-#include <graphos/compatibility_v1.h>
+#include <yuanxiangos/compatibility_v1.h>
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace {
 
 constexpr uint32_t Background = 0xF5F5F7;
@@ -273,8 +273,8 @@ static_assert(alignof(CounterState) <= ModuleABI::MaxStateAlignment, "Counter st
 
 } // namespace
 
-#if !defined(GRAPHOS_COUNTER_USER_BUILD)
-extern "C" __attribute__((visibility("default"))) int32_t graphos_module_query(
+#if !defined(YUANXIANGOS_COUNTER_USER_BUILD)
+extern "C" __attribute__((visibility("default"))) int32_t yuanxiangos_module_query(
     const ModuleABI::HostInfo* host, ModuleABI::ModuleInfo* out) {
     if (!out || !ModuleABI::compatible_host(host)) return -1;
 
@@ -312,6 +312,6 @@ extern "C" __attribute__((visibility("default"))) int32_t graphos_module_query(
     cb.on_destroy = reinterpret_cast<uintptr_t>(&on_destroy);
     return 0;
 }
-#endif // GRAPHOS_COUNTER_USER_BUILD
+#endif // YUANXIANGOS_COUNTER_USER_BUILD
 
-} // namespace GraphOS
+} // namespace YuanxiangOS

@@ -39,7 +39,7 @@ class SerialConsole:
     def command(self, text):
         baseline = len(self.text)
         self.send(text + '\r')
-        self.wait('graphos-admin> ', baseline)
+        self.wait('yuanxiangos-admin> ', baseline)
         return self.text[baseline:]
 
     def drain(self, seconds):
@@ -63,7 +63,7 @@ def audit_records(text):
 
 def exercise_local(console, ssh, client):
     console.wait('[SERIAL-MGMT] LOCAL ADMIN ENABLED')
-    console.wait('graphos-admin> ')
+    console.wait('yuanxiangos-admin> ')
     result = console.command('server status')
     assert 'Server status (sequential observations)' in result, result
     assert 'Free pages:' in result and 'Processes:' in result, result
@@ -81,9 +81,9 @@ def exercise_local(console, ssh, client):
     assert 'State: Running' in result and 'Enabled: yes' in result, result
     original = re.search(r'PID: (\d+)', result)
     assert original and int(original.group(1)) > 0
-    remote = ssh(client, 'graphos', 'service stop ssh')
+    remote = ssh(client, 'yuanxiangos', 'service stop ssh')
     assert remote.returncode != 0 and 'permission denied' in remote.stdout, remote.stdout
-    assert ssh(client, 'graphos', 'version').returncode == 0
+    assert ssh(client, 'yuanxiangos', 'version').returncode == 0
     result = console.command('service stop ssh')
     assert '[SERIAL-MGMT] COMMAND PASS' in result, result
     deadline = time.monotonic() + 25
@@ -96,14 +96,14 @@ def exercise_local(console, ssh, client):
         raise RuntimeError('Serial stop did not retire SSH process')
     assert 'Enabled: no' in result
     for _ in range(3):
-        assert ssh(client, 'graphos', 'version').returncode != 0
+        assert ssh(client, 'yuanxiangos', 'version').returncode != 0
         assert console.process.poll() is None
     result = console.command('service start ssh')
     assert '[SERIAL-MGMT] COMMAND PASS' in result, result
     deadline = time.monotonic() + 30
     while time.monotonic() < deadline:
-        result = ssh(client, 'graphos', 'version')
-        if result.returncode == 0 and 'GraphOS' in result.stdout:
+        result = ssh(client, 'yuanxiangos', 'version')
+        if result.returncode == 0 and 'YuanxiangOS' in result.stdout:
             break
         time.sleep(0.5)
     else:
@@ -130,8 +130,8 @@ def exercise_disabled(console, ssh, client, conflict=False):
     console.send('server status\rservice stop ssh\rservice list\raudit\r')
     console.drain(2)
     text = console.text[baseline:]
-    assert 'graphos-admin> ' not in text
+    assert 'yuanxiangos-admin> ' not in text
     assert '[SERIAL-MGMT] COMMAND PASS' not in text
     assert '[SERIAL-MGMT] AUDIT END' not in text
-    assert ssh(client, 'graphos', 'version').returncode == 0
+    assert ssh(client, 'yuanxiangos', 'version').returncode == 0
     print('[PASS] Serial management policy blocks input and leaves SSH operational', flush=True)

@@ -1,9 +1,9 @@
-#include "../../sdk/include/graphos/shell_arguments.h"
+#include "../../sdk/include/yuanxiangos/shell_arguments.h"
 #include <cassert>
 #include <cstdio>
 #include <cstring>
 
-using namespace GraphOS::Shell;
+using namespace YuanxiangOS::Shell;
 
 int main() {
     Arguments args;

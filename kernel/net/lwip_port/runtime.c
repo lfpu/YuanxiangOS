@@ -82,7 +82,7 @@ int atoi(const char* text) {
 }
 
 /* Freestanding strtol with base detection and overflow saturation. */
-static unsigned long graphos_digit(unsigned char c) {
+static unsigned long yuanxiangos_digit(unsigned char c) {
     unsigned long n = (unsigned long)c - '0';
     if (n <= 9ul) return n;
     n = (unsigned long)(c | 32u) - 'a';
@@ -98,7 +98,7 @@ long strtol(const char* text, char** end, int base) {
     const int negative = (*text == '-');
     if (*text == '+' || *text == '-') ++text;
     if ((base == 0 || base == 16) && text[0] == '0' &&
-        (text[1] == 'x' || text[1] == 'X') && graphos_digit((unsigned char)text[2]) <= 15u) {
+        (text[1] == 'x' || text[1] == 'X') && yuanxiangos_digit((unsigned char)text[2]) <= 15u) {
         base = 16;
         text += 2;
     }
@@ -108,7 +108,7 @@ long strtol(const char* text, char** end, int base) {
     unsigned long value = 0;
     int converted = 0, overflow = 0;
     for (;;) {
-        const unsigned long digit = graphos_digit((unsigned char)*text);
+        const unsigned long digit = yuanxiangos_digit((unsigned char)*text);
         if (digit >= (unsigned long)base) break;
         converted = 1;
         if (value > (limit - digit) / (unsigned long)base) overflow = 1;

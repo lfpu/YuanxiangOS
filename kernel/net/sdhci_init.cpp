@@ -1,6 +1,6 @@
 #include "sdhci_init.h"
 
-namespace GraphOS::Net::SDHCI {
+namespace YuanxiangOS::Net::SDHCI {
 
 bool initialize_host(const HostControlIO& host, uint32_t& voltage_window) {
     voltage_window = 0;

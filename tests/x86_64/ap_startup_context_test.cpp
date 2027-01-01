@@ -2,7 +2,7 @@
 #include <cassert>
 #include <cstdio>
 
-using namespace GraphOS::Platform::ApStartup;
+using namespace YuanxiangOS::Platform::ApStartup;
 
 int main() {
     const StartupContext good{StartupContextMagic, StartupContextVersion,

@@ -1,20 +1,20 @@
-# GraphOS Developer SDK 1.0
+# YuanxiangOS Developer SDK 1.0
 
 Status: Implementation in progress. No release acceptance is claimed.
 
 ## 1. Product objective
 
-Enable third-party developers to create, edit, compile and inspect native GraphOS applications using an independently installed Windows SDK and Visual Studio Code. Application development must not require WSL, Linux, GraphOS kernel source, or a running GraphOS instance.
+Enable third-party developers to create, edit, compile and inspect native YuanxiangOS applications using an independently installed Windows SDK and Visual Studio Code. Application development must not require WSL, Linux, YuanxiangOS kernel source, or a running YuanxiangOS instance.
 
 ## 2. Architecture and baseline protection
 
 The developer tool stack is separate from the existing L0-L6 operating system architecture:
 
-- D0: Existing GraphOS application runtime.
+- D0: Existing YuanxiangOS application runtime.
 - D1: Public user-mode SDK and linker contract.
 - D2: Native Windows LLVM/Clang/LLD cross toolchain.
 - D3: CMake/Ninja, project configuration and generated metadata.
-- D4: GraphOS CLI.
+- D4: YuanxiangOS CLI.
 - D5: VS Code extension.
 
 Do not modify the kernel architecture, scheduler, syscall ABI, Manifest V2, StartupContext V1, authorization policy, Desktop or Headless execution model. Preserve the existing GCC/WSL build path. Introduce LLVM support as an independent build path. Preserve production kernel and ISO artifacts during SDK testing.
@@ -25,7 +25,7 @@ Do not modify the kernel architecture, scheduler, syscall ABI, Manifest V2, Star
 - C++17 freestanding and integer-only execution.
 - User image base: 0x0000008000000000.
 - System call ABI: 0x00040000.
-- Manifest V2: exactly 320 bytes in .graphos.manifest.
+- Manifest V2: exactly 320 bytes in .yuanxiangos.manifest.
 - StartupContext V1: existing ABI, unchanged.
 - Entry point: _start.
 - No dynamic loader, dynamic linking, unresolved symbols, writable/executable load segments, executable stack, unsupported program headers, or overlapping mapped segments.
@@ -44,13 +44,13 @@ Service applications use SupervisorOnly, ServiceMode, no command, no aliases and
 
 ## 5. Distribution layout
 
-The release contains sdk.json, bin/graphos.exe, toolchain/, sysroot/include/graphos/, linker/, cmake/, templates/, examples/, extensions/, docs/ and licenses/. The Windows release carries all required native build dependencies and does not require a separately installed .NET runtime. LLVM resource headers and third-party license notices must accompany the selected toolchain.
+The release contains sdk.json, bin/yuanxiangos.exe, toolchain/, sysroot/include/yuanxiangos/, linker/, cmake/, templates/, examples/, extensions/, docs/ and licenses/. The Windows release carries all required native build dependencies and does not require a separately installed .NET runtime. LLVM resource headers and third-party license notices must accompany the selected toolchain.
 
 The public SDK export is allowlisted. Existing public headers and the linker script are copied from their canonical repository sources instead of maintaining independent ABI definitions. Trusted legacy interfaces and internal service credential/configuration interfaces are excluded from the third-party SDK.
 
 ## 6. Developer interface
 
-Commands: doctor, new, build, clean, inspect, pack, sdk version. Project metadata is provided by graphos.toml. Generated manifests are validated before compilation. Build outputs are isolated from source files. SDK configuration and tool paths do not depend on the current working directory. Commands use structured process arguments and do not invoke arbitrary project-defined shell commands. Build and packaging failures return nonzero exit status.
+Commands: doctor, new, build, clean, inspect, pack, sdk version. Project metadata is provided by yuanxiangos.toml. Generated manifests are validated before compilation. Build outputs are isolated from source files. SDK configuration and tool paths do not depend on the current working directory. Commands use structured process arguments and do not invoke arbitrary project-defined shell commands. Build and packaging failures return nonzero exit status.
 
 Project templates: GUI, CLI, DualMode and supervisor-controlled Service. Provide standard CMake entry points, VS Code tasks, compilation database and clangd configuration. The VS Code extension delegates to the same CLI as terminal users.
 
@@ -77,11 +77,11 @@ Record PASS, FAIL or NOT RUN with evidence for each gate. Never infer runtime ac
 
 ## 9. Implementation evidence: native build milestone
 
-Windows LLVM 23.1.7, Ninja 1.13.2 and CMake 4.3.1 were installed or detected. The existing ColorDemo compiled with native Windows Clang/LLD and the original GraphOS linker script: 10696 bytes, two LOAD segments, Manifest V2 and no unresolved symbols. An initial floating-point/SIMD disassembly screening found no matching instructions. The installed LLVM distribution provides llvm-objdump and llvm-nm but not llvm-readelf; the SDK must not require llvm-readelf.
+Windows LLVM 23.1.7, Ninja 1.13.2 and CMake 4.3.1 were installed or detected. The existing ColorDemo compiled with native Windows Clang/LLD and the original YuanxiangOS linker script: 10696 bytes, two LOAD segments, Manifest V2 and no unresolved symbols. An initial floating-point/SIMD disassembly screening found no matching instructions. The installed LLVM distribution provides llvm-objdump and llvm-nm but not llvm-readelf; the SDK must not require llvm-readelf.
 
 CMake/Ninja smoke builds succeeded in both configurations: Release NativeSmoke.gapp = 10296 bytes; Debug NativeSmoke.gapp = 25824 bytes. Both passed the host ELF structural check. Native Windows build capability is established; real Ring 3 execution, complete manifest validation, installer, extension and final release acceptance remain pending.
 
-The initial graphos.toml implementation uses a documented restricted TOML profile with fixed application/build/sdk sections. No arbitrary configuration expressions or shell commands are supported. The generated application ID and maximum argument count are exported to application code through project_metadata.h. Manifest metadata is emitted in a dedicated generated translation unit so all templates share one generator.
+The initial yuanxiangos.toml implementation uses a documented restricted TOML profile with fixed application/build/sdk sections. No arbitrary configuration expressions or shell commands are supported. The generated application ID and maximum argument count are exported to application code through project_metadata.h. Manifest metadata is emitted in a dedicated generated translation unit so all templates share one generator.
 
 ## 10. Integrated developer workflow acceptance
 
@@ -142,9 +142,9 @@ Final bundled clangd semantic analysis passed with the actual generated compilat
 
 Developer SDK 1.0.0-dev functional implementation and local development acceptance are complete.
 
-Distribution directory: build/developer-sdk/GraphOS-SDK-1.0.0-dev-win-x64
+Distribution directory: build/developer-sdk/YuanxiangOS-SDK-1.0.0-dev-win-x64
 
-Distribution archive: build/developer-sdk/GraphOS-SDK-1.0.0-dev-win-x64.zip
+Distribution archive: build/developer-sdk/YuanxiangOS-SDK-1.0.0-dev-win-x64.zip
 
 Archive size: 403172991 bytes (approximately 384.5 MiB).
 
@@ -159,16 +159,16 @@ Developer documentation:
 
 The existing operating system source and original build rules remain unchanged. All four protected production artifact hashes match their original baseline.
 
-The public redistribution gate remains OPEN. The archive is explicitly marked development-only and redistributionApproved=false. Final licensing review and GraphOS distribution terms require owner approval before public publication. Actual persistent user environment mutation was not exercised during isolated acceptance. These remaining release conditions do not prevent local SDK development and testing.
+The public redistribution gate remains OPEN. The archive is explicitly marked development-only and redistributionApproved=false. Final licensing review and YuanxiangOS distribution terms require owner approval before public publication. Actual persistent user environment mutation was not exercised during isolated acceptance. These remaining release conditions do not prevent local SDK development and testing.
 
 ## 16. Licensing and public release policy
 
-GraphOS adopts the closed-source OS, free developer SDK and open application ecosystem model. See docs/LICENSING_POLICY.md for product policy and docs/SDK_PUBLIC_RELEASE_GUIDE.md for the public release workflow.
+YuanxiangOS adopts the closed-source OS, free developer SDK and open application ecosystem model. See docs/LICENSING_POLICY.md for product policy and docs/SDK_PUBLIC_RELEASE_GUIDE.md for the public release workflow.
 
-The proposed first-party licensing scopes are MIT for designated public API headers, templates, linker scripts, build integration and user-mode runtime, and GraphOS Developer SDK License for designated proprietary developer tools. Application developers choose their own application licenses, with no mandatory SDK fee, application royalty or marketplace revenue share. Third-party components retain their original licenses. Existing application authorization and privileged-service restrictions are unchanged.
+The proposed first-party licensing scopes are MIT for designated public API headers, templates, linker scripts, build integration and user-mode runtime, and YuanxiangOS Developer SDK License for designated proprietary developer tools. Application developers choose their own application licenses, with no mandatory SDK fee, application royalty or marketplace revenue share. Third-party components retain their original licenses. Existing application authorization and privileged-service restrictions are unchanged.
 
 The release_gate.py module verifies candidate hashes, licensing policy, mandatory license notices and provenance records, content restrictions and review evidence. publish_sdk.py requires a complete authorized review bound to the exact candidate manifest SHA256 before creating a public archive. archive_candidate.py preserves the candidate without modifying its contents or approval state.
 
-Engineering acceptance is complete for GraphOS-SDK-1.0.0-rc2-licensing-win-x64. Fifteen gate unit tests, actual unapproved-candidate rejection, eight native application builds, four application archives, isolated installation/uninstallation and clangd semantic analysis passed. The exact candidate and results are recorded in sdk/developer/licensing/RC2_ACCEPTANCE.md.
+Engineering acceptance is complete for YuanxiangOS-SDK-1.0.0-rc2-licensing-win-x64. Fifteen gate unit tests, actual unapproved-candidate rejection, eight native application builds, four application archives, isolated installation/uninstallation and clangd semantic analysis passed. The exact candidate and results are recorded in sdk/developer/licensing/RC2_ACCEPTANCE.md.
 
 The project owner has selected the product model. This is separate from confirming ownership and licensing authority, complete third-party obligations and final approval for the exact candidate. No public approval record has been fabricated. The SDK remains development-only until the authorized review is complete.

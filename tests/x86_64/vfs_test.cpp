@@ -5,7 +5,7 @@
 #include <cstring>
 #include <cstdio>
 
-namespace V = GraphOS::Vfs;
+namespace V = YuanxiangOS::Vfs;
 using V::Result;
 
 struct FakeFs {

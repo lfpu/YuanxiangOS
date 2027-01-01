@@ -16,7 +16,7 @@ def main():
     subprocess.run(['make', '-f', 'Makefile.x86_64', 'all', 'apps', 'efi-image'], cwd=ROOT, check=True)
     WORK.mkdir(parents=True, exist_ok=True)
     apps = ROOT / 'build/applications/x86_64'
-    original = apps / 'Terminal.gapp'
+    original = apps / 'Terminal.xap'
     source = original.read_bytes()
     # Change a non-loaded ELF header byte instead of changing file size.
     # EI_PAD[0] is reserved and not part of any instruction or manifest.
@@ -25,7 +25,7 @@ def main():
     modified[9] ^= 1
     assert len(source) == len(modified)
     assert hashlib.sha256(source).digest() != hashlib.sha256(modified).digest()
-    terminal = WORK / 'Terminal.gapp'
+    terminal = WORK / 'Terminal.xap'
     terminal.write_bytes(modified)
     config = WORK / 'desktop.cfg'
     text = (ROOT / 'bootloader/grub64.cfg').read_text(encoding='utf-8')
@@ -34,12 +34,12 @@ def main():
     changed = 0
     for i, line in enumerate(lines):
         if 'multiboot2 /boot/kernel.bin' in line and ';' in line:
-            lines[i] = line.replace(';', ' graphos.runtime_probe=1 graphos.irq=apic;', 1)
+            lines[i] = line.replace(';', ' yuanxiangos.runtime_probe=1 yuanxiangos.irq=apic;', 1)
             changed += 1
     assert changed == 2
     config.write_text(''.join(lines), encoding='utf-8')
-    applications = [apps / (name + '.gapp') for name in ('Counter', 'UserProbe', 'CounterUser', 'ColorDemo')]
-    applications.extend((terminal, apps / 'SSHService.gapp', apps / 'ShellWorker.gapp'))
+    applications = [apps / (name + '.xap') for name in ('Counter', 'UserProbe', 'CounterUser', 'ColorDemo')]
+    applications.extend((terminal, apps / 'SSHService.xap', apps / 'ShellWorker.xap'))
     command = ['python3', 'sdk/build/package_iso.py', '--arch', 'x86_64',
                '--kernel', 'build/x86_64/kernel.bin', '--grub', str(config),
                '--efi-image', 'build/toolchain/efi.img', '--output', str(WORK / 'desktop.iso')]

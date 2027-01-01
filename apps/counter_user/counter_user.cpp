@@ -1,27 +1,27 @@
 // Reuse Counter's original UI and interaction implementation.
 // All callbacks and service adapters in this translation unit execute in Ring 3.
-#define GRAPHOS_COUNTER_USER_BUILD 1
+#define YUANXIANGOS_COUNTER_USER_BUILD 1
 #include "../counter/counter.cpp"
-#include <graphos/gui_ipc.h>
-#include <graphos/user_manifest.h>
+#include <yuanxiangos/gui_ipc.h>
+#include <yuanxiangos/user_manifest.h>
 
-GRAPHOS_USER_MANIFEST static const GraphOS::UserABI::Manifest counter_manifest = {
-    GraphOS::UserABI::ManifestMagic,
-    GraphOS::UserABI::ManifestVersion,
-    sizeof(GraphOS::UserABI::Manifest),
-    GraphOS::UserABI::Version,
+YUANXIANGOS_USER_MANIFEST static const YuanxiangOS::UserABI::Manifest counter_manifest = {
+    YuanxiangOS::UserABI::ManifestMagic,
+    YuanxiangOS::UserABI::ManifestVersion,
+    sizeof(YuanxiangOS::UserABI::Manifest),
+    YuanxiangOS::UserABI::Version,
     4,
-    GraphOS::UserABI::ShowInDock | GraphOS::UserABI::ShowInLauncher |
-    GraphOS::UserABI::Minimizable | GraphOS::UserABI::Maximizable,
+    YuanxiangOS::UserABI::ShowInDock | YuanxiangOS::UserABI::ShowInLauncher |
+    YuanxiangOS::UserABI::Minimizable | YuanxiangOS::UserABI::Maximizable,
     400, 320, 320, 260,
     "Counter", "Counter",
-    GraphOS::UserABI::ApplicationType::Gui,
-    GraphOS::UserABI::GuiMode,
-    GraphOS::UserABI::LaunchPolicy::SingleInstance,
+    YuanxiangOS::UserABI::ApplicationType::Gui,
+    YuanxiangOS::UserABI::GuiMode,
+    YuanxiangOS::UserABI::LaunchPolicy::SingleInstance,
     0, 0, 0, "counter", {}
 };
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace {
 namespace U = UserABI;
 
@@ -231,4 +231,4 @@ extern "C" [[noreturn]] __attribute__((section(".text.start"))) void _start() {
     }
 }
 
-} // namespace GraphOS
+} // namespace YuanxiangOS

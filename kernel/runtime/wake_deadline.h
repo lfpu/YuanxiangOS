@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_RUNTIME_WAKE_DEADLINE_H
-#define GRAPHOS_RUNTIME_WAKE_DEADLINE_H
+#ifndef YUANXIANGOS_RUNTIME_WAKE_DEADLINE_H
+#define YUANXIANGOS_RUNTIME_WAKE_DEADLINE_H
 
 #include <stdint.h>
 
-namespace GraphOS::Runtime {
+namespace YuanxiangOS::Runtime {
 
 // All values are conservative remaining durations in nanoseconds.
 // A missing provider must retain its known polling interval, never silently

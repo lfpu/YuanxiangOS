@@ -1,13 +1,13 @@
-#include <graphos/user_manifest.h>
-GRAPHOS_SUPERVISED_MANIFEST(209, "Update Execution Probe", Diagnostic, DiagnosticMode);
-#include <graphos/syscall.h>
+#include <yuanxiangos/user_manifest.h>
+YUANXIANGOS_SUPERVISED_MANIFEST(209, "Update Execution Probe", Diagnostic, DiagnosticMode);
+#include <yuanxiangos/syscall.h>
 
-namespace U = GraphOS::UserABI;
+namespace U = YuanxiangOS::UserABI;
 
-#if defined(GRAPHOS_UPDATE_RECOVERY_PROBE)
+#if defined(YUANXIANGOS_UPDATE_RECOVERY_PROBE)
 constexpr char Marker[] = "[UPDATE-EXECUTION] RECOVERY CPL3 EXECUTED\r\n";
 constexpr uint32_t HealthCode = 0x7403;
-#elif defined(GRAPHOS_UPDATE_CONFIRMED_PROBE)
+#elif defined(YUANXIANGOS_UPDATE_CONFIRMED_PROBE)
 constexpr char Marker[] = "[UPDATE-EXECUTION] CONFIRMED CPL3 EXECUTED\r\n";
 constexpr uint32_t HealthCode = 0x7401;
 #else

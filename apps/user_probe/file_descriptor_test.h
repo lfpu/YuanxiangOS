@@ -1,14 +1,14 @@
-#ifndef GRAPHOS_FILE_DESCRIPTOR_TEST_H
-#define GRAPHOS_FILE_DESCRIPTOR_TEST_H
+#ifndef YUANXIANGOS_FILE_DESCRIPTOR_TEST_H
+#define YUANXIANGOS_FILE_DESCRIPTOR_TEST_H
 
-#include <graphos/file_descriptor.h>
-#include <graphos/system_query.h>
+#include <yuanxiangos/file_descriptor.h>
+#include <yuanxiangos/system_query.h>
 
 #if defined(__x86_64__)
 inline void test_file_descriptors() {
-    using namespace GraphOS::UserABI;
-    namespace F = GraphOS::UserABI::FileDescriptor;
-    namespace Q = GraphOS::UserABI::SystemQuery;
+    using namespace YuanxiangOS::UserABI;
+    namespace F = YuanxiangOS::UserABI::FileDescriptor;
+    namespace Q = YuanxiangOS::UserABI::SystemQuery;
     char path[F::PathCapacity] = "/README.TXT";
     char directory[F::PathCapacity] = "/Documents";
     char missing[F::PathCapacity] = "/NO_SUCH_FILE";
@@ -26,7 +26,7 @@ inline void test_file_descriptors() {
     if (invoke(Call::FileDescriptorOpen, reinterpret_cast<uintptr_t>(path), sizeof(path) - 1) != InvalidArgument) exit(106);
     if (F::read(first, nullptr, 7) != BadAddress) exit(107);
     if (F::read(first, data, 7) != 7) exit(108);
-    const char expected[] = "GraphOS";
+    const char expected[] = "YuanxiangOS";
     for (uint32_t i = 0; i < 7; ++i) if (data[i] != expected[i]) exit(109);
     yield();
     if (F::read(second, data, 7) != 7) exit(110);

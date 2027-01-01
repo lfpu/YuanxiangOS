@@ -1,7 +1,7 @@
 #include "../../kernel/graphics/wallpaper_sampling.h"
 #include <cassert>
 #include <cstdio>
-using namespace GraphOS::Graphics::Wallpaper;
+using namespace YuanxiangOS::Graphics::Wallpaper;
 int main() {
     const uint32_t image[4]={0x000000,0xff0000,0x00ff00,0xffffff};
     assert(sample(image,2,2,0,0)==0);

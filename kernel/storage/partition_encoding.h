@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_PARTITION_ENCODING_H
-#define GRAPHOS_PARTITION_ENCODING_H
+#ifndef YUANXIANGOS_PARTITION_ENCODING_H
+#define YUANXIANGOS_PARTITION_ENCODING_H
 
 #include <stdint.h>
 
-namespace GraphOS::Storage::PartitionEncoding {
+namespace YuanxiangOS::Storage::PartitionEncoding {
 
 // Parse disk bytes explicitly: no packed-struct aliasing or alignment assumptions.
 constexpr uint16_t le16(const uint8_t* bytes) {

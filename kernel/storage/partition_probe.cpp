@@ -5,7 +5,7 @@
 #include "../services/serial_management_policy.h"
 #include "../port.h"
 
-namespace GraphOS::Storage::PartitionProbe {
+namespace YuanxiangOS::Storage::PartitionProbe {
 namespace {
 namespace P = PartitionTable;
 namespace Policy = Services::SerialPolicy;
@@ -25,12 +25,12 @@ Mode requested() {
         while (Policy::whitespace(*cursor)) ++cursor;
         const char* begin = cursor;
         while (*cursor && !Policy::whitespace(*cursor)) ++cursor;
-        if (!Policy::prefix(begin, cursor, "graphos.partition_probe")) continue;
+        if (!Policy::prefix(begin, cursor, "yuanxiangos.partition_probe")) continue;
         if (seen) return Mode::Invalid;
         seen = true;
-        if (Policy::equals(begin, cursor, "graphos.partition_probe=mbr")) mode = Mode::Mbr;
-        else if (Policy::equals(begin, cursor, "graphos.partition_probe=gpt")) mode = Mode::Gpt;
-        else if (Policy::equals(begin, cursor, "graphos.partition_probe=invalid-gpt")) mode = Mode::InvalidGpt;
+        if (Policy::equals(begin, cursor, "yuanxiangos.partition_probe=mbr")) mode = Mode::Mbr;
+        else if (Policy::equals(begin, cursor, "yuanxiangos.partition_probe=gpt")) mode = Mode::Gpt;
+        else if (Policy::equals(begin, cursor, "yuanxiangos.partition_probe=invalid-gpt")) mode = Mode::InvalidGpt;
         else return Mode::Invalid;
     }
     return mode;

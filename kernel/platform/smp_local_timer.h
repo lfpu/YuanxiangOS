@@ -1,7 +1,7 @@
-#ifndef GRAPHOS_PLATFORM_SMP_LOCAL_TIMER_H
-#define GRAPHOS_PLATFORM_SMP_LOCAL_TIMER_H
+#ifndef YUANXIANGOS_PLATFORM_SMP_LOCAL_TIMER_H
+#define YUANXIANGOS_PLATFORM_SMP_LOCAL_TIMER_H
 
-#if !defined(GRAPHOS_SMP_FIXTURE)
+#if !defined(YUANXIANGOS_SMP_FIXTURE)
 #error AP local timer is acceptance-only
 #endif
 
@@ -9,7 +9,7 @@
 #include "smp_local_apic.h"
 #include "cpu_local_access64.h"
 
-namespace GraphOS::Platform::SmpFixture {
+namespace YuanxiangOS::Platform::SmpFixture {
 namespace T = SmpTimerContract;
 namespace E = ApicTimerEncoding;
 

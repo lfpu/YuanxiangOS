@@ -1,11 +1,11 @@
-#ifndef GRAPHOS_PLATFORM_DMA_H
-#define GRAPHOS_PLATFORM_DMA_H
+#ifndef YUANXIANGOS_PLATFORM_DMA_H
+#define YUANXIANGOS_PLATFORM_DMA_H
 
 #include <stdint.h>
 #include "../memory/physical_memory.h"
 #include "../memory/virtual_memory.h"
 
-namespace GraphOS::Platform {
+namespace YuanxiangOS::Platform {
 
 // Contiguous, identity-mapped DMA storage for the current x86 platform.
 // This is not an IOMMU mapping or a general scatter/gather allocator.

@@ -1,7 +1,7 @@
-#ifndef GRAPHOS_PLATFORM_SMP_VMM_FIXTURE_H
-#define GRAPHOS_PLATFORM_SMP_VMM_FIXTURE_H
+#ifndef YUANXIANGOS_PLATFORM_SMP_VMM_FIXTURE_H
+#define YUANXIANGOS_PLATFORM_SMP_VMM_FIXTURE_H
 
-#if !defined(GRAPHOS_SMP_FIXTURE)
+#if !defined(YUANXIANGOS_SMP_FIXTURE)
 #error SMP VMM acceptance is fixture-only
 #endif
 
@@ -13,7 +13,7 @@
 #include "../sync/atomic.h"
 #include "../process/user_memory.h"
 
-namespace GraphOS::Platform::SmpFixture::VmmAcceptance {
+namespace YuanxiangOS::Platform::SmpFixture::VmmAcceptance {
 namespace M = Memory;
 constexpr uint32_t Rounds = 128;
 constexpr uint32_t MaxCpus = CpuRuntime::MaxRuntimeCpus;

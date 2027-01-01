@@ -8,7 +8,7 @@ extern "C" {
 #include "lwip/ip_addr.h"
 }
 
-namespace GraphOS::Net::Lwip {
+namespace YuanxiangOS::Net::Lwip {
 namespace {
 constexpr uint16_t TestPort = 18080;
 constexpr unsigned MaxConnections = 2;

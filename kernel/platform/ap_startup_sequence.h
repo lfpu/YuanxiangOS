@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_PLATFORM_AP_STARTUP_SEQUENCE_H
-#define GRAPHOS_PLATFORM_AP_STARTUP_SEQUENCE_H
+#ifndef YUANXIANGOS_PLATFORM_AP_STARTUP_SEQUENCE_H
+#define YUANXIANGOS_PLATFORM_AP_STARTUP_SEQUENCE_H
 
 #include "ap_startup_ipi.h"
 #include "ap_startup_context.h"
 
-namespace GraphOS::Platform::ApStartup {
+namespace YuanxiangOS::Platform::ApStartup {
 
 // Hardware-independent, one-shot startup sequence. The caller owns the
 // published trampoline and private resources for the entire boot.

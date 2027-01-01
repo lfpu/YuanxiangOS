@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_PLATFORM_APIC_TOPOLOGY_H
-#define GRAPHOS_PLATFORM_APIC_TOPOLOGY_H
+#ifndef YUANXIANGOS_PLATFORM_APIC_TOPOLOGY_H
+#define YUANXIANGOS_PLATFORM_APIC_TOPOLOGY_H
 
 #include <stdint.h>
 #include "../boot/acpi_madt.h"
 
-namespace GraphOS::Platform {
+namespace YuanxiangOS::Platform {
 
 struct IoApicRange {
     uint8_t id;

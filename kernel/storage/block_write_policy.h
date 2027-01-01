@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_BLOCK_WRITE_POLICY_H
-#define GRAPHOS_BLOCK_WRITE_POLICY_H
+#ifndef YUANXIANGOS_BLOCK_WRITE_POLICY_H
+#define YUANXIANGOS_BLOCK_WRITE_POLICY_H
 
 #include <stdint.h>
 
-namespace GraphOS::Storage::WritePolicy {
+namespace YuanxiangOS::Storage::WritePolicy {
 
 // The initial write implementation is restricted to a disposable test disk.
 constexpr uint64_t FixtureSectors = 8192;
@@ -15,8 +15,8 @@ constexpr uint64_t SignatureSector = 2048;
 
 inline bool requested(const char* text) {
     if (!text) return false;
-    constexpr char key[] = "graphos.block_write";
-    constexpr char option[] = "graphos.block_write=fixture";
+    constexpr char key[] = "yuanxiangos.block_write";
+    constexpr char option[] = "yuanxiangos.block_write=fixture";
     bool seen = false;
     const auto space = [](char c) { return c == ' ' || c == '\t' || c == '\r' || c == '\n'; };
     while (*text) {

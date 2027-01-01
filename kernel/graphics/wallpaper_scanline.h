@@ -1,16 +1,16 @@
-#ifndef GRAPHOS_WALLPAPER_SCANLINE_H
-#define GRAPHOS_WALLPAPER_SCANLINE_H
+#ifndef YUANXIANGOS_WALLPAPER_SCANLINE_H
+#define YUANXIANGOS_WALLPAPER_SCANLINE_H
 #include "wallpaper_scene.h"
 
-namespace GraphOS::Graphics::Wallpaper {
+namespace YuanxiangOS::Graphics::Wallpaper {
 
 // Each mountain mask describes a continuous filled region beneath a ridge.
 // Precompute conservative vertical bounds for every source column.
 struct RidgeBounds {
-    uint16_t first[GraphOS::BrandAssets::LayerWidth]{};
-    uint16_t solid[GraphOS::BrandAssets::LayerWidth]{};
+    uint16_t first[YuanxiangOS::BrandAssets::LayerWidth]{};
+    uint16_t solid[YuanxiangOS::BrandAssets::LayerWidth]{};
     void initialize(const uint8_t* mask) {
-        using namespace GraphOS::BrandAssets;
+        using namespace YuanxiangOS::BrandAssets;
         for(int x=0;x<LayerWidth;++x){
             int first_y=LayerHeight;
             int solid_y=LayerHeight;
@@ -30,7 +30,7 @@ struct RidgeBounds {
 };
 
 inline unsigned ridge_alpha(const uint8_t* mask,const RidgeBounds& bounds,int32_t x,int32_t y){
-    using namespace GraphOS::BrandAssets;
+    using namespace YuanxiangOS::BrandAssets;
     if(x<0||y<0||x>((LayerWidth-1)<<8)||y>((LayerHeight-1)<<8))return 0;
     const unsigned ix=unsigned(x)>>8;
     const unsigned next=ix+1u<LayerWidth?ix+1u:ix;
@@ -53,7 +53,7 @@ struct SceneColumns {
     RidgeBounds far_bounds, near_bounds;
     bool initialized=false;
     void prepare(unsigned width,const Mapping& mapping,const MotionFrame& frame){
-        using namespace GraphOS::BrandAssets;
+        using namespace YuanxiangOS::BrandAssets;
         if(!initialized){
             far_bounds.initialize(FarMountainMask);
             near_bounds.initialize(NearMountainMask);
@@ -70,7 +70,7 @@ struct SceneColumns {
         }
     }
     static void limits(const RidgeBounds& bounds,int32_t x,int32_t dy,int32_t& first,int32_t& solid){
-        using namespace GraphOS::BrandAssets;
+        using namespace YuanxiangOS::BrandAssets;
         if(x<0 || x>((LayerWidth-1)<<8)){first=solid=0x7fffffff;return;}
         const unsigned ix=unsigned(x)>>8;
         const unsigned next=ix+1u<LayerWidth?ix+1u:ix;
@@ -80,7 +80,7 @@ struct SceneColumns {
 };
 
 inline void render_scanline(uint32_t* output,unsigned start,unsigned count,int32_t y,bool ink,const SceneColumns& scene,const MotionFrame& frame){
-    using namespace GraphOS::BrandAssets;
+    using namespace YuanxiangOS::BrandAssets;
     y+=LayerPadY*256;
     const uint32_t background=ink?0x171e1bu:0xefe9dcu;
     const uint32_t mountain=ink?0x718c78u:0x9ead9bu;

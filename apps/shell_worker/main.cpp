@@ -1,15 +1,15 @@
-#include <graphos/background_jobs.h>
-#include <graphos/user_manifest.h>
-GRAPHOS_SUPERVISED_MANIFEST(110, "Shell Worker", Internal, InternalMode);
-#include <graphos/shell_session.h>
-#include <graphos/shell_worker.h>
-#include <graphos/tty_stream.h>
+#include <yuanxiangos/background_jobs.h>
+#include <yuanxiangos/user_manifest.h>
+YUANXIANGOS_SUPERVISED_MANIFEST(110, "Shell Worker", Internal, InternalMode);
+#include <yuanxiangos/shell_session.h>
+#include <yuanxiangos/shell_worker.h>
+#include <yuanxiangos/tty_stream.h>
 #include "cli_execution.h"
 
-namespace U = GraphOS::UserABI;
-namespace T = GraphOS::UserABI::Tty;
-namespace W = GraphOS::ShellWorker;
-namespace S = GraphOS::Shell;
+namespace U = YuanxiangOS::UserABI;
+namespace T = YuanxiangOS::UserABI::Tty;
+namespace W = YuanxiangOS::ShellWorker;
+namespace S = YuanxiangOS::Shell;
 
 namespace {
 struct OutputContext {
@@ -241,10 +241,23 @@ extern "C" [[noreturn]] __attribute__((section(".text.start"))) void _start(uint
             status = session.execute_line(command, output, &context);
             if (status == 0 && S::equals(command, S::length(command), "help")) {
                 output(&context, "Background jobs: COMMAND & | jobs | collect-jobs | cancel-job JOB_ID\n");
+                output(&context, "Management commands (deployment authorization required):\nservice list | status NAME | start NAME | stop NAME\nserver status\nlogs [source] [debug|info|warn|error]\n");
                 output(&context, "Registered CLI applications:\n");
                 for (uint32_t i = 0; i < U::Process::MaxCommands; ++i) {
                     U::Process::CommandInfo info{};
-                    if (U::Process::command_at(i, info) != 1) break;
+                    const int32_t result = U::Process::command_at(i, info);
+                    if (result < 0) {
+                        output(&context, "Application catalog unavailable or access denied.\n");
+                        break;
+                    }
+                    if (result == 0) {
+                        if (i == 0) output(&context, "No CLI applications installed.\n");
+                        break;
+                    }
+                    if (result != 1) {
+                        output(&context, "Invalid application catalog response.\n");
+                        break;
+                    }
                     output(&context, info.command);
                     for (uint32_t alias = 0; alias < info.alias_count && alias < 4; ++alias) {
                         output(&context, " / ");

@@ -14,13 +14,13 @@ PACKAGE_OPTIONS = [
     '--allow-ap-multi-execute',
     '--allow-smp-sync',
 ]
-BOOT_OPTION = 'graphos.ap_startup=smp-sync graphos.smp_acceptance=1 graphos.irq=apic graphos.runtime_probe=1'
+BOOT_OPTION = 'yuanxiangos.ap_startup=smp-sync yuanxiangos.smp_acceptance=1 yuanxiangos.irq=apic yuanxiangos.runtime_probe=1'
 
 
 def main():
     protected = [ROOT / path for path in (
         'build/x86_64/kernel.bin',
-        'build/x86_64/graphos-hybrid.iso',
+        'build/x86_64/yuanxiangos-hybrid.iso',
         'build/ap-startup/x86_64/kernel.bin',
         'build/ap-multi/x86_64/kernel.bin')]
     protected.extend(sorted((ROOT / 'build/runtime-acceptance/ap-startup').rglob('*.iso')))
@@ -42,7 +42,7 @@ def main():
         subprocess.run([sys.executable, 'sdk/build/verify_ap_multi_multiboot.py',
                         str(KERNEL)], cwd=ROOT, check=True)
         template = (ROOT / 'bootloader/grub64.cfg').read_text(encoding='utf-8')
-        applications = ['build/applications/x86_64/' + name + '.gapp' for name in
+        applications = ['build/applications/x86_64/' + name + '.xap' for name in
                         ('Counter', 'UserProbe', 'CounterUser', 'ColorDemo',
                          'Terminal', 'SSHService', 'ShellWorker')]
         for mode, entry in (('desktop', 0), ('headless', 5)):

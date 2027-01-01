@@ -101,7 +101,7 @@ def main():
         text = log.read_text(encoding='utf-8', errors='replace')
     print(text[-12000:])
     missing = [marker for marker in required if marker not in text]
-    if not passed or missing or errors or b'GraphOS Ring3 network probe' not in payloads:
+    if not passed or missing or errors or b'YuanxiangOS Ring3 network probe' not in payloads:
         raise SystemExit(f'FAIL: missing={missing}, echo_errors={errors}, payloads={payloads!r}, log={log}')
     print(f'PASS: Socket wait lifecycle and TCP echo ({args.nic}), log={log}')
 

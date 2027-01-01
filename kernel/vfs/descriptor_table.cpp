@@ -1,6 +1,6 @@
 #include "descriptor_table.h"
 
-namespace GraphOS::Vfs {
+namespace YuanxiangOS::Vfs {
 namespace {
 // Serialized single-BSP context, matching the current VFS contract.
 Descriptor next_descriptor = 1;

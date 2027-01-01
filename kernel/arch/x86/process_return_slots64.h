@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_X86_PROCESS_RETURN_SLOTS64_H
-#define GRAPHOS_X86_PROCESS_RETURN_SLOTS64_H
+#ifndef YUANXIANGOS_X86_PROCESS_RETURN_SLOTS64_H
+#define YUANXIANGOS_X86_PROCESS_RETURN_SLOTS64_H
 
 #include <stdint.h>
 #include "scheduler_return64.h"
 
-namespace GraphOS::X86::ProcessReturnSlots64 {
+namespace YuanxiangOS::X86::ProcessReturnSlots64 {
 
 using SchedulerReturn64::StackRange;
 constexpr uint32_t Capacity = Process::Smp::CpuCapacity;

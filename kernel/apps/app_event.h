@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_APP_EVENT_H
-#define GRAPHOS_APP_EVENT_H
+#ifndef YUANXIANGOS_APP_EVENT_H
+#define YUANXIANGOS_APP_EVENT_H
 
 #include "application.h"
 
-namespace GraphOS {
+namespace YuanxiangOS {
 
 enum class AppEventType : uint16_t {
     KeyDown, KeyUp, TextInput,
@@ -25,6 +25,6 @@ struct AppEvent {
     uint32_t action_id;
 };
 
-} // namespace GraphOS
+} // namespace YuanxiangOS
 
 #endif

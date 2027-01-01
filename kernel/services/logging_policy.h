@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_LOGGING_POLICY_H
-#define GRAPHOS_LOGGING_POLICY_H
+#ifndef YUANXIANGOS_LOGGING_POLICY_H
+#define YUANXIANGOS_LOGGING_POLICY_H
 
 #include <stdint.h>
 
-namespace GraphOS::Services::Logging {
+namespace YuanxiangOS::Services::Logging {
 
 constexpr uint32_t SerialPollLimit = 1000;
 

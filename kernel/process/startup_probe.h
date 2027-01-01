@@ -1,11 +1,11 @@
-#ifndef GRAPHOS_PROCESS_STARTUP_PROBE_H
-#define GRAPHOS_PROCESS_STARTUP_PROBE_H
+#ifndef YUANXIANGOS_PROCESS_STARTUP_PROBE_H
+#define YUANXIANGOS_PROCESS_STARTUP_PROBE_H
 
 #include "execution_manager.h"
 #include "startup_context.h"
 #include "../memory/physical_memory.h"
 
-namespace GraphOS::Process::StartupProbe {
+namespace YuanxiangOS::Process::StartupProbe {
 
 inline bool run() {
     constexpr uint32_t App = 300;

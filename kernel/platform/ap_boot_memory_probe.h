@@ -1,5 +1,5 @@
-#ifndef GRAPHOS_PLATFORM_AP_BOOT_MEMORY_PROBE_H
-#define GRAPHOS_PLATFORM_AP_BOOT_MEMORY_PROBE_H
+#ifndef YUANXIANGOS_PLATFORM_AP_BOOT_MEMORY_PROBE_H
+#define YUANXIANGOS_PLATFORM_AP_BOOT_MEMORY_PROBE_H
 
 #include "ap_boot_memory_view.h"
 #include "../boot/boot_info.h"
@@ -9,7 +9,7 @@
 extern "C" uint8_t __kernel_start[];
 extern "C" uint8_t __kernel_end[];
 
-namespace GraphOS::Platform::ApStartup {
+namespace YuanxiangOS::Platform::ApStartup {
 namespace BootMemoryProbe {
 
 enum class Result : uint8_t {

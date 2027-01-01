@@ -1,11 +1,11 @@
-#ifndef GRAPHOS_PROCESS_SMP_SCHEDULER_H
-#define GRAPHOS_PROCESS_SMP_SCHEDULER_H
+#ifndef YUANXIANGOS_PROCESS_SMP_SCHEDULER_H
+#define YUANXIANGOS_PROCESS_SMP_SCHEDULER_H
 
 #include <stdint.h>
 #include "../sync/spinlock.h"
 #include "../platform/cpu_runtime_table.h"
 
-namespace GraphOS::Process::Smp {
+namespace YuanxiangOS::Process::Smp {
 
 constexpr uint32_t CpuCapacity = Platform::CpuRuntime::MaxRuntimeCpus;
 constexpr uint32_t TaskCapacity = 16;

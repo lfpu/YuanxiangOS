@@ -1,4 +1,4 @@
-; Native GraphOS x86-64 interrupt and process execution boundary.
+; Native YuanxiangOS x86-64 interrupt and process execution boundary.
 BITS 64
 DEFAULT REL
 

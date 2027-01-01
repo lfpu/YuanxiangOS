@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_PLATFORM_RTC_SNAPSHOT_H
-#define GRAPHOS_PLATFORM_RTC_SNAPSHOT_H
+#ifndef YUANXIANGOS_PLATFORM_RTC_SNAPSHOT_H
+#define YUANXIANGOS_PLATFORM_RTC_SNAPSHOT_H
 
 #include "rtc_calendar.h"
 
-namespace GraphOS::Platform::RtcSnapshot {
+namespace YuanxiangOS::Platform::RtcSnapshot {
 
 constexpr unsigned MaxAttempts = 8;
 using RegisterRead = bool (*)(void*, uint8_t, uint8_t&);

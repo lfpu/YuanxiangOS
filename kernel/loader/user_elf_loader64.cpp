@@ -3,7 +3,7 @@
 #include "../process/process.h"
 #include "../memory/physical_memory.h"
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Loader {
 namespace {
 

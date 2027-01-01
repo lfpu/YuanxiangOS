@@ -2,7 +2,7 @@
 #include <cassert>
 #include <cstdio>
 
-namespace E=GraphOS::Platform::ApicTimerEncoding;
+namespace E=YuanxiangOS::Platform::ApicTimerEncoding;
 
 int main() {
     constexpr uint64_t counts=6250000, sample=100000000;

@@ -1,14 +1,14 @@
-#ifndef GRAPHOS_PLATFORM_AP_MULTI_MEMORY_PROBE_H
-#define GRAPHOS_PLATFORM_AP_MULTI_MEMORY_PROBE_H
+#ifndef YUANXIANGOS_PLATFORM_AP_MULTI_MEMORY_PROBE_H
+#define YUANXIANGOS_PLATFORM_AP_MULTI_MEMORY_PROBE_H
 
-#if !defined(GRAPHOS_AP_MULTI_FIXTURE)
+#if !defined(YUANXIANGOS_AP_MULTI_FIXTURE)
 #error Multi-AP memory acceptance is restricted to the dedicated fixture
 #endif
 
 #include "ap_multi_loader_probe.h"
 #include "ap_startup_slot_claims.h"
 
-namespace GraphOS::Platform::ApStartup::MultiMemoryProbe {
+namespace YuanxiangOS::Platform::ApStartup::MultiMemoryProbe {
 
 // Persistent BSP-owned registry, separate from the single-AP fixture.
 // This acceptance stage never publishes any resource or sends an IPI.

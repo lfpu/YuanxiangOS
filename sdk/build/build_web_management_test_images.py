@@ -31,7 +31,7 @@ def main():
                    '--output', WORK / (mode + '.iso'), '--allow-web-management-fixture']
         if args.hybrid:
             command += ['--efi-image', ROOT / 'build/toolchain/efi.img']
-        run(*command, WORK / 'WebManagement.gapp')
+        run(*command, WORK / 'WebManagement.xap')
         print('[PASS] Isolated WebManagement image:', mode, flush=True)
 
 

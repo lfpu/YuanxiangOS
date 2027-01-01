@@ -2,10 +2,10 @@
 #include <cassert>
 #include <cstdio>
 #include <cstring>
-namespace X=GraphOS::X86;
+namespace X=YuanxiangOS::X86;
 namespace C=X::ApPreemptContext64;
-namespace T=GraphOS::Platform::SmpTimerContract;
-constexpr uintptr_t Code=GraphOS::Memory::Paging64::UserStart;
+namespace T=YuanxiangOS::Platform::SmpTimerContract;
+constexpr uintptr_t Code=YuanxiangOS::Memory::Paging64::UserStart;
 constexpr uintptr_t Stack=Code+8192;
 constexpr uintptr_t Top=Stack+4096;
 int main() {

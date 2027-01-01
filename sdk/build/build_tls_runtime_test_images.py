@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 WORK = ROOT / 'build/phase73-tls'
 KERNEL = WORK / 'kernel/kernel.bin'
-PROBE = WORK / 'TLSProbe.gapp'
+PROBE = WORK / 'TLSProbe.xap'
 
 
 def main():

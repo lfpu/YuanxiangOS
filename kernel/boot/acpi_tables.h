@@ -1,8 +1,8 @@
-#ifndef GRAPHOS_ACPI_TABLES_H
-#define GRAPHOS_ACPI_TABLES_H
+#ifndef YUANXIANGOS_ACPI_TABLES_H
+#define YUANXIANGOS_ACPI_TABLES_H
 #include <stdint.h>
 
-namespace GraphOS::Boot::ACPI {
+namespace YuanxiangOS::Boot::ACPI {
 constexpr uint32_t HeaderBytes = 36;
 constexpr uint32_t MaxTableBytes = 1024u * 1024u;
 constexpr uint32_t MaxRootEntries = 256;

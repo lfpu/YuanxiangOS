@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_USER_APPLICATION_H
-#define GRAPHOS_USER_APPLICATION_H
+#ifndef YUANXIANGOS_USER_APPLICATION_H
+#define YUANXIANGOS_USER_APPLICATION_H
 
 #include "../apps/application.h"
 #include "../fs.h"
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Process {
 
 // Trusted bridge between ApplicationManager and isolated user processes.

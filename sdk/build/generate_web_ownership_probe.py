@@ -71,7 +71,7 @@ def main():
     for offset in failures:
         struct.pack_into('<i', code, offset, failure - offset - 4)
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    content = '#pragma once\n#include <stdint.h>\nnamespace GraphOS::Runtime::WebOwnershipProbe {\n'
+    content = '#pragma once\n#include <stdint.h>\nnamespace YuanxiangOS::Runtime::WebOwnershipProbe {\n'
 
     content += 'inline constexpr uint8_t Program[] = {' + ','.join(f'0x{byte:02x}' for byte in code) + '};\n}\n'
     OUTPUT.write_text(content, encoding='ascii')

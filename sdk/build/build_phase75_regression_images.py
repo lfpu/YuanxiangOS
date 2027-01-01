@@ -23,8 +23,8 @@ def digest(path):
 
 def main():
     WORK.mkdir(parents=True, exist_ok=True)
-    applications = [ROOT / 'build/applications/x86_64' / (name + '.gapp') for name in APPS]
-    protected = [ROOT / 'build/x86_64/kernel.bin', ROOT / 'build/x86_64/graphos-hybrid.iso', *applications]
+    applications = [ROOT / 'build/applications/x86_64' / (name + '.xap') for name in APPS]
+    protected = [ROOT / 'build/x86_64/kernel.bin', ROOT / 'build/x86_64/yuanxiangos-hybrid.iso', *applications]
     before = {path: digest(path) for path in protected}
     for name in ('kernel', 'kernel-no-lwip'):
         kernel = WORK / name / 'kernel.bin'
@@ -32,7 +32,7 @@ def main():
         for marker in FORBIDDEN:
             assert marker not in data, (kernel, marker)
         symbols = subprocess.check_output(['nm', '-C', str(kernel)], text=True)
-        for symbol in ('graphos_update_ed25519_verify', 'UpdateExecutionFixture::',
+        for symbol in ('yuanxiangos_update_ed25519_verify', 'UpdateExecutionFixture::',
                        'UpdateStorageFixture::', 'UpdateFixture::', 'WebManagementFixture::'):
             assert symbol not in symbols, (kernel, symbol)
         assert not subprocess.check_output(['nm', '-u', str(kernel)], text=True).strip()
@@ -46,7 +46,7 @@ def main():
         modified = 0
         for line in text.splitlines(keepends=True):
             if 'multiboot2 /boot/kernel.bin' in line and ';' in line:
-                line = line.replace(';', ' graphos.runtime_probe=1;', 1)
+                line = line.replace(';', ' yuanxiangos.runtime_probe=1;', 1)
                 modified += 1
             lines.append(line)
         assert modified == 2

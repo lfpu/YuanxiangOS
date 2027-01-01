@@ -5,7 +5,7 @@
 #include "frame_damage.h"
 #include "../memory/physical_memory.h"
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Graphics {
 namespace {
 constexpr uint16_t IndexPort=0x1ce,DataPort=0x1cf;
@@ -183,7 +183,7 @@ bool VBEFlip::present(const uint32_t* pixels,int stride,int x,int y,int w,int h)
 }
 }
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Graphics {
 uint32_t VBEFlip::copied_pixels(){return copied;}
 uint32_t VBEFlip::shadow_bytes(){return allocatedShadowPages*Memory::PageSize;}

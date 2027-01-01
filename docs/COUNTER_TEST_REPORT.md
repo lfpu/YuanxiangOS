@@ -1,8 +1,8 @@
-# GraphOS Pacific Counter App 测试报告
+# YuanxiangOS Pacific Counter App 测试报告
 
 ## 1. 实现结果
 
-Counter 已作为 Application Framework V1 的独立内置应用接入 GraphOS。
+Counter 已作为 Application Framework V1 的独立内置应用接入 YuanxiangOS。
 
 - AppId：4。
 - 应用类型：NormalWindow。
@@ -21,7 +21,7 @@ Counter 已作为 Application Framework V1 的独立内置应用接入 GraphOS�
 - Framebuffer Pitch：7680 Bytes。
 - Framebuffer 地址：0xFD000000。
 - 内核大小：约 110 KiB。
-- 正式镜像：build/graphos.iso。
+- 正式镜像：build/yuanxiangos.iso。
 
 内核编译、链接、Multiboot 检查、未解析符号检查及 GRUB ISO 内容一致性检查均通过。串口输出确认 [FB] READY。原有 idt.cpp 存在未使用变量警告，不影响本次构建。
 

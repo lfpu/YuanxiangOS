@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_PLATFORM_APIC_REDIRECTION_H
-#define GRAPHOS_PLATFORM_APIC_REDIRECTION_H
+#ifndef YUANXIANGOS_PLATFORM_APIC_REDIRECTION_H
+#define YUANXIANGOS_PLATFORM_APIC_REDIRECTION_H
 
 #include <stdint.h>
 #include "apic_topology.h"
 
-namespace GraphOS::Platform {
+namespace YuanxiangOS::Platform {
 
 // IOAPIC fixed delivery, physical destination mode.
 constexpr uint32_t ApicRedirectionMask = 1u << 16;

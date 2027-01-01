@@ -2,7 +2,7 @@
 #include "../application_manager.h"
 #include "../app_services.h"
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace {
 
 constexpr uint32_t Background = 0xF5F5F7;
@@ -286,4 +286,4 @@ Result register_counter_app() {
     return ApplicationManager::register_app(descriptor);
 }
 
-} // namespace GraphOS
+} // namespace YuanxiangOS

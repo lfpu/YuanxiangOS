@@ -1,4 +1,4 @@
-# Pinned source checkout; never link a Linux liblwip binary into GraphOS.
+# Pinned source checkout; never link a Linux liblwip binary into YuanxiangOS.
 LWIPDIR := build/vendor/lwip-2.2.1/src
 LWIPPORT := kernel/net/lwip_port
 LWIP_CC := gcc
@@ -35,7 +35,7 @@ lwip-objects: $(LWIP_ADAPTER_OBJECTS)
 
 # Explicit development-only TCP echo service. Never enabled by default.
 ifeq ($(LWIP_TCP_TEST),1)
-CXXFLAGS += -DGRAPHOS_LWIP_TCP_TEST=1
+CXXFLAGS += -DYUANXIANGOS_LWIP_TCP_TEST=1
 LWIP_ADAPTER_OBJECTS += $(OUT)/lwip/tcp_test.o
 
 $(OUT)/lwip/tcp_test.o: $(LWIPPORT)/tcp_test.cpp $(LWIPPORT)/tcp_test.h $(LWIPPORT)/lwip.mk $(LWIPPORT)/lwipopts.h
@@ -54,7 +54,7 @@ $(OUT)/lwip/socket_service.o: $(LWIPPORT)/socket_service.cpp $(LWIPPORT)/socket_
 
 # Dedicated asynchronous Ring 3 network integration probe.
 ifeq ($(LWIP_USER_PROBE),1)
-CXXFLAGS += -DGRAPHOS_LWIP_USER_PROBE=1
+CXXFLAGS += -DYUANXIANGOS_LWIP_USER_PROBE=1
 LWIP_ADAPTER_OBJECTS += $(OUT)/lwip/probe_runner.o $(OUT)/lwip/ssh_manager_fixture.o
 
 $(OUT)/lwip/probe_runner.o: $(LWIPPORT)/probe_runner.cpp $(LWIPPORT)/probe_runner.h $(LWIPPORT)/lwip.mk
@@ -69,7 +69,7 @@ ifeq ($(LWIP_SERVER_PROBE),1)
 ifneq ($(LWIP_USER_PROBE),1)
 $(error LWIP_SERVER_PROBE requires LWIP_USER_PROBE=1)
 endif
-CXXFLAGS += -DGRAPHOS_LWIP_SERVER_PROBE=1
+CXXFLAGS += -DYUANXIANGOS_LWIP_SERVER_PROBE=1
 endif
 
 # Dedicated cryptographic known-answer test image. No TCP listener.
@@ -83,7 +83,7 @@ endif
 ifeq ($(LWIP_TCP_TEST),1)
 $(error Crypto probe must not enable TCP echo service)
 endif
-CXXFLAGS += -DGRAPHOS_CRYPTO_PROBE=1
+CXXFLAGS += -DYUANXIANGOS_CRYPTO_PROBE=1
 endif
 
 # Isolated SSH interoperability test, never enabled by default.
@@ -94,7 +94,7 @@ endif
 ifneq ($(filter 1,$(LWIP_SERVER_PROBE) $(LWIP_CRYPTO_PROBE) $(LWIP_TCP_TEST)),)
 $(error SSH handshake probe must run without other probes or listeners)
 endif
-CXXFLAGS += -DGRAPHOS_SSH_HANDSHAKE_PROBE=1
+CXXFLAGS += -DYUANXIANGOS_SSH_HANDSHAKE_PROBE=1
 endif
 
 # Isolated authenticated SSH command test; disabled in normal builds.
@@ -105,7 +105,7 @@ endif
 ifneq ($(filter 1,$(LWIP_SERVER_PROBE) $(LWIP_CRYPTO_PROBE) $(LWIP_TCP_TEST) $(LWIP_SSH_HANDSHAKE_PROBE)),)
 $(error SSH login probe must run without other probes or listeners)
 endif
-CXXFLAGS += -DGRAPHOS_SSH_LOGIN_PROBE=1
+CXXFLAGS += -DYUANXIANGOS_SSH_LOGIN_PROBE=1
 endif
 
 # Isolated consecutive SSH session test.
@@ -116,7 +116,7 @@ endif
 ifneq ($(filter 1,$(LWIP_SERVER_PROBE) $(LWIP_CRYPTO_PROBE) $(LWIP_TCP_TEST) $(LWIP_SSH_HANDSHAKE_PROBE) $(LWIP_SSH_LOGIN_PROBE)),)
 $(error SSH multi-session probe must run without other probes or listeners)
 endif
-CXXFLAGS += -DGRAPHOS_SSH_MULTI_PROBE=1
+CXXFLAGS += -DYUANXIANGOS_SSH_MULTI_PROBE=1
 endif
 
 # Isolated SSH configuration syscall test. No network listener is authorized.
@@ -127,7 +127,7 @@ endif
 ifneq ($(filter 1,$(LWIP_SERVER_PROBE) $(LWIP_CRYPTO_PROBE) $(LWIP_TCP_TEST) $(LWIP_SSH_HANDSHAKE_PROBE) $(LWIP_SSH_LOGIN_PROBE) $(LWIP_SSH_MULTI_PROBE)),)
 $(error SSH configuration probe must run independently)
 endif
-CXXFLAGS += -DGRAPHOS_SSH_CONFIG_PROBE=1
+CXXFLAGS += -DYUANXIANGOS_SSH_CONFIG_PROBE=1
 endif
 
 # Verify fail-closed startup without configuration or listener privileges.
@@ -138,7 +138,7 @@ endif
 ifneq ($(filter 1,$(LWIP_SERVER_PROBE) $(LWIP_CRYPTO_PROBE) $(LWIP_TCP_TEST) $(LWIP_SSH_HANDSHAKE_PROBE) $(LWIP_SSH_LOGIN_PROBE) $(LWIP_SSH_MULTI_PROBE) $(LWIP_SSH_CONFIG_PROBE)),)
 $(error Unprovisioned SSH probe must run independently)
 endif
-CXXFLAGS += -DGRAPHOS_SSH_UNPROVISIONED_PROBE=1
+CXXFLAGS += -DYUANXIANGOS_SSH_UNPROVISIONED_PROBE=1
 endif
 
 # Disposable SSH service integration fixture. Never use for release builds.
@@ -152,7 +152,7 @@ endif
 ifneq ($(filter 1,$(LWIP_SERVER_PROBE) $(LWIP_CRYPTO_PROBE) $(LWIP_TCP_TEST) $(LWIP_SSH_HANDSHAKE_PROBE) $(LWIP_SSH_LOGIN_PROBE) $(LWIP_SSH_MULTI_PROBE) $(LWIP_SSH_CONFIG_PROBE) $(LWIP_SSH_UNPROVISIONED_PROBE)),)
 $(error SSH service fixture must run independently)
 endif
-CXXFLAGS += -DGRAPHOS_SSH_SERVICE_FIXTURE=1 -Ibuild/ssh-service-fixture
+CXXFLAGS += -DYUANXIANGOS_SSH_SERVICE_FIXTURE=1 -Ibuild/ssh-service-fixture
 endif
 
 $(OUT)/lwip/ssh_service_manager.o: $(LWIPPORT)/ssh_service_manager.cpp $(LWIPPORT)/ssh_service_manager.h $(LWIPPORT)/lwip.mk

@@ -1,4 +1,4 @@
-; GraphOS production Multiboot2 AMD64 bootstrap.
+; YuanxiangOS production Multiboot2 AMD64 bootstrap.
 ; Enter native Long Mode before invoking the C++ kernel.
 BITS 32
 

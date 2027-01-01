@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_PLATFORM_CPU_RUNTIME_TABLE_H
-#define GRAPHOS_PLATFORM_CPU_RUNTIME_TABLE_H
+#ifndef YUANXIANGOS_PLATFORM_CPU_RUNTIME_TABLE_H
+#define YUANXIANGOS_PLATFORM_CPU_RUNTIME_TABLE_H
 
 #include <stdint.h>
 #include "../boot/acpi_madt.h"
 
-namespace GraphOS::Platform::CpuRuntime {
+namespace YuanxiangOS::Platform::CpuRuntime {
 
 // Bound the first SMP implementation independently of firmware discovery.
 constexpr uint32_t MaxRuntimeCpus = 8;

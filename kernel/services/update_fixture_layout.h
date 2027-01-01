@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_UPDATE_FIXTURE_LAYOUT_H
-#define GRAPHOS_UPDATE_FIXTURE_LAYOUT_H
+#ifndef YUANXIANGOS_UPDATE_FIXTURE_LAYOUT_H
+#define YUANXIANGOS_UPDATE_FIXTURE_LAYOUT_H
 
 #include <stdint.h>
 
-namespace GraphOS::Services::Update::FixtureLayout {
+namespace YuanxiangOS::Services::Update::FixtureLayout {
 
 // Separate disposable update disk format. Never accepted by the existing
 // persistent-storage fixture or by production writable-storage policy.

@@ -2,10 +2,10 @@
 
 extern "C" {
 #include "tomcrypt.h"
-void graphos_secure_zero(void*, size_t);
+void yuanxiangos_secure_zero(void*, size_t);
 }
 
-namespace GraphOS::SSH {
+namespace YuanxiangOS::SSH {
 namespace {
 
 bool update(hash_state& state, View data) {
@@ -43,13 +43,13 @@ bool derive(View encoded_secret, View hash, View session, uint8_t letter, uint8_
              update(state, encoded_secret) && update(state, hash) &&
              update(state, {output, 32}) && sha256_done(&state, output + 32) == CRYPT_OK;
     }
-    graphos_secure_zero(&state, sizeof(state));
+    yuanxiangos_secure_zero(&state, sizeof(state));
     return ok;
 }
 }
 
 bool exchange_hash(const ExchangeTranscript& t, View shared_secret, uint8_t (&hash)[32]) {
-    graphos_secure_zero(hash, sizeof(hash));
+    yuanxiangos_secure_zero(hash, sizeof(hash));
     if (!valid_identification(t.client_identification) || !valid_identification(t.server_identification) ||
         t.client_public.size != 32 || t.server_public.size != 32 ||
         !t.host_key_blob.size || !t.client_kexinit.size || !t.server_kexinit.size) return false;
@@ -66,22 +66,22 @@ bool exchange_hash(const ExchangeTranscript& t, View shared_secret, uint8_t (&ha
         update_string(state, t.client_public, 32) &&
         update_string(state, t.server_public, 32) &&
         update(state, secret) && sha256_done(&state, hash) == CRYPT_OK;
-    graphos_secure_zero(encoded, sizeof(encoded));
-    graphos_secure_zero(&state, sizeof(state));
-    if (!ok) graphos_secure_zero(hash, sizeof(hash));
+    yuanxiangos_secure_zero(encoded, sizeof(encoded));
+    yuanxiangos_secure_zero(&state, sizeof(state));
+    if (!ok) yuanxiangos_secure_zero(hash, sizeof(hash));
     return ok;
 }
 
 bool derive_session_keys(View shared_secret, View hash, View session_id, SessionKeys& keys) {
-    graphos_secure_zero(&keys, sizeof(keys));
+    yuanxiangos_secure_zero(&keys, sizeof(keys));
     if (!hash.data || hash.size != 32 || !session_id.data || session_id.size != 32) return false;
     uint8_t encoded[37] = {};
     View secret = {};
     if (!encode_secret(shared_secret, encoded, secret)) return false;
     const bool ok = derive(secret, hash, session_id, 'C', keys.client_to_server) &&
                     derive(secret, hash, session_id, 'D', keys.server_to_client);
-    graphos_secure_zero(encoded, sizeof(encoded));
-    if (!ok) graphos_secure_zero(&keys, sizeof(keys));
+    yuanxiangos_secure_zero(encoded, sizeof(encoded));
+    if (!ok) yuanxiangos_secure_zero(&keys, sizeof(keys));
     return ok;
 }
 

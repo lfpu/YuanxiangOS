@@ -1,6 +1,6 @@
 #include "sdio_bus.h"
 
-namespace GraphOS::Net::SDIO {
+namespace YuanxiangOS::Net::SDIO {
 namespace {
 struct Fixture {
     uint32_t ticks = 0;

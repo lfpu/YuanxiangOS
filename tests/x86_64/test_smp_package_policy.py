@@ -22,7 +22,7 @@ def digest(path):
 
 
 def main():
-    protected = [NORMAL, SINGLE, MULTI, SMP, ROOT / 'build/x86_64/graphos-hybrid.iso']
+    protected = [NORMAL, SINGLE, MULTI, SMP, ROOT / 'build/x86_64/yuanxiangos-hybrid.iso']
     protected.extend(sorted(AP_WORK.rglob('*.iso')))
     protected.extend(sorted(WORK.rglob('*.iso')))
     before = {path: digest(path) for path in protected}
@@ -30,8 +30,8 @@ def main():
     config = WORK / 'desktop.cfg'
     output = WORK / 'desktop.iso'
     source = config.read_text(encoding='utf-8')
-    ap_token = 'graphos.ap_startup=smp-sync'
-    smp_token = 'graphos.smp_acceptance=1'
+    ap_token = 'yuanxiangos.ap_startup=smp-sync'
+    smp_token = 'yuanxiangos.smp_acceptance=1'
     assert source.count(ap_token) == source.count(smp_token) == 2
     passed = 0
     try:
@@ -54,7 +54,7 @@ def main():
                 ('wrong output directory', SMP, config, wrong_output, AUTH, 'dedicated acceptance directory'),
                 ('wrong output filename', SMP, config, WORK / 'invalid.iso', AUTH, 'dedicated acceptance directory'),
                 ('existing multi AP ISO', SMP, config, AP_WORK / 'multi-execute/desktop.iso', AUTH, 'dedicated acceptance directory'),
-                ('existing production ISO', SMP, config, ROOT / 'build/x86_64/graphos-hybrid.iso', AUTH, 'dedicated acceptance directory'),
+                ('existing production ISO', SMP, config, ROOT / 'build/x86_64/yuanxiangos-hybrid.iso', AUTH, 'dedicated acceptance directory'),
                 ('conflicting single execute', SMP, config, output, AUTH + ['--allow-ap-execute'], 'forbids conflicting'),
                 ('conflicting single timeout', SMP, config, output, AUTH + ['--allow-ap-timeout'], 'forbids conflicting'),
                 ('conflicting multi timeout', SMP, config, output, AUTH + ['--allow-ap-multi-timeout'], 'forbids conflicting'),
@@ -67,16 +67,16 @@ def main():
                 ('partial SMP token', source.replace(smp_token, '', 1), 'SMP synchronization requires explicit authorization'),
                 ('duplicate SMP token', source.replace(smp_token, smp_token + ' ' + smp_token, 1), 'SMP synchronization requires explicit authorization'),
                 ('malformed SMP token', source.replace(smp_token, smp_token + '-invalid'), 'SMP synchronization requires explicit authorization'),
-                ('disabled SMP token', source.replace(smp_token, 'graphos.smp_acceptance=0'), 'SMP synchronization requires explicit authorization'),
-                ('conflicting SMP token', source.replace(smp_token, smp_token + ' graphos.smp_acceptance=0', 1), 'SMP synchronization requires explicit authorization'),
+                ('disabled SMP token', source.replace(smp_token, 'yuanxiangos.smp_acceptance=0'), 'SMP synchronization requires explicit authorization'),
+                ('conflicting SMP token', source.replace(smp_token, smp_token + ' yuanxiangos.smp_acceptance=0', 1), 'SMP synchronization requires explicit authorization'),
                 ('missing startup token', source.replace(ap_token, ''), 'AP startup fixture requires explicit authorization'),
                 ('partial startup token', source.replace(ap_token, '', 1), 'AP startup fixture requires explicit authorization'),
                 ('duplicate startup token', source.replace(ap_token, ap_token + ' ' + ap_token, 1), 'AP startup fixture requires explicit authorization'),
                 ('malformed startup token', source.replace(ap_token, ap_token + '-invalid'), 'AP startup fixture requires explicit authorization'),
-                ('conflicting startup token', source.replace(ap_token, ap_token + ' graphos.ap_startup=multi-execute', 1), 'AP startup fixture requires explicit authorization'),
-                ('without APIC', source.replace('graphos.irq=apic', 'graphos.irq=pic'), 'requires APIC and runtime probe'),
-                ('without runtime probe', source.replace('graphos.runtime_probe=1', ''), 'requires APIC and runtime probe'),
-                ('conflicting boot fault', source.replace(smp_token, smp_token + ' graphos.watchdogfault=stall'), 'Conflicting AP startup boot authorization'),
+                ('conflicting startup token', source.replace(ap_token, ap_token + ' yuanxiangos.ap_startup=multi-execute', 1), 'AP startup fixture requires explicit authorization'),
+                ('without APIC', source.replace('yuanxiangos.irq=apic', 'yuanxiangos.irq=pic'), 'requires APIC and runtime probe'),
+                ('without runtime probe', source.replace('yuanxiangos.runtime_probe=1', ''), 'requires APIC and runtime probe'),
+                ('conflicting boot fault', source.replace(smp_token, smp_token + ' yuanxiangos.watchdogfault=stall'), 'Conflicting AP startup boot authorization'),
             ]
             for index, (name, text, expected) in enumerate(mutations):
                 changed = temporary / ('case-' + str(index) + '.cfg')
@@ -86,9 +86,9 @@ def main():
             normal_config.write_text(source.replace(ap_token, ''), encoding='utf-8')
             cases.append(('SMP token in normal image', NORMAL, normal_config, wrong_output, [], 'SMP boot authorization is forbidden'))
             multi_config = temporary / 'multi.cfg'
-            multi_config.write_text(source.replace(ap_token, 'graphos.ap_startup=multi-execute'), encoding='utf-8')
+            multi_config.write_text(source.replace(ap_token, 'yuanxiangos.ap_startup=multi-execute'), encoding='utf-8')
             cases.append(('SMP token in existing multi-execute image', MULTI, multi_config, AP_WORK / 'multi-execute/desktop.iso', AUTH[:-1], 'SMP boot authorization is forbidden'))
-            timeout_token = 'graphos.smp_tlb_timeout=1'
+            timeout_token = 'yuanxiangos.smp_tlb_timeout=1'
             timeout_flag = '--allow-smp-tlb-timeout'
             timeout_auth = AUTH + [timeout_flag]
             timeout_root = WORK / 'tlb-timeout'
@@ -106,7 +106,7 @@ def main():
                 ('timeout image targeting normal SMP output', SMP, timeout_config, output,
                  timeout_auth, 'dedicated acceptance directory'),
                 ('timeout image targeting production output', SMP, timeout_config,
-                 ROOT / 'build/x86_64/graphos-hybrid.iso', timeout_auth, 'dedicated acceptance directory'),
+                 ROOT / 'build/x86_64/yuanxiangos-hybrid.iso', timeout_auth, 'dedicated acceptance directory'),
                 ('timeout directory without timeout flag', SMP, timeout_config, timeout_output,
                  AUTH, 'dedicated acceptance directory'),
                 ('timeout token without timeout flag', SMP, timeout_config, output,
@@ -122,9 +122,9 @@ def main():
                 ('partial timeout token', timeout_source.replace(timeout_token, '', 1)),
                 ('duplicate timeout token', timeout_source.replace(timeout_token, timeout_token + ' ' + timeout_token, 1)),
                 ('malformed timeout token', timeout_source.replace(timeout_token, timeout_token + '-invalid')),
-                ('disabled timeout token', timeout_source.replace(timeout_token, 'graphos.smp_tlb_timeout=0')),
-                ('conflicting timeout token', timeout_source.replace(timeout_token, timeout_token + ' graphos.smp_tlb_timeout=0', 1)),
-                ('misspelled timeout token', timeout_source.replace(timeout_token, 'graphos.smp_tlb_timeout_extra=1')),
+                ('disabled timeout token', timeout_source.replace(timeout_token, 'yuanxiangos.smp_tlb_timeout=0')),
+                ('conflicting timeout token', timeout_source.replace(timeout_token, timeout_token + ' yuanxiangos.smp_tlb_timeout=0', 1)),
+                ('misspelled timeout token', timeout_source.replace(timeout_token, 'yuanxiangos.smp_tlb_timeout_extra=1')),
             ]
             for index, (name, text) in enumerate(timeout_mutations):
                 changed = temporary / ('timeout-case-' + str(index) + '.cfg')

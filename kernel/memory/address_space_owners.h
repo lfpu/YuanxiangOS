@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_MEMORY_ADDRESS_SPACE_OWNERS_H
-#define GRAPHOS_MEMORY_ADDRESS_SPACE_OWNERS_H
+#ifndef YUANXIANGOS_MEMORY_ADDRESS_SPACE_OWNERS_H
+#define YUANXIANGOS_MEMORY_ADDRESS_SPACE_OWNERS_H
 
 #include <stdint.h>
 
-namespace GraphOS::Memory::Smp {
+namespace YuanxiangOS::Memory::Smp {
 
 // Lifetime-bound hardware ownership metadata. Every operation requires
 // the production AddressSpace lock. No internal lock or hardware access.

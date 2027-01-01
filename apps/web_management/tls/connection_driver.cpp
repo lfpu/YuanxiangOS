@@ -1,11 +1,11 @@
 #include "connection_driver.h"
-#if defined(GRAPHOS_WEB_MANAGEMENT_FIXTURE)
-#include <graphos/syscall.h>
+#if defined(YUANXIANGOS_WEB_MANAGEMENT_FIXTURE)
+#include <yuanxiangos/syscall.h>
 namespace {
 void wait_trace(const char* text) {
     uint32_t length = 0;
     while (text[length]) ++length;
-    GraphOS::UserABI::write_log(text, length);
+    YuanxiangOS::UserABI::write_log(text, length);
 }
 }
 #define WAIT_TRACE(text) wait_trace(text)
@@ -13,7 +13,7 @@ void wait_trace(const char* text) {
 #define WAIT_TRACE(text) ((void)0)
 #endif
 
-namespace GraphOS::Web::TLS {
+namespace YuanxiangOS::Web::TLS {
 
 bool ConnectionDriver::retry(Result result, const Deadline& limit) {
     if (!active(limit)) return fail();
@@ -66,7 +66,7 @@ bool ConnectionDriver::read(char* buffer, int capacity, uint32_t& received,
 
 }
 
-namespace GraphOS::Web::TLS {
+namespace YuanxiangOS::Web::TLS {
 
 bool ConnectionDriver::write(const char* buffer, uint32_t size, const Deadline& limit) {
     if (!buffer || !size || !established()) return fail();

@@ -3,14 +3,14 @@
 #include <cstdio>
 #include <type_traits>
 
-using namespace GraphOS::Platform;
-using namespace GraphOS::Platform::ApStartup;
+using namespace YuanxiangOS::Platform;
+using namespace YuanxiangOS::Platform::ApStartup;
 
 int main() {
     static_assert(!std::is_copy_constructible<StartupSlots>::value);
     static_assert(!std::is_move_constructible<StartupSlots>::value);
     for (uint32_t count = 1; count <= 8; ++count) {
-        GraphOS::Boot::ACPI::InterruptTopology topology{};
+        YuanxiangOS::Boot::ACPI::InterruptTopology topology{};
         topology.cpu_count = count;
         topology.enabled_cpu_count = count;
         for (uint32_t i = 0; i < count; ++i) {
@@ -57,7 +57,7 @@ int main() {
         assert(table.online_count() == 1);
         assert(table.parked_count() == 0);
     }
-    GraphOS::Boot::ACPI::InterruptTopology topology{};
+    YuanxiangOS::Boot::ACPI::InterruptTopology topology{};
     topology.cpu_count = topology.enabled_cpu_count = 2;
     topology.cpus[0].enabled = topology.cpus[1].enabled = true;
     topology.cpus[0].apic_id = 0;

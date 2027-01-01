@@ -1,4 +1,4 @@
-"""Negative host acceptance for the independently distributed GraphOS CLI."""
+"""Negative host acceptance for the independently distributed YuanxiangOS CLI."""
 import argparse
 import os
 import struct
@@ -14,12 +14,12 @@ def main():
     args = parser.parse_args()
     sdk = args.sdk.resolve()
     cli = args.cli.resolve()
-    env = dict(os.environ, GRAPHOS_SDK_ROOT=str(sdk))
+    env = dict(os.environ, YUANXIANGOS_SDK_ROOT=str(sdk))
     env['PATH'] = str(Path(os.environ['SystemRoot']) / 'System32')
     for name in ('CC', 'CXX', 'CFLAGS', 'CXXFLAGS', 'CPATH', 'LIBRARY_PATH'):
         env[name] = 'invalid-host-toolchain'
     passed = 0
-    with tempfile.TemporaryDirectory(prefix='GraphOS SDK Negative ') as directory:
+    with tempfile.TemporaryDirectory(prefix='YuanxiangOS SDK Negative ') as directory:
         root = Path(directory) / '\u4e2d\u6587\u5de5\u7a0b'
         root.mkdir()
         def run(arguments, cwd=root, success=True):
@@ -32,13 +32,28 @@ def main():
         run(['new', 'NegativeSmoke', '--type', 'cli', '--id', '14001'])
         project = root / 'NegativeSmoke'
         run(['build', '--release'], project)
-        artifact = project / '.graphos-build/Release/applications/NegativeSmoke.gapp'
+        artifact = project / '.yuanxiangos-build/Release/applications/NegativeSmoke.xap'
         original = artifact.read_bytes()
+        assert not list(artifact.parent.glob('*.gapp')), 'Legacy application output unexpectedly generated'
+        run(['inspect', str(artifact)])
+        archive = root / 'NegativeSmoke.zip'
+        run(['pack', str(artifact), str(archive)])
+        import zipfile
+        import json
+        import hashlib
+        with zipfile.ZipFile(archive) as package:
+            assert set(package.namelist()) == {'NegativeSmoke.xap', 'package.json'}
+            assert package.read('NegativeSmoke.xap') == original
+            metadata = json.loads(package.read('package.json'))
+            assert metadata['file'] == 'NegativeSmoke.xap'
+            assert metadata['sha256'] == hashlib.sha256(original).hexdigest()
+            assert metadata['abi'] == '0x00040000'
+        print('[PASS] XAP distribution archive preserves executable bytes and ABI')
         run(['new', 'NegativeSmoke', '--type', 'cli', '--id', '14001'], success=False)
         run(['new', '../Escape', '--type', 'cli', '--id', '14002'], success=False)
         run(['new', 'BadId', '--type', 'cli', '--id', '3'], success=False)
         run(['new', 'BadType', '--type', 'internal', '--id', '14002'], success=False)
-        config = project / 'graphos.toml'
+        config = project / 'yuanxiangos.toml'
         original_config = config.read_text(encoding='utf-8')
         for bad in (original_config.replace('x86_64', 'i386'), original_config.replace('0x00040000', '0x00030000'), original_config.replace('manifest = 2', 'manifest = 1'), original_config.replace('max_arguments = 32', 'max_arguments = 33'), original_config + '\nmanifest = 2\n'):
             config.write_text(bad, encoding='utf-8')
@@ -65,10 +80,10 @@ def main():
         for name, offset, fmt, value in mutations:
             damaged = bytearray(original)
             struct.pack_into(fmt, damaged, offset, value)
-            path = root / (name + '.gapp')
+            path = root / (name + '.xap')
             path.write_bytes(damaged)
             run(['inspect', str(path)], success=False)
-        truncated = root / 'truncated.gapp'
+        truncated = root / 'truncated.xap'
         truncated.write_bytes(original[:63])
         run(['inspect', str(truncated)], success=False)
         source = project / 'src/main.cpp'
@@ -77,7 +92,7 @@ def main():
         if artifact.exists():
             raise AssertionError('Failed compilation left a publishable artifact')
         run(['clean'], project)
-        if (project / '.graphos-build').exists() or not source.exists():
+        if (project / '.yuanxiangos-build').exists() or not source.exists():
             raise AssertionError('Clean violated project preservation')
     print(f'[PASS] {passed} independent CLI positive/negative checks')
 

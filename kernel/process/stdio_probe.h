@@ -1,12 +1,12 @@
-#ifndef GRAPHOS_PROCESS_STDIO_PROBE_H
-#define GRAPHOS_PROCESS_STDIO_PROBE_H
+#ifndef YUANXIANGOS_PROCESS_STDIO_PROBE_H
+#define YUANXIANGOS_PROCESS_STDIO_PROBE_H
 
 #include "execution_manager.h"
 #include "startup_context.h"
 #include "standard_streams.h"
 #include "../memory/physical_memory.h"
 
-namespace GraphOS::Process::StdioProbe {
+namespace YuanxiangOS::Process::StdioProbe {
 
 inline bool expect(Tty::Endpoint endpoint, const char* expected, uint32_t bytes) {
     char buffer[32]{};

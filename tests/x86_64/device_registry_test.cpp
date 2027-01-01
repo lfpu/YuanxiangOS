@@ -1,7 +1,7 @@
 #include "../../kernel/platform/device_registry.h"
 #include <assert.h>
 
-using namespace GraphOS::Platform;
+using namespace YuanxiangOS::Platform;
 
 int main() {
     DeviceRegistry registry;

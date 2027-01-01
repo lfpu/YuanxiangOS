@@ -38,7 +38,7 @@ def main():
     with temporary.open('wb') as image:
         image.truncate(32 * 1024 * 1024)
     try:
-        run(tools / 'mformat', '-i', temporary, '-T', '65536', '-h', '64', '-s', '32', '-v', 'GRAPHOS_EFI', '::')
+        run(tools / 'mformat', '-i', temporary, '-T', '65536', '-h', '64', '-s', '32', '-v', 'YUANXIANGOS', '::')
         run(tools / 'mmd', '-i', temporary, '::/EFI', '::/EFI/BOOT')
         for _, filename in platforms:
             run(tools / 'mcopy', '-i', temporary, boot / filename, '::/EFI/BOOT/' + filename)

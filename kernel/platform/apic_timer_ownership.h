@@ -1,8 +1,8 @@
-#ifndef GRAPHOS_PLATFORM_APIC_TIMER_OWNERSHIP_H
-#define GRAPHOS_PLATFORM_APIC_TIMER_OWNERSHIP_H
+#ifndef YUANXIANGOS_PLATFORM_APIC_TIMER_OWNERSHIP_H
+#define YUANXIANGOS_PLATFORM_APIC_TIMER_OWNERSHIP_H
 #include "apic_timer_encoding.h"
 
-namespace GraphOS::Platform::ApicTimerOwnership {
+namespace YuanxiangOS::Platform::ApicTimerOwnership {
 namespace Encoding = ApicTimerEncoding;
 
 // This predicate checks register state only. The caller must separately

@@ -1,13 +1,13 @@
-#ifndef GRAPHOS_UPDATE_FIXTURE_DEVICE_H
-#define GRAPHOS_UPDATE_FIXTURE_DEVICE_H
+#ifndef YUANXIANGOS_UPDATE_FIXTURE_DEVICE_H
+#define YUANXIANGOS_UPDATE_FIXTURE_DEVICE_H
 
-#if defined(GRAPHOS_UPDATE_STORAGE_FIXTURE)
+#if defined(YUANXIANGOS_UPDATE_STORAGE_FIXTURE)
 #include "../services/update_write_authority.h"
 #include "../services/update_storage_boot_policy.h"
 #include "../services/update_journal.h"
 #include "block_device.h"
 
-namespace GraphOS::Storage::UpdateFixtureDevice {
+namespace YuanxiangOS::Storage::UpdateFixtureDevice {
 
 namespace U = Services::Update;
 namespace L = U::FixtureLayout;

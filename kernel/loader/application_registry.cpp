@@ -1,7 +1,7 @@
 #include "application_registry.h"
 #include "user_elf_loader.h"
 
-namespace GraphOS::Loader {
+namespace YuanxiangOS::Loader {
 namespace {
 
 ApplicationRegistry registry;

@@ -25,7 +25,7 @@ def main():
         subprocess.run(['make', '-f', 'Makefile.x86_64', 'all', 'apps', 'efi-image'], cwd=ROOT, check=True)
         kernel = ROOT / 'build/x86_64/kernel.bin'
     WORK.mkdir(parents=True, exist_ok=True)
-    original = APPS / 'ShellWorker.gapp'
+    original = APPS / 'ShellWorker.xap'
     source = original.read_bytes()
     kernel_digest = hashlib.sha256(kernel.read_bytes()).digest()
     assert source[:7] == b'\x7fELF\x02\x01\x01'
@@ -33,12 +33,12 @@ def main():
     modified[9] ^= 1
     assert len(source) == len(modified)
     assert hashlib.sha256(source).digest() != hashlib.sha256(modified).digest()
-    worker = WORK / 'ShellWorker.gapp'
+    worker = WORK / 'ShellWorker.xap'
     worker.write_bytes(modified)
     template = (ROOT / 'bootloader/grub64.cfg').read_text(encoding='utf-8')
     config = WORK / 'headless.cfg'
     config.write_text(template.replace('set default=0', 'set default=5', 1).replace('set timeout=3', 'set timeout=0', 1), encoding='utf-8')
-    applications = [APPS / (name + '.gapp') for name in ('Counter', 'UserProbe', 'CounterUser', 'ColorDemo', 'Terminal', 'SSHService')]
+    applications = [APPS / (name + '.xap') for name in ('Counter', 'UserProbe', 'CounterUser', 'ColorDemo', 'Terminal', 'SSHService')]
     applications.append(worker)
     command = ['python3', 'sdk/build/package_iso.py', '--arch', 'x86_64',
                '--kernel', str(kernel), '--grub', str(config),

@@ -1,11 +1,11 @@
-#ifndef GRAPHOS_WEB_PEER_OWNERSHIP_PROBE_H
-#define GRAPHOS_WEB_PEER_OWNERSHIP_PROBE_H
-#if !defined(GRAPHOS_WEB_MANAGEMENT_FIXTURE)
+#ifndef YUANXIANGOS_WEB_PEER_OWNERSHIP_PROBE_H
+#define YUANXIANGOS_WEB_PEER_OWNERSHIP_PROBE_H
+#if !defined(YUANXIANGOS_WEB_MANAGEMENT_FIXTURE)
 #error Web peer ownership probe is restricted to isolated acceptance
 #endif
 #include <stdint.h>
 
-namespace GraphOS::Runtime::WebPeerOwnershipProbe {
+namespace YuanxiangOS::Runtime::WebPeerOwnershipProbe {
 // Actual CPL3 SocketPeer syscall against a supervisor-supplied live handle.
 // The probe has valid private writable output memory and no socket authority.
 inline constexpr uint8_t Program[] = {

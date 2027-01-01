@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_SSH_TERMINAL_OUTPUT_H
-#define GRAPHOS_SSH_TERMINAL_OUTPUT_H
+#ifndef YUANXIANGOS_SSH_TERMINAL_OUTPUT_H
+#define YUANXIANGOS_SSH_TERMINAL_OUTPUT_H
 #include "socket_stream.h"
 #include "terminal_queue.h"
-#include <graphos/shell.h>
+#include <yuanxiangos/shell.h>
 
-namespace GraphOS::SSH {
+namespace YuanxiangOS::SSH {
 class TerminalPendingOutput {
 public:
     bool empty() const { return data_.empty() && error_.empty(); }

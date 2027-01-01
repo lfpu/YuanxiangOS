@@ -1,5 +1,5 @@
-#ifndef GRAPHOS_PLATFORM_CPU_LOCAL_ACCESS64_H
-#define GRAPHOS_PLATFORM_CPU_LOCAL_ACCESS64_H
+#ifndef YUANXIANGOS_PLATFORM_CPU_LOCAL_ACCESS64_H
+#define YUANXIANGOS_PLATFORM_CPU_LOCAL_ACCESS64_H
 
 #if !defined(__x86_64__)
 #error CPU-local access requires AMD64
@@ -7,7 +7,7 @@
 
 #include "cpu_local_context.h"
 
-namespace GraphOS::Platform::CpuLocal {
+namespace YuanxiangOS::Platform::CpuLocal {
 
 // Use only inside kernel execution contexts. The initial implementation
 // deliberately does not change IA32_GS_BASE, IA32_KERNEL_GS_BASE or SWAPGS

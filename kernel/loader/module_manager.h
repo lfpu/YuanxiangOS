@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_MODULE_MANAGER_H
-#define GRAPHOS_MODULE_MANAGER_H
+#ifndef YUANXIANGOS_MODULE_MANAGER_H
+#define YUANXIANGOS_MODULE_MANAGER_H
 
 #include "elf_loader.h"
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Loader {
 
 struct ModuleStatus {
@@ -35,6 +35,6 @@ public:
 };
 
 } // namespace Loader
-} // namespace GraphOS
+} // namespace YuanxiangOS
 
 #endif

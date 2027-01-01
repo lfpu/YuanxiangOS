@@ -7,11 +7,11 @@
 #include "../services/serial_management_policy.h"
 #include "../port.h"
 
-namespace GraphOS::Storage::Fat32Probe {
+namespace YuanxiangOS::Storage::Fat32Probe {
 namespace {
 namespace F = Fat32;
 namespace P = PartitionTable;
-namespace V = GraphOS::Vfs;
+namespace V = YuanxiangOS::Vfs;
 namespace Policy = Services::SerialPolicy;
 
 // Static storage prevents large FAT32 metadata tables on the kernel stack.
@@ -34,14 +34,14 @@ Mode requested() {
         while (Policy::whitespace(*cursor)) ++cursor;
         const char* begin = cursor;
         while (*cursor && !Policy::whitespace(*cursor)) ++cursor;
-        if (!Policy::prefix(begin, cursor, "graphos.fat32_probe")) continue;
+        if (!Policy::prefix(begin, cursor, "yuanxiangos.fat32_probe")) continue;
         if (seen) return Mode::Invalid;
         seen = true;
-        if (Policy::equals(begin, cursor, "graphos.fat32_probe=valid")) mode = Mode::Valid;
-        else if (Policy::equals(begin, cursor, "graphos.fat32_probe=invalid-bpb")) mode = Mode::InvalidBpb;
-        else if (Policy::equals(begin, cursor, "graphos.fat32_probe=cycle")) mode = Mode::Cycle;
-        else if (Policy::equals(begin, cursor, "graphos.fat32_probe=mirror-mismatch")) mode = Mode::MirrorMismatch;
-        else if (Policy::equals(begin, cursor, "graphos.fat32_probe=lifecycle")) mode = Mode::Lifecycle;
+        if (Policy::equals(begin, cursor, "yuanxiangos.fat32_probe=valid")) mode = Mode::Valid;
+        else if (Policy::equals(begin, cursor, "yuanxiangos.fat32_probe=invalid-bpb")) mode = Mode::InvalidBpb;
+        else if (Policy::equals(begin, cursor, "yuanxiangos.fat32_probe=cycle")) mode = Mode::Cycle;
+        else if (Policy::equals(begin, cursor, "yuanxiangos.fat32_probe=mirror-mismatch")) mode = Mode::MirrorMismatch;
+        else if (Policy::equals(begin, cursor, "yuanxiangos.fat32_probe=lifecycle")) mode = Mode::Lifecycle;
         else return Mode::Invalid;
     }
     return mode;

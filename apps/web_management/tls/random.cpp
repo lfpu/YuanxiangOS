@@ -1,8 +1,8 @@
-#include <graphos/random.h>
+#include <yuanxiangos/random.h>
 #include <stdint.h>
 
-extern "C" int graphos_tls_random(unsigned char* output, unsigned int size) {
-    namespace U = GraphOS::UserABI;
+extern "C" int yuanxiangos_tls_random(unsigned char* output, unsigned int size) {
+    namespace U = YuanxiangOS::UserABI;
     if (!size) return 0;
     if (!output) return -1;
     unsigned int offset = 0;

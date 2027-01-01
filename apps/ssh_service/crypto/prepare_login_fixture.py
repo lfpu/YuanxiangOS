@@ -24,7 +24,7 @@ def main():
         raise ValueError('Invalid key encoding')
     target = Path(__file__).resolve().parents[3] / 'build/ssh-crypto-src/login_fixture.h'
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text('#ifndef GRAPHOS_LOGIN_FIXTURE_H\n#define GRAPHOS_LOGIN_FIXTURE_H\n// Isolated login fixture; public key only.\nstatic const unsigned char login_public_key[32] = {' + ','.join(map(str, key)) + '};\n#endif\n', encoding='ascii')
+    target.write_text('#ifndef YUANXIANGOS_LOGIN_FIXTURE_H\n#define YUANXIANGOS_LOGIN_FIXTURE_H\n// Isolated login fixture; public key only.\nstatic const unsigned char login_public_key[32] = {' + ','.join(map(str, key)) + '};\n#endif\n', encoding='ascii')
     print('[PASS] Explicit test public key prepared; no private key embedded')
 
 

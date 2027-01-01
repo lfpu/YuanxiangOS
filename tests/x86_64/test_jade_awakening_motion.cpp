@@ -3,7 +3,7 @@
 #include <cstdio>
 #include <cmath>
 
-using namespace GraphOS::BootPresentation::Motion;
+using namespace YuanxiangOS::BootPresentation::Motion;
 
 int main() {
     for (uint64_t t = 0; t <= 500; ++t) {

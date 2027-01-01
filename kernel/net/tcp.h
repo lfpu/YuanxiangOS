@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_NET_TCP_H
-#define GRAPHOS_NET_TCP_H
+#ifndef YUANXIANGOS_NET_TCP_H
+#define YUANXIANGOS_NET_TCP_H
 
 #include <stdint.h>
 
-namespace GraphOS::Net::TCP {
+namespace YuanxiangOS::Net::TCP {
 
 // First TCP milestone: validate inbound segments and reject closed ports.
 // No listening sockets or SSH service are enabled yet.

@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_X86_AP_FPU_PREEMPT_STATE64_H
-#define GRAPHOS_X86_AP_FPU_PREEMPT_STATE64_H
+#ifndef YUANXIANGOS_X86_AP_FPU_PREEMPT_STATE64_H
+#define YUANXIANGOS_X86_AP_FPU_PREEMPT_STATE64_H
 
 #include "fpu_context64.h"
 
-namespace GraphOS::X86::ApFpuPreemptState64 {
+namespace YuanxiangOS::X86::ApFpuPreemptState64 {
 namespace F=FpuContext64;
 constexpr uint32_t Xmm0=160;
 constexpr uint32_t Xmm15=160+15*16;

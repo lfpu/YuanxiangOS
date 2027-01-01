@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_WINDOW_MANAGER_H
-#define GRAPHOS_WINDOW_MANAGER_H
+#ifndef YUANXIANGOS_WINDOW_MANAGER_H
+#define YUANXIANGOS_WINDOW_MANAGER_H
 
 #include "../apps/app_services.h"
 #include "../apps/app_event.h"
 
-namespace GraphOS {
+namespace YuanxiangOS {
 
 struct WindowSpec {
     const char* title;
@@ -45,6 +45,6 @@ public:
     static bool take_content_damage(Rect& damage);
 };
 
-} // namespace GraphOS
+} // namespace YuanxiangOS
 
 #endif

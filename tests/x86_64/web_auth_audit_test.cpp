@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include "../../apps/web_management/auth_audit.h"
 
-using Audit = GraphOS::Web::AuthAudit;
+using Audit = YuanxiangOS::Web::AuthAudit;
 using Operation = Audit::Operation;
 using Outcome = Audit::Outcome;
 

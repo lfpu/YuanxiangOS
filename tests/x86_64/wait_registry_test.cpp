@@ -4,7 +4,7 @@
 #include <thread>
 #include <atomic>
 
-using namespace GraphOS::Process::Smp;
+using namespace YuanxiangOS::Process::Smp;
 using W=WaitRegistry;
 constexpr W::Key TtyKey{W::Source::Tty,10,10};
 constexpr uint32_t Readable=1;

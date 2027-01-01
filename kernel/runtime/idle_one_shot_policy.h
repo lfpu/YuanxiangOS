@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_RUNTIME_IDLE_ONE_SHOT_POLICY_H
-#define GRAPHOS_RUNTIME_IDLE_ONE_SHOT_POLICY_H
+#ifndef YUANXIANGOS_RUNTIME_IDLE_ONE_SHOT_POLICY_H
+#define YUANXIANGOS_RUNTIME_IDLE_ONE_SHOT_POLICY_H
 
 #include <stdint.h>
 #include "wake_deadline.h"
 
-namespace GraphOS::Runtime {
+namespace YuanxiangOS::Runtime {
 
 struct IdleOneShotInputs {
     bool authorized=false;

@@ -1,6 +1,6 @@
 #include "shell_input.h"
 
-namespace GraphOS::SSH {
+namespace YuanxiangOS::SSH {
 
 void ShellInput::clear() {
     for (unsigned i = 0; i != sizeof(buffer_); ++i) buffer_[i] = 0;

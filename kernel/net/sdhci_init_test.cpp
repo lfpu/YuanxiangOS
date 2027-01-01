@@ -1,6 +1,6 @@
 #include "sdhci_init.h"
 
-namespace GraphOS::Net::SDHCI {
+namespace YuanxiangOS::Net::SDHCI {
 namespace {
 struct Fixture {
     uint16_t version = 2;

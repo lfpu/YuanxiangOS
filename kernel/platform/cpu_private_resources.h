@@ -1,11 +1,11 @@
-#ifndef GRAPHOS_PLATFORM_CPU_PRIVATE_RESOURCES_H
-#define GRAPHOS_PLATFORM_CPU_PRIVATE_RESOURCES_H
+#ifndef YUANXIANGOS_PLATFORM_CPU_PRIVATE_RESOURCES_H
+#define YUANXIANGOS_PLATFORM_CPU_PRIVATE_RESOURCES_H
 
 #include <stdint.h>
 #include "cpu_runtime_table.h"
 #include "../arch/x86/cpu_descriptors64.h"
 
-namespace GraphOS::Platform::CpuRuntime {
+namespace YuanxiangOS::Platform::CpuRuntime {
 
 constexpr uint32_t StackPageBytes = 4096;
 constexpr uint32_t KernelStackPages = 8;
@@ -101,7 +101,7 @@ public:
     uintptr_t kernel_stack_top() const { return base_ ? base_ + KernelStackPages * StackPageBytes : 0; }
     uintptr_t ist_stack_top() const { return base_ ? base_ + PrivateStackPages * StackPageBytes : 0; }
     const X86::CpuDescriptors64& descriptors() const { return descriptors_; }
-#if defined(GRAPHOS_SMP_FIXTURE)
+#if defined(YUANXIANGOS_SMP_FIXTURE)
     // Acceptance-only update by the owning AP with local interrupts disabled.
     // Never change the BSP TSS or another CPU's active descriptor image.
     bool set_active_kernel_stack(uintptr_t expected, uintptr_t replacement) noexcept {

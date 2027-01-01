@@ -1,11 +1,11 @@
-#ifndef GRAPHOS_SYSTEM_QUERY_TEST_H
-#define GRAPHOS_SYSTEM_QUERY_TEST_H
-#include <graphos/system_query.h>
+#ifndef YUANXIANGOS_SYSTEM_QUERY_TEST_H
+#define YUANXIANGOS_SYSTEM_QUERY_TEST_H
+#include <yuanxiangos/system_query.h>
 
 #if defined(__x86_64__)
 inline void test_system_queries() {
-    using namespace GraphOS::UserABI;
-    namespace Q = GraphOS::UserABI::SystemQuery;
+    using namespace YuanxiangOS::UserABI;
+    namespace Q = YuanxiangOS::UserABI::SystemQuery;
     Q::MemoryInfo memory = {};
     if (Q::memory(memory) != 0) exit(40);
     if (memory.page_bytes != 4096 || !memory.total_pages || memory.free_pages > memory.total_pages) exit(41);
@@ -36,7 +36,7 @@ inline void test_system_queries() {
     if (Q::stat(unterminated, entry) != InvalidArgument) exit(56);
     char data[Q::ReadCapacity] = {};
     if (Q::read(file, 0, data, 7) != 7) exit(57);
-    const char expected[] = "GraphOS";
+    const char expected[] = "YuanxiangOS";
     for (unsigned i = 0; i < 7; ++i) if (data[i] != expected[i]) exit(58);
     if (Q::read(file, file_size, data, sizeof(data)) != 0) exit(59);
     if (Q::read(file, file_size - 1, data, sizeof(data)) != 1) exit(60);

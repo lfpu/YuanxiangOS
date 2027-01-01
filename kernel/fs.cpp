@@ -5,7 +5,7 @@
 namespace FS {
 
 static const uint8_t readme_txt[] =
-    "GraphOS Embedded File System\n"
+    "YuanxiangOS Embedded File System\n"
     "=============================\n"
     "\n"
     "This tiny operating system now includes a read-only\n"
@@ -13,7 +13,7 @@ static const uint8_t readme_txt[] =
     "directories and open text files.\n";
 
 static const uint8_t about_txt[] =
-    "GraphOS File System\n"
+    "YuanxiangOS File System\n"
     "-------------------\n"
     "\n"
     "This filesystem is a simple read-only virtual\n"
@@ -26,7 +26,7 @@ static const uint8_t license_txt[] =
     "License.txt\n"
     "------------\n"
     "\n"
-    "GraphOS is an educational operating system\n"
+    "YuanxiangOS is an educational operating system\n"
     "project. The filesystem implementation\n"
     "included here is intended for learning purposes.\n";
 
@@ -45,7 +45,7 @@ static const Entry documents_children[] = {
     {"NOTES.TXT", notes_txt, sizeof(notes_txt) - 1, false, nullptr, 0},
 };
 
-static Entry application_children[GraphOS::Loader::MaxBootApplications];
+static Entry application_children[YuanxiangOS::Loader::MaxBootApplications];
 
 static Entry root_children[] = {
     {"README.TXT", readme_txt, sizeof(readme_txt) - 1, false, nullptr, 0},
@@ -72,14 +72,14 @@ static bool compare_name(const char* a, const char* b) {
 void init() {
     // Publish bootloader-provided applications as read-only binary files.
     // The PMM owns the reservation of their original payload pages.
-    using GraphOS::Loader::BootModules;
+    using YuanxiangOS::Loader::BootModules;
     if (!BootModules::init()) return;
     root_children[3].child_count = 0;
     for (uint32_t i = 0; i < BootModules::count(); ++i) {
         const auto* app = BootModules::at(i);
         if (!app || !app->data || !app->size) continue;
         const uint32_t slot = root_children[3].child_count;
-        if (slot >= GraphOS::Loader::MaxBootApplications) break;
+        if (slot >= YuanxiangOS::Loader::MaxBootApplications) break;
         application_children[slot] = {app->name, app->data, app->size, false, nullptr, 0};
         ++root_children[3].child_count;
     }

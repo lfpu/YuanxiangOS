@@ -1,7 +1,7 @@
-#ifndef GRAPHOS_PLATFORM_CLOCK_SOURCE_MODE_H
-#define GRAPHOS_PLATFORM_CLOCK_SOURCE_MODE_H
+#ifndef YUANXIANGOS_PLATFORM_CLOCK_SOURCE_MODE_H
+#define YUANXIANGOS_PLATFORM_CLOCK_SOURCE_MODE_H
 
-namespace GraphOS::Platform::ClockSource {
+namespace YuanxiangOS::Platform::ClockSource {
 
 enum class Request { Pit, Hpet, Invalid };
 
@@ -26,7 +26,7 @@ constexpr Request parse_request(const char* command_line) {
         const char* begin = command_line;
         while (*command_line && !whitespace(*command_line)) ++command_line;
         const char* end = command_line;
-        constexpr char prefix[] = "graphos.clocksource";
+        constexpr char prefix[] = "yuanxiangos.clocksource";
         const char* current = begin;
         unsigned index = 0;
         while (current != end && prefix[index] && *current == prefix[index]) {
@@ -47,20 +47,20 @@ constexpr Request parse_request(const char* command_line) {
 static_assert(parse_request(nullptr) == Request::Pit);
 static_assert(parse_request("") == Request::Pit);
 static_assert(parse_request("  \t  ") == Request::Pit);
-static_assert(parse_request("graphos.mode=headless") == Request::Pit);
-static_assert(parse_request("graphos.clocksource=pit") == Request::Pit);
-static_assert(parse_request("graphos.clocksource=hpet") == Request::Hpet);
-static_assert(parse_request("graphos.mode=headless graphos.clocksource=hpet graphos.irq=apic") == Request::Hpet);
-static_assert(parse_request("\tgraphos.clocksource=hpet\r\n") == Request::Hpet);
-static_assert(parse_request("graphos.clocksource=") == Request::Invalid);
-static_assert(parse_request("graphos.clocksource") == Request::Invalid);
-static_assert(parse_request("graphos.clocksource=tsc") == Request::Invalid);
-static_assert(parse_request("graphos.clocksource=HPET") == Request::Invalid);
-static_assert(parse_request("graphos.clocksource=hpetx") == Request::Invalid);
-static_assert(parse_request("graphos.clocksource=hpet graphos.clocksource=pit") == Request::Invalid);
-static_assert(parse_request("graphos.clocksource=hpet graphos.clocksource=hpet") == Request::Invalid);
-static_assert(parse_request("graphos.clocksource_extra=hpet") == Request::Pit);
-static_assert(parse_request("other=graphos.clocksource=hpet") == Request::Pit);
+static_assert(parse_request("yuanxiangos.mode=headless") == Request::Pit);
+static_assert(parse_request("yuanxiangos.clocksource=pit") == Request::Pit);
+static_assert(parse_request("yuanxiangos.clocksource=hpet") == Request::Hpet);
+static_assert(parse_request("yuanxiangos.mode=headless yuanxiangos.clocksource=hpet yuanxiangos.irq=apic") == Request::Hpet);
+static_assert(parse_request("\tyuanxiangos.clocksource=hpet\r\n") == Request::Hpet);
+static_assert(parse_request("yuanxiangos.clocksource=") == Request::Invalid);
+static_assert(parse_request("yuanxiangos.clocksource") == Request::Invalid);
+static_assert(parse_request("yuanxiangos.clocksource=tsc") == Request::Invalid);
+static_assert(parse_request("yuanxiangos.clocksource=HPET") == Request::Invalid);
+static_assert(parse_request("yuanxiangos.clocksource=hpetx") == Request::Invalid);
+static_assert(parse_request("yuanxiangos.clocksource=hpet yuanxiangos.clocksource=pit") == Request::Invalid);
+static_assert(parse_request("yuanxiangos.clocksource=hpet yuanxiangos.clocksource=hpet") == Request::Invalid);
+static_assert(parse_request("yuanxiangos.clocksource_extra=hpet") == Request::Pit);
+static_assert(parse_request("other=yuanxiangos.clocksource=hpet") == Request::Pit);
 
 }
 #endif

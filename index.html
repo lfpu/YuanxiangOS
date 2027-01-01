@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GraphOS - 文档中心</title>
+    <title>YuanxiangOS - 文档中心</title>
     <style>
         * {
             margin: 0;
@@ -215,7 +215,7 @@
 <body>
     <div class="container">
         <header>
-            <h1>🚀 GraphOS 文档中心</h1>
+            <h1>🚀 YuanxiangOS 文档中心</h1>
             <p>原生 AMD64 操作系统 | Pacific 图形桌面 | TCP/IP 网络 | SSH 远程终端</p>
         </header>
         
@@ -227,30 +227,30 @@
                 <p>Phase 7 开发完成后，普通系统镜像仍使用原有 <strong>grubiso</strong> 参数，无需更换构建命令。</p>
                 <p>生成最新源码对应的通用 AMD64 混合启动镜像，支持 BIOS、UEFI x64 和 UEFI IA32：</p>
                 <div class="command">.\build.bat grubiso</div>
-                <p>输出：<code>build/x86_64/graphos-hybrid.iso</code></p>
+                <p>输出：<code>build/x86_64/yuanxiangos-hybrid.iso</code></p>
                 <p style="margin-top: 15px;"><strong>VirtualBox BIOS 模式 + SSH 远程开发（已完成密钥配置）</strong></p>
                 <div class="command">.\build.bat sshiso</div>
-                <p>输出：<code>build/ssh-deployment/test/graphos-private.iso</code></p>
+                <p>输出：<code>build/ssh-deployment/test/yuanxiangos-private.iso</code></p>
                 <p style="margin-top: 15px;"><strong>UEFI / BIOS 通用启动 + SSH 私有部署</strong></p>
                 <div class="command">.\build.bat sshhybridiso</div>
-                <p>输出：<code>build/ssh-deployment/test/graphos-hybrid-private.iso</code></p>
+                <p>输出：<code>build/ssh-deployment/test/yuanxiangos-hybrid-private.iso</code></p>
                 <p>适用于需要 SSH 远程管理且使用 UEFI 的环境，也兼容 BIOS。需要提前配置 SSH 密钥，不得公开分发私有镜像。</p>
                 <p style="margin-top: 15px;"><strong>Desktop 与 Headless 模式</strong>：上述三种 AMD64 镜像均可通过 GRUB 启动菜单选择 Pacific 图形桌面或 Headless 无图形服务器模式，无需分别编译内核。</p>
                 <p style="margin-top: 15px;"><strong>Linux / WSL2：普通 AMD64 BIOS 镜像</strong></p>
                 <div class="command">python3 sdk/build/ensure_lwip.py<br>make -f Makefile.x86_64 -j4 iso</div>
-                <p>输出：<code>build/x86_64/graphos.iso</code></p>
-                <p style="margin-top: 15px; color: #666;">构建前请关闭正在使用目标 ISO 的虚拟机。首次使用 SSH 请先阅读 <a href="docs/GRAPHOS_SSH_DEPLOYMENT.md">SSH 部署指南</a>。通用镜像默认启用网络，但未经授权不会启动 SSH 服务。</p>
+                <p>输出：<code>build/x86_64/yuanxiangos.iso</code></p>
+                <p style="margin-top: 15px; color: #666;">构建前请关闭正在使用目标 ISO 的虚拟机。首次使用 SSH 请先阅读 <a href="docs/YUANXIANGOS_SSH_DEPLOYMENT.md">SSH 部署指南</a>。通用镜像默认启用网络，但未经授权不会启动 SSH 服务。</p>
             </div>
             
             <!-- 核心文档 -->
             <div class="section">
                 <h2>📚 核心文档</h2>
-                <p>从项目介绍、系统构建到远程开发，快速了解 GraphOS。</p>
+                <p>从项目介绍、系统构建到远程开发，快速了解 YuanxiangOS。</p>
                 <div class="doc-grid">
                     <a class="doc-card" href="README.md">
                         <span class="tag recommend">入门</span>
                         <h3>项目概览</h3>
-                        <p>GraphOS 项目介绍、功能及目录结构。</p>
+                        <p>YuanxiangOS 项目介绍、功能及目录结构。</p>
                         <div class="doc-meta"><span>README.md</span></div>
                     </a>
                     <a class="doc-card" href="BUILD.md">
@@ -259,21 +259,21 @@
                         <p>构建环境、编译工具链及镜像生成参考。</p>
                         <div class="doc-meta"><span>BUILD.md</span></div>
                     </a>
-                    <a class="doc-card" href="docs/GRAPHOS_SSH_DEPLOYMENT.md">
+                    <a class="doc-card" href="docs/YUANXIANGOS_SSH_DEPLOYMENT.md">
                         <span class="tag new">新增</span>
                         <h3>SSH 部署指南</h3>
                         <p>Ed25519 密钥、私有部署镜像、VirtualBox NAT 转发及远程终端连接。</p>
-                        <div class="doc-meta"><span>GRAPHOS_SSH_DEPLOYMENT.md</span></div>
+                        <div class="doc-meta"><span>YUANXIANGOS_SSH_DEPLOYMENT.md</span></div>
                     </a>
-                    <a class="doc-card" href="docs/GRAPHOS_TERMINAL.md">
+                    <a class="doc-card" href="docs/YUANXIANGOS_TERMINAL.md">
                         <h3>Terminal 使用指南</h3>
                         <p>本地终端、Shell 命令、网络状态、命令编辑及 SSH 服务管理。</p>
-                        <div class="doc-meta"><span>GRAPHOS_TERMINAL.md</span></div>
+                        <div class="doc-meta"><span>YUANXIANGOS_TERMINAL.md</span></div>
                     </a>
-                    <a class="doc-card" href="docs/GRAPHOS_SDK.md">
-                        <h3>GraphOS SDK</h3>
+                    <a class="doc-card" href="docs/YUANXIANGOS_SDK.md">
+                        <h3>YuanxiangOS SDK</h3>
                         <p>用户态应用开发、GUI IPC、系统调用及网络服务接口。</p>
-                        <div class="doc-meta"><span>GRAPHOS_SDK.md</span></div>
+                        <div class="doc-meta"><span>YUANXIANGOS_SDK.md</span></div>
                     </a>
                     <a class="doc-card" href="docs/LATTEPANDA_BOOT_GUIDE.md">
                         <h3>LattePanda 启动指南</h3>
@@ -293,7 +293,7 @@
                     <a class="doc-card" href="docs/USER_MODE_ARCHITECTURE.md"><h3>用户态架构</h3><p>Ring 3 进程、调度、权限隔离和生命周期管理。</p></a>
                     <a class="doc-card" href="docs/USER_SYSCALL_ABI.md"><h3>系统调用 ABI</h3><p>原生系统调用接口、参数验证和用户内存安全。</p></a>
                     <a class="doc-card" href="docs/APPLICATION_ARCHITECTURE.md"><h3>应用程序架构</h3><p>应用注册、窗口管理、事件分发及用户态应用运行机制。</p></a>
-                    <a class="doc-card" href="docs/ELF_APPLICATION_FORMAT.md"><h3>ELF64 应用格式</h3><p>.gapp 应用格式、Manifest 和可执行文件加载机制。</p></a>
+                    <a class="doc-card" href="docs/ELF_APPLICATION_FORMAT.md"><h3>ELF64 应用格式</h3><p>.xap 应用格式、Manifest 和可执行文件加载机制。</p></a>
                     <a class="doc-card" href="docs/GRAPHICS_ARCHITECTURE_AND_PERFORMANCE.md"><h3>图形渲染与性能</h3><p>图形后端、帧缓冲区、局部刷新和性能分析。</p></a>
                     <a class="doc-card" href="docs/MACOS_UI_V2.md"><h3>Pacific 桌面设计</h3><p>桌面布局、窗口、Dock 与交互设计参考。</p></a>
                     <a class="doc-card" href="docs/NETWORK_SSH_ARCHITECTURE.md"><span class="tag new">网络与 SSH</span><h3>网络与远程服务架构</h3><p>E1000、lwIP、DHCP、Socket API、SSH 身份认证及服务生命周期。</p></a>
@@ -314,7 +314,7 @@
             <!-- 当前系统功能与验收状态 -->
             <div class="section">
                 <h2>✅ 当前系统功能与验收状态</h2>
-                <p>GraphOS 已从早期 i386 图形系统发展为原生 AMD64 操作系统，具备独立用户态应用、图形桌面及网络服务。</p>
+                <p>YuanxiangOS 已从早期 i386 图形系统发展为原生 AMD64 操作系统，具备独立用户态应用、图形桌面及网络服务。</p>
                 <table class="status-table">
                     <thead>
                         <tr><th>模块</th><th>功能</th><th>状态</th></tr>
@@ -326,7 +326,7 @@
                         <tr><td>进程管理</td><td>Ring 3、时间片调度、抢占、异常隔离及资源回收</td><td class="status-ok">自检通过</td></tr>
                         <tr><td>Pacific 桌面</td><td>窗口管理、Dock、Launcher、文件管理器及图形渲染</td><td class="status-ok">已实现</td></tr>
                         <tr><td>图形后端</td><td>软件渲染、VBE 双页切换及 VirtIO GPU 后端</td><td class="status-ok">已实现</td></tr>
-                        <tr><td>应用程序 SDK</td><td>原生 ELF64 .gapp、GUI IPC 及系统调用接口</td><td class="status-ok">已实现</td></tr>
+                        <tr><td>应用程序 SDK</td><td>原生 ELF64 .xap、GUI IPC 及系统调用接口</td><td class="status-ok">已实现</td></tr>
                         <tr><td>Files 应用启动</td><td>从 /Applications 启动已注册的 Ring3 桌面应用，重复打开激活已有窗口，后台服务不可直接启动</td><td class="status-ok">BIOS / UEFI x64 验收通过</td></tr>
                         <tr><td>Terminal</td><td>Ring 3 本地终端、命令历史、Tab 补全及系统查询；Legacy Console 已移除</td><td class="status-ok">交互测试通过</td></tr>
                         <tr><td>以太网</td><td>Intel E1000 / 82540EM 网卡驱动</td><td class="status-ok">QEMU / VirtualBox 验证通过</td></tr>
@@ -353,9 +353,9 @@
                 <table class="status-table">
                     <thead><tr><th>命令</th><th>输出与用途</th></tr></thead>
                     <tbody>
-                        <tr><td><code>.\build.bat grubiso</code></td><td><code>build/x86_64/graphos-hybrid.iso</code><br>通用 BIOS / UEFI 混合镜像，SSH 默认关闭。</td></tr>
-                        <tr><td><code>.\build.bat sshiso</code></td><td><code>build/ssh-deployment/test/graphos-private.iso</code><br>已授权的 BIOS 私有镜像，推荐用于 VirtualBox SSH 开发。</td></tr>
-                        <tr><td><code>.\build.bat sshhybridiso</code></td><td><code>build/ssh-deployment/test/graphos-hybrid-private.iso</code><br>已授权的 BIOS / UEFI x64 / UEFI IA32 私有镜像。适合 UEFI 环境的 SSH 开发；Phase 7.5 已通过隔离私有混合镜像的 UEFI x64 SSH 综合验收，个人 test 部署仍需自行验证。</td></tr>
+                        <tr><td><code>.\build.bat grubiso</code></td><td><code>build/x86_64/yuanxiangos-hybrid.iso</code><br>通用 BIOS / UEFI 混合镜像，SSH 默认关闭。</td></tr>
+                        <tr><td><code>.\build.bat sshiso</code></td><td><code>build/ssh-deployment/test/yuanxiangos-private.iso</code><br>已授权的 BIOS 私有镜像，推荐用于 VirtualBox SSH 开发。</td></tr>
+                        <tr><td><code>.\build.bat sshhybridiso</code></td><td><code>build/ssh-deployment/test/yuanxiangos-hybrid-private.iso</code><br>已授权的 BIOS / UEFI x64 / UEFI IA32 私有镜像。适合 UEFI 环境的 SSH 开发；Phase 7.5 已通过隔离私有混合镜像的 UEFI x64 SSH 综合验收，个人 test 部署仍需自行验证。</td></tr>
                         <tr><td><code>.\build.bat all64</code></td><td>仅编译 AMD64 内核与应用程序。</td></tr>
                         <tr><td><code>.\build.bat vbox64</code></td><td>构建通用混合镜像并启动 VirtualBox。</td></tr>
                         <tr><td><code>.\build.bat prepare</code></td><td>检查及恢复 EFI 构建依赖。</td></tr>
@@ -382,19 +382,19 @@
                 </div>
                 <div class="quick-start">
                     <h3>Phase 7 功能说明</h3>
-                    <p>普通镜像包含 Server Manager、SSHService、ShellWorker 和 HTTPService。SSH 不会因存在应用文件而自动获得授权；HTTP 仅在显式设置 <code>graphos.http=on</code> 时开放 8080 端口，提供公开页面及健康检查，不提供远程管理接口。</p>
+                    <p>普通镜像包含 Server Manager、SSHService、ShellWorker 和 HTTPService。SSH 不会因存在应用文件而自动获得授权；HTTP 仅在显式设置 <code>yuanxiangos.http=on</code> 时开放 8080 端口，提供公开页面及健康检查，不提供远程管理接口。</p>
                     <p>HTTPS Web 管理及签名 A/B 更新属于独立实验配置，不会被上述三个 build.bat 参数启用。当前没有专门的 Web 或 Update build.bat 参数。</p>
-                    <p>详细说明：<a href="docs/GRAPHOS_PHASE73_ACCEPTANCE.md">HTTPS 验收</a> | <a href="docs/GRAPHOS_PHASE74_ACCEPTANCE.md">签名更新验收</a> | <a href="docs/GRAPHOS_PHASE75_ACCEPTANCE.md">综合验收</a>。</p>
+                    <p>详细说明：<a href="docs/YUANXIANGOS_PHASE73_ACCEPTANCE.md">HTTPS 验收</a> | <a href="docs/YUANXIANGOS_PHASE74_ACCEPTANCE.md">签名更新验收</a> | <a href="docs/YUANXIANGOS_PHASE75_ACCEPTANCE.md">综合验收</a>。</p>
                 </div>
                 <h3>Linux / WSL2（AMD64）</h3>
                 <div class="command">python3 sdk/build/ensure_lwip.py<br>make -f Makefile.x86_64 -j4 all apps</div>
                 <table class="status-table">
-                    <tr><td><code>make -f Makefile.x86_64 -j4 iso</code></td><td>普通 BIOS 镜像：build/x86_64/graphos.iso</td></tr>
-                    <tr><td><code>make -f Makefile.x86_64 -j4 hybrid-iso</code></td><td>混合启动镜像：build/x86_64/graphos-hybrid.iso，需要完整 EFI 工具链。</td></tr>
+                    <tr><td><code>make -f Makefile.x86_64 -j4 iso</code></td><td>普通 BIOS 镜像：build/x86_64/yuanxiangos.iso</td></tr>
+                    <tr><td><code>make -f Makefile.x86_64 -j4 hybrid-iso</code></td><td>混合启动镜像：build/x86_64/yuanxiangos-hybrid.iso，需要完整 EFI 工具链。</td></tr>
                 </table>
                 <div class="quick-start">
                     <h3>镜像选择与构建注意事项</h3>
-                    <p>普通 AMD64 BIOS 镜像与混合镜像是独立打包目标。grubiso 不会同步更新 graphos.iso 或 SSH 私有 ISO。SSH 私有镜像需要预先完成密钥授权配置，重复构建时无需重新生成密钥。</p>
+                    <p>普通 AMD64 BIOS 镜像与混合镜像是独立打包目标。grubiso 不会同步更新 yuanxiangos.iso 或 SSH 私有 ISO。SSH 私有镜像需要预先完成密钥授权配置，重复构建时无需重新生成密钥。</p>
                     <p><strong>注意：</strong><code>build.bat all64</code> 只编译内核与应用，不生成 ISO；<code>build.bat iso</code> 生成的是旧版 i386 镜像，不是当前 AMD64 系统。若仅需 AMD64 BIOS 镜像且不需要 SSH，使用上方 WSL Makefile 命令。</p>
                     <p>Phase 7.5 已有独立验收产物 <code>build/phase75-regression/desktop.iso</code> 和 <code>build/phase75-regression/headless.iso</code>，二者包含显式运行时诊断授权，仅用于回归测试，不是日常发布镜像。此前保留的正式 ISO 不会因独立回归构建自动更新；需要当前源码的普通镜像时重新执行 grubiso。</p>
                     <p>构建前请关闭正在使用目标镜像的虚拟机。若出现 PermissionError，请检查 VirtualBox 或 QEMU 是否仍占用 ISO。</p>
@@ -412,7 +412,7 @@
             <!-- SSH 远程连接 -->
             <div class="section">
                 <h2>🔐 SSH 远程连接</h2>
-                <p>GraphOS 支持基于 Ed25519 公钥认证的远程交互式 Terminal。通用镜像包含 SSHService.gapp，但默认不监听端口。</p>
+                <p>YuanxiangOS 支持基于 Ed25519 公钥认证的远程交互式 Terminal。通用镜像包含 SSHService.xap，但默认不监听端口。</p>
                 <h3>1. 首次生成客户端密钥</h3>
                 <div class="command">ssh-keygen -t ed25519 -f "$env:USERPROFILE\.ssh\graphos_ed25519"</div>
                 <p>请在 Windows PowerShell 中执行并设置私钥保护密码，已有密钥无需重新生成。</p>
@@ -420,7 +420,7 @@
                 <div class="command">python sdk/build/provision_ssh.py --authorized-key "$env:USERPROFILE\.ssh\graphos_ed25519.pub" --name test --port 2222</div>
                 <h3>3. 构建私有镜像</h3>
                 <div class="command">.\build.bat sshiso</div>
-                <p>将 <code>build/ssh-deployment/test/graphos-private.iso</code> 挂载到 BIOS 模式的 VirtualBox 虚拟机。</p>
+                <p>将 <code>build/ssh-deployment/test/yuanxiangos-private.iso</code> 挂载到 BIOS 模式的 VirtualBox 虚拟机。</p>
                 <h3>4. VirtualBox 网络配置</h3>
                 <table class="status-table">
                     <tr><th>配置项</th><th>推荐设置</th></tr>
@@ -435,25 +435,26 @@
                 <h3>6. 配置可信主机身份并连接</h3>
                 <div class="command">$pub = (Get-Content build/ssh-deployment/test/host_key.pub -Raw).Trim()<br>Set-Content build/ssh-deployment/test/known_hosts -Value ('[127.0.0.1]:2222 ' + $pub) -Encoding ascii</div>
                 <h3>6.1 在项目根目录下使用power shell执行</h3>
-                <div class="command">ssh -tt -p 2222 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=build/ssh-deployment/test/known_hosts -o IdentitiesOnly=yes -i "$env:USERPROFILE\.ssh\graphos_ed25519" graphos@127.0.0.1</div>
+                <div class="command">ssh -tt -p 2222 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=build/ssh-deployment/test/known_hosts -o IdentitiesOnly=yes -i "$env:USERPROFILE\.ssh\graphos_ed25519" yuanxiang@127.0.0.1</div>
+                <div class="command">remote password: 123456</div>
                 <h3>7. 本地服务管理</h3>
                 <div class="command">sshd status<br>sshd stop<br>sshd start</div>
                 <p>服务管理命令仅允许本地 Terminal 使用，远程 SSH 会话无权启停服务。运行时启停状态不会跨重启保存。</p>
                 <div class="quick-start" style="margin-top: 20px; border-left-color: #e74c3c;">
                     <h3>安全注意事项</h3>
                     <p>私有 ISO 和 ssh-config.bin 包含未加密的服务器主机私钥，仅供受控本地开发使用。请限制 NTFS 访问权限，不要上传、公开分享或提交至 Git 仓库。客户端私钥始终保留在宿主机，不要打包进镜像。不要关闭 SSH 主机身份验证。</p>
-                    <p>详细说明：<a href="docs/GRAPHOS_SSH_DEPLOYMENT.md">GraphOS SSH 部署指南</a>。</p>
+                    <p>详细说明：<a href="docs/YUANXIANGOS_SSH_DEPLOYMENT.md">YuanxiangOS SSH 部署指南</a>。</p>
                 </div>
             </div>
         </div>
         
         <footer>
-            <p>GraphOS | 原生 AMD64 操作系统与 Pacific 桌面 | 最后更新：2026-12-29</p>
+            <p>YuanxiangOS | 原生 AMD64 操作系统与 Pacific 桌面 | 最后更新：2026-12-29</p>
             <p style="margin-top: 10px; font-size: 0.9em;">
                 <a href="README.md">项目简介</a> |
                 <a href="BUILD.md">构建指南</a> |
-                <a href="docs/GRAPHOS_SDK.md">SDK</a> |
-                <a href="docs/GRAPHOS_SSH_DEPLOYMENT.md">SSH 部署指南</a>
+                <a href="docs/YUANXIANGOS_SDK.md">SDK</a> |
+                <a href="docs/YUANXIANGOS_SSH_DEPLOYMENT.md">SSH 部署指南</a>
             </p>
         </footer>
     </div>

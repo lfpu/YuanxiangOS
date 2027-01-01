@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_KERNEL_USER_MANIFEST_H
-#define GRAPHOS_KERNEL_USER_MANIFEST_H
+#ifndef YUANXIANGOS_KERNEL_USER_MANIFEST_H
+#define YUANXIANGOS_KERNEL_USER_MANIFEST_H
 
-#include "../../sdk/include/graphos/user_manifest.h"
+#include "../../sdk/include/yuanxiangos/user_manifest.h"
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Loader {
 
 class UserManifest {

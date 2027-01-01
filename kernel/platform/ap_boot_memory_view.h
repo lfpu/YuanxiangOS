@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_PLATFORM_AP_BOOT_MEMORY_VIEW_H
-#define GRAPHOS_PLATFORM_AP_BOOT_MEMORY_VIEW_H
+#ifndef YUANXIANGOS_PLATFORM_AP_BOOT_MEMORY_VIEW_H
+#define YUANXIANGOS_PLATFORM_AP_BOOT_MEMORY_VIEW_H
 
 #include "ap_trampoline_memory.h"
 
-namespace GraphOS::Platform::ApStartup {
+namespace YuanxiangOS::Platform::ApStartup {
 
 // Derive conventional-memory bounds from a validated snapshot of the
 // legacy BIOS Data Area, rather than assuming a fixed EBDA location.

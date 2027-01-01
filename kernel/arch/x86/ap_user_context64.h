@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_X86_AP_USER_CONTEXT64_H
-#define GRAPHOS_X86_AP_USER_CONTEXT64_H
+#ifndef YUANXIANGOS_X86_AP_USER_CONTEXT64_H
+#define YUANXIANGOS_X86_AP_USER_CONTEXT64_H
 
 #include "ap_user_return64.h"
 
-namespace GraphOS::X86::ApUserContext64 {
+namespace YuanxiangOS::X86::ApUserContext64 {
 
 // Must match the restricted IRETQ entry policy. RF is deliberately not
 // propagated, and interrupts remain disabled in this acceptance profile.

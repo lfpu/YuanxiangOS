@@ -1,4 +1,4 @@
-# GraphOS 系统增强 - 快速参考
+# YuanxiangOS 系统增强 - 快速参考
 
 ## 📋 已完成的改进
 
@@ -68,10 +68,10 @@ build.bat grubiso
 ### 运行测试
 ```bash
 # QEMU
-qemu-system-i386 -cdrom build/graphos.iso
+qemu-system-i386 -cdrom build/yuanxiangos.iso
 
 # QEMU 带 GUI
-qemu-system-i386 -cdrom build/graphos.iso -display gtk
+qemu-system-i386 -cdrom build/yuanxiangos.iso -display gtk
 
 # VirtualBox (Windows)
 build.bat vbox-floppy

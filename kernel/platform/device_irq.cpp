@@ -6,7 +6,7 @@
 #include "../port.h"
 #include "../arch/x86/interrupt_state.h"
 
-namespace GraphOS::Platform::DeviceIrq {
+namespace YuanxiangOS::Platform::DeviceIrq {
 namespace {
 DeviceIrqRegistry registry;
 DeviceIrqGuard guards[DeviceIrqLineCount];

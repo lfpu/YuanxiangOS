@@ -9,7 +9,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 BUILD = ROOT / 'build' / 'phase73-web-host'
 CERT = ROOT / 'build' / 'phase73-tls' / 'fixtures' / 'server-cert.der'
 LOGIN = (b'POST /api/login HTTP/1.1\r\n'
-         b'Host: graphos-test.invalid\r\n'
+         b'Host: yuanxiangos-test.invalid\r\n'
          b'Content-Type: application/octet-stream\r\n'
          b'Content-Length: 1\r\n\r\nx')
 
@@ -63,7 +63,7 @@ def run_case(mode):
             cwd=ROOT, pass_fds=(server.fileno(),),
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         server.close()
-        tls = context.wrap_socket(client, server_hostname='graphos-test.invalid',
+        tls = context.wrap_socket(client, server_hostname='yuanxiangos-test.invalid',
                                   suppress_ragged_eofs=False)
         assert tls.version() == 'TLSv1.3'
         assert tls.cipher()[0] == 'TLS_AES_128_GCM_SHA256'

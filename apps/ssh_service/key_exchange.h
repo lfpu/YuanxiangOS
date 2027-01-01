@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_SSH_KEY_EXCHANGE_H
-#define GRAPHOS_SSH_KEY_EXCHANGE_H
+#ifndef YUANXIANGOS_SSH_KEY_EXCHANGE_H
+#define YUANXIANGOS_SSH_KEY_EXCHANGE_H
 
 #include "wire.h"
 
-namespace GraphOS::SSH {
+namespace YuanxiangOS::SSH {
 
 struct ExchangeTranscript {
     View client_identification;

@@ -1,7 +1,7 @@
-#ifndef GRAPHOS_PLATFORM_PCI_CHANGE_PROBE_H
-#define GRAPHOS_PLATFORM_PCI_CHANGE_PROBE_H
+#ifndef YUANXIANGOS_PLATFORM_PCI_CHANGE_PROBE_H
+#define YUANXIANGOS_PLATFORM_PCI_CHANGE_PROBE_H
 
-#if defined(GRAPHOS_PCI_CHANGE_FIXTURE) && defined(__x86_64__)
+#if defined(YUANXIANGOS_PCI_CHANGE_FIXTURE) && defined(__x86_64__)
 #include "pci.h"
 #include "device_registry.h"
 #include "clock_source.h"
@@ -13,7 +13,7 @@
 #include "../memory/physical_memory.h"
 #include "../port.h"
 
-namespace GraphOS::Platform::PCIChangeProbe {
+namespace YuanxiangOS::Platform::PCIChangeProbe {
 namespace Detail {
 enum class ActiveFault : uint8_t { None, Reset, Missing, Changed, Invalid };
 inline ActiveFault active_fault = ActiveFault::None;
@@ -25,7 +25,7 @@ inline ActiveFault requested_active_fault() {
     const auto* info = Boot::info();
     if (!info || !(info->flags & (1u << 2)) || !info->cmdline) return ActiveFault::None;
     const char* cursor = reinterpret_cast<const char*>(static_cast<uintptr_t>(info->cmdline));
-    constexpr char prefix[] = "graphos.pcifault=";
+    constexpr char prefix[] = "yuanxiangos.pcifault=";
     const auto space = [](char c) { return c == ' ' || c == '\t' || c == '\r' || c == '\n'; };
     ActiveFault result = ActiveFault::None;
     while (*cursor) {
@@ -151,7 +151,7 @@ inline void report_root_ports() {
 }
 
 // Restricted to the dedicated Q35 acceptance topology created by the
-// host test. Never compiled into the standard GraphOS kernel.
+// host test. Never compiled into the standard YuanxiangOS kernel.
 inline bool validate_test_port() {
     const PCIDevice expected{0, 0x10, 0, 0x1b36, 0x000c, 6, 4};
     const auto id = devices().find(expected);
@@ -294,7 +294,7 @@ inline bool storage_removal_requested() {
     const auto* info = Boot::info();
     if (!info || !(info->flags & (1u << 2)) || !info->cmdline) return false;
     const char* cursor = reinterpret_cast<const char*>(static_cast<uintptr_t>(info->cmdline));
-    constexpr char option[] = "graphos.storage_removal=1";
+    constexpr char option[] = "yuanxiangos.storage_removal=1";
     const auto space = [](char c) { return c == ' ' || c == '\t' || c == '\r' || c == '\n'; };
     unsigned matches = 0;
     while (*cursor) {

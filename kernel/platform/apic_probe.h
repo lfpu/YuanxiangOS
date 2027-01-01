@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_PLATFORM_APIC_PROBE_H
-#define GRAPHOS_PLATFORM_APIC_PROBE_H
+#ifndef YUANXIANGOS_PLATFORM_APIC_PROBE_H
+#define YUANXIANGOS_PLATFORM_APIC_PROBE_H
 
 #include "apic_topology.h"
 
-namespace GraphOS::Platform::ApicProbe {
+namespace YuanxiangOS::Platform::ApicProbe {
 
 enum class Status : uint8_t {
     Uninitialized,

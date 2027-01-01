@@ -5,11 +5,11 @@
 #include "../port.h"
 #include "update_vectors.h"
 
-#if !defined(GRAPHOS_UPDATE_FIXTURE)
+#if !defined(YUANXIANGOS_UPDATE_FIXTURE)
 #error Update fixture must never enter normal kernel builds
 #endif
 
-namespace GraphOS::Runtime::UpdateFixture {
+namespace YuanxiangOS::Runtime::UpdateFixture {
 namespace {
 namespace M = Security::Update;
 namespace U = Services::Update;

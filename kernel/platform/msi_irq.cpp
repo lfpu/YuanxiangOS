@@ -4,7 +4,7 @@
 #include "pci.h"
 #include "../arch/x86/interrupt_state.h"
 
-namespace GraphOS::Platform::MsiIrq {
+namespace YuanxiangOS::Platform::MsiIrq {
 namespace {
 Msi::VectorRegistry registry;
 

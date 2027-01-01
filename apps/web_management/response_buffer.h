@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_WEB_RESPONSE_BUFFER_H
-#define GRAPHOS_WEB_RESPONSE_BUFFER_H
+#ifndef YUANXIANGOS_WEB_RESPONSE_BUFFER_H
+#define YUANXIANGOS_WEB_RESPONSE_BUFFER_H
 
 #include "credential.h"
 
-namespace GraphOS::Web {
+namespace YuanxiangOS::Web {
 
 // Fixed-capacity response storage. No allocation or silent truncation.
 // A failed write invalidates and clears the entire buffer.

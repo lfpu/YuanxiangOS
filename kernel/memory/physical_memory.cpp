@@ -4,7 +4,7 @@
 extern "C" uint8_t __kernel_start[];
 extern "C" uint8_t __kernel_end[];
 
-namespace GraphOS {
+namespace YuanxiangOS {
 namespace Memory {
 namespace {
 
@@ -271,4 +271,4 @@ bool PhysicalMemory::self_test() {
 }
 
 } // namespace Memory
-} // namespace GraphOS
+} // namespace YuanxiangOS

@@ -68,13 +68,13 @@ def main():
     work = (WORK / 'multi-timeout' if multi_timeout else WORK / 'multi-execute' if multi_execute else WORK / 'multi-context' if multi_context else WORK / 'multi-memory' if multi_memory else WORK / 'multi-prepare' if args.multi_prepare else WORK / 'timeout' if args.timeout else
             WORK / 'execute' if args.execute else WORK)
     kernel = ROOT / 'build/ap-multi/x86_64/kernel.bin' if args.multi_prepare else KERNEL
-    boot_option = ('graphos.ap_startup=multi-timeout' if multi_timeout else
-                   'graphos.ap_startup=multi-execute' if multi_execute else
-                   'graphos.ap_startup=multi-context' if multi_context else
-                   'graphos.ap_startup=multi-memory' if multi_memory else
-                   'graphos.ap_startup=multi-prepare' if args.multi_prepare else
-                   'graphos.ap_startup=timeout' if args.timeout else
-                   'graphos.ap_startup=execute' if args.execute else 'graphos.ap_startup=fixture')
+    boot_option = ('yuanxiangos.ap_startup=multi-timeout' if multi_timeout else
+                   'yuanxiangos.ap_startup=multi-execute' if multi_execute else
+                   'yuanxiangos.ap_startup=multi-context' if multi_context else
+                   'yuanxiangos.ap_startup=multi-memory' if multi_memory else
+                   'yuanxiangos.ap_startup=multi-prepare' if args.multi_prepare else
+                   'yuanxiangos.ap_startup=timeout' if args.timeout else
+                   'yuanxiangos.ap_startup=execute' if args.execute else 'yuanxiangos.ap_startup=fixture')
     package_options = ['--allow-ap-startup']
     if args.multi_prepare:
         package_options.append('--allow-ap-multi-prepare')
@@ -91,7 +91,7 @@ def main():
     if args.timeout:
         package_options.append('--allow-ap-timeout')
     production_digest = digest(PRODUCTION)
-    production_iso = ROOT / 'build/x86_64/graphos-hybrid.iso'
+    production_iso = ROOT / 'build/x86_64/yuanxiangos-hybrid.iso'
     production_iso_digest = digest(production_iso)
     work.mkdir(parents=True, exist_ok=True)
     single_digest = digest(KERNEL) if args.multi_prepare else None
@@ -114,7 +114,7 @@ def main():
         assert b'[AP-STARTUP-FIXTURE] PREREQUISITES READY; NO AP STARTED' in binary
         assert b'[AP-STARTUP-FIXTURE] PREREQUISITES UNAVAILABLE; BSP RETAINED' in binary
     template = (ROOT / 'bootloader/grub64.cfg').read_text(encoding='utf-8')
-    applications = ['build/applications/x86_64/' + name + '.gapp' for name in
+    applications = ['build/applications/x86_64/' + name + '.xap' for name in
                     ('Counter', 'UserProbe', 'CounterUser', 'ColorDemo', 'Terminal', 'SSHService', 'ShellWorker')]
     for mode, entry in (('desktop', 0), ('headless', 5)):
         text = template.replace('set default=0', 'set default=' + str(entry), 1)
@@ -123,7 +123,7 @@ def main():
         modified = 0
         for i, line in enumerate(lines):
             if 'multiboot2 /boot/kernel.bin' in line and ';' in line:
-                lines[i] = line.replace(';', ' ' + boot_option + ' graphos.irq=apic graphos.runtime_probe=1;', 1)
+                lines[i] = line.replace(';', ' ' + boot_option + ' yuanxiangos.irq=apic yuanxiangos.runtime_probe=1;', 1)
                 modified += 1
         assert modified == 2
         config = work / (mode + '.cfg')

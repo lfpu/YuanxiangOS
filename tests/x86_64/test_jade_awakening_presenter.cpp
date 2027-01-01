@@ -25,8 +25,8 @@ namespace Fixture {
         text.clear();
     }
 }
-#define GRAPHOS_BOOT_PRESENTATION_CLOCK_H
-namespace GraphOS::BootPresentation {
+#define YUANXIANGOS_BOOT_PRESENTATION_CLOCK_H
+namespace YuanxiangOS::BootPresentation {
 class PresentationClock {
 public:
     bool initialize() { return Fixture::clock_ready; }
@@ -40,7 +40,7 @@ public:
 static uint8_t inb(uint16_t) { return 0x20; }
 static void outb(uint16_t, uint8_t) {}
 #include "../../kernel/graphics/boot_presentation.h"
-using namespace GraphOS::BootPresentation;
+using namespace YuanxiangOS::BootPresentation;
 
 int VGA::width() { return Fixture::W; }
 int VGA::height() { return Fixture::H; }
@@ -101,7 +101,7 @@ int main() {
     assert(logo_crop()==settled);
     Fixture::text.clear();
     advance(p,4000);
-    assert(Fixture::text.find(GRAPHOS_PRODUCT_SLOGAN)!=std::string::npos);
+    assert(Fixture::text.find(YUANXIANGOS_PRODUCT_SLOGAN)!=std::string::npos);
     assert(logo_crop()==settled);
     advance(p,11500);
     assert(logo_crop()!=settled);

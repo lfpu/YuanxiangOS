@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_WATCHDOG_POLICY_H
-#define GRAPHOS_WATCHDOG_POLICY_H
+#ifndef YUANXIANGOS_WATCHDOG_POLICY_H
+#define YUANXIANGOS_WATCHDOG_POLICY_H
 
 #include <stdint.h>
 
-namespace GraphOS::Services::Watchdog {
+namespace YuanxiangOS::Services::Watchdog {
 
 // This monitors main-context progress using the existing PIT IRQ route.
 // It is not a hardware reset watchdog and cannot detect loss of all IRQs.

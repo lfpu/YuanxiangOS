@@ -1,12 +1,12 @@
-#ifndef GRAPHOS_WEB_REQUEST_H
-#define GRAPHOS_WEB_REQUEST_H
+#ifndef YUANXIANGOS_WEB_REQUEST_H
+#define YUANXIANGOS_WEB_REQUEST_H
 
 #include <stdint.h>
 #include <stddef.h>
 #include "credential.h"
 #include "session_table.h"
 
-namespace GraphOS::Web {
+namespace YuanxiangOS::Web {
 
 constexpr size_t MaxHeaderBytes = 2048;
 constexpr size_t MaxLineBytes = 256;

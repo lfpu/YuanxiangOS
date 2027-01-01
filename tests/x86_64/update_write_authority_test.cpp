@@ -2,7 +2,7 @@
 #include <cassert>
 #include <cstdio>
 
-namespace U = GraphOS::Services::Update;
+namespace U = YuanxiangOS::Services::Update;
 namespace L = U::FixtureLayout;
 
 static U::State writing(U::Slot active, uint64_t revision) {

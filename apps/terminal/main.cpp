@@ -1,23 +1,23 @@
-#include <graphos/system_brand.h>
-#include <graphos/user_gui.h>
-#include <graphos/shell_session.h>
-#include <graphos/shell_editor.h>
-#include <graphos/shell_worker_client.h>
-#include <graphos/ssh.h>
-#include <graphos/log_client.h>
+#include <yuanxiangos/system_brand.h>
+#include <yuanxiangos/user_gui.h>
+#include <yuanxiangos/shell_session.h>
+#include <yuanxiangos/shell_editor.h>
+#include <yuanxiangos/shell_worker_client.h>
+#include <yuanxiangos/ssh.h>
+#include <yuanxiangos/log_client.h>
 #include "service_abi_test.h"
 #include "scrollback.h"
 #include "foreground_client.h"
-#include <graphos/background_jobs.h>
+#include <yuanxiangos/background_jobs.h>
 
-namespace U = GraphOS::UserABI;
-namespace G = GraphOS::UserGUI;
-namespace S = GraphOS::Shell;
+namespace U = YuanxiangOS::UserABI;
+namespace G = YuanxiangOS::UserGUI;
+namespace S = YuanxiangOS::Shell;
 
-GRAPHOS_USER_MANIFEST static const U::Manifest manifest = {
+YUANXIANGOS_USER_MANIFEST static const U::Manifest manifest = {
     U::ManifestMagic, U::ManifestVersion, sizeof(U::Manifest), U::Version,
     6, U::ShowInDock | U::ShowInLauncher | U::Minimizable | U::Maximizable,
-    760, 420, 320, 240, "Terminal", GRAPHOS_PRODUCT_NAME " Terminal",
+    760, 420, 320, 240, "Terminal", YUANXIANGOS_PRODUCT_NAME " Terminal",
     U::ApplicationType::Gui, U::GuiMode, U::LaunchPolicy::SingleInstance,
     0, 1, 0, "terminal", {"term"}
 };
@@ -26,21 +26,21 @@ namespace {
 G::Canvas canvas;
 S::Editor editor;
 S::Session session;
-GraphOS::Terminal::ForegroundClient foreground;
-GraphOS::Shell::BackgroundJobs background_jobs;
-namespace P = GraphOS::UserABI::Process;
+YuanxiangOS::Terminal::ForegroundClient foreground;
+YuanxiangOS::Shell::BackgroundJobs background_jobs;
+namespace P = YuanxiangOS::UserABI::Process;
 
 #if defined(__x86_64__)
-GraphOS::ShellWorker::Client shell_worker;
+YuanxiangOS::ShellWorker::Client shell_worker;
 #endif
 constexpr unsigned Rows = 1024;
 constexpr unsigned StorageColumns = 60;
 constexpr unsigned MaxDisplayColumns = 504;
-using namespace GraphOSTerminal;
+using namespace YuanxiangOSTerminal;
 Scrollback<Rows, StorageColumns> history;
 unsigned visibleRows = 1;
 Scrollbar currentBar = {};
-const char prompt[] = GRAPHOS_PRODUCT_SHELL_PROMPT;
+const char prompt[] = YUANXIANGOS_PRODUCT_SHELL_PROMPT;
 const char* commands[] = {"help", "version", "netstat", "uptime", "clear", "exit", "ls", "cd", "pwd", "cat", "ps", "free", "sshd", "service", "server", "logs", "jobs", "cancel-job"};
 
 bool draggingScrollbar = false;
@@ -54,13 +54,13 @@ void clear_screen() {
     draggingScrollbar = false;
 }
 bool start(const U::ClientInfo& client) {
-    append("Welcome to " GRAPHOS_PRODUCT_RELEASE "\n" GRAPHOS_PRODUCT_NAME " Terminal (gsh)\nType help to list available commands.\n");
+    append("Welcome to " YUANXIANGOS_PRODUCT_RELEASE "\n" YUANXIANGOS_PRODUCT_NAME " Terminal (gsh)\nType help to list available commands.\n");
     const char marker[] = "[TERMINAL] CPL3 START PASS\r\n";
     return client.window && G::log(marker, sizeof(marker) - 1);
 }
 bool ssh_command(const char* text, unsigned size) {
 #if defined(__x86_64__)
-    namespace SSH = GraphOS::UserABI::SSH;
+    namespace SSH = YuanxiangOS::UserABI::SSH;
     if (size < 4 || !S::equals(text, 4, "sshd") || (size > 4 && text[4] != ' ')) return false;
     SSH::ServiceStatus status = {};
     const int32_t result = SSH::service_status(status);
@@ -149,7 +149,7 @@ void append_job_number(uint32_t value) {
 bool job_output(uint32_t handle, bool error_stream, const uint8_t* data, uint32_t bytes) {
     append("\n[job "); append_job_number(handle);
     append(error_stream ? " stderr] " : " stdout] ");
-    char text[GraphOS::UserABI::Tty::TransferCapacity + 1]{};
+    char text[YuanxiangOS::UserABI::Tty::TransferCapacity + 1]{};
     for (uint32_t i = 0; i < bytes; ++i) {
         const uint8_t c = data[i];
         text[i] = c == 10 || c == 13 || c == 9 || (c >= 32 && c <= 126) ? static_cast<char>(c) : '?';
@@ -158,8 +158,8 @@ bool job_output(uint32_t handle, bool error_stream, const uint8_t* data, uint32_
     return true;
 }
 
-void job_completed(uint32_t handle, const GraphOS::UserABI::Process::LaunchInfo& info) {
-    namespace J = GraphOS::UserABI::Process;
+void job_completed(uint32_t handle, const YuanxiangOS::UserABI::Process::LaunchInfo& info) {
+    namespace J = YuanxiangOS::UserABI::Process;
     const char* marker = info.state == J::Completed ? "[BACKGROUND] COMPLETED\r\n" :
         info.state == J::Cancelled ? "[BACKGROUND] CANCELLED\r\n" :
         info.state == J::Faulted ? "[BACKGROUND] FAULTED\r\n" : "[BACKGROUND] FAILED\r\n";
@@ -314,7 +314,7 @@ void submit() {
     if (S::equals(editor.text(), editor.size(), "exit")) U::exit(0);
 #if defined(__x86_64__)
     if (S::equals(editor.text(), editor.size(), "service abi-test")) {
-        const bool passed = GraphOS::TerminalTest::service_abi_test();
+        const bool passed = YuanxiangOS::TerminalTest::service_abi_test();
         const char* marker = passed ? "[SERVICE-ABI] AUTHORIZED ARGUMENT VALIDATION PASS\r\n" : "[SERVICE-ABI] AUTHORIZED ARGUMENT VALIDATION FAILED\r\n";
         unsigned length = 0;
         while (marker[length]) ++length;
@@ -328,8 +328,8 @@ void submit() {
     else if (editor.size() && !ssh_command(editor.text(), editor.size())) {
         uint32_t result = 255;
 #if defined(__x86_64__)
-        if (GraphOS::Management::LogClient::recognizes(editor.text())) {
-            const auto log_result = GraphOS::Management::LogClient::execute(editor.text(), shell_output, nullptr);
+        if (YuanxiangOS::Management::LogClient::recognizes(editor.text())) {
+            const auto log_result = YuanxiangOS::Management::LogClient::execute(editor.text(), shell_output, nullptr);
             const char* marker = log_result == 0 ? "[TERMINAL] LOG QUERY PASS\r\n" : "[TERMINAL] LOG QUERY REJECTED\r\n";
             unsigned marker_bytes = 0;
             while (marker[marker_bytes]) ++marker_bytes;
@@ -339,7 +339,7 @@ void submit() {
         }
         // Keep local management operations in the verified frontend.
         // Ordinary shell commands execute in the unprivileged worker.
-        if (GraphOS::Management::ServerClient::recognizes(editor.text()) ||
+        if (YuanxiangOS::Management::ServerClient::recognizes(editor.text()) ||
             S::equals(parsed.at(0), S::length(parsed.at(0)), "cd") ||
             S::equals(parsed.at(0), S::length(parsed.at(0)), "pwd") ||
             S::equals(parsed.at(0), S::length(parsed.at(0)), "ls") ||
@@ -359,7 +359,7 @@ void submit() {
         result = session.execute_line(editor.text(), shell_output, nullptr);
 #endif
 #if defined(__x86_64__)
-        if (GraphOS::Management::ServerClient::recognizes(editor.text())) {
+        if (YuanxiangOS::Management::ServerClient::recognizes(editor.text())) {
             const char* marker = result == 0 ? "[TERMINAL] SERVICE COMMAND PASS\r\n" : "[TERMINAL] SERVICE COMMAND REJECTED\r\n";
             unsigned length = 0;
             while (marker[length]) ++length;

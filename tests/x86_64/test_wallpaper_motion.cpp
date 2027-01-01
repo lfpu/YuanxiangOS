@@ -2,7 +2,7 @@
 #include <cassert>
 #include <cstdio>
 #include <initializer_list>
-using namespace GraphOS::Graphics::Wallpaper;
+using namespace YuanxiangOS::Graphics::Wallpaper;
 
 int main(){
     constexpr uint64_t second=1000000000ULL;

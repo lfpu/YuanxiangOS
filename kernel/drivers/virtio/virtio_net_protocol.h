@@ -1,9 +1,9 @@
-#ifndef GRAPHOS_VIRTIO_NET_PROTOCOL_H
-#define GRAPHOS_VIRTIO_NET_PROTOCOL_H
+#ifndef YUANXIANGOS_VIRTIO_NET_PROTOCOL_H
+#define YUANXIANGOS_VIRTIO_NET_PROTOCOL_H
 
 #include <stdint.h>
 
-namespace GraphOS::Virtio::NetProtocol {
+namespace YuanxiangOS::Virtio::NetProtocol {
 
 constexpr uint16_t Vendor = 0x1af4;
 constexpr uint16_t ModernDevice = 0x1041;

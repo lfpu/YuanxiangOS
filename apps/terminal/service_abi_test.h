@@ -1,10 +1,10 @@
-#ifndef GRAPHOS_TERMINAL_SERVICE_ABI_TEST_H
-#define GRAPHOS_TERMINAL_SERVICE_ABI_TEST_H
+#ifndef YUANXIANGOS_TERMINAL_SERVICE_ABI_TEST_H
+#define YUANXIANGOS_TERMINAL_SERVICE_ABI_TEST_H
 
-#include <graphos/service.h>
+#include <yuanxiangos/service.h>
 
 #if defined(__x86_64__)
-namespace GraphOS::TerminalTest {
+namespace YuanxiangOS::TerminalTest {
 namespace U = UserABI;
 namespace S = UserABI::Service;
 
